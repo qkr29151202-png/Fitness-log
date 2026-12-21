@@ -496,6 +496,34 @@
   .inb-goal b { color: var(--text); font-weight: 800; }
   .inb-goal span { white-space: nowrap; }
   .inb-goal .inb-rem { color: var(--accent); font-weight: 800; }
+  .inb-roadmap {
+    border-top: 1px solid var(--line); padding-top: 10px;
+    display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  }
+  .inb-roadmap-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .inb-roadmap-title { font-size: 12px; font-weight: 800; color: var(--text); }
+  .inb-roadmap-day {
+    font-size: 10.5px; font-weight: 800; color: var(--accent);
+    background: var(--accent-soft); border-radius: 999px; padding: 2px 8px;
+    line-height: 1.45; white-space: nowrap;
+  }
+  .inb-roadmap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .inb-road-tile { background: var(--card2); border-radius: 13px; padding: 9px 10px 8px; min-width: 0; }
+  .inb-road-label { font-size: 10.5px; font-weight: 700; color: var(--quiet); line-height: 1.25; }
+  .inb-road-val {
+    margin-top: 3px; font-size: 15px; font-weight: 800; letter-spacing: -0.02em;
+    line-height: 1.2; white-space: nowrap;
+  }
+  .inb-road-sub { margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.35; }
+  .inb-road-pace {
+    border-radius: 13px; padding: 9px 11px; min-width: 0;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .inb-road-pace.onpace { background: var(--accent-soft); color: var(--accent); }
+  .inb-road-pace.slow { background: var(--carb-soft); color: var(--carb-text); }
+  .inb-road-pace.idle { background: var(--fill); color: var(--quiet); }
+  .inb-road-pace-main { font-size: 12px; font-weight: 800; line-height: 1.4; }
+  .inb-road-pace-sub { font-size: 10.5px; font-weight: 600; line-height: 1.4; opacity: .9; }
   .inb-chart-wrap { margin: 0 -2px; }
   .inb-chart { width: 100%; height: auto; display: block; }
   .inb-m-weight { --m-color: var(--accent); }
@@ -715,6 +743,9 @@
     var d = parseYMD(s);
     d.setDate(d.getDate() + n);
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function daysBetween(from, to) {
+    return Math.round((parseYMD(to) - parseYMD(from)) / 86400000);
   }
   function dow(s) { return parseYMD(s).getDay(); }
   function mondayOf(s) {
@@ -1510,6 +1541,7 @@
     if (targetW == null) targetW = numOrNull(ib.standardWeightKg);
     var curW = lastW ? lastW.weightKg : null;
     var remain = (curW != null && targetW != null) ? round1(curW - targetW) : null;
+    var profile = DATA.profile || {};
     var goalHTML = targetW != null
       ? '<div class="inb-goal"><span>목표 체중 <b>' + fmtKg(targetW) + 'kg</b> (표준)</span>'
         + (remain != null
@@ -1518,10 +1550,88 @@
             : '목표까지 <b class="inb-rem">+' + Math.abs(remain).toFixed(1) + 'kg</b>') + '</span>'
           : '') + '</div>'
       : '';
+
+    function signedKg(v, digits) {
+      if (Math.abs(v) < Math.pow(10, -digits) / 2) return (0).toFixed(digits) + ' kg';
+      return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(digits) + ' kg';
+    }
+    function signedKcal(v) {
+      if (Math.abs(v) < 0.5) return '0';
+      return (v < 0 ? '−' : '+') + kcalFmt(Math.abs(v));
+    }
+    var targetDate = String(profile.targetDate || '');
+    var roadmapHTML = '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(targetDate) && targetW != null && curW != null) {
+      var daysLeft = daysBetween(todayStr(), targetDate);
+      var ddayTxt = daysLeft > 0 ? 'D-' + daysLeft : daysLeft === 0 ? 'D-DAY' : 'D+' + Math.abs(daysLeft);
+      var daysSub = daysLeft > 0 ? '약 ' + (daysLeft / 7).toFixed(1) + '주 남음'
+        : daysLeft === 0 ? '오늘이 목표일' : Math.abs(daysLeft) + '일 지남';
+      var weeksLeft = daysLeft > 0 ? daysLeft / 7 : null;
+      var reqWeekly = weeksLeft != null && remain != null ? -remain / weeksLeft : null;
+      var dailyNeed = reqWeekly != null ? Math.round(reqWeekly * 7700 / 7) : null;
+
+      var reqVal, reqSub;
+      if (remain != null && Math.abs(remain) < 0.05) {
+        reqVal = '목표 도달';
+        reqSub = '감량 필요 없음';
+      } else if (reqWeekly == null) {
+        reqVal = '기간 종료';
+        reqSub = '새 목표일이 필요해요';
+      } else {
+        reqVal = '주 ' + signedKg(reqWeekly, 2);
+        reqSub = dailyNeed < 0 ? '하루 적자 ' + signedKcal(dailyNeed) + ' kcal'
+          : dailyNeed > 0 ? '하루 흑자 ' + signedKcal(dailyNeed) + ' kcal' : '체중 유지';
+      }
+
+      var paceCls = 'idle', paceMain, paceSub;
+      var targetDay = getDay(selectedDate);
+      var selIntake = sumMeals(targetDay.meals).kcal;
+      var selBurn = 0;
+      targetDay.workouts.forEach(function (w) {
+        if (w.status === 'planned') return;
+        var b = numOrNull(w.burnedKcal);
+        if (b != null && b > 0) selBurn += b;
+      });
+      var baseTdee = numOrNull(profile.baseTdee);
+      if (baseTdee == null) baseTdee = 2400;
+      var selHasIntake = selIntake > 0;
+      var selNet = round1(selIntake - (baseTdee + selBurn));
+      var selWeekly = selNet * 7 / 7700;
+      var selDateTxt = fmtDateLong(selectedDate);
+
+      if (remain != null && Math.abs(remain) < 0.05) {
+        paceCls = 'onpace';
+        paceMain = '🎯 목표 체중 도달';
+        paceSub = selHasIntake ? selDateTxt + ' · ' + signedKcal(selNet) + ' kcal/일 → 주 ' + signedKg(selWeekly, 2) : '현재 체중이 목표 체중이에요';
+      } else if (reqWeekly == null) {
+        paceMain = '📅 목표일이 지났어요';
+        paceSub = '새 목표일을 정하면 필요 속도를 다시 계산해요';
+      } else if (!selHasIntake) {
+        paceMain = '💬 선택일 페이스 비교 대기 중';
+        paceSub = selDateTxt + ' · 식단 기록이 없어 현재 페이스를 계산할 수 없어요';
+      } else {
+        var targetNet = dailyNeed;
+        var onPace = reqWeekly < 0 ? selNet <= targetNet + 0.5 : selNet >= targetNet - 0.5;
+        paceCls = onPace ? 'onpace' : 'slow';
+        paceMain = onPace ? '✅ 목표 속도 이상 순항 중' : '💡 필요 속도보다 느려요 (유산소·식단 조절 추천)';
+        paceSub = selDateTxt + ' · ' + signedKcal(selNet) + ' kcal/일 → 주 ' + signedKg(selWeekly, 2)
+          + ' · 필요 주 ' + signedKg(reqWeekly, 2);
+      }
+
+      roadmapHTML = '<div class="inb-roadmap">'
+        + '<div class="inb-roadmap-head"><span class="inb-roadmap-title">목표 로드맵</span><span class="inb-roadmap-day">' + ddayTxt + '</span></div>'
+        + '<div class="inb-roadmap-grid">'
+        + '<div class="inb-road-tile"><div class="inb-road-label">목표 일자</div><div class="inb-road-val">' + fmtDotDate(targetDate) + '</div><div class="inb-road-sub">' + daysSub + '</div></div>'
+        + '<div class="inb-road-tile"><div class="inb-road-label">필요 감량 속도</div><div class="inb-road-val">' + reqVal + '</div><div class="inb-road-sub">' + reqSub + '</div></div>'
+        + '</div>'
+        + '<div class="inb-road-pace ' + paceCls + '"><div class="inb-road-pace-main">' + paceMain + '</div><div class="inb-road-pace-sub">' + paceSub + '</div></div>'
+        + '</div>';
+    }
     var summaryHTML = '<section class="card">'
       + '<div class="sec-head"><h2 class="sec-title">체성분 요약</h2><span class="sec-sub">' + esc(headSub) + '</span></div>'
       + '<div class="inb-grid">' + weightTile + muscleTile + fatTile + '</div>'
       + goalHTML
+      + roadmapHTML
       + '</section>';
 
     var metric = INBODY_METRICS[inbodyMetric] ? inbodyMetric : 'weight';

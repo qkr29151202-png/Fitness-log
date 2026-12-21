@@ -1,12 +1,13 @@
 {
-  "updatedAt": "2026-12-21T22:44:30+09:00",
+  "updatedAt": "2026-12-21T22:47:33+09:00",
   "profile": {
     "name": "도협",
     "weightKg": 83.7,
     "heightCm": 175,
     "baseTdee": 2400,
     "targetWeightKg": 78,
-    "targetWeeklyKg": -0.4
+    "targetWeeklyKg": -0.4,
+    "targetDate": "2027-03-31"
   },
   "goals": {
     "calories": 2600,
@@ -305,6 +306,7 @@
       { "date": "2026-03-09", "weightKg": 80.6, "skeletalMuscleKg": 38.8, "bodyFatPct": 16.4 },
       { "date": "2026-06-20", "weightKg": 75.5, "skeletalMuscleKg": 36.9, "bodyFatPct": 12.3, "note": "기간 최저" },
       { "date": "2026-11-05", "weightKg": 82.9, "skeletalMuscleKg": 40.7, "bodyFatPct": 17.1, "note": "기간 최고" },
+      { "date": "2026-11-09", "weightKg": 82.1, "skeletalMuscleKg": 40.2, "bodyFatPct": 15.1, "note": "FitScore 846 전후 구간" },
       { "date": "2026-11-18", "weightKg": 82.2, "skeletalMuscleKg": 39.6, "bodyFatPct": 16.2 },
       { "date": "2026-12-16", "weightKg": 83.0, "skeletalMuscleKg": null, "bodyFatPct": null, "note": "체중 기록" },
       { "date": "2026-12-21", "weightKg": 83.7, "skeletalMuscleKg": 40.4, "bodyFatPct": 16.6, "note": "22:43 인바디 실측 · FitScore 840" }
