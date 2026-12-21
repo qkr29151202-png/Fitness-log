@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-21T22:47:33+09:00",
+  "updatedAt": "2026-12-21T23:59:15+09:00",
   "profile": {
     "name": "도협",
     "weightKg": 83.7,
     "heightCm": 175,
     "baseTdee": 2400,
     "targetWeightKg": 78,
-    "targetWeeklyKg": -0.4,
-    "targetDate": "2027-03-31"
+    "targetWeeklyKg": -0.6,
+    "targetDate": "2027-02-26"
   },
   "goals": {
     "calories": 2600,
