@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-21T22:50:00+09:00",
+  "updatedAt": "2026-12-21T22:44:30+09:00",
   "profile": {
     "name": "도협",
-    "weightKg": 84,
+    "weightKg": 83.7,
     "heightCm": 175,
     "baseTdee": 2400,
     "targetWeightKg": 78,
@@ -293,10 +293,11 @@
   "inbody": {
     "source": "인바디 핏플러스 그래프 · 2026.03.09 ~ 2026.11.18",
     "latest": {
-      "date": "2026-11-18",
-      "weightKg": 82.2,
-      "skeletalMuscleKg": 39.6,
-      "bodyFatPct": 16.2,
+      "date": "2026-12-21",
+      "weightKg": 83.7,
+      "skeletalMuscleKg": 40.4,
+      "bodyFatPct": 16.6,
+      "fitScore": 840,
       "musclePercentile": 95
     },
     "standardWeightKg": 78.0,
@@ -306,7 +307,7 @@
       { "date": "2026-11-05", "weightKg": 82.9, "skeletalMuscleKg": 40.7, "bodyFatPct": 17.1, "note": "기간 최고" },
       { "date": "2026-11-18", "weightKg": 82.2, "skeletalMuscleKg": 39.6, "bodyFatPct": 16.2 },
       { "date": "2026-12-16", "weightKg": 83.0, "skeletalMuscleKg": null, "bodyFatPct": null, "note": "체중 기록" },
-      { "date": "2026-12-21", "weightKg": 84.0, "skeletalMuscleKg": null, "bodyFatPct": null, "note": "체중 기록" }
+      { "date": "2026-12-21", "weightKg": 83.7, "skeletalMuscleKg": 40.4, "bodyFatPct": 16.6, "note": "22:43 인바디 실측 · FitScore 840" }
     ]
   },
   "program": {
