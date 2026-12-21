@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="운동&amp;식단">
+<meta name="theme-color" content="#F2F3F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1013" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1">
+<link rel="manifest" href="manifest.json">
+<title>운동&amp;식단</title>
+<style>
+  :root {
+    --ground: #F2F3F6;
+    --card: #FFFFFF;
+    --card2: #F5F6F9;
+    --fill: #ECEEF3;
+    --fill2: #DFE3EA;
+    --line: rgba(17, 19, 24, .08);
+    --text: #111318;
+    --quiet: #5D6470;
+    --faint: #9299A6;
+    --key: #111318;
+    --on-key: #FFFFFF;
+    --accent: #15803D;
+    --accent-soft: #DCFCE7;
+    --accent-btn: #15803D;
+    --on-accent: #FFFFFF;
+    --carb: #F59E0B;
+    --carb-soft: #FEF3C7;
+    --carb-text: #B45309;
+    --protein: #3B82F6;
+    --protein-soft: #DBEAFE;
+    --fat: #8B5CF6;
+    --fat-soft: #EDE9FE;
+    --sugar: #EC4899;
+    --sugar-soft: #FCE7F3;
+    --over: #DC2626;
+    --over-soft: #FEE2E2;
+    --hero1: #16A34A;
+    --hero2: #0D9488;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0E1013;
+      --card: #191C21;
+      --card2: #21252C;
+      --fill: rgba(255, 255, 255, .07);
+      --fill2: rgba(255, 255, 255, .13);
+      --line: rgba(255, 255, 255, .08);
+      --text: #F4F5F7;
+      --quiet: #A7AEBA;
+      --faint: #6E7583;
+      --key: #F4F5F7;
+      --on-key: #111318;
+      --accent: #4ADE80;
+      --accent-soft: rgba(74, 222, 128, .15);
+      --accent-btn: #4ADE80;
+      --on-accent: #06210F;
+      --carb: #FBBF24;
+      --carb-soft: rgba(251, 191, 36, .15);
+      --carb-text: #FBBF24;
+      --protein: #60A5FA;
+      --protein-soft: rgba(96, 165, 250, .15);
+      --fat: #A78BFA;
+      --fat-soft: rgba(167, 139, 250, .15);
+      --sugar: #F472B6;
+      --sugar-soft: rgba(244, 114, 182, .15);
+      --over: #F87171;
+      --over-soft: rgba(248, 113, 113, .15);
+      --hero1: #15803D;
+      --hero2: #0F766E;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100vw;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html { overflow-x: hidden; }
+  body { overflow-x: hidden; overscroll-behavior-x: none; }
+  @supports (overflow-x: clip) { html, body { overflow-x: clip; } }
+  body.sheet-open { overflow: hidden; }
+  button, input { font-family: inherit; color: inherit; }
+  button { -webkit-appearance: none; appearance: none; }
+  [hidden] { display: none !important; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: calc(env(safe-area-inset-top) + 10px) 16px 7px;
+    background: var(--ground);
+    background: color-mix(in srgb, var(--ground) 86%, transparent);
+    -webkit-backdrop-filter: saturate(1.6) blur(18px);
+    backdrop-filter: saturate(1.6) blur(18px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner { max-width: 720px; margin: 0 auto; }
+  .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .app-title { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+  .refresh-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 34px; padding: 0 12px; border: 0; border-radius: 999px;
+    background: var(--fill); color: var(--text);
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: transform .12s ease-out;
+  }
+  .refresh-btn:active { transform: scale(.96); }
+  .refresh-btn:disabled { opacity: .6; }
+  .refresh-ico { display: inline-block; font-size: 13px; line-height: 1; }
+  .refresh-btn.spinning .refresh-ico { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .datebar { display: flex; align-items: center; gap: 2px; margin-top: 4px; }
+  .nav-arrow {
+    width: 40px; height: 40px; flex: 0 0 40px; border: 0; border-radius: 12px;
+    background: transparent; color: var(--text);
+    font-size: 26px; line-height: 1; padding: 0 0 4px;
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .nav-arrow:active { background: var(--fill); }
+  .date-btn {
+    flex: 1; min-width: 0; height: 40px; border: 0; border-radius: 12px;
+    background: transparent; color: var(--text);
+    font-size: 17px; font-weight: 800; letter-spacing: -0.01em;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    cursor: pointer; padding: 0 4px;
+  }
+  .date-btn:active { background: var(--fill); }
+  .today-pill {
+    font-size: 11px; font-weight: 800; color: var(--accent);
+    background: var(--accent-soft); padding: 2px 7px; border-radius: 999px;
+  }
+  .go-today {
+    flex: 0 0 auto; height: 32px; padding: 0 10px; border: 0; border-radius: 999px;
+    background: var(--fill); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .date-input {
+    position: fixed; left: 50%; top: 120px; width: 1px; height: 1px;
+    opacity: 0; pointer-events: none; border: 0; padding: 0;
+  }
+
+  /* ---------- layout ---------- */
+  .wrap {
+    max-width: 720px; margin: 0 auto;
+    padding: 10px 16px calc(104px + env(safe-area-inset-bottom));
+  }
+  .panel { display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+    min-width: 0;
+  }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .sec-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+  .sec-sub { font-size: 11.5px; color: var(--quiet); font-weight: 700; white-space: nowrap; }
+
+  /* ---------- 식단: 요약 ---------- */
+  .summary { gap: 14px; }
+  .sum-top { display: flex; align-items: center; gap: 14px; }
+  .ring-wrap { position: relative; width: 112px; height: 112px; flex: 0 0 112px; }
+  .ring { width: 112px; height: 112px; display: block; }
+  .ring-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; pointer-events: none;
+  }
+  .ring-num { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+  .ring-sub { font-size: 10.5px; color: var(--quiet); font-weight: 700; margin-top: 2px; }
+  .macros { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+  .m-row { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .m-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 12px; min-width: 0; }
+  .m-name { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: 0 0 8px; }
+  .dot.carb { background: var(--carb); }
+  .dot.protein { background: var(--protein); }
+  .dot.fat { background: var(--fat); }
+  .dot.sugar { background: var(--sugar); }
+  .m-val { color: var(--quiet); font-weight: 600; white-space: nowrap; font-size: 11.5px; }
+  .m-val b { color: var(--text); font-weight: 800; font-size: 12.5px; }
+  .m-val.over, .m-val.over b { color: var(--over); }
+  .bar { height: 7px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width .25s ease; }
+  .bar-fill.carb { background: var(--carb); }
+  .bar-fill.protein { background: var(--protein); }
+  .bar-fill.fat { background: var(--fat); }
+  .bar-fill.sugar { background: var(--sugar); }
+  .bar-fill.over { background: var(--over) !important; }
+
+  .rem { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .rem-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .rem-title { font-size: 13px; font-weight: 800; }
+  .rem-note { font-size: 11px; color: var(--faint); font-weight: 600; }
+  .rem-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .rem-tile { background: var(--card2); border-radius: 12px; padding: 8px 3px 7px; text-align: center; min-width: 0; }
+  .rem-tile .rl { font-size: 10.5px; color: var(--quiet); font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .rem-tile .rv { margin-top: 2px; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
+  .rem-tile .ru { font-size: 9.5px; font-weight: 700; color: var(--quiet); margin-left: 1px; letter-spacing: 0; }
+  .rem-tile.over { background: var(--over-soft); }
+  .rem-tile.over .rv, .rem-tile.over .ru, .rem-tile.over .rl { color: var(--over); }
+
+  .ratio { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .ratio-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .ratio-title { font-size: 13px; font-weight: 800; }
+  .ratio-goal { font-size: 11.5px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+  .ratio-goal b { color: var(--text); font-weight: 800; }
+  .ratio-row { display: flex; align-items: center; gap: 8px; }
+  .ratio-tag { width: 28px; flex: 0 0 28px; font-size: 11px; font-weight: 700; color: var(--quiet); }
+  .stack { flex: 1; min-width: 0; display: flex; height: 22px; border-radius: 8px; overflow: hidden; background: var(--fill); gap: 2px; }
+  .stack.goal { height: 10px; border-radius: 6px; }
+  .seg {
+    display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden;
+    font-size: 11px; font-weight: 800; color: #fff; white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  }
+  .stack.goal .seg { font-size: 0; text-shadow: none; }
+  .seg.carb { background: var(--carb); }
+  .seg.protein { background: var(--protein); }
+  .seg.fat { background: var(--fat); }
+  .ratio-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; font-weight: 800; color: var(--text); }
+  .ratio-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .ratio-legend .quiet { color: var(--quiet); font-weight: 600; }
+
+  .sugar-box { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .sugar-note { font-size: 11px; color: var(--quiet); font-weight: 600; line-height: 1.35; }
+
+  /* ---------- 식단: 끼니 ---------- */
+  .meal-card { padding: 0; gap: 0; overflow: hidden; }
+  .meal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 16px 10px; }
+  .meal-title { margin: 0; display: flex; align-items: baseline; gap: 4px; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+  .meal-emoji { font-size: 15px; margin-right: 2px; }
+  .meal-dotsep { color: var(--faint); font-weight: 700; margin: 0 1px; }
+  .meal-kcal { color: var(--accent); font-weight: 800; }
+  .meal-kcal.zero { color: var(--faint); }
+  .meal-macros { font-size: 10.5px; color: var(--quiet); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .food-list { list-style: none; margin: 0; padding: 0; }
+  .food { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); }
+  .food-main { flex: 1; min-width: 0; }
+  .food-name { font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--text); }
+  .food-amt { font-size: 12px; font-weight: 600; color: var(--quiet); margin-left: 4px; }
+  .food-macro { margin-top: 2px; font-size: 11px; color: var(--quiet); font-weight: 600; }
+  .tag-local {
+    display: inline-block; font-size: 10px; font-weight: 800; color: var(--accent);
+    background: var(--accent-soft); border-radius: 6px; padding: 1px 5px; margin-left: 5px; vertical-align: 1px;
+  }
+  .food-right { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+  .food-kcal { font-size: 14px; font-weight: 800; white-space: nowrap; }
+  .food-kcal small { font-size: 10px; font-weight: 700; color: var(--quiet); margin-left: 1px; }
+  .del-btn {
+    width: 32px; height: 32px; border: 0; border-radius: 50%; flex: 0 0 32px;
+    background: var(--fill); color: var(--quiet);
+    font-size: 12px; font-weight: 800; display: grid; place-items: center; cursor: pointer;
+  }
+  .del-btn:active { background: var(--over-soft); color: var(--over); }
+  .empty {
+    padding: 11px 16px 13px; border-top: 1px solid var(--line);
+    color: var(--faint); font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .mini-add {
+    border: 0; background: var(--fill); color: var(--text);
+    font-size: 12px; font-weight: 800; height: 32px; padding: 0 11px; border-radius: 999px; cursor: pointer;
+  }
+  .add-btn {
+    width: 100%; height: 48px; border: 0; border-radius: 16px;
+    background: var(--key); color: var(--on-key);
+    font-size: 15px; font-weight: 800; letter-spacing: -0.01em;
+    display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+  }
+  .add-btn:active { transform: scale(.985); }
+  .add-btn .plus {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--on-key); color: var(--key);
+    display: grid; place-items: center; font-size: 13px; line-height: 1; font-weight: 800; padding-bottom: 1px;
+  }
+
+  /* ---------- 운동 탭 ---------- */
+  .cycle-card {
+    background: linear-gradient(135deg, var(--hero1), var(--hero2));
+    border: 0; color: #fff; gap: 8px;
+  }
+  .cycle-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cycle-range { font-size: 12px; font-weight: 700; opacity: .92; }
+  .cycle-chip { font-size: 11px; font-weight: 800; background: rgba(255, 255, 255, .22); padding: 3px 9px; border-radius: 999px; }
+  .cycle-main { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+  .cycle-sub { font-size: 13px; font-weight: 600; opacity: .93; }
+  .cycle-steps { display: flex; gap: 5px; margin-top: 4px; }
+  .cycle-step {
+    flex: 1; min-width: 0; text-align: center; font-size: 10.5px; font-weight: 700;
+    padding: 6px 2px 5px; border-radius: 9px;
+    background: rgba(255, 255, 255, .15); color: rgba(255, 255, 255, .8);
+    white-space: nowrap; overflow: hidden;
+  }
+  .cycle-step.on { background: #fff; color: var(--hero2); font-weight: 800; }
+
+  .week-card { gap: 10px; }
+  .week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .wd {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 8px 1px 7px; border-radius: 13px;
+    border: 1.5px solid transparent; background: var(--card2); color: var(--text);
+    cursor: pointer; min-width: 0; min-height: 82px;
+  }
+  .wd.today { border-color: var(--accent); background: var(--accent-soft); }
+  .wd.selected:not(.today) { border-color: var(--key); }
+  .wd-day { font-size: 11px; font-weight: 700; color: var(--quiet); line-height: 1.2; }
+  .wd.today .wd-day { color: var(--accent); font-weight: 800; }
+  .wd-date { font-size: 14px; font-weight: 800; line-height: 1.1; }
+  .wd-tags { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 16px; width: 100%; }
+  .wd-none { font-size: 12px; color: var(--faint); font-weight: 700; line-height: 16px; }
+  .wtag {
+    font-size: 9.5px; font-weight: 800; padding: 1px 4px; border-radius: 5px; line-height: 1.35;
+    white-space: nowrap; max-width: 100%; overflow: hidden; background: var(--card);
+  }
+  .wtag.strength { color: var(--accent); }
+  .wtag.cardio { color: var(--carb-text); }
+  .week-summary { font-size: 12.5px; font-weight: 800; color: var(--text); }
+  .mini-note { margin: 0; font-size: 11px; color: var(--quiet); font-weight: 600; line-height: 1.45; }
+
+  .wo-list { list-style: none; margin: 0; padding: 0; }
+  .wo { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; }
+  .wo:first-child { padding-top: 2px; }
+  .wo:last-child { padding-bottom: 2px; }
+  .wo + .wo { border-top: 1px solid var(--line); }
+  .wo-time { flex: 0 0 34px; font-size: 11.5px; font-weight: 800; color: var(--quiet); padding-top: 3px; }
+  .wo-body { flex: 1; min-width: 0; }
+  .wo-title-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .wo-title { font-size: 14.5px; font-weight: 800; line-height: 1.3; }
+  .wo-title-row .wtag { background: var(--fill); font-size: 10px; padding: 2px 6px; }
+  .wo-title-row .wtag.strength { color: var(--accent); }
+  .wo-title-row .wtag.cardio { color: var(--carb-text); }
+  .wo-detail { margin-top: 2px; font-size: 12.5px; color: var(--quiet); font-weight: 600; line-height: 1.4; }
+  .wo .del-btn { margin-top: -3px; margin-right: -6px; }
+  .empty-box {
+    padding: 14px 12px; border-radius: 14px; background: var(--card2);
+    color: var(--quiet); font-size: 13px; font-weight: 600; text-align: center;
+  }
+  .recent-group + .recent-group { border-top: 1px solid var(--line); padding-top: 10px; }
+  .recent-date { font-size: 12px; font-weight: 800; color: var(--quiet); margin-bottom: 4px; }
+
+  .pill {
+    flex: 0 0 auto; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: var(--fill); color: var(--quiet); white-space: nowrap;
+  }
+  .rec-list { display: flex; flex-direction: column; }
+  .rec-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; }
+  .rec-row:first-child { padding-top: 0; }
+  .rec-row:last-child { padding-bottom: 0; }
+  .rec-row + .rec-row { border-top: 1px solid var(--line); }
+  .rec-name { flex: 1; min-width: 0; }
+  .rec-title { font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+  .rec-pr { font-size: 11px; color: var(--quiet); font-weight: 600; margin-top: 1px; }
+  .rec-weight { text-align: right; flex: 0 0 auto; }
+  .rec-kg { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .rec-kg small { font-size: 10.5px; font-weight: 700; color: var(--quiet); margin-left: 1px; }
+  .rec-pct { font-size: 10.5px; color: var(--accent); font-weight: 800; margin-top: 1px; white-space: nowrap; }
+
+  /* ---------- PR 탭 ---------- */
+  .lift { padding: 12px 0; }
+  .lift:first-of-type { padding-top: 2px; }
+  .lift:last-of-type { padding-bottom: 2px; }
+  .lift + .lift { border-top: 1px solid var(--line); }
+  .lift-top { display: flex; align-items: center; gap: 8px; }
+  .lift-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; }
+  .lift-pr { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+  .lift-pr small { font-size: 10.5px; color: var(--quiet); font-weight: 700; margin-right: 4px; }
+  .lift-rec {
+    margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card2); border-radius: 12px; padding: 8px 11px;
+  }
+  .lift-rec-label { font-size: 11px; font-weight: 700; color: var(--quiet); line-height: 1.3; }
+  .lift-rec-side { font-size: 10.5px; color: var(--faint); font-weight: 600; margin-top: 1px; }
+  .lift-rec-kg { font-size: 15px; font-weight: 800; color: var(--accent); white-space: nowrap; letter-spacing: -0.01em; }
+
+  .switch { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--quiet); cursor: pointer; user-select: none; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .switch .track { width: 40px; height: 24px; border-radius: 99px; background: var(--fill2); position: relative; transition: background .18s; flex: 0 0 40px; }
+  .switch .track::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .28); transition: transform .18s;
+  }
+  .switch input:checked + .track { background: var(--accent); }
+  .switch input:checked + .track::after { transform: translateX(16px); }
+
+  .guide { display: flex; flex-direction: column; gap: 7px; }
+  .g-row { display: flex; align-items: center; gap: 10px; padding: 10px 11px; border-radius: 14px; background: var(--card2); }
+  .g-row.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .g-num {
+    width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 12px; font-weight: 800; background: var(--card); color: var(--quiet);
+  }
+  .g-row.on .g-num { background: var(--accent); color: var(--card); }
+  .g-main { flex: 1; min-width: 0; }
+  .g-name { font-size: 13.5px; font-weight: 800; line-height: 1.3; }
+  .g-note { font-size: 11px; color: var(--quiet); font-weight: 600; margin-top: 1px; line-height: 1.35; }
+  .g-now {
+    display: inline-block; font-size: 9.5px; font-weight: 800; background: var(--accent); color: var(--card);
+    border-radius: 999px; padding: 1px 6px; margin-left: 5px; vertical-align: 1px; line-height: 1.4;
+  }
+  .g-right { font-size: 11px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+  .g-row.on .g-right { color: var(--accent); }
+
+  .routine { display: flex; flex-direction: column; }
+  .r-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+  .r-row:first-child { padding-top: 0; }
+  .r-row:last-child { padding-bottom: 0; }
+  .r-row + .r-row { border-top: 1px solid var(--line); }
+  .r-ico { font-size: 19px; flex: 0 0 26px; text-align: center; }
+  .r-main { flex: 1; min-width: 0; }
+  .r-title { font-size: 13.5px; font-weight: 800; }
+  .r-sub { font-size: 11px; color: var(--quiet); font-weight: 600; margin-top: 1px; }
+  .r-time { font-size: 13.5px; font-weight: 800; white-space: nowrap; letter-spacing: -0.01em; }
+
+  /* ---------- footer note ---------- */
+  .foot-note { max-width: 720px; margin: 14px auto 0; padding: 0 4px; font-size: 11px; line-height: 1.55; color: var(--faint); font-weight: 600; text-align: center; }
+  .foot-note b { color: var(--quiet); font-weight: 800; }
+  .foot-note p { margin: 0 0 3px; }
+  .foot-meta { color: var(--faint); }
+
+  /* ---------- tab bar ---------- */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: flex; gap: 4px;
+    max-width: 720px; margin: 0 auto;
+    padding: 7px 12px calc(7px + env(safe-area-inset-bottom));
+    background: var(--ground);
+    background: color-mix(in srgb, var(--ground) 86%, transparent);
+    -webkit-backdrop-filter: saturate(1.6) blur(20px);
+    backdrop-filter: saturate(1.6) blur(20px);
+    border-top: 1px solid var(--line);
+  }
+  .tab {
+    flex: 1; height: 52px; border: 0; border-radius: 15px; background: transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: var(--quiet); font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .tab-ico { font-size: 19px; line-height: 1; filter: grayscale(.4); opacity: .8; }
+  .tab.active { color: var(--accent); background: var(--accent-soft); font-weight: 800; }
+  .tab.active .tab-ico { filter: none; opacity: 1; }
+
+  /* ---------- sheet ---------- */
+  .sheet-overlay {
+    position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .46);
+    display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; transition: opacity .18s ease;
+  }
+  .sheet-overlay.open { opacity: 1; }
+  .sheet {
+    width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--card); border-radius: 24px 24px 0 0;
+    padding: 8px 16px calc(20px + env(safe-area-inset-bottom));
+    transform: translateY(100%); transition: transform .24s cubic-bezier(.2, .8, .2, 1);
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, .2);
+  }
+  .sheet-overlay.open .sheet { transform: translateY(0); }
+  .grabber { width: 40px; height: 5px; border-radius: 99px; background: var(--fill2); margin: 2px auto 10px; }
+  .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .sheet-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .sheet-sub { font-size: 12px; color: var(--quiet); font-weight: 600; margin-top: 2px; }
+  .sheet-close {
+    width: 34px; height: 34px; flex: 0 0 34px; border: 0; border-radius: 50%;
+    background: var(--fill); color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .sheet-body { display: flex; flex-direction: column; gap: 11px; }
+  .seg { display: flex; gap: 5px; }
+  .seg button {
+    flex: 1; min-width: 0; height: 42px; border: 0; border-radius: 12px;
+    background: var(--fill); color: var(--text); font-size: 13.5px; font-weight: 700; cursor: pointer;
+    padding: 0 2px;
+  }
+  .seg button.on { background: var(--key); color: var(--on-key); font-weight: 800; }
+  .sec-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; color: var(--quiet); margin-top: 3px; }
+  .sec-label span { font-size: 10.5px; font-weight: 600; color: var(--faint); }
+  .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .preset-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .preset {
+    text-align: left; border: 1px solid var(--line); background: var(--card2);
+    border-radius: 14px; padding: 9px 11px; min-height: 56px; min-width: 0;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    color: var(--text); cursor: pointer;
+  }
+  .preset:active { transform: scale(.98); background: var(--accent-soft); }
+  .preset-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
+  .preset-meta { font-size: 10.5px; color: var(--quiet); font-weight: 600; line-height: 1.3; }
+  .form { display: flex; flex-direction: column; gap: 9px; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field > span { font-size: 11px; font-weight: 700; color: var(--quiet); padding-left: 2px; }
+  .field input {
+    width: 100%; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card2); color: var(--text); font-size: 15px; font-weight: 600;
+    padding: 0 12px; outline: none; min-width: 0;
+  }
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .field input::placeholder { color: var(--faint); font-weight: 500; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field-row.name-row { grid-template-columns: 1.55fr 1fr; }
+  .btn-primary {
+    height: 48px; margin-top: 3px; border: 0; border-radius: 14px;
+    background: var(--accent-btn); color: var(--on-accent); font-size: 15px; font-weight: 800; cursor: pointer;
+  }
+  .btn-primary:active { transform: scale(.985); }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 60;
+    transform: translate(-50%, 10px);
+    display: flex; align-items: center; gap: 10px;
+    max-width: calc(100vw - 32px);
+    background: #17191D; color: #fff; border: 1px solid rgba(255, 255, 255, .12);
+    padding: 10px 14px; border-radius: 14px;
+    font-size: 12.5px; font-weight: 700; line-height: 1.35;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
+    opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+  }
+  .toast.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+  .toast button {
+    flex: 0 0 auto; border: 0; background: rgba(255, 255, 255, .18); color: #fff;
+    font-weight: 800; font-size: 12px; padding: 5px 9px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+  }
+  .state-card { text-align: center; padding: 26px 18px; }
+  .state-card h2 { margin: 0 0 6px; font-size: 17px; font-weight: 800; }
+  .state-card p { margin: 0; font-size: 13px; color: var(--quiet); font-weight: 600; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-row">
+      <h1 class="app-title">운동&amp;식단</h1>
+      <button id="refresh-btn" class="refresh-btn" type="button" aria-label="새로고침"><span class="refresh-ico">🔄</span><span>새로고침</span></button>
+    </div>
+    <div class="datebar">
+      <button id="prev-day" class="nav-arrow" type="button" aria-label="이전 날">‹</button>
+      <button id="date-btn" class="date-btn" type="button" aria-label="날짜 선택">
+        <span id="date-text">오늘</span><span id="today-pill" class="today-pill">오늘</span>
+      </button>
+      <button id="next-day" class="nav-arrow" type="button" aria-label="다음 날">›</button>
+      <button id="go-today" class="go-today" type="button" hidden>오늘로</button>
+    </div>
+  </div>
+</header>
+<input type="date" id="date-input" class="date-input" tabindex="-1" aria-hidden="true">
+
+<main class="wrap">
+  <section id="panel-diet" class="panel" data-panel="diet"></section>
+  <section id="panel-workout" class="panel" data-panel="workout" hidden></section>
+  <section id="panel-pr" class="panel" data-panel="pr" hidden></section>
+  <div id="foot-note" class="foot-note"></div>
+</main>
+
+<nav class="tabbar" aria-label="화면 전환">
+  <button class="tab active" type="button" data-tab="diet" aria-selected="true"><span class="tab-ico">🍽️</span><span class="tab-lab">식단</span></button>
+  <button class="tab" type="button" data-tab="workout" aria-selected="false"><span class="tab-ico">🏋️</span><span class="tab-lab">운동</span></button>
+  <button class="tab" type="button" data-tab="pr" aria-selected="false"><span class="tab-ico">🏆</span><span class="tab-lab">PR·루틴</span></button>
+</nav>
+
+<div id="sheet-overlay" class="sheet-overlay" hidden>
+  <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="추가"></div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var LS_LOCAL = 'fitness_local_entries';
+  var LS_CACHE = 'fitness_data_cache';
+  var MEALS = ['아침', '점심', '저녁', '간식'];
+  var MEAL_EMOJI = { '아침': '🌅', '점심': '🍱', '저녁': '🌙', '간식': '🍪' };
+  var WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+  var DATA = null;
+  var localEntries = loadLocal();
+  var selectedDate = todayStr();
+  var activeTab = 'diet';
+  var showRecovery = true;
+  var dataSource = 'data.json';
+  var dataError = '';
+  var loading = false;
+  var sheetState = null;
+  var toastTimer = null;
+  var undoState = null;
+
+  // ---------- utils ----------
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function parseYMD(s) {
+    var p = String(s).split('-').map(Number);
+    return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+  }
+  function addDays(s, n) {
+    var d = parseYMD(s);
+    d.setDate(d.getDate() + n);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function dow(s) { return parseYMD(s).getDay(); }
+  function mondayOf(s) {
+    var w = dow(s);
+    return addDays(s, -((w + 6) % 7));
+  }
+  function fmtDateLong(s) {
+    var d = parseYMD(s);
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD_KO[d.getDay()] + ')';
+  }
+  function fmtDateShort(s) {
+    var d = parseYMD(s);
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+  function weekRangeLabel(ws, we) {
+    var a = parseYMD(ws), b = parseYMD(we);
+    if (a.getMonth() === b.getMonth()) return (a.getMonth() + 1) + '/' + a.getDate() + '~' + b.getDate();
+    return (a.getMonth() + 1) + '/' + a.getDate() + '~' + (b.getMonth() + 1) + '/' + b.getDate();
+  }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(v) {
+    var n = Number(v);
+    return isFinite(n) ? n : 0;
+  }
+  function round1(n) { return Math.round(num(n) * 10) / 10; }
+  function fmtNum(n) {
+    var v = round1(n);
+    return String(v);
+  }
+  function kcalFmt(n) { return Math.round(num(n)).toLocaleString('ko-KR'); }
+  function uid(prefix) {
+    return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  }
+  function round25(x) { return Math.round(x / 2.5) * 2.5; }
+  function clampPct(p) { return Math.max(0, Math.min(100, p)); }
+
+  // ---------- local overlay ----------
+  function loadLocal() {
+    try {
+      var a = JSON.parse(localStorage.getItem(LS_LOCAL) || '[]');
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS_LOCAL, JSON.stringify(localEntries)); } catch (e) {}
+  }
+
+  // ---------- data ----------
+  function fetchData(manual) {
+    if (loading) return;
+    loading = true;
+    var btn = document.getElementById('refresh-btn');
+    if (manual && btn) { btn.classList.add('spinning'); btn.disabled = true; }
+    fetch('./data.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (json) {
+        if (!json || typeof json !== 'object' || !json.goals) throw new Error('bad data');
+        DATA = json;
+        dataSource = 'data.json';
+        dataError = '';
+        try { localStorage.setItem(LS_CACHE, JSON.stringify(json)); } catch (e) {}
+      })
+      .catch(function (err) {
+        dataError = String((err && err.message) || err);
+        try {
+          var cached = JSON.parse(localStorage.getItem(LS_CACHE) || 'null');
+          if (!DATA && cached) { DATA = cached; dataSource = 'cache'; }
+          else if (DATA) { dataSource = 'cache'; }
+        } catch (e) {}
+      })
+      .then(function () {
+        loading = false;
+        if (manual && btn) { btn.classList.remove('spinning'); btn.disabled = false; }
+        render();
+        if (manual) {
+          if (!dataError && DATA) toast('최신 데이터를 불러왔어요 · ' + fmtUpdated(DATA.updatedAt));
+          else if (dataSource === 'cache') toast('data.json을 불러오지 못해 저장된 데이터를 보여줘요');
+          else toast('data.json을 불러오지 못했어요');
+        }
+      });
+  }
+  function fmtUpdated(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function getDay(date) {
+    var base = (DATA && DATA.days && DATA.days[date]) || {};
+    var baseMeals = Array.isArray(base.meals) ? base.meals : [];
+    var baseWorkouts = Array.isArray(base.workouts) ? base.workouts : [];
+    var loc = localEntries.filter(function (e) { return e && e.date === date; });
+    var meals = baseMeals.map(function (m) { var o = Object.assign({}, m); o._local = false; return o; })
+      .concat(loc.filter(function (e) { return e.kind === 'meal'; }).map(function (m) { var o = Object.assign({}, m); o._local = true; return o; }));
+    var workouts = baseWorkouts.map(function (w) { var o = Object.assign({}, w); o._local = false; return o; })
+      .concat(loc.filter(function (e) { return e.kind === 'workout'; }).map(function (w) { var o = Object.assign({}, w); o._local = true; return o; }));
+    return { meals: meals, workouts: workouts };
+  }
+
+  function sumMeals(list) {
+    var t = { kcal: 0, carbs: 0, protein: 0, fat: 0, sugar: 0 };
+    list.forEach(function (m) {
+      t.kcal += num(m.kcal);
+      t.carbs += num(m.carbs);
+      t.protein += num(m.protein);
+      t.fat += num(m.fat);
+      t.sugar += num(m.sugar);
+    });
+    t.kcal = round1(t.kcal);
+    t.carbs = round1(t.carbs);
+    t.protein = round1(t.protein);
+    t.fat = round1(t.fat);
+    t.sugar = round1(t.sugar);
+    return t;
+  }
+
+  // calorie share of macros (carb 4 / protein 4 / fat 9 kcal per g), integer % summing 100
+  function pct3(c, p, f) {
+    var kc = c * 4, kp = p * 4, kf = f * 9, tot = kc + kp + kf;
+    if (tot <= 0) return null;
+    var raw = [kc * 100 / tot, kp * 100 / tot, kf * 100 / tot];
+    var floors = raw.map(Math.floor);
+    var rem = 100 - (floors[0] + floors[1] + floors[2]);
+    var order = [0, 1, 2].sort(function (a, b) {
+      return (raw[b] - floors[b]) - (raw[a] - floors[a]);
+    });
+    for (var i = 0; i < rem; i++) floors[order[i % 3]]++;
+    return floors;
+  }
+
+  // 4주 주기화: currentWeek 기준으로 ±주차를 계산해 1→2→3→4 순환
+  function cycleFor(date) {
+    var prog = DATA.program || {};
+    var cur = prog.currentWeek || { start: todayStr(), cycleWeek: 1 };
+    var cycles = prog.cycles || [];
+    var curMon = mondayOf(cur.start);
+    var mon = mondayOf(date);
+    var diffW = Math.round((parseYMD(mon) - parseYMD(curMon)) / (7 * 86400000));
+    var startIdx = 0;
+    for (var i = 0; i < cycles.length; i++) if (cycles[i].week === cur.cycleWeek) startIdx = i;
+    var idx = ((startIdx + diffW) % cycles.length + cycles.length) % cycles.length;
+    return { cycle: cycles[idx] || { week: 1, label: '적응', rir: '', note: '', pct: [70, 80], pctLabel: '70~80%' }, weekStart: mon, weekEnd: addDays(mon, 6) };
+  }
+
+  function recoFor(lift, cyc) {
+    var pct = cyc.pct || [60, 70];
+    var bw = num(lift.pr && lift.pr.weight);
+    return {
+      lo: round25(bw * pct[0] / 100),
+      hi: round25(bw * pct[1] / 100),
+      label: cyc.pctLabel || (pct[0] + '~' + pct[1] + '%')
+    };
+  }
+
+  // ---------- header / tabs ----------
+  function renderHeader() {
+    document.getElementById('date-text').textContent = fmtDateLong(selectedDate);
+    var isToday = selectedDate === todayStr();
+    document.getElementById('today-pill').hidden = !isToday;
+    document.getElementById('go-today').hidden = isToday;
+  }
+
+  function render() {
+    renderHeader();
+    var panels = {
+      diet: document.getElementById('panel-diet'),
+      workout: document.getElementById('panel-workout'),
+      pr: document.getElementById('panel-pr')
+    };
+    if (!DATA) {
+      panels.diet.innerHTML = '<div class="card state-card"><h2>데이터를 불러오지 못했어요</h2><p>data.json을 읽을 수 없어요.<br>🔄 새로고침을 눌러 다시 시도해 주세요.</p></div>';
+      panels.workout.innerHTML = '';
+      panels.pr.innerHTML = '';
+    } else {
+      panels.diet.innerHTML = dietHTML();
+      panels.workout.innerHTML = workoutHTML();
+      panels.pr.innerHTML = prHTML();
+    }
+    ['diet', 'workout', 'pr'].forEach(function (k) { panels[k].hidden = (k !== activeTab); });
+    document.querySelectorAll('.tab').forEach(function (b) {
+      var on = b.dataset.tab === activeTab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderFoot();
+  }
+
+  function renderFoot() {
+    var el = document.getElementById('foot-note');
+    if (!DATA) { el.innerHTML = ''; return; }
+    el.innerHTML = '<p>채팅으로 “더단백 먹음”, “계단 40분”처럼 말하면 <b>data.json</b>에 반영돼요.<br>'
+      + '여기서 급하게 추가한 항목은 이 기기에 <b>임시 저장(local_entries)</b>되고 최신 data.json과 합쳐 보여요.</p>'
+      + '<p class="foot-meta">data.json 갱신 ' + esc(fmtUpdated(DATA.updatedAt)) + ' · '
+      + (dataSource === 'cache' ? '오프라인 캐시' : '실시간 로드') + ' · 임시 저장 ' + localEntries.length + '건</p>';
+  }
+
+  // ---------- 식단 탭 ----------
+  function dietHTML() {
+    var goals = DATA.goals;
+    var day = getDay(selectedDate);
+    var t = sumMeals(day.meals);
+    var remaining = round1(num(goals.calories) - t.kcal);
+    var kcalPct = goals.calories > 0 ? (t.kcal / goals.calories * 100) : 0;
+    var ringPct = clampPct(kcalPct);
+    var R = 48, C = 2 * Math.PI * R;
+    var dash = C * ringPct / 100;
+    var overKcal = remaining < -0.5;
+
+    var macros = [
+      { name: '탄수화물', val: t.carbs, goal: num(goals.carbs), cls: 'carb' },
+      { name: '단백질', val: t.protein, goal: num(goals.protein), cls: 'protein' },
+      { name: '지방', val: t.fat, goal: num(goals.fat), cls: 'fat' }
+    ];
+    var macroHTML = macros.map(function (m) {
+      var p = m.goal > 0 ? m.val / m.goal * 100 : 0;
+      var over = m.val > m.goal + 1e-9;
+      var valTxt = over
+        ? '<b>' + fmtNum(m.val) + '</b> / ' + fmtNum(m.goal) + 'g · +' + fmtNum(m.val - m.goal) + 'g 초과'
+        : '<b>' + fmtNum(m.val) + '</b> / ' + fmtNum(m.goal) + 'g · ' + Math.round(p) + '%';
+      return '<div class="m-row">'
+        + '<div class="m-head"><span class="m-name"><i class="dot ' + m.cls + '"></i>' + m.name + '</span>'
+        + '<span class="m-val' + (over ? ' over' : '') + '">' + valTxt + '</span></div>'
+        + '<div class="bar"><div class="bar-fill ' + m.cls + (over ? ' over' : '') + '" style="width:' + clampPct(p).toFixed(1) + '%"></div></div>'
+        + '</div>';
+    }).join('');
+
+    var sugarLimit = num(goals.sugarLimit);
+    var sugarLeft = round1(sugarLimit - t.sugar);
+    var sugarOver = sugarLeft < -1e-9;
+
+    var remDefs = [
+      { label: '칼로리', v: remaining, unit: 'kcal', intMode: true },
+      { label: '탄수화물', v: round1(num(goals.carbs) - t.carbs), unit: 'g' },
+      { label: '단백질', v: round1(num(goals.protein) - t.protein), unit: 'g' },
+      { label: '지방', v: round1(num(goals.fat) - t.fat), unit: 'g' },
+      { label: '당류', v: sugarLeft, unit: 'g' }
+    ];
+    var tilesHTML = remDefs.map(function (d) {
+      var over = d.v < -1e-9;
+      var abs = Math.abs(d.v);
+      var txt = d.intMode ? kcalFmt(abs) : fmtNum(abs);
+      return '<div class="rem-tile' + (over ? ' over' : '') + '"><div class="rl">' + d.label + '</div>'
+        + '<div class="rv">' + (over ? '−' : '') + txt + '<span class="ru">' + d.unit + '</span></div></div>';
+    }).join('');
+
+    var act = pct3(t.carbs, t.protein, t.fat);
+    var goalR = pct3(num(goals.carbs), num(goals.protein), num(goals.fat)) || [50, 25, 25];
+    var cls3 = ['carb', 'protein', 'fat'];
+    function segs(pcts, withLabel) {
+      return pcts.map(function (p, i) {
+        if (p <= 0) return '';
+        return '<div class="seg ' + cls3[i] + '" style="flex:' + p + ' 0 0">' + (withLabel ? p + '%' : '') + '</div>';
+      }).join('');
+    }
+    var ratioLegend = act
+      ? '<span><i class="dot carb"></i>탄 ' + act[0] + '%</span><span><i class="dot protein"></i>단 ' + act[1] + '%</span><span><i class="dot fat"></i>지 ' + act[2] + '%</span>'
+      : '<span class="quiet">탄단지 기록이 없어요</span>';
+    var ratioHTML = '<div class="ratio">'
+      + '<div class="ratio-top"><span class="ratio-title">오늘 탄단지 비율</span><span class="ratio-goal">목표 <b>' + goalR.join(' : ') + '</b></span></div>'
+      + '<div class="ratio-row"><span class="ratio-tag">오늘</span><div class="stack">' + (act ? segs(act, true) : '') + '</div></div>'
+      + '<div class="ratio-row"><span class="ratio-tag">목표</span><div class="stack goal">' + segs(goalR, false) + '</div></div>'
+      + '<div class="ratio-legend">' + ratioLegend + '</div>'
+      + '</div>';
+
+    var sugarPct = sugarLimit > 0 ? t.sugar / sugarLimit * 100 : 0;
+    var sugarNote = (goals.sugarLimitNote || ('권고 상한 ' + fmtNum(sugarLimit) + 'g'))
+      + ' · ' + (sugarOver ? '상한 +' + fmtNum(t.sugar - sugarLimit) + 'g 초과' : '남은 ' + fmtNum(sugarLeft) + 'g');
+    var sugarHTML = '<div class="sugar-box">'
+      + '<div class="m-head"><span class="m-name"><i class="dot sugar"></i>당류</span>'
+      + '<span class="m-val' + (sugarOver ? ' over' : '') + '"><b>' + fmtNum(t.sugar) + '</b> / ' + fmtNum(sugarLimit) + 'g · '
+      + (sugarOver ? '+' + fmtNum(t.sugar - sugarLimit) + 'g 초과' : Math.round(sugarPct) + '%') + '</span></div>'
+      + '<div class="bar"><div class="bar-fill sugar' + (sugarOver ? ' over' : '') + '" style="width:' + clampPct(sugarPct).toFixed(1) + '%"></div></div>'
+      + '<div class="sugar-note">' + esc(sugarNote) + '</div>'
+      + '</div>';
+
+    var summaryHTML = '<section class="card summary">'
+      + '<div class="sum-top">'
+      + '<div class="ring-wrap">'
+      + '<svg class="ring" viewBox="0 0 112 112" aria-hidden="true">'
+      + '<circle cx="56" cy="56" r="48" fill="none" stroke="var(--fill)" stroke-width="10"/>'
+      + '<circle cx="56" cy="56" r="48" fill="none" stroke="' + (overKcal ? 'var(--over)' : 'var(--accent)') + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + (C - dash).toFixed(2) + '" stroke-opacity="' + (dash > 0 ? 1 : 0) + '" transform="rotate(-90 56 56)"/>'
+      + '</svg>'
+      + '<div class="ring-center"><div class="ring-num">' + kcalFmt(t.kcal) + '</div><div class="ring-sub">/ ' + kcalFmt(goals.calories) + ' kcal</div></div>'
+      + '</div>'
+      + '<div class="macros">' + macroHTML + '</div>'
+      + '</div>'
+      + '<div class="rem"><div class="rem-head"><span class="rem-title">남은 섭취</span><span class="rem-note">목표 − 현재</span></div>'
+      + '<div class="rem-grid">' + tilesHTML + '</div></div>'
+      + ratioHTML
+      + sugarHTML
+      + '</section>';
+
+    var mealBlocks = MEALS.map(function (meal) {
+      var items = day.meals.filter(function (m) { return (MEALS.indexOf(m.meal) >= 0 ? m.meal : '간식') === meal; });
+      var sub = sumMeals(items);
+      var subMacro = items.length ? ('탄' + fmtNum(sub.carbs) + ' · 단' + fmtNum(sub.protein) + ' · 지' + fmtNum(sub.fat) + 'g') : '';
+      var rows = items.map(function (m) {
+        var name = esc(m.name || '음식');
+        var amt = m.amount ? '<span class="food-amt">' + esc(m.amount) + '</span>' : '';
+        var tag = m._local ? '<span class="tag-local">임시</span>' : '';
+        var del = m._local
+          ? '<button type="button" class="del-btn" data-action="del-entry" data-id="' + esc(m.id) + '" aria-label="' + name + ' 삭제">✕</button>'
+          : '';
+        return '<li class="food" data-entry-id="' + esc(m.id) + '">'
+          + '<div class="food-main"><div class="food-name">' + name + amt + tag + '</div>'
+          + '<div class="food-macro">탄 ' + fmtNum(m.carbs) + ' · 단 ' + fmtNum(m.protein) + ' · 지 ' + fmtNum(m.fat) + 'g · 당 ' + fmtNum(m.sugar) + 'g</div></div>'
+          + '<div class="food-right"><div class="food-kcal">' + kcalFmt(m.kcal) + '<small>kcal</small></div>' + del + '</div>'
+          + '</li>';
+      }).join('');
+      var body = items.length
+        ? '<ul class="food-list">' + rows + '</ul>'
+        : '<div class="empty"><span>기록 없음</span><button type="button" class="mini-add" data-open-food="' + meal + '">＋ 추가</button></div>';
+      return '<section class="card meal-card" data-meal="' + meal + '">'
+        + '<header class="meal-head">'
+        + '<h3 class="meal-title"><span class="meal-emoji">' + MEAL_EMOJI[meal] + '</span>' + meal
+        + '<span class="meal-dotsep">·</span><span class="meal-kcal' + (sub.kcal ? '' : ' zero') + '">' + kcalFmt(sub.kcal) + ' kcal</span></h3>'
+        + '<span class="meal-macros">' + subMacro + '</span>'
+        + '</header>' + body + '</section>';
+    }).join('');
+
+    return summaryHTML
+      + '<button type="button" class="add-btn" data-action="open-food"><span class="plus">＋</span>음식 빠르게 추가</button>'
+      + mealBlocks;
+  }
+
+  // ---------- 운동 탭 ----------
+  function woItemsHTML(list) {
+    return list.map(function (w) {
+      var focus = w.focus || '';
+      var tag = focus ? '<span class="wtag ' + (focus === '유산소' ? 'cardio' : 'strength') + '">' + esc(focus) + '</span>' : '';
+      var localTag = w._local ? '<span class="tag-local">임시</span>' : '';
+      var del = w._local
+        ? '<button type="button" class="del-btn" data-action="del-entry" data-id="' + esc(w.id) + '" aria-label="' + esc(w.title || '운동') + ' 삭제">✕</button>'
+        : '';
+      return '<li class="wo" data-entry-id="' + esc(w.id) + '">'
+        + '<span class="wo-time">' + esc(w.time || '') + '</span>'
+        + '<div class="wo-body"><div class="wo-title-row"><span class="wo-title">' + esc(w.title || '운동') + '</span>' + tag + localTag + '</div>'
+        + (w.detail ? '<div class="wo-detail">' + esc(w.detail) + '</div>' : '')
+        + '</div>' + del + '</li>';
+    }).join('');
+  }
+
+  function workoutHTML() {
+    var cycInfo = cycleFor(selectedDate);
+    var cyc = cycInfo.cycle;
+    var ws = cycInfo.weekStart, we = cycInfo.weekEnd;
+    var cycles = DATA.program.cycles || [];
+    var rangeTxt = weekRangeLabel(ws, we);
+    var day = getDay(selectedDate);
+    var isCurrentWeek = ws === mondayOf(todayStr());
+    var today = todayStr();
+
+    var weekCounts = { strength: 0, cardio: 0 };
+    var wdHTML = '';
+    for (var i = 0; i < 7; i++) {
+      var ds = addDays(ws, i);
+      var wos = getDay(ds).workouts;
+      var tags = [];
+      wos.forEach(function (w) {
+        var f = w.focus || '운동';
+        if (tags.indexOf(f) < 0) tags.push(f);
+        if (f === '유산소') weekCounts.cardio++; else weekCounts.strength++;
+      });
+      var tagHTML = tags.length
+        ? tags.map(function (t) { return '<span class="wtag ' + (t === '유산소' ? 'cardio' : 'strength') + '">' + esc(t) + '</span>'; }).join('')
+        : '<span class="wd-none">–</span>';
+      wdHTML += '<button type="button" class="wd' + (ds === today ? ' today' : '') + (ds === selectedDate ? ' selected' : '') + '" data-action="pick-day" data-date="' + ds + '" aria-label="' + fmtDateLong(ds) + '">'
+        + '<span class="wd-day">' + WD_KO[dow(ds)] + '</span>'
+        + '<span class="wd-date">' + parseYMD(ds).getDate() + '</span>'
+        + '<span class="wd-tags">' + tagHTML + '</span></button>';
+    }
+
+    var steps = cycles.map(function (c) {
+      return '<span class="cycle-step' + (c.week === cyc.week ? ' on' : '') + '">' + c.week + ' ' + esc(c.label) + '</span>';
+    }).join('');
+    var banner = '<section class="card cycle-card">'
+      + '<div class="cycle-top"><span class="cycle-range">' + rangeTxt + (isCurrentWeek ? ' · 이번 주' : '') + '</span>'
+      + (cyc.rir ? '<span class="cycle-chip">' + esc(cyc.rir) + '</span>' : '') + '</div>'
+      + '<div class="cycle-main">' + cyc.week + '주차 ' + esc(cyc.label) + ' · ' + esc(cyc.pctLabel) + '</div>'
+      + '<div class="cycle-sub">' + esc(cyc.note) + '</div>'
+      + '<div class="cycle-steps">' + steps + '</div>'
+      + '</section>';
+
+    var weekSummary = (weekCounts.strength + weekCounts.cardio) > 0
+      ? ('근력 ' + weekCounts.strength + '회 · 유산소 ' + weekCounts.cardio + '회')
+      : '이번 주 기록 없음';
+    var weekCard = '<section class="card week-card">'
+      + '<div class="sec-head"><h2 class="sec-title">' + (isCurrentWeek ? '이번 주 운동 현황' : rangeTxt + ' 운동 현황') + '</h2><span class="sec-sub">' + rangeTxt + '</span></div>'
+      + '<div class="week-strip">' + wdHTML + '</div>'
+      + '<div class="week-summary">' + weekSummary + '</div>'
+      + '<p class="mini-note">ℹ️ 유산소 소모 칼로리는 식단 일일 목표(' + kcalFmt(DATA.goals.calories) + ' kcal)에 더하지 않아요. 식단은 고정 목표 기준으로만 계산해요.</p>'
+      + '</section>';
+
+    var selIsToday = selectedDate === today;
+    var dayCard = '<section class="card">'
+      + '<div class="sec-head"><h2 class="sec-title">' + (selIsToday ? '오늘의 운동' : fmtDateLong(selectedDate)) + '</h2><span class="sec-sub">' + (selIsToday ? fmtDateLong(selectedDate) : '운동 기록') + '</span></div>'
+      + (day.workouts.length ? '<ul class="wo-list">' + woItemsHTML(day.workouts) + '</ul>' : '<div class="empty-box">이 날은 운동 기록이 없어요</div>')
+      + '<button type="button" class="add-btn" data-action="open-workout"><span class="plus">＋</span>운동 기록 추가</button>'
+      + '</section>';
+
+    var dateSet = {};
+    Object.keys(DATA.days || {}).forEach(function (d) { dateSet[d] = true; });
+    localEntries.forEach(function (e) { if (e && e.kind === 'workout' && e.date) dateSet[e.date] = true; });
+    var recentDates = Object.keys(dateSet)
+      .filter(function (d) { return d !== selectedDate && getDay(d).workouts.length > 0; })
+      .sort().reverse().slice(0, 6);
+    var recentCard = recentDates.length
+      ? '<section class="card"><div class="sec-head"><h2 class="sec-title">최근 운동 기록</h2><span class="sec-sub">최근 ' + recentDates.length + '일</span></div>'
+        + recentDates.map(function (d) {
+          return '<div class="recent-group"><div class="recent-date">' + fmtDateLong(d) + '</div><ul class="wo-list">' + woItemsHTML(getDay(d).workouts) + '</ul></div>';
+        }).join('')
+        + '</section>'
+      : '';
+
+    var recRows = (DATA.program.lifts || []).map(function (l) {
+      var r = recoFor(l, cyc);
+      return '<div class="rec-row">'
+        + '<span class="pill">' + esc(l.muscle) + '</span>'
+        + '<div class="rec-name"><div class="rec-title">' + esc(l.name) + '</div><div class="rec-pr">PR ' + fmtNum(l.pr.weight) + 'kg × ' + l.pr.reps + '회</div></div>'
+        + '<div class="rec-weight"><div class="rec-kg">' + fmtNum(r.lo) + ' ~ ' + fmtNum(r.hi) + '<small>kg</small></div>'
+        + '<div class="rec-pct">' + cyc.week + '주차 ' + esc(r.label) + '</div></div>'
+        + '</div>';
+    }).join('');
+    var recCard = '<section class="card">'
+      + '<div class="sec-head"><h2 class="sec-title">대표운동 PR · 권장 무게</h2><span class="sec-sub">' + cyc.week + '주차 ' + esc(cyc.label) + ' ' + esc(cyc.pctLabel) + '</span></div>'
+      + '<div class="rec-list">' + recRows + '</div>'
+      + '</section>';
+
+    return banner + weekCard + dayCard + recentCard + recCard;
+  }
+
+  // ---------- PR·루틴 탭 ----------
+  function prHTML() {
+    var cycInfo = cycleFor(selectedDate);
+    var cyc = cycInfo.cycle;
+    var isCurrentWeek = cycInfo.weekStart === mondayOf(todayStr());
+    var lifts = DATA.program.lifts || [];
+
+    var liftHTML = lifts.map(function (l) {
+      var r = recoFor(l, cyc);
+      return '<div class="lift">'
+        + '<div class="lift-top"><span class="pill">' + esc(l.muscle) + '</span>'
+        + '<span class="lift-name">' + esc(l.name) + '</span>'
+        + '<span class="lift-pr"><small>PR</small>' + fmtNum(l.pr.weight) + 'kg × ' + l.pr.reps + '회</span></div>'
+        + (showRecovery
+          ? '<div class="lift-rec"><div><div class="lift-rec-label">' + cyc.week + '주차 ' + esc(cyc.label) + ' 권장 (' + esc(cyc.pctLabel) + ')</div>'
+            + (l.sideNote ? '<div class="lift-rec-side">' + esc(l.sideNote) + '</div>' : '') + '</div>'
+            + '<div class="lift-rec-kg">' + fmtNum(r.lo) + ' ~ ' + fmtNum(r.hi) + ' kg</div></div>'
+          : '')
+        + '</div>';
+    }).join('');
+
+    var prCard = '<section class="card">'
+      + '<div class="sec-head"><h2 class="sec-title">대표운동 최고기록</h2>'
+      + '<label class="switch"><span>권장 무게</span><input type="checkbox" id="dl-toggle"' + (showRecovery ? ' checked' : '') + '><span class="track"></span></label></div>'
+      + liftHTML + '</section>';
+
+    var guideHTML = (DATA.program.cycles || []).map(function (c) {
+      var on = c.week === cyc.week;
+      var note = [c.rir, c.note].filter(Boolean).join(' · ');
+      return '<div class="g-row' + (on ? ' on' : '') + '">'
+        + '<span class="g-num">' + c.week + '</span>'
+        + '<div class="g-main"><div class="g-name">' + c.week + '주차 ' + esc(c.label) + (on ? '<span class="g-now">' + (isCurrentWeek ? '이번 주' : '이 주') + '</span>' : '') + '</div>'
+        + '<div class="g-note">' + esc(note) + '</div></div>'
+        + '<span class="g-right">' + esc(c.pctLabel) + '</span></div>';
+    }).join('');
+    var guideCard = '<section class="card">'
+      + '<div class="sec-head"><h2 class="sec-title">4주 주기화 가이드</h2><span class="sec-sub">' + weekRangeLabel(cycInfo.weekStart, cycInfo.weekEnd) + '</span></div>'
+      + '<div class="guide">' + guideHTML + '</div></section>';
+
+    var rt = (DATA.program && DATA.program.routine) || {};
+    var wd = rt.weekday || {};
+    var proteinTimes = (rt.protein || []).map(function (p) { return p.time; }).filter(Boolean).join(' · ');
+    var routineCard = '<section class="card">'
+      + '<div class="sec-head"><h2 class="sec-title">평일 루틴</h2><span class="sec-sub">' + esc(wd.days || '월~금') + '</span></div>'
+      + '<div class="routine">'
+      + '<div class="r-row"><span class="r-ico">🌙</span><div class="r-main"><div class="r-title">' + esc(wd.label || '평일 새벽 운동') + '</div><div class="r-sub">새벽 운동 · ' + esc(wd.days || '월~금') + '</div></div>'
+      + '<div class="r-time">' + esc(wd.time || '') + '</div></div>'
+      + '<div class="r-row"><span class="r-ico">🥤</span><div class="r-main"><div class="r-title">프로틴</div><div class="r-sub">더단백 1병씩</div></div>'
+      + '<div class="r-time">' + esc(proteinTimes) + '</div></div>'
+      + '</div></section>';
+
+    return prCard + guideCard + routineCard;
+  }
+
+  // ---------- sheet ----------
+  function defaultMealForNow() {
+    var h = new Date().getHours();
+    if (h < 10) return '아침';
+    if (h < 15) return '점심';
+    if (h < 20) return '저녁';
+    return '간식';
+  }
+  function defaultWorkoutTime() {
+    var h = new Date().getHours();
+    if (h < 8) return '새벽';
+    if (h < 12) return '아침';
+    if (h < 17) return '점심';
+    if (h < 21) return '저녁';
+    return '야간';
+  }
+
+  function foodSheetHTML() {
+    var presets = (DATA && DATA.presets) || [];
+    var meal = sheetState.meal;
+    var mealBtns = MEALS.map(function (m) {
+      return '<button type="button" data-meal-pick="' + m + '" class="' + (m === meal ? 'on' : '') + '">' + m + '</button>';
+    }).join('');
+    var presetHTML = presets.map(function (p) {
+      var sugarTxt = num(p.sugar) ? (' · 당 ' + fmtNum(p.sugar) + 'g') : ' · 당 0g';
+      return '<button type="button" class="preset" data-preset="' + esc(p.id) + '">'
+        + '<span class="preset-name">' + esc(p.name) + '</span>'
+        + '<span class="preset-meta">' + kcalFmt(p.kcal) + ' kcal · 단 ' + fmtNum(p.protein) + 'g' + sugarTxt + '</span></button>';
+    }).join('');
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">음식 추가</h2><div class="sheet-sub" id="sheet-sub">' + fmtDateLong(selectedDate) + ' · ' + meal + '</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<div class="seg" id="meal-seg" role="group" aria-label="끼니 선택">' + mealBtns + '</div>'
+      + '<div class="sec-label">자주 먹는 음식 <span id="preset-hint">탭하면 ' + meal + '에 바로 추가</span></div>'
+      + '<div class="preset-grid">' + presetHTML + '</div>'
+      + '<div class="sec-label">직접 입력 <span>당류는 선택 (기본 0g)</span></div>'
+      + '<form id="food-form" class="form" autocomplete="off" novalidate>'
+      + '<div class="field-row name-row">'
+      + '<label class="field"><span>음식 이름</span><input name="name" type="text" placeholder="예: 닭가슴살 100g" required></label>'
+      + '<label class="field"><span>양 (선택)</span><input name="amount" type="text" placeholder="예: 1인분"></label>'
+      + '</div>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>칼로리 (kcal)</span><input name="kcal" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required></label>'
+      + '<label class="field"><span>탄수화물 (g)</span><input name="carbs" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>'
+      + '</div>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>단백질 (g)</span><input name="protein" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>'
+      + '<label class="field"><span>지방 (g)</span><input name="fat" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>'
+      + '</div>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>당류 (g) · 선택</span><input name="sugar" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>'
+      + '<div></div>'
+      + '</div>'
+      + '<button type="submit" class="btn-primary" id="food-submit">' + meal + '에 추가하기</button>'
+      + '</form>'
+      + '</div>';
+  }
+
+  function workoutSheetHTML() {
+    var st = sheetState;
+    var times = ['새벽', '아침', '점심', '저녁', '야간'];
+    var foci = ['가슴', '하체', '어깨', '등', '삼두', '유산소'];
+    var presets = [
+      { name: '벤치프레스', focus: '가슴' },
+      { name: '스쿼트', focus: '하체' },
+      { name: '밀리터리 프레스', focus: '어깨' },
+      { name: '스미스 바벨로우', focus: '등' },
+      { name: '케이블 푸쉬다운', focus: '삼두' },
+      { name: '계단 오르기', focus: '유산소' }
+    ];
+    var timeBtns = times.map(function (t) {
+      return '<button type="button" data-time-pick="' + t + '" class="' + (t === st.time ? 'on' : '') + '">' + t + '</button>';
+    }).join('');
+    var focusBtns = foci.map(function (f) {
+      return '<button type="button" data-focus-pick="' + f + '" class="' + (f === st.focus ? 'on' : '') + '">' + f + '</button>';
+    }).join('');
+    var preHTML = presets.map(function (p) {
+      return '<button type="button" class="preset" data-wo-preset="' + esc(p.name) + '" data-focus="' + esc(p.focus) + '">'
+        + '<span class="preset-name">' + esc(p.name) + '</span><span class="preset-meta">' + esc(p.focus) + '</span></button>';
+    }).join('');
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">운동 기록 추가</h2><div class="sheet-sub">' + fmtDateLong(selectedDate) + '</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<div class="sec-label">시간대</div>'
+      + '<div class="seg" data-group="time">' + timeBtns + '</div>'
+      + '<div class="sec-label">운동 종류</div>'
+      + '<div class="seg" data-group="focus">' + focusBtns + '</div>'
+      + '<form id="workout-form" class="form" autocomplete="off" novalidate>'
+      + '<div class="sec-label">종목 프리셋 <span>탭하면 이름이 채워져요</span></div>'
+      + '<div class="preset-grid three">' + preHTML + '</div>'
+      + '<label class="field"><span>운동 이름</span><input name="title" type="text" placeholder="예: 스쿼트" value="' + esc(st.title) + '" required></label>'
+      + '<label class="field"><span>상세 (무게×횟수·세트 / 유산소 시간)</span><input name="detail" type="text" placeholder="예: 100kg × 8회 · 3세트 / 30분" value="' + esc(st.detail) + '"></label>'
+      + '<button type="submit" class="btn-primary">운동 기록 추가하기</button>'
+      + '</form>'
+      + '</div>';
+  }
+
+  function renderSheet() {
+    var overlay = document.getElementById('sheet-overlay');
+    var sheet = document.getElementById('sheet');
+    if (!sheetState) {
+      overlay.classList.remove('open');
+      overlay.hidden = true;
+      document.body.classList.remove('sheet-open');
+      return;
+    }
+    sheet.innerHTML = sheetState.type === 'food' ? foodSheetHTML() : workoutSheetHTML();
+    overlay.hidden = false;
+    requestAnimationFrame(function () { overlay.classList.add('open'); });
+    document.body.classList.add('sheet-open');
+    sheet.scrollTop = 0;
+  }
+  function openFoodSheet(meal) {
+    sheetState = { type: 'food', meal: meal && MEALS.indexOf(meal) >= 0 ? meal : defaultMealForNow() };
+    renderSheet();
+  }
+  function openWorkoutSheet() {
+    sheetState = { type: 'workout', time: defaultWorkoutTime(), focus: '', title: '', detail: '' };
+    renderSheet();
+  }
+  function closeSheet() {
+    var overlay = document.getElementById('sheet-overlay');
+    if (overlay.hidden) { sheetState = null; return; }
+    overlay.classList.remove('open');
+    document.body.classList.remove('sheet-open');
+    sheetState = null;
+    setTimeout(function () { if (!sheetState) overlay.hidden = true; }, 220);
+  }
+
+  // ---------- actions ----------
+  function addMealEntry(data) {
+    var entry = {
+      id: uid('loc-meal'), kind: 'meal', date: selectedDate, meal: data.meal || sheetState.meal,
+      name: data.name, amount: data.amount || '',
+      kcal: num(data.kcal), carbs: num(data.carbs), protein: num(data.protein), fat: num(data.fat), sugar: num(data.sugar),
+      createdAt: new Date().toISOString()
+    };
+    localEntries.push(entry);
+    saveLocal();
+    closeSheet();
+    render();
+    toast(entry.name + ' · ' + entry.meal + '에 추가 (+' + kcalFmt(entry.kcal) + ' kcal)', { type: 'remove-entry', id: entry.id });
+  }
+
+  function addPreset(id) {
+    var p = ((DATA && DATA.presets) || []).filter(function (x) { return x.id === id; })[0];
+    if (!p || !sheetState) return;
+    addMealEntry({ meal: sheetState.meal, name: p.name, amount: '', kcal: p.kcal, carbs: p.carbs, protein: p.protein, fat: p.fat, sugar: p.sugar });
+  }
+
+  function handleFoodSubmit(form) {
+    var fd = new FormData(form);
+    var name = String(fd.get('name') || '').trim();
+    var kcalRaw = String(fd.get('kcal') || '').trim();
+    if (!name) { toast('음식 이름을 입력해 주세요'); if (form.elements.name) form.elements.name.focus(); return; }
+    if (kcalRaw === '' || !isFinite(Number(kcalRaw)) || Number(kcalRaw) < 0) { toast('칼로리를 숫자로 입력해 주세요'); if (form.elements.kcal) form.elements.kcal.focus(); return; }
+    addMealEntry({
+      meal: sheetState.meal,
+      name: name,
+      amount: String(fd.get('amount') || '').trim(),
+      kcal: num(kcalRaw),
+      carbs: num(fd.get('carbs')),
+      protein: num(fd.get('protein')),
+      fat: num(fd.get('fat')),
+      sugar: num(fd.get('sugar'))
+    });
+  }
+
+  function handleWorkoutSubmit(form) {
+    var fd = new FormData(form);
+    var title = String(fd.get('title') || '').trim();
+    if (!title) { toast('운동 이름을 입력해 주세요'); if (form.elements.title) form.elements.title.focus(); return; }
+    var detail = String(fd.get('detail') || '').trim();
+    if (sheetState.focus === '유산소' && !detail) detail = '';
+    var entry = {
+      id: uid('loc-wo'), kind: 'workout', date: selectedDate,
+      time: sheetState.time, focus: sheetState.focus, title: title, detail: detail,
+      createdAt: new Date().toISOString()
+    };
+    localEntries.push(entry);
+    saveLocal();
+    var focus = entry.focus;
+    closeSheet();
+    render();
+    toast(title + ' · ' + selectedDate.slice(5).replace('-', '/') + ' 운동에 추가' + (focus ? ' (' + focus + ')' : ''), { type: 'remove-entry', id: entry.id });
+  }
+
+  function deleteEntry(id) {
+    var idx = -1;
+    for (var i = 0; i < localEntries.length; i++) if (localEntries[i].id === id) { idx = i; break; }
+    if (idx < 0) return;
+    var removed = localEntries.splice(idx, 1)[0];
+    saveLocal();
+    render();
+    toast((removed.name || removed.title || '항목') + ' 삭제했어요', { type: 'restore-entry', entry: removed });
+  }
+
+  function doUndo() {
+    if (!undoState) return;
+    if (undoState.type === 'remove-entry') {
+      localEntries = localEntries.filter(function (e) { return e.id !== undoState.id; });
+    } else if (undoState.type === 'restore-entry') {
+      localEntries.push(undoState.entry);
+    }
+    undoState = null;
+    saveLocal();
+    render();
+    var el = document.getElementById('toast');
+    el.classList.remove('show');
+    clearTimeout(toastTimer);
+    toast('되돌렸어요');
+  }
+
+  function toast(msg, undo) {
+    var el = document.getElementById('toast');
+    clearTimeout(toastTimer);
+    undoState = undo || null;
+    el.innerHTML = '<span class="toast-msg">' + esc(msg) + '</span>' + (undo ? '<button type="button" data-action="undo">되돌리기</button>' : '');
+    el.classList.add('show');
+    toastTimer = setTimeout(function () {
+      el.classList.remove('show');
+      undoState = null;
+    }, undo ? 5000 : 2600);
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('button') : null;
+    if (!el) return;
+
+    if (el.dataset.tab) {
+      activeTab = el.dataset.tab;
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    var action = el.dataset.action;
+    if (action === 'open-food') { openFoodSheet(null); return; }
+    if (el.dataset.openFood) { openFoodSheet(el.dataset.openFood); return; }
+    if (action === 'open-workout') { openWorkoutSheet(); return; }
+    if (action === 'close-sheet') { closeSheet(); return; }
+    if (action === 'del-entry') { deleteEntry(el.dataset.id); return; }
+    if (action === 'undo') { doUndo(); return; }
+    if (action === 'pick-day') {
+      if (el.dataset.date) { selectedDate = el.dataset.date; render(); }
+      return;
+    }
+    if (el.dataset.mealPick) {
+      if (!sheetState) return;
+      var m = el.dataset.mealPick;
+      sheetState.meal = m;
+      var seg = document.getElementById('meal-seg');
+      if (seg) seg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === el); });
+      var sub = document.getElementById('sheet-sub');
+      if (sub) sub.textContent = fmtDateLong(selectedDate) + ' · ' + m;
+      var hint = document.getElementById('preset-hint');
+      if (hint) hint.textContent = '탭하면 ' + m + '에 바로 추가';
+      var sb = document.getElementById('food-submit');
+      if (sb) sb.textContent = m + '에 추가하기';
+      return;
+    }
+    if (el.dataset.preset) { addPreset(el.dataset.preset); return; }
+    if (el.dataset.timePick) {
+      if (!sheetState) return;
+      sheetState.time = el.dataset.timePick;
+      var g1 = el.parentElement;
+      if (g1) g1.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === el); });
+      return;
+    }
+    if (el.dataset.focusPick) {
+      if (!sheetState) return;
+      sheetState.focus = el.dataset.focusPick;
+      var g2 = el.parentElement;
+      if (g2) g2.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === el); });
+      return;
+    }
+    if (el.dataset.woPreset) {
+      if (!sheetState) return;
+      sheetState.title = el.dataset.woPreset;
+      sheetState.focus = el.dataset.focus || '';
+      var sheet = document.getElementById('sheet');
+      if (sheet) {
+        var inp = sheet.querySelector('input[name="title"]');
+        if (inp) inp.value = sheetState.title;
+        sheet.querySelectorAll('[data-focus-pick]').forEach(function (b) {
+          b.classList.toggle('on', b.dataset.focusPick === sheetState.focus);
+        });
+      }
+      return;
+    }
+  });
+
+  document.addEventListener('submit', function (e) {
+    if (e.target.id === 'food-form') { e.preventDefault(); handleFoodSubmit(e.target); return; }
+    if (e.target.id === 'workout-form') { e.preventDefault(); handleWorkoutSubmit(e.target); return; }
+  });
+
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'dl-toggle') {
+      showRecovery = !!e.target.checked;
+      render();
+    }
+  });
+
+  document.getElementById('sheet-overlay').addEventListener('click', function (e) {
+    if (e.target.id === 'sheet-overlay') closeSheet();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sheetState) closeSheet();
+  });
+
+  document.getElementById('prev-day').addEventListener('click', function () { selectedDate = addDays(selectedDate, -1); render(); });
+  document.getElementById('next-day').addEventListener('click', function () { selectedDate = addDays(selectedDate, 1); render(); });
+  document.getElementById('go-today').addEventListener('click', function () { selectedDate = todayStr(); render(); });
+
+  var dateInput = document.getElementById('date-input');
+  document.getElementById('date-btn').addEventListener('click', function () {
+    dateInput.value = selectedDate;
+    try {
+      if (typeof dateInput.showPicker === 'function') dateInput.showPicker();
+      else { dateInput.focus(); dateInput.click(); }
+    } catch (err) {
+      try { dateInput.focus(); dateInput.click(); } catch (e2) {}
+    }
+  });
+  dateInput.addEventListener('change', function () {
+    if (dateInput.value) { selectedDate = dateInput.value; render(); }
+  });
+
+  document.getElementById('refresh-btn').addEventListener('click', function () { fetchData(true); });
+
+  // ---------- init ----------
+  render();
+  fetchData(false);
+})();
+</script>
+</body>
+</html>
