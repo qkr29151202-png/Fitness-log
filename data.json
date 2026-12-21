@@ -1,9 +1,12 @@
 {
-  "updatedAt": "2026-12-21T22:15:00+09:00",
+  "updatedAt": "2026-12-21T22:50:00+09:00",
   "profile": {
     "name": "도협",
-    "weightKg": 83,
-    "heightCm": 175
+    "weightKg": 84,
+    "heightCm": 175,
+    "baseTdee": 2400,
+    "targetWeightKg": 78,
+    "targetWeeklyKg": -0.4
   },
   "goals": {
     "calories": 2600,
@@ -224,14 +227,31 @@
           "time": "저녁",
           "focus": "등",
           "title": "등 운동 (리커버리)",
-          "detail": "스미스 바벨로우 한쪽 15kg씩 15회 · 리커버리"
+          "detail": "18:20~19:00 (40분) · 스미스 바벨로우 한쪽 15kg씩 15회 · 리커버리",
+          "burnedKcal": 180
         },
         {
           "id": "w-20261221-02",
           "time": "야간",
           "focus": "유산소",
           "title": "계단 오르기 (유산소)",
-          "detail": "40분"
+          "detail": "45분",
+          "burnedKcal": 420
+        }
+      ]
+    },
+    "2026-12-22": {
+      "meals": [],
+      "workouts": [
+        {
+          "id": "w-20261222-01",
+          "time": "아침",
+          "focus": "하체",
+          "title": "하체 운동 (리커버리)",
+          "status": "planned",
+          "plan": "06:50~07:30 · 스쿼트 워밍업 20kg×10 → 55kg×8 / 본세트 75kg×8 → 80kg×8 → 85kg×6~8회 (3세트) · 4주차 디로딩 60~70% 회복",
+          "detail": "",
+          "burnedKcal": 200
         }
       ]
     },
@@ -243,7 +263,8 @@
           "time": "아침",
           "focus": "등",
           "title": "등 운동",
-          "detail": "스미스 바벨로우 90kg × 10회 PR"
+          "detail": "스미스 바벨로우 90kg × 10회 PR",
+          "burnedKcal": 220
         }
       ]
     },
@@ -255,17 +276,38 @@
           "time": "아침",
           "focus": "하체",
           "title": "하체 운동",
-          "detail": "스쿼트 120kg × 9회 PR"
+          "detail": "스쿼트 120kg × 9회 PR",
+          "burnedKcal": 250
         },
         {
           "id": "w-20261216-02",
           "time": "저녁",
           "focus": "삼두",
           "title": "삼두 운동",
-          "detail": "케이블 푸쉬다운 70kg × 6회 PR"
+          "detail": "케이블 푸쉬다운 70kg × 6회 PR",
+          "burnedKcal": 130
         }
       ]
     }
+  },
+  "inbody": {
+    "source": "인바디 핏플러스 그래프 · 2026.03.09 ~ 2026.11.18",
+    "latest": {
+      "date": "2026-11-18",
+      "weightKg": 82.2,
+      "skeletalMuscleKg": 39.6,
+      "bodyFatPct": 16.2,
+      "musclePercentile": 95
+    },
+    "standardWeightKg": 78.0,
+    "history": [
+      { "date": "2026-03-09", "weightKg": 80.6, "skeletalMuscleKg": 38.8, "bodyFatPct": 16.4 },
+      { "date": "2026-06-20", "weightKg": 75.5, "skeletalMuscleKg": 36.9, "bodyFatPct": 12.3, "note": "기간 최저" },
+      { "date": "2026-11-05", "weightKg": 82.9, "skeletalMuscleKg": 40.7, "bodyFatPct": 17.1, "note": "기간 최고" },
+      { "date": "2026-11-18", "weightKg": 82.2, "skeletalMuscleKg": 39.6, "bodyFatPct": 16.2 },
+      { "date": "2026-12-16", "weightKg": 83.0, "skeletalMuscleKg": null, "bodyFatPct": null, "note": "체중 기록" },
+      { "date": "2026-12-21", "weightKg": 84.0, "skeletalMuscleKg": null, "bodyFatPct": null, "note": "체중 기록" }
+    ]
   },
   "program": {
     "currentWeek": {
@@ -278,6 +320,7 @@
         "label": "적응",
         "rir": "RIR 2~3",
         "note": "자세·볼륨",
+        "repsSets": "8~10회 × 3세트",
         "pct": [70, 80],
         "pctLabel": "70~80%"
       },
@@ -286,6 +329,7 @@
         "label": "과부하",
         "rir": "",
         "note": "세트·반복 증량",
+        "repsSets": "6~8회 × 4세트",
         "pct": [80, 90],
         "pctLabel": "80~90%"
       },
@@ -294,6 +338,7 @@
         "label": "피크/PR",
         "rir": "RIR 0~1",
         "note": "최고 기록 도전",
+        "repsSets": "3~5회 × 3~4세트",
         "pct": [90, 100],
         "pctLabel": "90~100%"
       },
@@ -302,6 +347,7 @@
         "label": "디로딩",
         "rir": "",
         "note": "무게·세트 60~70% 회복",
+        "repsSets": "6~8회 × 3세트",
         "pct": [60, 70],
         "pctLabel": "60~70%"
       }
