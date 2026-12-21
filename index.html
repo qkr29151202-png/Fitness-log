@@ -534,6 +534,13 @@
   .inb-m-muscle { --m-color: var(--protein); }
   .inb-m-fat { --m-color: var(--carb); }
   .inb-halo { paint-order: stroke; stroke: var(--card); stroke-width: 3.5px; stroke-linejoin: round; }
+  .inb-viewrow { display: flex; justify-content: center; gap: 5px; margin: 0 0 2px; }
+  .inb-viewrow button {
+    height: 30px; padding: 0 11px; border: 0; border-radius: 999px;
+    background: var(--fill); color: var(--quiet); font-size: 11.5px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .inb-viewrow button.on { background: var(--accent-soft); color: var(--accent); font-weight: 800; }
   .inb-legend {
     display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px;
     margin: 0 4px; font-size: 10.5px; font-weight: 700; color: var(--quiet); line-height: 1.35;
@@ -734,6 +741,7 @@
   var activeTab = 'diet';
   var inbodyMetric = 'weight';
   var inbodySelected = null;
+  var inbodyWeightView = 'journey';
   var showRecovery = true;
   var dataSource = 'data.json';
   var dataError = '';
@@ -1424,6 +1432,37 @@
     return false;
   }
 
+  // 목표 페이스 선: 목표점(목표일·목표 체중)과 주간 속도로 정해지는 계획선.
+  // 기준 앵커는 계획선에 가장 가까운 실제 기록(2026-12-21 · 83.7kg), 없으면 최신 기록.
+  function computeWeightPace(pts, std) {
+    var profile = DATA.profile || {};
+    var tDate = String(profile.targetDate || '');
+    var tW = numOrNull(profile.targetWeightKg);
+    if (tW == null) tW = std;
+    var weekly = numOrNull(profile.targetWeeklyKg);
+    if (weekly == null || weekly >= 0) weekly = -0.4;
+    if (!(/^\d{4}-\d{2}-\d{2}$/.test(tDate) && tW != null && weekly < 0)) return null;
+    var paceAnchor = null, bestDiff = Infinity;
+    pts.forEach(function (p) {
+      if (p.date >= tDate) return;
+      var lineVal = tW - weekly * daysBetween(p.date, tDate) / 7;
+      var diff = Math.abs(p.weightKg - lineVal);
+      if (diff < bestDiff - 1e-9) { bestDiff = diff; paceAnchor = p; }
+    });
+    if (!paceAnchor || bestDiff > 0.35) {
+      paceAnchor = pts[pts.length - 1];
+      if (paceAnchor.date >= tDate) paceAnchor = null;
+    }
+    if (!paceAnchor) return null;
+    return {
+      startDate: paceAnchor.date,
+      startW: paceAnchor.weightKg,
+      endDate: tDate,
+      endW: round1(paceAnchor.weightKg + weekly * daysBetween(paceAnchor.date, tDate) / 7),
+      weekly: weekly
+    };
+  }
+
   function inbodyChartHTML(list, metricKey) {
     var m = INBODY_METRICS[metricKey] || INBODY_METRICS.weight;
     var pts = list.filter(function (r) { return r[m.key] != null; });
@@ -1435,37 +1474,17 @@
       ? (numOrNull(profile.targetWeightKg) != null ? numOrNull(profile.targetWeightKg) : numOrNull((DATA.inbody || {}).standardWeightKg))
       : null;
 
-    // 목표 페이스 선: 목표점(목표일·목표 체중)과 주간 속도로 정해지는 계획선.
-    // 기준 앵커는 계획선에 가장 가까운 실제 기록(2026-12-21 · 83.7kg), 없으면 최신 기록.
     var pace = null;
     var wkTxt = '';
+    var journey = false;
     if (metricKey === 'weight') {
-      var tDate = String(profile.targetDate || '');
-      var tW = numOrNull(profile.targetWeightKg);
-      if (tW == null) tW = std;
-      var weekly = numOrNull(profile.targetWeeklyKg);
-      if (weekly == null || weekly >= 0) weekly = -0.4;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(tDate) && tW != null && weekly < 0) {
-        var paceAnchor = null, bestDiff = Infinity;
-        pts.forEach(function (p) {
-          if (p.date >= tDate) return;
-          var lineVal = tW - weekly * daysBetween(p.date, tDate) / 7;
-          var diff = Math.abs(p[m.key] - lineVal);
-          if (diff < bestDiff - 1e-9) { bestDiff = diff; paceAnchor = p; }
-        });
-        if (!paceAnchor || bestDiff > 0.35) {
-          paceAnchor = pts[pts.length - 1];
-          if (paceAnchor.date >= tDate) paceAnchor = null;
-        }
-        if (paceAnchor) {
-          pace = {
-            startDate: paceAnchor.date,
-            startW: paceAnchor[m.key],
-            endDate: tDate,
-            endW: round1(paceAnchor[m.key] + weekly * daysBetween(paceAnchor.date, tDate) / 7),
-            weekly: weekly
-          };
-          wkTxt = (weekly < 0 ? '−' : '+') + Math.abs(weekly).toFixed(2) + 'kg';
+      pace = computeWeightPace(pts, std);
+      if (pace) {
+        wkTxt = (pace.weekly < 0 ? '−' : '+') + Math.abs(pace.weekly).toFixed(2) + 'kg';
+        // 기본 화면: 목표 설정일(앵커)~목표일 구간만 X축을 꽉 채우고, 이전 기록은 전체 보기에서 보여줌
+        if (inbodyWeightView !== 'all') {
+          var jPts = pts.filter(function (p) { return p.date >= pace.startDate && p.date <= pace.endDate; });
+          if (jPts.length) { pts = jPts; journey = true; }
         }
       }
     }
@@ -1473,7 +1492,10 @@
     var lastDataDate = pts[pts.length - 1].date;
     var t0 = parseYMD(pts[0].date).getTime();
     var t1 = parseYMD(lastDataDate).getTime();
-    if (pace) t1 = Math.max(t1, parseYMD(pace.endDate).getTime());
+    if (journey) {
+      t0 = parseYMD(pace.startDate).getTime();
+      t1 = parseYMD(pace.endDate).getTime();
+    } else if (pace) t1 = Math.max(t1, parseYMD(pace.endDate).getTime());
     var span = Math.max(1, t1 - t0);
     function xOfDate(d) {
       return t1 === t0 ? L + plotW / 2 : L + (parseYMD(d).getTime() - t0) / span * plotW;
@@ -1499,33 +1521,39 @@
     var lastDate = pts[pts.length - 1].date;
 
     var grid = '';
+    var gridBoxes = [];
     var step = niceStep((dMax - dMin) / 4);
     for (var tv = Math.ceil(dMin / step) * step; tv <= dMax + 1e-9; tv += step) {
       var gy = yOf(tv);
       if (gy < T - 0.5 || gy > T + plotH + 0.5) continue;
       grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '" stroke="var(--fill2)" stroke-width="1"/>'
         + '<text x="' + (L - 6) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--faint)">' + fmtTick(tv) + '</text>';
+      gridBoxes.push(textBox(L - 6, gy + 3.5, 'end', fmtTick(tv), 10.5, 600));
     }
 
     var xticks = '';
     var crossYear = new Date(t0).getFullYear() !== new Date(t1).getFullYear();
-    var fracs = pts.length === 1 ? [0.5] : [0, 1 / 3, 2 / 3, 1];
+    var fracs = (pts.length === 1 && !journey) ? [0.5] : [0, 1 / 3, 2 / 3, 1];
     fracs.forEach(function (f, i) {
       var d = new Date(t0 + (t1 - t0) * f);
       var tx = L + plotW * f;
       var tAnchor = fracs.length === 1 ? 'middle' : i === 0 ? 'start' : i === fracs.length - 1 ? 'end' : 'middle';
-      var xlab = crossYear ? String(d.getFullYear()).slice(2) + '.' + (d.getMonth() + 1) : (d.getMonth() + 1) + '월';
+      var xlab = journey ? ((d.getMonth() + 1) + '/' + d.getDate())
+        : crossYear ? String(d.getFullYear()).slice(2) + '.' + (d.getMonth() + 1) : (d.getMonth() + 1) + '월';
       xticks += '<text x="' + tx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + tAnchor + '" font-size="10.5" font-weight="600" fill="var(--faint)">' + xlab + '</text>';
     });
 
     var stdHTML = '';
-    var occupied = [];
+    var occupied = gridBoxes.slice();
     if (std != null) {
       var sy = yOf(std);
       var stdLbl = '목표 ' + fmtKg(std) + 'kg';
+      var stdX = journey ? L + 2 : W - R;
+      var stdY = journey ? sy + 17 : sy + 19;
+      var stdAnc = journey ? 'start' : 'end';
       stdHTML = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + sy.toFixed(1) + '" y2="' + sy.toFixed(1) + '" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="4 4"/>'
-        + '<text x="' + (W - R) + '" y="' + (sy + 19).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--quiet)" class="inb-halo">' + stdLbl + '</text>';
-      occupied.push(textBox(W - R, sy + 19, 'end', stdLbl, 10.5, 700));
+        + '<text x="' + stdX.toFixed(1) + '" y="' + stdY.toFixed(1) + '" text-anchor="' + stdAnc + '" font-size="10.5" font-weight="700" fill="var(--quiet)" class="inb-halo">' + stdLbl + '</text>';
+      occupied.push(textBox(stdX, stdY, stdAnc, stdLbl, 10.5, 700));
     }
 
     var paceHTML = '';
@@ -1534,18 +1562,29 @@
       var pax = xOfDate(pace.startDate), pay = yOf(pace.startW);
       var ptx = xOfDate(pace.endDate), pty = yOf(pace.endW);
       var endD = parseYMD(pace.endDate);
-      var pLx = ptx - 42;
       var pLbl1 = '목표 페이스', pLbl2 = '(주 ' + wkTxt + ')';
       var tLbl = (endD.getMonth() + 1) + '/' + endD.getDate() + ' · ' + fmtKg(pace.endW) + 'kg';
+      var pLx, pLy1, pLy2, pAnc, tLx, tLy;
+      if (journey) {
+        // 선 위 가운데 여백에 라벨, 종점 라벨은 점 아래
+        pLx = L + plotW * 0.5;
+        pLy1 = pay + (pty - pay) * 0.5 - 32;
+        pLy2 = pLy1 + 12;
+        pAnc = 'middle';
+        tLx = ptx; tLy = pty + 19;
+      } else {
+        pLx = ptx - 42; pLy1 = pty - 32; pLy2 = pty - 20; pAnc = 'end';
+        tLx = ptx - 10; tLy = pty + 3.5;
+      }
       paceHTML = '<line x1="' + pax.toFixed(1) + '" y1="' + pay.toFixed(1) + '" x2="' + ptx.toFixed(1) + '" y2="' + pty.toFixed(1) + '" stroke="var(--pace)" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>'
-        + '<text x="' + pLx.toFixed(1) + '" y="' + (pty - 32).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--pace)" class="inb-halo">' + pLbl1 + '</text>'
-        + '<text x="' + pLx.toFixed(1) + '" y="' + (pty - 20).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--pace)" class="inb-halo">' + pLbl2 + '</text>'
+        + '<text x="' + pLx.toFixed(1) + '" y="' + pLy1.toFixed(1) + '" text-anchor="' + pAnc + '" font-size="10.5" font-weight="800" fill="var(--pace)" class="inb-halo">' + pLbl1 + '</text>'
+        + '<text x="' + pLx.toFixed(1) + '" y="' + pLy2.toFixed(1) + '" text-anchor="' + pAnc + '" font-size="10.5" font-weight="700" fill="var(--pace)" class="inb-halo">' + pLbl2 + '</text>'
         + '<circle cx="' + ptx.toFixed(1) + '" cy="' + pty.toFixed(1) + '" r="9" fill="var(--pace)" opacity="0.16"/>'
         + '<circle cx="' + ptx.toFixed(1) + '" cy="' + pty.toFixed(1) + '" r="4.6" fill="var(--card)" stroke="var(--pace)" stroke-width="2.8"/>'
-        + '<text x="' + (ptx - 10).toFixed(1) + '" y="' + (pty + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--pace)" class="inb-halo">' + tLbl + '</text>';
-      occupied.push(textBox(pLx, pty - 32, 'end', pLbl1, 10.5, 800));
-      occupied.push(textBox(pLx, pty - 20, 'end', pLbl2, 10.5, 700));
-      occupied.push(textBox(ptx - 10, pty + 3.5, 'end', tLbl, 10.5, 800));
+        + '<text x="' + tLx.toFixed(1) + '" y="' + tLy.toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--pace)" class="inb-halo">' + tLbl + '</text>';
+      occupied.push(textBox(pLx, pLy1, pAnc, pLbl1, 10.5, 800));
+      occupied.push(textBox(pLx, pLy2, pAnc, pLbl2, 10.5, 700));
+      occupied.push(textBox(tLx, tLy, 'end', tLbl, 10.5, 800));
       occupied.push({ x: ptx - 9, y: pty - 9, w: 18, h: 18 });
       paceSeg = [pax, pay, ptx, pty];
     }
@@ -1560,28 +1599,39 @@
       areaD = lineD + ' L' + coords[coords.length - 1].x.toFixed(1) + ' ' + baseY + ' L' + coords[0].x.toFixed(1) + ' ' + baseY + ' Z';
     }
 
-    function tagsFor(c) {
+    function labelFor(c) {
+      var isFirst = c.r.date === pts[0].date;
+      var isLast = c.r.date === lastDate;
+      if (journey) {
+        // 목표 여정 시작점(12/21 · 83.7kg)은 날짜·체중을, 이후 기록은 최신·최저·최고만 표시
+        if (isFirst) return fmtDateShort(c.r.date) + ' · ' + fmtKg(c.v) + m.unit;
+        var jt = [];
+        if (c.r.date === minDate) jt.push('여정 최저');
+        if (c.r.date === maxDate && maxDate !== minDate) jt.push('여정 최고');
+        if (isLast) jt.push('최신');
+        return jt.length ? jt.join('·') + ' ' + fmtKg(c.v) + m.unit : '';
+      }
       var tags = [];
       if (c.r.date === minDate) tags.push('기간 최저');
       if (c.r.date === maxDate && maxDate !== minDate) tags.push('기간 최고');
       if (c.r.date === lastDate) tags.push('최신');
-      return tags;
+      if (!tags.length) return '';
+      return (tags.length === 1 && tags[0] === '최신') ? '최신' : tags.join('·') + ' ' + fmtKg(c.v) + m.unit;
     }
 
     var labelsHTML = '';
     var placed = [];
     var ptsHTML = coords.map(function (c) {
-      var tags = tagsFor(c);
-      var emph = tags.length > 0;
+      var txt = labelFor(c);
+      var emph = txt !== '' || c.r.date === lastDate;
       var sel = inbodySelected === c.r.date;
       var g = '<g data-pt="' + esc(c.r.date) + '" role="button" tabindex="0" aria-label="' + fmtDotDate(c.r.date) + ' ' + m.label + ' ' + fmtKg(c.v) + m.unit + '" style="cursor:pointer">';
       if (emph) g += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="9" fill="var(--m-color)" opacity="0.16"/>';
       if (sel) g += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="11" fill="none" stroke="var(--m-color)" stroke-width="1.6" opacity="0.6"/>';
       g += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="' + (emph ? 4.8 : 4) + '" fill="var(--card)" stroke="var(--m-color)" stroke-width="' + (emph ? 3 : 2.4) + '"/>'
         + '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="16" fill="transparent"/></g>';
-      if (tags.length) {
-        var isLatestOnly = tags.length === 1 && tags[0] === '최신';
-        var txt = isLatestOnly ? '최신' : tags.join('·') + ' ' + fmtKg(c.v) + m.unit;
+      if (txt) {
+        var isLatestOnly = txt === '최신';
         // 라벨 후보(위 중앙 → 위 왼쪽 → 위 오른쪽 → 아래 …)를 순서대로 시도해
         // 다른 라벨·목표 페이스 선·도표 경계와 겹치지 않는 자리를 고른다.
         var cands = [
@@ -1637,7 +1687,14 @@
       + (areaD ? '<path d="' + areaD + '" fill="var(--m-color)" opacity="0.1"/>' : '')
       + (coords.length > 1 ? '<path d="' + lineD + '" fill="none" stroke="var(--m-color)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' : '')
       + ptsHTML + labelsHTML + '</svg>';
-    return '<div class="inb-chart-wrap">' + svg + legendHTML + '</div>';
+    var viewTgl = '';
+    if (metricKey === 'weight' && pace) {
+      viewTgl = '<div class="inb-viewrow" role="group" aria-label="체중 차트 기간">'
+        + '<button type="button" data-wview="journey" class="' + (journey ? 'on' : '') + '">목표 여정 (' + fmtDateShort(pace.startDate) + '~' + fmtDateShort(pace.endDate) + ')</button>'
+        + '<button type="button" data-wview="all" class="' + (!journey ? 'on' : '') + '">전체 보기</button>'
+        + '</div>';
+    }
+    return '<div class="inb-chart-wrap">' + viewTgl + svg + legendHTML + '</div>';
   }
 
   function inbodyHTML() {
@@ -1784,8 +1841,14 @@
     }).join('');
     var rangeTxt = fmtDotDate(list[0].date).slice(0, 7) + ' ~ ' + fmtDotDate(list[list.length - 1].date).slice(0, 7);
     if (metric === 'weight') {
-      var tdTxt = String(profile.targetDate || '');
-      if (/^\d{4}-\d{2}-\d{2}$/.test(tdTxt) && tdTxt > list[list.length - 1].date) rangeTxt += ' · 목표 ' + fmtDotDate(tdTxt).slice(0, 7);
+      var wPtsAll = list.filter(function (r) { return r.weightKg != null; });
+      var wPaceAll = computeWeightPace(wPtsAll, targetW);
+      if (wPaceAll && inbodyWeightView !== 'all') {
+        rangeTxt = fmtDotDate(wPaceAll.startDate) + ' ~ ' + fmtDotDate(wPaceAll.endDate);
+      } else {
+        var tdTxt = String(profile.targetDate || '');
+        if (/^\d{4}-\d{2}-\d{2}$/.test(tdTxt) && tdTxt > list[list.length - 1].date) rangeTxt += ' · 목표 ' + fmtDotDate(tdTxt).slice(0, 7);
+      }
     }
 
     var lastRec = list[list.length - 1];
@@ -2156,6 +2219,11 @@
     if (el.dataset.metric) {
       inbodyMetric = el.dataset.metric;
       inbodySelected = null;
+      render();
+      return;
+    }
+    if (el.dataset.wview) {
+      inbodyWeightView = el.dataset.wview === 'all' ? 'all' : 'journey';
       render();
       return;
     }
