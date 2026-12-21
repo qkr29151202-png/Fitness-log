@@ -37,6 +37,8 @@
     --protein-soft: #DBEAFE;
     --fat: #8B5CF6;
     --fat-soft: #EDE9FE;
+    --pace: #7C3AED;
+    --pace-soft: #EDE9FE;
     --sugar: #EC4899;
     --sugar-soft: #FCE7F3;
     --over: #DC2626;
@@ -68,6 +70,8 @@
       --protein-soft: rgba(96, 165, 250, .15);
       --fat: #A78BFA;
       --fat-soft: rgba(167, 139, 250, .15);
+      --pace: #A78BFA;
+      --pace-soft: rgba(167, 139, 250, .15);
       --sugar: #F472B6;
       --sugar-soft: rgba(244, 114, 182, .15);
       --over: #F87171;
@@ -530,6 +534,15 @@
   .inb-m-muscle { --m-color: var(--protein); }
   .inb-m-fat { --m-color: var(--carb); }
   .inb-halo { paint-order: stroke; stroke: var(--card); stroke-width: 3.5px; stroke-linejoin: round; }
+  .inb-legend {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px;
+    margin: 0 4px; font-size: 10.5px; font-weight: 700; color: var(--quiet); line-height: 1.35;
+  }
+  .inb-lg { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .inb-lg-sw { display: inline-block; width: 15px; height: 0; border-top: 2.6px solid var(--accent); border-radius: 2px; }
+  .inb-lg-sw.sw-goal { border-top: 1.6px dashed var(--faint); }
+  .inb-lg-sw.sw-pace { border-top: 2px dashed var(--pace); }
+  .inb-lg.pace { color: var(--pace); }
   .inb-picked {
     background: var(--card2); border-radius: 12px; padding: 9px 11px;
     font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.5;
@@ -1386,24 +1399,89 @@
     return Math.abs(r - Math.round(r)) < 1e-9 ? String(Math.round(r)) : String(r);
   }
 
+  var __measureCtx = null;
+  function textWidthEst(txt, fs, weight) {
+    try {
+      if (!__measureCtx) __measureCtx = document.createElement('canvas').getContext('2d');
+      __measureCtx.font = (weight || 700) + ' ' + fs + 'px Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif';
+      return __measureCtx.measureText(String(txt)).width;
+    } catch (e) { return String(txt).length * fs * 0.62; }
+  }
+  function textBox(lx, ly, anchor, txt, fs, weight) {
+    var w = textWidthEst(txt, fs, weight);
+    var x = anchor === 'end' ? lx - w : anchor === 'middle' ? lx - w / 2 : lx;
+    return { x: x, y: ly - fs * 0.82, w: w, h: fs * 1.08 };
+  }
+  function boxesHit(a, b, pad) {
+    pad = pad || 0;
+    return a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
+  }
+  function segHitsBox(x1, y1, x2, y2, b) {
+    for (var i = 0; i <= 40; i++) {
+      var t = i / 40, x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
+      if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return true;
+    }
+    return false;
+  }
+
   function inbodyChartHTML(list, metricKey) {
     var m = INBODY_METRICS[metricKey] || INBODY_METRICS.weight;
     var pts = list.filter(function (r) { return r[m.key] != null; });
     if (!pts.length) return '<div class="empty-box">이 지표의 기록이 없어요</div>';
     var W = 340, H = 214, L = 38, R = 14, T = 34, B = 28;
     var plotW = W - L - R, plotH = H - T - B;
+    var profile = DATA.profile || {};
+    var std = metricKey === 'weight'
+      ? (numOrNull(profile.targetWeightKg) != null ? numOrNull(profile.targetWeightKg) : numOrNull((DATA.inbody || {}).standardWeightKg))
+      : null;
+
+    // 목표 페이스 선: 목표점(목표일·목표 체중)과 주간 속도로 정해지는 계획선.
+    // 기준 앵커는 계획선에 가장 가까운 실제 기록(2026-12-21 · 83.7kg), 없으면 최신 기록.
+    var pace = null;
+    var wkTxt = '';
+    if (metricKey === 'weight') {
+      var tDate = String(profile.targetDate || '');
+      var tW = numOrNull(profile.targetWeightKg);
+      if (tW == null) tW = std;
+      var weekly = numOrNull(profile.targetWeeklyKg);
+      if (weekly == null || weekly >= 0) weekly = -0.4;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(tDate) && tW != null && weekly < 0) {
+        var paceAnchor = null, bestDiff = Infinity;
+        pts.forEach(function (p) {
+          if (p.date >= tDate) return;
+          var lineVal = tW - weekly * daysBetween(p.date, tDate) / 7;
+          var diff = Math.abs(p[m.key] - lineVal);
+          if (diff < bestDiff - 1e-9) { bestDiff = diff; paceAnchor = p; }
+        });
+        if (!paceAnchor || bestDiff > 0.35) {
+          paceAnchor = pts[pts.length - 1];
+          if (paceAnchor.date >= tDate) paceAnchor = null;
+        }
+        if (paceAnchor) {
+          pace = {
+            startDate: paceAnchor.date,
+            startW: paceAnchor[m.key],
+            endDate: tDate,
+            endW: round1(paceAnchor[m.key] + weekly * daysBetween(paceAnchor.date, tDate) / 7),
+            weekly: weekly
+          };
+          wkTxt = (weekly < 0 ? '−' : '+') + Math.abs(weekly).toFixed(2) + 'kg';
+        }
+      }
+    }
+
+    var lastDataDate = pts[pts.length - 1].date;
     var t0 = parseYMD(pts[0].date).getTime();
-    var t1 = parseYMD(pts[pts.length - 1].date).getTime();
+    var t1 = parseYMD(lastDataDate).getTime();
+    if (pace) t1 = Math.max(t1, parseYMD(pace.endDate).getTime());
     var span = Math.max(1, t1 - t0);
     function xOfDate(d) {
       return t1 === t0 ? L + plotW / 2 : L + (parseYMD(d).getTime() - t0) / span * plotW;
     }
     var values = pts.map(function (p) { return p[m.key]; });
     var lo = Math.min.apply(null, values), hi = Math.max.apply(null, values);
-    var std = metricKey === 'weight'
-      ? (numOrNull((DATA.profile || {}).targetWeightKg) != null ? numOrNull(DATA.profile.targetWeightKg) : numOrNull((DATA.inbody || {}).standardWeightKg))
-      : null;
     if (std != null) { lo = Math.min(lo, std); hi = Math.max(hi, std); }
+    if (pace) { lo = Math.min(lo, pace.startW, pace.endW); hi = Math.max(hi, pace.startW, pace.endW); }
     var pad = Math.max((hi - lo) * 0.18, metricKey === 'weight' ? 1 : metricKey === 'fat' ? 0.6 : 0.5);
     var dMin = lo - pad, dMax = hi + pad;
     function yOf(v) { return T + (dMax - v) / (dMax - dMin) * plotH; }
@@ -1430,19 +1508,46 @@
     }
 
     var xticks = '';
+    var crossYear = new Date(t0).getFullYear() !== new Date(t1).getFullYear();
     var fracs = pts.length === 1 ? [0.5] : [0, 1 / 3, 2 / 3, 1];
     fracs.forEach(function (f, i) {
       var d = new Date(t0 + (t1 - t0) * f);
       var tx = L + plotW * f;
-      var anchor = fracs.length === 1 ? 'middle' : i === 0 ? 'start' : i === fracs.length - 1 ? 'end' : 'middle';
-      xticks += '<text x="' + tx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + anchor + '" font-size="10.5" font-weight="600" fill="var(--faint)">' + (d.getMonth() + 1) + '월</text>';
+      var tAnchor = fracs.length === 1 ? 'middle' : i === 0 ? 'start' : i === fracs.length - 1 ? 'end' : 'middle';
+      var xlab = crossYear ? String(d.getFullYear()).slice(2) + '.' + (d.getMonth() + 1) : (d.getMonth() + 1) + '월';
+      xticks += '<text x="' + tx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + tAnchor + '" font-size="10.5" font-weight="600" fill="var(--faint)">' + xlab + '</text>';
     });
 
     var stdHTML = '';
+    var occupied = [];
     if (std != null) {
       var sy = yOf(std);
+      var stdLbl = '목표 ' + fmtKg(std) + 'kg';
       stdHTML = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + sy.toFixed(1) + '" y2="' + sy.toFixed(1) + '" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="4 4"/>'
-        + '<text x="' + (W - R) + '" y="' + (sy - 5).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--quiet)" class="inb-halo">목표 ' + fmtKg(std) + 'kg (표준)</text>';
+        + '<text x="' + (W - R) + '" y="' + (sy + 19).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--quiet)" class="inb-halo">' + stdLbl + '</text>';
+      occupied.push(textBox(W - R, sy + 19, 'end', stdLbl, 10.5, 700));
+    }
+
+    var paceHTML = '';
+    var paceSeg = null;
+    if (pace) {
+      var pax = xOfDate(pace.startDate), pay = yOf(pace.startW);
+      var ptx = xOfDate(pace.endDate), pty = yOf(pace.endW);
+      var endD = parseYMD(pace.endDate);
+      var pLx = ptx - 42;
+      var pLbl1 = '목표 페이스', pLbl2 = '(주 ' + wkTxt + ')';
+      var tLbl = (endD.getMonth() + 1) + '/' + endD.getDate() + ' · ' + fmtKg(pace.endW) + 'kg';
+      paceHTML = '<line x1="' + pax.toFixed(1) + '" y1="' + pay.toFixed(1) + '" x2="' + ptx.toFixed(1) + '" y2="' + pty.toFixed(1) + '" stroke="var(--pace)" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>'
+        + '<text x="' + pLx.toFixed(1) + '" y="' + (pty - 32).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--pace)" class="inb-halo">' + pLbl1 + '</text>'
+        + '<text x="' + pLx.toFixed(1) + '" y="' + (pty - 20).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--pace)" class="inb-halo">' + pLbl2 + '</text>'
+        + '<circle cx="' + ptx.toFixed(1) + '" cy="' + pty.toFixed(1) + '" r="9" fill="var(--pace)" opacity="0.16"/>'
+        + '<circle cx="' + ptx.toFixed(1) + '" cy="' + pty.toFixed(1) + '" r="4.6" fill="var(--card)" stroke="var(--pace)" stroke-width="2.8"/>'
+        + '<text x="' + (ptx - 10).toFixed(1) + '" y="' + (pty + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--pace)" class="inb-halo">' + tLbl + '</text>';
+      occupied.push(textBox(pLx, pty - 32, 'end', pLbl1, 10.5, 800));
+      occupied.push(textBox(pLx, pty - 20, 'end', pLbl2, 10.5, 700));
+      occupied.push(textBox(ptx - 10, pty + 3.5, 'end', tLbl, 10.5, 800));
+      occupied.push({ x: ptx - 9, y: pty - 9, w: 18, h: 18 });
+      paceSeg = [pax, pay, ptx, pty];
     }
 
     var coords = pts.map(function (p) {
@@ -1464,6 +1569,7 @@
     }
 
     var labelsHTML = '';
+    var placed = [];
     var ptsHTML = coords.map(function (c) {
       var tags = tagsFor(c);
       var emph = tags.length > 0;
@@ -1476,26 +1582,62 @@
       if (tags.length) {
         var isLatestOnly = tags.length === 1 && tags[0] === '최신';
         var txt = isLatestOnly ? '최신' : tags.join('·') + ' ' + fmtKg(c.v) + m.unit;
-        var anchor = 'middle', lx = c.x, ly = c.y - 13;
-        if (isLatestOnly) {
-          anchor = 'end'; lx = W - R; ly = c.y - 13;
-        } else if (c.x > W - R - 100) {
-          anchor = 'end'; lx = Math.max(c.x - 6, L + 60);
-        } else if (c.x < L + 40) {
-          anchor = 'start'; lx = Math.max(c.x - 10, L);
+        // 라벨 후보(위 중앙 → 위 왼쪽 → 위 오른쪽 → 아래 …)를 순서대로 시도해
+        // 다른 라벨·목표 페이스 선·도표 경계와 겹치지 않는 자리를 고른다.
+        var cands = [
+          ['middle', c.x, c.y - 13],
+          ['end', c.x - 6, c.y - 13],
+          ['start', c.x + 6, c.y - 13],
+          ['middle', c.x, c.y + 20],
+          ['end', c.x - 6, c.y + 20],
+          ['start', c.x + 6, c.y + 20],
+          ['end', c.x - 10, c.y + 4],
+          ['start', c.x + 10, c.y + 4]
+        ];
+        var pick = null;
+        for (var ci = 0; ci < cands.length && !pick; ci++) {
+          var cd = cands[ci];
+          var bx = textBox(cd[1], cd[2], cd[0], txt, 11.5, 800);
+          if (bx.x < 2 || bx.x + bx.w > W - 2 || bx.y < 2 || bx.y + bx.h > H - 19) continue;
+          var hit = false;
+          for (var oi = 0; oi < occupied.length; oi++) if (boxesHit(bx, occupied[oi], 2)) { hit = true; break; }
+          if (!hit) for (var li = 0; li < placed.length; li++) if (boxesHit(bx, placed[li], 2)) { hit = true; break; }
+          if (!hit && paceSeg && segHitsBox(paceSeg[0], paceSeg[1], paceSeg[2], paceSeg[3], bx)) hit = true;
+          if (!hit) pick = { anchor: cd[0], lx: cd[1], ly: cd[2], box: bx };
         }
-        if (ly < T - 6) ly = c.y + 20;
-        labelsHTML += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '" font-size="11.5" font-weight="800" fill="var(--text)" class="inb-halo">' + esc(txt) + '</text>';
+        if (!pick) {
+          var anchor = 'middle', lx = c.x, ly = c.y - 13;
+          if (isLatestOnly) {
+            anchor = 'end'; lx = Math.min(W - R, c.x);
+          } else if (c.x > W - R - 100) {
+            anchor = 'end'; lx = Math.max(c.x - 6, L + 60);
+          } else if (c.x < L + 40) {
+            anchor = 'start'; lx = Math.max(c.x - 10, L);
+          }
+          if (ly < T - 6) ly = c.y + 20;
+          pick = { anchor: anchor, lx: lx, ly: ly, box: textBox(lx, ly, anchor, txt, 11.5, 800) };
+        }
+        placed.push(pick.box);
+        labelsHTML += '<text x="' + pick.lx.toFixed(1) + '" y="' + pick.ly.toFixed(1) + '" text-anchor="' + pick.anchor + '" font-size="11.5" font-weight="800" fill="var(--text)" class="inb-halo">' + esc(txt) + '</text>';
       }
       return g;
     }).join('');
 
-    var svg = '<svg class="inb-chart inb-m-' + m.cls + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + m.label + ' 추이 차트">'
-      + grid + xticks + stdHTML
+    var legendHTML = '';
+    if (metricKey === 'weight') {
+      legendHTML = '<div class="inb-legend">'
+        + '<span class="inb-lg"><i class="inb-lg-sw"></i>실제 체중</span>'
+        + (std != null ? '<span class="inb-lg"><i class="inb-lg-sw sw-goal"></i>목표 ' + fmtKg(std) + 'kg</span>' : '')
+        + (pace ? '<span class="inb-lg pace"><i class="inb-lg-sw sw-pace"></i>목표 페이스 (주 ' + wkTxt + ')</span>' : '')
+        + '</div>';
+    }
+
+    var svg = '<svg class="inb-chart inb-m-' + m.cls + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + m.label + ' 추이 차트' + (pace ? ' · 목표 페이스 점선 포함' : '') + '">'
+      + grid + xticks + stdHTML + paceHTML
       + (areaD ? '<path d="' + areaD + '" fill="var(--m-color)" opacity="0.1"/>' : '')
       + (coords.length > 1 ? '<path d="' + lineD + '" fill="none" stroke="var(--m-color)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' : '')
       + ptsHTML + labelsHTML + '</svg>';
-    return '<div class="inb-chart-wrap">' + svg + '</div>';
+    return '<div class="inb-chart-wrap">' + svg + legendHTML + '</div>';
   }
 
   function inbodyHTML() {
@@ -1641,6 +1783,10 @@
       return '<button type="button" data-metric="' + k + '" class="' + (k === metric ? 'on' : '') + '">' + mc.label + '</button>';
     }).join('');
     var rangeTxt = fmtDotDate(list[0].date).slice(0, 7) + ' ~ ' + fmtDotDate(list[list.length - 1].date).slice(0, 7);
+    if (metric === 'weight') {
+      var tdTxt = String(profile.targetDate || '');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(tdTxt) && tdTxt > list[list.length - 1].date) rangeTxt += ' · 목표 ' + fmtDotDate(tdTxt).slice(0, 7);
+    }
 
     var lastRec = list[list.length - 1];
     var lastRecDate = lastRec.date;
