@@ -479,6 +479,22 @@
   .eb-pace.onpace { background: var(--accent-soft); color: var(--accent); }
   .eb-pace-main { font-size: 12.5px; font-weight: 800; line-height: 1.4; }
   .eb-pace-sub { font-size: 10.5px; font-weight: 600; line-height: 1.4; opacity: .9; }
+  .eb-week { background: var(--card2); border-radius: 14px; padding: 11px 12px 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .eb-week-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+  .eb-week-title { font-size: 11.5px; font-weight: 800; color: var(--text); line-height: 1.35; white-space: nowrap; letter-spacing: -0.01em; }
+  .eb-week-title small { font-size: 10px; font-weight: 700; color: var(--quiet); margin-left: 3px; letter-spacing: 0; }
+  .eb-week-val { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--quiet); line-height: 1.35; white-space: nowrap; letter-spacing: -0.01em; }
+  .eb-week-val b { color: var(--accent); font-weight: 800; }
+  .eb-week-val.idle b { color: var(--faint); }
+  .eb-week-val.surplus b { color: var(--carb-text); }
+  .eb-week-val em { font-style: normal; font-size: 10px; font-weight: 800; color: var(--quiet); margin-left: 4px; }
+  .eb-week-bar { height: 6px; border-radius: 999px; background: var(--fill2); overflow: hidden; }
+  .eb-week-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+  .eb-week-fill.surplus { background: var(--carb); }
+  .eb-week-sub { font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+  .eb-week-sub b { color: var(--text); font-weight: 800; }
+  .eb-week-sub b.short { color: var(--carb-text); }
+  .eb-week-sub b.ahead { color: var(--accent); }
 
   /* ---------- 체성분 탭 ---------- */
   .inb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -1290,6 +1306,69 @@
           + '<div class="eb-pace-sub">오늘 적자 ' + kcalFmt(Math.abs(net)) + ' kcal · 목표 적자 ' + kcalFmt(Math.abs(dailyTarget)) + ' kcal/일</div></div>';
       }
     }
+    // 주간(일~토) 누적 적자 — 선택한 날짜가 속한 주. 식단·완료 운동이 기록된 날만 합산(예정 운동 제외)
+    var weekStart = addDays(selectedDate, -dow(selectedDate)); // 일요일 시작
+    var weekEnd = addDays(weekStart, 6);
+    var weekRangeTxt = weekRangeLabel(weekStart, weekEnd);
+    var isThisWeek = today >= weekStart && today <= weekEnd;
+    var weekNet = 0;
+    var weekLogged = 0;
+    for (var wi = 0; wi < 7; wi++) {
+      var wds = addDays(weekStart, wi);
+      if (wds > today) continue; // 오늘까지 기록만 집계
+      var wd = getDay(wds);
+      var wIntake = sumMeals(wd.meals).kcal;
+      var wBurn = 0;
+      wd.workouts.forEach(function (w) {
+        if (w.status === 'planned') return; // 예정 운동은 제외
+        var b = numOrNull(w.burnedKcal);
+        if (b != null && b > 0) wBurn += b;
+      });
+      if (wIntake > 0 || wBurn > 0) {
+        weekNet = round1(weekNet + round1(wIntake - (baseTdee + wBurn)));
+        weekLogged++;
+      }
+    }
+    var weekKg = numOrNull(profile.targetWeeklyKg);
+    if (weekKg == null) weekKg = -0.6;
+    var weekGoal = Math.round(Math.abs(weekKg) * 7700); // 주간 목표 적자 (예: 4,620 kcal)
+    var weekDeficit = -weekNet; // 적자면 양수
+    var weekPct = weekGoal > 0 ? Math.max(0, Math.min(100, weekDeficit / weekGoal * 100)) : 0;
+    var weekRemainDays;
+    if (today < weekStart) weekRemainDays = 7;
+    else if (today > weekEnd) weekRemainDays = 0;
+    else weekRemainDays = daysBetween(today, weekEnd) + 1;
+    var weekCurTxt = weekLogged === 0 ? '—'
+      : weekNet < 0 ? '−' + kcalFmt(Math.abs(weekNet))
+      : weekNet > 0 ? '+' + kcalFmt(weekNet) : '0';
+    var weekCls = weekLogged === 0 ? ' idle' : weekNet > 0 ? ' surplus' : '';
+    var weekRemKcal = weekGoal - weekDeficit;
+    var weekSubTop;
+    if (weekLogged === 0) {
+      weekSubTop = '이번 주 기록 없음 · 목표 −' + kcalFmt(weekGoal) + ' kcal'
+        + (weekRemainDays > 0 ? ' · 남은 ' + weekRemainDays + '일 하루 평균 −' + kcalFmt(Math.round(weekGoal / weekRemainDays)) + ' kcal 필요' : '');
+    } else if (weekRemKcal <= 0) {
+      weekSubTop = '🎯 주간 목표 달성' + (weekRemKcal < 0 ? ' · ' + kcalFmt(-weekRemKcal) + ' kcal 초과' : '');
+    } else if (weekRemainDays > 0) {
+      weekSubTop = '목표까지 <b>−' + kcalFmt(weekRemKcal) + ' kcal</b> 남음 · 남은 ' + weekRemainDays + '일 하루 평균 <b>−' + kcalFmt(Math.round(weekRemKcal / weekRemainDays)) + ' kcal</b> 필요';
+    } else {
+      weekSubTop = '목표까지 <b>−' + kcalFmt(weekRemKcal) + ' kcal</b> 부족 · 이 주 종료';
+    }
+    // 선택한 요일까지의 페이스 기준 목표 (일요일=1일 ~ 토요일=7일, 660 kcal × 경과일수)
+    var weekElapsed = daysBetween(weekStart, selectedDate) + 1;
+    var weekPaceTarget = Math.round(weekGoal / 7) * weekElapsed;
+    var weekGap = Math.round(weekPaceTarget - weekDeficit);
+    var weekPaceTxt;
+    if (Math.abs(weekGap) < 1) weekPaceTxt = '목표와 동일';
+    else if (weekGap > 0) weekPaceTxt = '목표보다 <b class="short">' + kcalFmt(weekGap) + ' kcal 부족</b>';
+    else weekPaceTxt = '목표보다 <b class="ahead">' + kcalFmt(-weekGap) + ' kcal 앞서감</b>';
+    var weekSubBottom = WD_KO[dow(selectedDate)] + '요일까지 목표 <b>−' + kcalFmt(weekPaceTarget) + ' kcal</b> · ' + weekPaceTxt;
+    var weekHTML = '<div class="eb-week">'
+      + '<div class="eb-week-head"><div class="eb-week-title">' + (isThisWeek ? '이번 주' : '주간') + ' 누적 적자<small>(' + weekRangeTxt + ')</small></div>'
+      + '<div class="eb-week-val' + weekCls + '"><b>' + weekCurTxt + '</b> / −' + kcalFmt(weekGoal) + ' kcal<em>' + Math.round(weekPct) + '%</em></div></div>'
+      + '<div class="eb-week-bar"><div class="eb-week-fill' + (weekNet > 0 ? ' surplus' : '') + '" style="width:' + weekPct.toFixed(1) + '%"></div></div>'
+      + '<div class="eb-week-sub">' + weekSubTop + '<br>' + weekSubBottom + '</div>'
+      + '</div>';
     return '<section class="card eb-card">'
       + '<div class="sec-head"><h2 class="sec-title">오늘 에너지 밸런스</h2><span class="sec-sub">' + fmtDateLong(today) + ' 기준</span></div>'
       + '<div class="eb-grid">'
@@ -1299,6 +1378,7 @@
       + '</div>'
       + '<div class="eb-trend ' + trendCls + '"><div class="eb-trend-main">' + trendMain + '</div><div class="eb-trend-note">' + esc(note) + '</div></div>'
       + paceHTML
+      + weekHTML
       + '</section>';
   }
 
