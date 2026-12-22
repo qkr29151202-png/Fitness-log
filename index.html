@@ -75,6 +75,8 @@
     --fit-lime: #A8FF04;
     --fit-cyan: #32ADE6;
     --fit-purple: #BF5AF2;
+    --tile-ink: #FFFFFF;
+    --lime-accent: #A8FF04;
     --tab-bg: rgba(28, 28, 30, .82);
     --tab-active-bg: rgba(255, 255, 255, .10);
     --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
@@ -133,6 +135,8 @@
     --fit-lime: #3CA300;
     --fit-cyan: #008FCC;
     --fit-purple: #7B32D9;
+    --tile-ink: #111111;
+    --lime-accent: #5CE600;
     --tab-bg: rgba(255, 255, 255, .84);
     --tab-active-bg: rgba(60, 60, 67, .08);
   }
@@ -302,9 +306,7 @@
   .stat-tile .st-val .of { font-size: 11.5px; font-weight: 800; color: var(--faint); letter-spacing: -0.02em; }
   .stat-tile .st-val .u { margin-left: 1px; font-size: 10px; font-weight: 800; color: var(--faint); }
   .stat-tile .st-sub { font-size: 10px; font-weight: 700; color: var(--faint); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .stat-tile.fat .st-val b { color: var(--fat-text); }
-  .stat-tile.sugar .st-val b { color: var(--sugar-text); }
-  .stat-tile.kcal .st-val b { color: var(--ring-kcal-ink); }
+  .stat-tile .st-val b { color: var(--tile-ink); }
   .stat-tile.over .st-sub { color: var(--over); font-weight: 900; }
 
   .dot { width: 6px; height: 6px; border-radius: 1.5px; display: inline-block; flex: 0 0 6px; }
@@ -355,23 +357,19 @@
   }
   html[data-theme="light"] .sum-tile-chev { background: rgba(60, 60, 67, .10); }
   .sum-tile-big { display: flex; align-items: baseline; gap: 3px; white-space: nowrap; line-height: 1.02; letter-spacing: -0.05em; }
-  .sum-tile-big b { font-size: 32px; font-weight: 900; }
+  .sum-tile-big b { font-size: 32px; font-weight: 900; color: var(--tile-ink); }
   .sum-tile-big .u { margin-left: 2px; font-size: 11px; font-weight: 800; color: var(--faint); letter-spacing: 0; }
   .sum-tile-big .x { margin-left: 2px; font-size: 13px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; }
-  .sum-tile.lime .sum-tile-big b { color: var(--fit-lime); }
-  .sum-tile.cyan .sum-tile-big b { color: var(--fit-cyan); }
-  .sum-tile.purple .sum-tile-big b { color: var(--fit-purple); }
   .sum-tile-name { font-size: 16px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .sum-tile-meta { font-size: 11.5px; font-weight: 800; color: var(--fit-cyan); line-height: 1.35; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sum-tile-meta { font-size: 11.5px; font-weight: 800; color: var(--quiet); line-height: 1.35; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sum-tile-sub { font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.4; letter-spacing: -0.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .sum-tile-sub.dim { color: var(--faint); }
   .sum-tile-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 1px; }
   .sum-tile-chip { display: inline-flex; align-items: center; font-size: 9.5px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.3; padding: 2px 6px; border-radius: 999px; background: var(--fill); color: var(--quiet); white-space: nowrap; }
   .sum-tile-chip.hot { background: var(--over-soft); color: var(--over); }
-  .sum-tile-chip.good { background: var(--good-soft); color: var(--good); }
   .sum-tile-chip.lime { background: var(--accent-soft); color: var(--fit-lime); }
   .sum-tile-bar { display: block; height: 5px; border-radius: 3px; background: var(--fill); overflow: hidden; margin-top: auto; }
-  .sum-tile-bar i { display: block; height: 100%; border-radius: 3px; background: var(--fit-lime); }
+  .sum-tile-bar i { display: block; height: 100%; border-radius: 3px; background: var(--lime-accent); }
 
   /* ---------- 식단: 끼니 ---------- */
   .meal-card { padding: 0; gap: 0; overflow: hidden; }
@@ -2321,7 +2319,7 @@
         + '<span class="sum-tile-top"><span class="sum-tile-title">대표 PR · ' + esc(pickLift.name) + '</span><span class="sum-tile-chev" aria-hidden="true">›</span></span>'
         + '<span class="sum-tile-big"><b>' + fmtNum(prW) + '</b><span class="u">kg</span><span class="x">× ' + prR + '회</span></span>'
         + '<span class="sum-tile-chips"><span class="sum-tile-chip ' + (dAbs > 0 ? 'lime' : '') + '">' + esc(dChip) + '</span>'
-        + '<span class="sum-tile-chip ' + (dAbs > 0 ? 'good' : '') + '">' + esc(pChip) + '</span></span>'
+        + (dAbs > 0 ? '<span class="sum-tile-chip">' + esc(pChip) + '</span>' : '') + '</span>'
         + '<span class="sum-tile-sub dim">' + esc('최신 ' + (prG.last ? fmtMD(prG.last.date) : fmtMD(today))) + '</span>'
         + '</button>';
     } else {
