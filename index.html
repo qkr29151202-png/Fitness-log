@@ -6671,5 +6671,11 @@
   }
 })();
 </script>
+<script>
+  // PWA(안드로이드 크롬·삼성 인터넷 주소창 없는 독립 앱 설치용): 캐시 없는 pass-through Service Worker 등록
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  }
+</script>
 </body>
 </html>
