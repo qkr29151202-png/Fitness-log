@@ -1000,6 +1000,7 @@
     background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 900; letter-spacing: -0.01em; cursor: pointer;
   }
   .btn-primary:active { transform: scale(.985); }
+  .btn-primary:disabled, .btn-primary[aria-busy="true"] { opacity: .62; cursor: default; transform: none; }
   .btn-secondary {
     height: 46px; border: 0; border-radius: 14px;
     background: var(--fill); color: var(--text); font-size: 14px; font-weight: 800; cursor: pointer;
@@ -1012,7 +1013,7 @@
 
   /* ---------- toast ---------- */
   .toast {
-    position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 60;
+    position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 80; /* 시트(50)·탭바(30)보다 위 — 시트가 열려 있어도 에러 메시지가 가려지지 않게 */
     transform: translate(-50%, 10px);
     display: flex; align-items: center; gap: 10px;
     max-width: calc(100vw - 32px);
@@ -1164,6 +1165,7 @@
   var LS_USER_PREFIX = 'fitness_user_v1_';
   var LS_UNLOCK_PREFIX = 'fitness_unlocked_'; // 로그인(잠금 해제) 상태 — localStorage에 영구 저장, 직접 로그아웃(잠그기/전환) 전까지 유지
   var LS_LAST_USER = 'fitness_last_user';    // ?user= 없는 기본 주소로 들어올 때 불러올 마지막 로그인 사용자
+  var LS_CACHE_PREFIX = 'fitness_cache_';    // 잠금 해제된 본인 공간 스냅샷 — 재접속 시 Firestore 응답 전에 즉시 선표시(Stale-While-Revalidate)
   var FB_SDK_VERSION = '10.12.5';
 
   // ▼▼ Firebase 콘솔 > 프로젝트 설정 > 내 앱 > SDK 설정값을 여기에 붙여넣으면
@@ -1236,6 +1238,10 @@
   var editRequested = false; // URL ?edit=1 로 편집 모드 요청됨
   var editMode = false;      // 기본은 깔끔한 열람 모드 — 본인 공간 잠금 해제 + 편집 모드일 때만 입력 UI 표시
   var editModeBeforeView = false;
+  var loadBusy = false;      // '기존 기록 불러오기' 요청 진행 중 (중복 제출 방지)
+  var createBusy = false;    // '내 기록 시작하기' 요청 진행 중
+  var unlockBusy = false;    // PIN 잠금 해제 확인 중
+  var cacheApplied = false;  // 이번 실행에서 캐시 스냅샷으로 먼저 화면을 띄웠는지
 
   // ---------- utils ----------
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1306,7 +1312,9 @@
   }
   function numVal(v) { return (v === null || v === undefined || v === '') ? '' : String(v); }
   function slugifyUser(raw) {
-    return String(raw == null ? '' : raw).trim().replace(/\s+/g, '-')
+    var s = String(raw == null ? '' : raw);
+    try { if (s.normalize) s = s.normalize('NFC'); } catch (e) {} // 한글 자모 분리(NFD) 입력도 같은 닉네임(NFC)으로 맞춤
+    return s.trim().replace(/\s+/g, '-')
       .replace(/[\/\\#?%&]+/g, '').replace(/^\.+$/, '').slice(0, 40);
   }
   function fbConfigured() {
@@ -1339,6 +1347,39 @@
   }
   function clearLastUserId() {
     try { localStorage.removeItem(LS_LAST_USER); } catch (e) {}
+  }
+
+  // ---------- 캐시 스냅샷 (Stale-While-Revalidate) ----------
+  // 잠금 해제된 본인 공간의 마지막 레코드를 localStorage에 보관해, 재접속 시 Firebase/Firestore 응답을
+  // 기다리지 않고 즉시 화면을 띄운 뒤 백그라운드에서 최신 데이터로 조용히 갱신한다.
+  function cacheKey(id) { return LS_CACHE_PREFIX + id; }
+  function getCachedUser(id) {
+    if (!id) return null;
+    try {
+      var raw = localStorage.getItem(cacheKey(id));
+      var rec = raw ? JSON.parse(raw) : null;
+      return (rec && rec.userId === id && rec.data && typeof rec.data === 'object') ? rec : null;
+    } catch (e) { return null; }
+  }
+  function snapshotRec(rec) {
+    return {
+      userId: rec.userId, nickname: rec.nickname || rec.userId,
+      pinAlgo: rec.pinAlgo || '', pinSalt: rec.pinSalt || '', pinHash: rec.pinHash || '',
+      createdAt: rec.createdAt || '',
+      updatedAt: rec.updatedAt || String((rec.data && rec.data.updatedAt) || ''),
+      data: rec.data || {}
+    };
+  }
+  function saveCachedUser(rec) {
+    try {
+      if (!rec || !rec.userId || !rec.data) return;
+      if (!isUserUnlocked(rec.userId)) return; // 잠금 상태·타인 공간은 캐시로 남기지 않는다
+      localStorage.setItem(cacheKey(rec.userId), JSON.stringify(rec));
+    } catch (e) {} // 용량 초과 등은 무시
+  }
+  function clearCachedUser(id) {
+    if (!id) return;
+    try { localStorage.removeItem(cacheKey(id)); } catch (e) {}
   }
 
   // ---------- multi-user storage: Firestore + localStorage fallback ----------
@@ -1449,6 +1490,7 @@
   function getUserRecord(uid) {
     var local = localGetUser(uid);
     if (!fbDb) return Promise.resolve(local);
+    fbLoadError = '';
     return fbGetUser(uid).then(function (rec) { return rec || local; }).catch(function (err) {
       fbLoadError = String((err && err.message) || err);
       return local;
@@ -1479,14 +1521,70 @@
     }
     return (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
   }
+  // crypto.subtle이 없는 환경(비보안 컨텍스트 등)에서도 저장된 SHA-256 PIN 해시와 똑같이 계산되도록 순수 JS SHA-256 폴백
+  function sha256Fallback(text) {
+    function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var bytes = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      if (c < 0x80) bytes.push(c);
+      else if (c < 0x800) { bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63)); }
+      else if (c < 0xd800 || c >= 0xe000) { bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+      else {
+        var c2 = text.charCodeAt(++i);
+        var cp = 0x10000 + (((c & 0x3ff) << 10) | (c2 & 0x3ff));
+        bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+      }
+    }
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    var hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255,
+      (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    var W = new Array(64);
+    for (var off = 0; off < bytes.length; off += 64) {
+      var t;
+      for (t = 0; t < 16; t++) W[t] = (bytes[off + t * 4] << 24) | (bytes[off + t * 4 + 1] << 16) | (bytes[off + t * 4 + 2] << 8) | bytes[off + t * 4 + 3];
+      for (t = 16; t < 64; t++) {
+        var s0 = rr(W[t - 15], 7) ^ rr(W[t - 15], 18) ^ (W[t - 15] >>> 3);
+        var s1 = rr(W[t - 2], 17) ^ rr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+        W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c3 = H[2], d = H[3], e = H[4], f2 = H[5], g = H[6], h = H[7];
+      for (t = 0; t < 64; t++) {
+        var S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        var ch = (e & f2) ^ (~e & g);
+        var temp1 = (h + S1 + ch + K[t] + W[t]) | 0;
+        var S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        var maj = (a & b) ^ (a & c3) ^ (b & c3);
+        var temp2 = (S0 + maj) | 0;
+        h = g; g = f2; f2 = e; e = (d + temp1) | 0; d = c3; c3 = b; b = a; a = (temp1 + temp2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c3) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f2) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(function (x) { return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+  }
   function hashPin(pin, salt) {
     var text = String(salt || '') + ':' + String(pin);
     if (window.crypto && crypto.subtle && window.TextEncoder) {
-      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
-        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-      }).catch(function () { return simpleHash(text); });
+      try {
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+          return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        }).catch(function () { return sha256Fallback(text); });
+      } catch (e) { return Promise.resolve(sha256Fallback(text)); }
     }
-    return Promise.resolve(simpleHash(text));
+    return Promise.resolve(sha256Fallback(text));
   }
   function defaultCycles() { return JSON.parse(JSON.stringify(DEFAULT_CYCLES)); }
   function defaultPresets() { return JSON.parse(JSON.stringify(DEFAULT_PRESETS)); }
@@ -1631,6 +1729,12 @@
       pinAlgo: currentUser.pinAlgo, pinSalt: currentUser.pinSalt, pinHash: currentUser.pinHash,
       createdAt: currentUser.createdAt, updatedAt: now, data: DATA
     });
+    // 편집 직후에도 재접속 선표시용 스냅샷을 최신으로 유지
+    saveCachedUser(snapshotRec({
+      userId: currentUser.userId, nickname: currentUser.nickname,
+      pinAlgo: currentUser.pinAlgo, pinSalt: currentUser.pinSalt, pinHash: currentUser.pinHash,
+      createdAt: currentUser.createdAt, updatedAt: now, data: DATA
+    }));
     if (fbDb) dataSource = 'firebase'; else dataSource = 'local';
   }
 
@@ -1929,8 +2033,9 @@
     editRequested = editMode;
   }
   function goLanding() {
-    // 다른 사용자로 전환 = 지금 로그인된 사용자는 로그아웃 (잠금 해제 상태·마지막 사용자 해제)
-    if (currentUser) clearUserUnlocked(currentUser.userId);
+    // 다른 사용자로 전환 = 지금 로그인된 사용자는 로그아웃 (잠금 해제 상태·마지막 사용자·캐시 스냅샷 해제)
+    var leavingId = currentUser ? currentUser.userId : ((gateInfo && gateInfo.user && gateInfo.user.userId) || '');
+    if (leavingId) { clearCachedUser(leavingId); clearUserUnlocked(leavingId); }
     clearLastUserId();
     try { history.replaceState(null, '', location.pathname + '?mode=multi'); } catch (e) {}
     requestedUserId = '';
@@ -1958,6 +2063,16 @@
     editMode = !!editRequested;
     if (unlocked) setUserUnlocked(currentUser.userId);
     setLastUserId(currentUser.userId);
+    // 잠금 해제된 본인 공간이면 스냅샷을 저장해 다음 실행에서 Firestore 응답 전에 즉시 선표시한다
+    // (타인 열람·잠금 상태에서는 saveCachedUser가 isUserUnlocked 검사로 저장하지 않는다)
+    if (isUserUnlocked(currentUser.userId)) {
+      saveCachedUser(snapshotRec({
+        userId: rec.userId, nickname: rec.nickname || rec.userId,
+        pinAlgo: rec.pinAlgo || currentUser.pinAlgo, pinSalt: rec.pinSalt || currentUser.pinSalt, pinHash: rec.pinHash || currentUser.pinHash,
+        createdAt: rec.createdAt || currentUser.createdAt, updatedAt: rec.updatedAt || currentUser.updatedAt,
+        data: rec.data || currentUser.data
+      }));
+    }
     activeTab = 'summary';
     selectedDate = todayStr();
     render();
@@ -1986,17 +2101,37 @@
       });
     });
   }
+  function tryApplyCache() {
+    if (!requestedUserId) return false;
+    if (!isUserUnlocked(requestedUserId)) return false; // 잠금 상태·타인 링크는 캐시를 쓰지 않는다
+    var cached = getCachedUser(requestedUserId);
+    if (!cached) return false;
+    try {
+      applyUserRecord(cached, false);
+      return true;
+    } catch (e) { return false; }
+  }
+  function isSameRec(a, b) {
+    if (!a || !b) return false;
+    if ((a.updatedAt || '') !== (b.updatedAt || '')) return false;
+    try { return JSON.stringify(a.data || {}) === JSON.stringify(b.data || {}); } catch (e) { return false; }
+  }
   function initMulti() {
-    document.getElementById('tabbar').hidden = true;
-    var f = document.getElementById('tabbar-fade'); if (f) f.hidden = true;
+    cacheApplied = false;
+    // 재접속(잠금 해제된 본인 공간 + 캐시 있음): Firebase SDK 로딩·Firestore 응답을 기다리지 않고 캐시로 즉시 그린다
+    if (requestedUserId && isUserUnlocked(requestedUserId)) cacheApplied = tryApplyCache();
+    if (!cacheApplied) {
+      document.getElementById('tabbar').hidden = true;
+      var f = document.getElementById('tabbar-fade'); if (f) f.hidden = true;
+    }
     if (fbConfigured()) {
-      setScreen('loading');
+      if (!cacheApplied) setScreen('loading');
       loadFirebase().then(function (db) {
         fbDb = db; fbReady = !!db;
       }).catch(function (err) {
         fbLoadError = String((err && err.message) || err);
         fbReady = false;
-        toast('Firebase 연결 실패 · 이 기기에만 저장돼요');
+        if (!cacheApplied) toast('Firebase 연결 실패 · 이 기기에만 저장돼요');
       }).then(function () {
         continueMultiInit();
       });
@@ -2006,6 +2141,34 @@
     }
   }
   function continueMultiInit() {
+    if (cacheApplied) {
+      // 캐시로 먼저 띄운 화면 — 백그라운드에서 최신 Firestore 데이터를 받아 조용히 갱신한다
+      var cachedUid = requestedUserId;
+      var sync = fbDb ? fbGetUser(cachedUid).then(function (rec) { return { ok: true, rec: rec || null }; }, function (err) { return { ok: false, err: err }; })
+        : Promise.resolve({ ok: true, rec: localGetUser(cachedUid) });
+      sync.then(function (res) {
+        if (!res.ok) { fbLoadError = String((res.err && res.err.message) || res.err); return; } // 오프라인·일시 오류 → 캐시 화면 유지
+        var rec = res.rec;
+        if (!rec) {
+          // 서버에 이 기록이 없다: 캐시·잠금 해제 상태를 정리하고 기존 규칙대로 안내
+          clearCachedUser(cachedUid); clearUserUnlocked(cachedUid);
+          if (requestedFromLastUser) { clearLastUserId(); requestedUserId = ''; requestedFromLastUser = false; setScreen('landing'); }
+          else setScreen('notfound', { userId: cachedUid });
+          return;
+        }
+        if (!isUserUnlocked(cachedUid)) return; // 그 사이 잠겼으면 그대로 둔다
+        if (currentScreen !== 'app' || !currentUser || currentUser.userId !== cachedUid) return; // 사용자가 다른 화면으로 이동
+        if (!isSameRec(rec, getCachedUser(cachedUid))) {
+          applyUserRecord(rec, false); // 최신 레코드 적용 + 캐시 갱신 (조용히)
+        } else {
+          dataSource = fbDb ? 'firebase' : 'local';
+          renderFoot();
+        }
+      }).catch(function (err) {
+        fbLoadError = String((err && err.message) || err); // 캐시 화면 유지
+      });
+      return;
+    }
     if (!requestedUserId) { setScreen('landing'); return; }
     setScreen('loading');
     getUserRecord(requestedUserId).then(function (rec) {
@@ -3900,6 +4063,7 @@
       + '<label class="field"><span>닉네임 (공유 주소에 쓰여요)</span><input name="nickname" type="text" placeholder="예: 지민" value="' + esc(sheetState.nickname || '') + '" aria-label="닉네임" required></label>'
       + '<label class="field"><span>4자리 PIN</span><input name="pin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="4자리 PIN" required></label>'
       + '<p class="sheet-note">공유 주소는 <b>?user=닉네임</b> 형식이에요. 같은 닉네임이 이미 있으면 “기존 기록 불러오기”로 PIN을 입력해 주세요.</p>'
+      + '<p class="pin-error" id="create-error" role="alert"></p>'
       + '<button type="submit" class="btn-primary" aria-label="기록 시작하기">기록 시작하기</button>'
       + '</form></div>';
   }
@@ -3912,6 +4076,7 @@
       + '<form id="load-form" class="form" autocomplete="off" novalidate>'
       + '<label class="field"><span>닉네임 (또는 아이디)</span><input name="userId" type="text" placeholder="예: 지민" value="' + esc(sheetState.userId || '') + '" aria-label="닉네임 (또는 아이디)" required></label>'
       + '<label class="field"><span>4자리 PIN</span><input name="pin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="4자리 PIN" required></label>'
+      + '<p class="pin-error" id="load-error" role="alert"></p>'
       + '<button type="submit" class="btn-primary" aria-label="기존 기록 불러오기">기록 불러오기</button>'
       + '</form></div>';
   }
@@ -4748,6 +4913,7 @@
     }
     if (action === 'lock-space') {
       if (!currentUser) return;
+      clearCachedUser(currentUser.userId); // 잠금 시 캐시 스냅샷도 함께 삭제
       var recSnap = {
         userId: currentUser.userId, nickname: currentUser.nickname, pinAlgo: currentUser.pinAlgo,
         pinSalt: currentUser.pinSalt, pinHash: currentUser.pinHash,
@@ -4839,41 +5005,90 @@
     }
   });
 
+  // 폼 입력값 읽기 — FormData를 쓸 수 없는 환경에서도 form.elements로 폴백
+  function formValue(form, name) {
+    if (!form) return '';
+    try {
+      var fd = new FormData(form);
+      var v = fd.get(name);
+      if (v != null) return String(v);
+    } catch (e) {}
+    var el = form.elements ? form.elements[name] : null;
+    return el && el.value != null ? String(el.value) : '';
+  }
+  // 시트·잠금 화면 안의 인라인 오류 메시지 (토스트가 시트/키보드에 가려도 항상 보이게)
+  function setFormError(errId, msg) {
+    var el = document.getElementById(errId);
+    if (el) el.textContent = msg || '';
+  }
+  // 요청 중 버튼 로딩 상태: 비활성화 + '불러오는 중…' 같은 문구로 바꾸고 끝나면 복원
+  function setSubmitBusy(form, busy, busyText) {
+    if (!form) return;
+    var btn = form.querySelector('button[type="submit"]');
+    if (!btn) return;
+    if (busy) {
+      if (!btn.getAttribute('data-label')) btn.setAttribute('data-label', btn.textContent);
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      if (busyText) btn.textContent = busyText;
+    } else {
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      var label = btn.getAttribute('data-label');
+      if (label) btn.textContent = label;
+    }
+  }
+
   function handleUnlockSubmit(form) {
-    var fd = new FormData(form);
-    var pin = String(fd.get('pin') || '').trim();
-    var errEl = document.getElementById('pin-error');
+    if (unlockBusy) return;
+    var pin = formValue(form, 'pin').trim();
     var rec = gateInfo && gateInfo.user;
     if (!rec) return;
     if (!/^\d{4}$/.test(pin)) {
-      if (errEl) errEl.textContent = '4자리 숫자 PIN을 입력해 주세요.';
+      setFormError('pin-error', '4자리 숫자 PIN을 입력해 주세요.');
       if (form.elements.pin) form.elements.pin.focus();
       return;
     }
+    unlockBusy = true;
+    setFormError('pin-error', '');
+    setSubmitBusy(form, true, '확인 중…');
+    var finish = function () { unlockBusy = false; setSubmitBusy(form, false); };
     hashPin(pin, rec.pinSalt || '').then(function (h) {
       if (h === rec.pinHash) {
+        finish();
         applyUserRecord(rec, true);
         toast((rec.nickname || rec.userId) + '님의 기록을 열었어요');
       } else {
-        if (errEl) errEl.textContent = 'PIN이 일치하지 않아요. 다시 입력해 주세요.';
+        finish();
+        setFormError('pin-error', 'PIN이 일치하지 않아요. 다시 입력해 주세요.');
         if (form.elements.pin) { form.elements.pin.value = ''; form.elements.pin.focus(); }
       }
+    }).catch(function (err) {
+      finish();
+      setFormError('pin-error', 'PIN을 확인하지 못했어요: ' + String((err && err.message) || err));
     });
   }
 
   function handleCreateSubmit(form) {
-    var fd = new FormData(form);
-    var nickname = String(fd.get('nickname') || '').trim();
-    var pin = String(fd.get('pin') || '').trim();
-    if (!nickname) { toast('닉네임을 입력해 주세요'); if (form.elements.nickname) form.elements.nickname.focus(); return; }
-    if (!/^\d{4}$/.test(pin)) { toast('4자리 숫자 PIN을 입력해 주세요'); if (form.elements.pin) form.elements.pin.focus(); return; }
+    if (createBusy) return;
+    var nickname = formValue(form, 'nickname').trim();
+    var pin = formValue(form, 'pin').trim();
+    if (!nickname) { setFormError('create-error', '닉네임을 입력해 주세요.'); toast('닉네임을 입력해 주세요'); if (form.elements.nickname) form.elements.nickname.focus(); return; }
+    if (!/^\d{4}$/.test(pin)) { setFormError('create-error', '4자리 숫자 PIN을 입력해 주세요.'); toast('4자리 숫자 PIN을 입력해 주세요'); if (form.elements.pin) form.elements.pin.focus(); return; }
+    createBusy = true;
+    setFormError('create-error', '');
+    setSubmitBusy(form, true, '만드는 중…');
+    var finish = function () { createBusy = false; setSubmitBusy(form, false); };
     createUserSpace(nickname, pin).then(function (rec) {
+      finish();
       closeSheet();
       applyUserRecord(rec, true);
       setUserUrl(rec.userId);
       toast('“' + rec.nickname + '” 기록 공간을 만들었어요 · 주소 ?user=' + rec.userId);
     }).catch(function (err) {
+      finish();
       var msg = (err && err.message) || '기록을 만들지 못했어요';
+      setFormError('create-error', msg);
       toast(msg);
       if (err && err.code === 'exists') {
         closeSheet();
@@ -4883,26 +5098,54 @@
   }
 
   function handleLoadSubmit(form) {
-    var fd = new FormData(form);
-    var uid = slugifyUser(String(fd.get('userId') || '').trim());
-    var pin = String(fd.get('pin') || '').trim();
-    if (!uid) { toast('닉네임을 입력해 주세요'); if (form.elements.userId) form.elements.userId.focus(); return; }
-    if (!/^\d{4}$/.test(pin)) { toast('4자리 숫자 PIN을 입력해 주세요'); if (form.elements.pin) form.elements.pin.focus(); return; }
+    if (loadBusy) return;
+    var uid = slugifyUser(formValue(form, 'userId').trim());
+    var pin = formValue(form, 'pin').trim();
+    var errId = 'load-error';
+    if (!uid) { setFormError(errId, '닉네임을 입력해 주세요.'); toast('닉네임을 입력해 주세요'); if (form.elements.userId) form.elements.userId.focus(); return; }
+    if (!/^\d{4}$/.test(pin)) { setFormError(errId, '4자리 숫자 PIN을 입력해 주세요.'); toast('4자리 숫자 PIN을 입력해 주세요'); if (form.elements.pin) form.elements.pin.focus(); return; }
+    loadBusy = true;
+    setFormError(errId, '');
+    setSubmitBusy(form, true, '불러오는 중…');
+    var finish = function () { loadBusy = false; setSubmitBusy(form, false); };
     getUserRecord(uid).then(function (rec) {
-      if (!rec) { toast('“' + uid + '” 기록을 찾을 수 없어요'); return; }
+      if (!rec) {
+        finish();
+        // 네트워크/권한 오류로 못 읽은 경우와 진짜 없는 기록을 구분해 안내
+        var notFoundMsg = (fbDb && fbLoadError)
+          ? ('기록을 불러오지 못했어요: ' + fbLoadError)
+          : ('“' + uid + '” 기록을 찾을 수 없어요');
+        setFormError(errId, notFoundMsg);
+        toast(notFoundMsg);
+        return;
+      }
       return hashPin(pin, rec.pinSalt || '').then(function (h) {
         if (h !== rec.pinHash) {
+          finish();
+          setFormError(errId, 'PIN이 일치하지 않아요. 다시 입력해 주세요.');
           toast('PIN이 일치하지 않아요');
           if (form.elements.pin) { form.elements.pin.value = ''; form.elements.pin.focus(); }
           return;
         }
+        try {
+          applyUserRecord(rec, true);
+        } catch (applyErr) {
+          finish();
+          var am = '기록을 여는 중 문제가 생겼어요: ' + String((applyErr && applyErr.message) || applyErr);
+          setFormError(errId, am);
+          toast(am);
+          return;
+        }
+        finish();
         closeSheet();
-        applyUserRecord(rec, true);
         setUserUrl(rec.userId);
         toast('“' + (rec.nickname || rec.userId) + '” 기록을 불러왔어요');
       });
     }).catch(function (err) {
-      toast('기록을 불러오지 못했어요: ' + String((err && err.message) || err));
+      finish();
+      var msg = '기록을 불러오지 못했어요: ' + String((err && err.message) || err);
+      setFormError(errId, msg);
+      toast(msg);
     });
   }
 
@@ -4972,6 +5215,12 @@
             viewingUser.updatedAt = rec.updatedAt || nd.updatedAt || '';
           } else {
             currentUser.data = DATA;
+            currentUser.updatedAt = rec.updatedAt || currentUser.updatedAt || '';
+            saveCachedUser(snapshotRec({
+              userId: currentUser.userId, nickname: rec.nickname || currentUser.nickname,
+              pinAlgo: currentUser.pinAlgo, pinSalt: currentUser.pinSalt, pinHash: currentUser.pinHash,
+              createdAt: currentUser.createdAt, updatedAt: currentUser.updatedAt, data: nd
+            }));
           }
           render();
           toast('최신 기록을 불러왔어요 · ' + fmtUpdated(DATA.updatedAt));
