@@ -233,7 +233,7 @@
   /* ---------- layout ---------- */
   .wrap {
     max-width: 720px; margin: 0 auto;
-    padding: 12px 16px calc(112px + env(safe-area-inset-bottom));
+    padding: 12px 16px calc(140px + env(safe-area-inset-bottom));
   }
   .panel { display: flex; flex-direction: column; gap: 12px; }
   @keyframes tabEnter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -314,28 +314,6 @@
   .dot.protein { background: var(--protein); }
   .dot.fat { background: var(--fat); }
   .dot.sugar { background: var(--sugar); }
-
-  .ratio { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .ratio-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .ratio-title { font-size: 11px; font-weight: 900; letter-spacing: .04em; color: var(--quiet); }
-  .ratio-goal { font-size: 10.5px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
-  .ratio-goal b { color: var(--text); font-weight: 900; font-family: var(--font-num); }
-  .ratio-row { display: flex; align-items: center; gap: 8px; }
-  .ratio-tag { width: 26px; flex: 0 0 26px; font-size: 10px; font-weight: 800; color: var(--faint); }
-  .stack { flex: 1; min-width: 0; display: flex; height: 18px; border-radius: 6px; overflow: hidden; background: var(--fill); gap: 2px; }
-  .stack.goal { height: 5px; border-radius: 3px; }
-  .seg {
-    display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden;
-    font-size: 10px; font-weight: 900; color: #fff; white-space: nowrap;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, .35); font-family: var(--font-num); letter-spacing: -0.02em;
-  }
-  .stack.goal .seg { font-size: 0; text-shadow: none; }
-  .seg.carb { background: var(--carb); }
-  .seg.protein { background: var(--protein); color: #0A2200; text-shadow: none; }
-  .seg.fat { background: var(--fat); }
-  .ratio-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; font-weight: 800; color: var(--text); }
-  .ratio-legend span { display: inline-flex; align-items: center; gap: 5px; }
-  .ratio-legend .quiet { color: var(--quiet); font-weight: 600; }
 
   /* ---------- 요약 탭 (Apple Fitness 요약 대시보드) ---------- */
   .sum-card.tappable { cursor: pointer; transition: transform .14s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -432,24 +410,23 @@
 
   /* ---------- 운동 탭 ---------- */
   .cycle-card {
-    background: linear-gradient(160deg, var(--hero-a), var(--hero-b));
-    border: 1px solid rgba(255, 255, 255, .06);
-    border-left: 3px solid var(--volt);
-    color: #FFFFFF; gap: 8px; border-radius: 18px; padding: 16px 16px 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--text); gap: 8px; border-radius: 18px; padding: 16px 16px 14px;
   }
   .cycle-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .cycle-range { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: rgba(255, 255, 255, .62); }
+  .cycle-range { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: var(--quiet); }
   .cycle-chip {
-    font-size: 9.5px; font-weight: 900; letter-spacing: .06em; color: var(--volt);
-    background: transparent; border: 1px solid rgba(212, 255, 0, .45); padding: 2px 6px; border-radius: 4px;
+    font-size: 9.5px; font-weight: 900; letter-spacing: .06em; color: var(--accent);
+    background: transparent; border: 1px solid var(--line-strong); padding: 2px 6px; border-radius: 4px;
   }
   .cycle-main { font-size: 25px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.12; }
-  .cycle-sub { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .68); letter-spacing: -0.01em; }
+  .cycle-sub { font-size: 12px; font-weight: 600; color: var(--quiet); letter-spacing: -0.01em; }
   .cycle-steps { display: flex; gap: 4px; margin-top: 6px; }
   .cycle-step {
     flex: 1; min-width: 0; text-align: center; font-size: 10px; font-weight: 800; letter-spacing: .01em;
     padding: 6px 2px 5px; border-radius: 5px;
-    background: transparent; border: 1px solid rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .58);
+    background: transparent; border: 1px solid var(--line-strong); color: var(--faint);
     white-space: nowrap; overflow: hidden;
   }
   .cycle-step.on { background: var(--volt); border-color: var(--volt); color: var(--volt-ink); font-weight: 900; }
@@ -571,10 +548,9 @@
   /* ---------- 운동: 오늘의 운동 히어로 카드 (해당 시간대에만 · Apple Fitness 세션 카드) ---------- */
   .nike-hero {
     position: relative; display: flex; flex-direction: column; gap: 10px;
-    background: linear-gradient(150deg, #1C1C1E 0%, #000000 75%);
-    border: 1.5px solid var(--volt); border-radius: 20px;
-    padding: 20px 18px 20px; color: #FFFFFF; overflow: hidden;
-    box-shadow: 0 0 0 1px rgba(212, 255, 0, .18), 0 12px 28px rgba(0, 0, 0, .55);
+    background: var(--card);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; color: var(--text); overflow: hidden;
   }
   .nike-hero-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .nike-hero-now {
@@ -584,21 +560,21 @@
   }
   .nike-hero-status {
     display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: .04em; line-height: 1.35; padding: 3px 8px;
-    border-radius: 999px; white-space: nowrap; background: rgba(255, 255, 255, .12); color: #FFFFFF;
+    border-radius: 999px; white-space: nowrap; background: var(--fill); color: var(--quiet);
   }
-  .nike-hero-status.done { background: rgba(74, 222, 128, .20); color: #86EFAC; }
-  .nike-hero-kcal { font-size: 11px; font-weight: 800; color: rgba(255, 255, 255, .72); white-space: nowrap; }
-  .nike-hero-title { font-size: 25px; font-weight: 900; letter-spacing: -0.035em; line-height: 1.22; color: #FFFFFF; word-break: keep-all; overflow-wrap: anywhere; }
+  .nike-hero-status.done { background: var(--good-soft); color: var(--good); }
+  .nike-hero-kcal { font-size: 11px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+  .nike-hero-title { font-size: 25px; font-weight: 900; letter-spacing: -0.035em; line-height: 1.22; color: var(--text); word-break: keep-all; overflow-wrap: anywhere; }
   .nike-hero-main {
-    font-family: var(--font-num); font-size: 16px; font-weight: 800; color: #FFFFFF; line-height: 1.5; letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; border-top: 1px solid rgba(255, 255, 255, .14); padding-top: 10px;
+    font-family: var(--font-num); font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.5; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; border-top: 1px solid var(--line); padding-top: 10px;
   }
-  .nike-hero-sub { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .70); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+  .nike-hero-sub { font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
   .nike-hero-actions { display: flex; align-items: center; gap: 3px; margin-left: auto; }
-  .nike-hero-actions .del-btn { margin: 0; color: rgba(255, 255, 255, .8); }
-  .nike-hero-actions .edit-btn { color: rgba(255, 255, 255, .8); }
-  .nike-hero .wo-toggle { background: var(--volt); color: #111111; }
-  .nike-hero .wo-toggle.revert { background: rgba(255, 255, 255, .14); color: #FFFFFF; }
+  .nike-hero-actions .del-btn { margin: 0; color: var(--quiet); }
+  .nike-hero-actions .edit-btn { color: var(--quiet); }
+  .nike-hero .wo-toggle { background: var(--accent); color: var(--on-accent); }
+  .nike-hero .wo-toggle.revert { background: var(--fill); color: var(--quiet); }
 
   /* ---------- 운동: 오늘 운동 소모 (심플 1~2줄) ---------- */
   .burn-card { gap: 6px; }
@@ -903,6 +879,16 @@
   .foot-meta { color: var(--faint); }
 
   /* ---------- tab bar: Apple Fitness 플로팅 캡슐 Liquid Glass 바 ---------- */
+  /* 하단 플로팅 탭바 뒤 페이드 — 스크롤 중 카드 글씨가 탭바 아래 틈으로 비치지 않게 막음 */
+  .tabbar-fade {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+    height: calc(88px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--ground) 52%, rgba(0, 0, 0, 0) 100%);
+    pointer-events: none;
+  }
+  html[data-theme="light"] .tabbar-fade {
+    background: linear-gradient(to top, var(--ground) 52%, rgba(242, 242, 247, 0) 100%);
+  }
   .tabbar {
     position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30;
     transform: translateX(-50%);
@@ -1152,6 +1138,7 @@
   <div id="foot-note" class="foot-note"></div>
 </main>
 
+<div id="tabbar-fade" class="tabbar-fade" aria-hidden="true"></div>
 <nav id="tabbar" class="tabbar" aria-label="화면 전환">
   <span id="tab-pill-indicator" class="tab-pill-indicator" aria-hidden="true"></span>
   <button class="tab active" type="button" data-tab="summary" aria-selected="true" aria-label="요약 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.8"/></svg></span><span class="tab-lab">요약</span></button>
@@ -1700,20 +1687,6 @@
     return t;
   }
 
-  // calorie share of macros (carb 4 / protein 4 / fat 9 kcal per g), integer % summing 100
-  function pct3(c, p, f) {
-    var kc = c * 4, kp = p * 4, kf = f * 9, tot = kc + kp + kf;
-    if (tot <= 0) return null;
-    var raw = [kc * 100 / tot, kp * 100 / tot, kf * 100 / tot];
-    var floors = raw.map(Math.floor);
-    var rem = 100 - (floors[0] + floors[1] + floors[2]);
-    var order = [0, 1, 2].sort(function (a, b) {
-      return (raw[b] - floors[b]) - (raw[a] - floors[a]);
-    });
-    for (var i = 0; i < rem; i++) floors[order[i % 3]]++;
-    return floors;
-  }
-
   // 4주 주기화: currentWeek 기준으로 ±주차를 계산해 1→2→3→4 순환
   function cycleFor(date) {
     var prog = DATA.program || {};
@@ -1766,12 +1739,14 @@
     var landingEl = document.getElementById('gate-landing');
     var lockEl = document.getElementById('gate-lock');
     var tabsEl = document.getElementById('tabbar');
+    var tabFadeEl = document.getElementById('tabbar-fade');
     var chip = document.getElementById('user-chip');
     var datebarEl = document.querySelector('.datebar');
     if (MODE === 'multi') {
       if (currentScreen !== 'app') {
         document.querySelectorAll('.panel').forEach(function (p) { p.hidden = true; });
         tabsEl.hidden = true;
+        if (tabFadeEl) tabFadeEl.hidden = true;
         document.getElementById('foot-note').innerHTML = '';
         chip.hidden = true;
         if (datebarEl) datebarEl.hidden = true;
@@ -1782,6 +1757,7 @@
         return;
       }
       landingEl.hidden = true; lockEl.hidden = true; tabsEl.hidden = false;
+      if (tabFadeEl) tabFadeEl.hidden = false;
       if (datebarEl) datebarEl.hidden = false;
       chip.hidden = !currentUser || !!viewingUser;
       if (currentUser) {
@@ -1790,7 +1766,7 @@
         chip.setAttribute('aria-label', '내 공간 메뉴: ' + cname);
       }
     } else {
-      landingEl.hidden = true; lockEl.hidden = true; tabsEl.hidden = false; if (datebarEl) datebarEl.hidden = false; chip.hidden = true;
+      landingEl.hidden = true; lockEl.hidden = true; tabsEl.hidden = false; if (tabFadeEl) tabFadeEl.hidden = false; if (datebarEl) datebarEl.hidden = false; chip.hidden = true;
     }
     renderViewBanner();
     renderHeader();
@@ -1976,6 +1952,7 @@
   }
   function initMulti() {
     document.getElementById('tabbar').hidden = true;
+    var f = document.getElementById('tabbar-fade'); if (f) f.hidden = true;
     if (fbConfigured()) {
       setScreen('loading');
       loadFirebase().then(function (db) {
@@ -2024,7 +2001,7 @@
 
   // ---------- 식단 탭 ----------
   // Apple Fitness 활동 링 카드 — 요약 탭·식단 탭 공용 상단 카드
-  // opts.link=true → 카드 전체가 식단 탭으로 이동, opts.ratio=true → 탄단지 비율 바 포함
+  // opts.link=true → 카드 전체가 식단 탭으로 이동
   function ringsCardHTML(opts) {
     opts = opts || {};
     var goals = DATA.goals || {};
@@ -2083,28 +2060,6 @@
       + '<div class="st-sub">' + (overKcal ? '목표 초과' : '섭취 ' + kcalFmt(t.kcal) + ' kcal') + '</div></div>'
       + '</div>';
 
-    var ratioHTML = '';
-    if (opts.ratio !== false) {
-      var act = pct3(t.carbs, t.protein, t.fat);
-      var goalR = pct3(goalCarb, goalPro, goalFat) || [50, 25, 25];
-      var cls3 = ['carb', 'protein', 'fat'];
-      var segs = function (pcts, withLabel) {
-        return pcts.map(function (p, i) {
-          if (p <= 0) return '';
-          return '<div class="seg ' + cls3[i] + '" style="flex:' + p + ' 0 0">' + (withLabel ? p + '%' : '') + '</div>';
-        }).join('');
-      };
-      var ratioLegend = act
-        ? '<span><i class="dot carb"></i>탄 ' + act[0] + '%</span><span><i class="dot protein"></i>단 ' + act[1] + '%</span><span><i class="dot fat"></i>지 ' + act[2] + '%</span>'
-        : '<span class="quiet">탄단지 기록이 없어요</span>';
-      ratioHTML = '<div class="ratio">'
-        + '<div class="ratio-top"><span class="ratio-title">오늘 탄단지 비율</span><span class="ratio-goal">목표 <b>' + goalR.join(' : ') + '</b></span></div>'
-        + '<div class="ratio-row"><span class="ratio-tag">오늘</span><div class="stack">' + (act ? segs(act, true) : '') + '</div></div>'
-        + '<div class="ratio-row"><span class="ratio-tag">목표</span><div class="stack goal">' + segs(goalR, false) + '</div></div>'
-        + '<div class="ratio-legend">' + ratioLegend + '</div>'
-        + '</div>';
-    }
-
     var dateTxt = fmtDateLong(selectedDate);
     var headRight = opts.link ? (dateTxt + ' · 식단 ›') : (selectedDate === todayStr() ? '오늘 · ' + dateTxt : dateTxt);
     var cardAttrs = opts.link
@@ -2114,13 +2069,12 @@
       + '<div class="sum-head"><h2 class="sec-title">오늘 식단</h2><span class="sum-date">' + esc(headRight) + '</span></div>'
       + '<div class="rings-top"><div class="rings-wrap">' + svgHTML + '</div><div class="ring-list">' + rowsHTML + '</div></div>'
       + tilesHTML
-      + ratioHTML
       + '</section>';
   }
 
   function dietHTML() {
     var day = getDay(selectedDate);
-    var summaryHTML = ringsCardHTML({ ratio: true });
+    var summaryHTML = ringsCardHTML();
     var mealBlocks = MEALS.map(function (meal) {
       var items = day.meals.filter(function (m) { return (MEALS.indexOf(m.meal) >= 0 ? m.meal : '간식') === meal; });
       var sub = sumMeals(items);
@@ -2187,7 +2141,7 @@
     var today = todayStr();
     var isToday = selectedDate === today;
     var day = getDay(selectedDate);
-    var ringCard = ringsCardHTML({ ratio: false, link: true });
+    var ringCard = ringsCardHTML({ link: true });
 
     // 타일 A — 오늘 소모 (완료 kcal 크게 + 예정 합계 + 미니 바)
     var doneKcal = 0, doneCnt = 0, planKcal = 0, planCnt = 0;
@@ -2441,11 +2395,11 @@
     return false;
   }
 
-  // 오늘의 운동 플랜 — 오늘은 '지금 시간대에 해당하는 예정(planned) 운동' 딱 1개만 크게.
-  // 시간대가 아니거나 완료된 운동뿐이면 카드 자체를 렌더링하지 않음. 다른 날짜는 첫 예정(없으면 마지막 완료) 1개
+  // 오늘의 운동 플랜 — 오늘(selectedDate === 오늘)이면서 지금이 운동 시작 기준 -30분 ~ +120분 윈도우에
+  // 해당하는 예정(planned) 운동 딱 1개만 크게. 과거·미래 날짜이거나 시간대가 아니거나
+  // 완료된 운동뿐이면 카드 자체를 렌더링하지 않음.
   function todayPlanHTML() {
-    var today = todayStr();
-    var isToday = selectedDate === today;
+    if (selectedDate !== todayStr()) return '';
     var day = getDay(selectedDate);
     var canEdit = canEditNow();
     var list = (day.workouts || []).map(function (w, i) {
@@ -2454,24 +2408,18 @@
     });
     if (!list.length) return '';
     var ordered = list.slice().sort(function (a, b) { return a.ti.start - b.ti.start || a.i - b.i; });
+    var now = new Date();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
     var pick = null;
-    if (isToday) {
-      var now = new Date();
-      var nowMin = now.getHours() * 60 + now.getMinutes();
-      for (var mi = 0; mi < ordered.length; mi++) {
-        var ow = ordered[mi].w;
-        if (ow.status !== 'planned') continue; // 완료된 운동은 시간대라도 노출하지 않음
-        if (planInWindow(ow, nowMin)) { pick = ordered[mi]; break; }
-      }
-      if (!pick) return ''; // 지금 시간대에 예정 운동 없음 → 카드 숨김
-    } else {
-      for (var pi = 0; pi < ordered.length; pi++) {
-        if (ordered[pi].w.status === 'planned') { pick = ordered[pi]; break; }
-      }
-      if (!pick) pick = ordered[ordered.length - 1];
+    for (var mi = 0; mi < ordered.length; mi++) {
+      var ow = ordered[mi].w;
+      if (ow.status !== 'planned') continue; // 완료된 운동은 시간대라도 노출하지 않음
+      var startMin = ordered[mi].ti.start;
+      if (nowMin >= startMin - 30 && nowMin <= startMin + 120) { pick = ordered[mi]; break; }
     }
-    var title = isToday ? '오늘의 운동 플랜' : fmtDateLong(selectedDate) + ' 운동 플랜';
-    var sub = isToday ? fmtDateLong(selectedDate) : '운동 플랜';
+    if (!pick) return ''; // 지금 시간대에 예정 운동 없음 → 카드 숨김
+    var title = '오늘의 운동 플랜';
+    var sub = fmtDateLong(selectedDate);
     var w = pick.w;
     var planned = w.status === 'planned';
     var wname = esc(w.title || '운동');
@@ -2496,7 +2444,7 @@
     var tMatch = String(w.time || '').match(/(\d{1,2}):(\d{2})/);
     var startTxt = tMatch ? (pad2(+tMatch[1]) + ':' + tMatch[2]) : pick.ti.slot;
     var focus = w.focus ? String(w.focus) : '';
-    var nowTag = isToday ? ('NOW · ' + startTxt + (focus ? ' ' + focus : '')) : (pick.ti.label + (focus ? ' · ' + focus : ''));
+    var nowTag = 'NOW · ' + startTxt + (focus ? ' ' + focus : '');
     var heroTitle = String(w.title || '운동').replace(/\s*\(([^)]+)\)\s*$/, ' · $1');
     return '<section class="nike-hero" aria-label="' + esc(title + ' ' + heroTitle) + '">'
       + '<div class="nike-hero-top"><span class="nike-hero-now">' + esc(nowTag) + '</span>' + statusTag
