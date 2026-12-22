@@ -356,6 +356,8 @@
     border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer;
   }
   .meal-head:active { background: var(--fill); }
+  .meal-head-static { cursor: default; }
+  .meal-head-static:active { background: transparent; }
   .meal-head[aria-expanded="true"] { padding-bottom: 9px; }
   .meal-title { margin: 0; display: flex; align-items: baseline; gap: 4px; font-size: 14px; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; flex: 0 0 auto; }
   .meal-emoji {
@@ -882,12 +884,12 @@
   /* 하단 플로팅 탭바 뒤 페이드 — 스크롤 중 카드 글씨가 탭바 아래 틈으로 비치지 않게 막음 */
   .tabbar-fade {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
-    height: calc(88px + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, var(--ground) 52%, rgba(0, 0, 0, 0) 100%);
+    height: calc(52px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--ground) 38%, rgba(0, 0, 0, 0) 100%);
     pointer-events: none;
   }
   html[data-theme="light"] .tabbar-fade {
-    background: linear-gradient(to top, var(--ground) 52%, rgba(242, 242, 247, 0) 100%);
+    background: linear-gradient(to top, var(--ground) 38%, rgba(242, 242, 247, 0) 100%);
   }
   .tabbar {
     position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30;
@@ -2080,8 +2082,10 @@
       var sub = sumMeals(items);
       var subMacro = items.length ? ('탄' + fmtNum(sub.carbs) + ' 단' + fmtNum(sub.protein) + ' 지' + fmtNum(sub.fat) + 'g') : '';
       var canEdit = canEditNow();
+      // 열람 모드에서 기록 0건인 끼니는 펼쳐도 보여줄 내용이 없으니 접힌 고정 헤더로 둔다 (편집 모드에서만 + 추가를 위해 펼침)
+      var collapsible = canEdit || items.length > 0;
       // 끼니 카드는 기본 접힘. 단, 편집 모드에서는 항상 펼쳐 입력·확인 가능
-      var mealOpen = canEdit || !!openMeals[meal];
+      var mealOpen = canEdit || (items.length > 0 && !!openMeals[meal]);
       var rows = items.map(function (m) {
         var name = esc(m.name || '음식');
         var amt = m.amount ? '<span class="food-amt">' + esc(m.amount) + '</span>' : '';
@@ -2105,14 +2109,16 @@
           + '</div>');
       var headLabel = meal + ' · ' + kcalFmt(sub.kcal) + ' kcal'
         + (items.length ? ' · 탄수화물 ' + fmtNum(sub.carbs) + 'g 단백질 ' + fmtNum(sub.protein) + 'g 지방 ' + fmtNum(sub.fat) + 'g' : '')
-        + (mealOpen ? ' · 접기' : ' · 펼치기');
-      return '<section class="card meal-card" data-meal="' + meal + '">'
-        + '<button type="button" class="meal-head" data-action="toggle-meal" data-meal="' + meal + '" aria-expanded="' + (mealOpen ? 'true' : 'false') + '" aria-label="' + headLabel + '">'
-        + '<h3 class="meal-title"><span class="meal-emoji">' + (MEAL_IDX[meal] || '') + '</span>' + meal
+        + (collapsible ? (mealOpen ? ' · 접기' : ' · 펼치기') : '');
+      var headBody = '<h3 class="meal-title"><span class="meal-emoji">' + (MEAL_IDX[meal] || '') + '</span>' + meal
         + '<span class="meal-dotsep">·</span><span class="meal-kcal' + (sub.kcal ? '' : ' zero') + '">' + kcalFmt(sub.kcal) + ' kcal</span></h3>'
-        + (items.length ? '<span class="meal-macros">' + subMacro + '</span>' : '')
-        + '<span class="meal-chev" aria-hidden="true">▾</span>'
-        + '</button>' + body + '</section>';
+        + (items.length ? '<span class="meal-macros">' + subMacro + '</span>' : '');
+      var headEl = collapsible
+        ? '<button type="button" class="meal-head" data-action="toggle-meal" data-meal="' + meal + '" aria-expanded="' + (mealOpen ? 'true' : 'false') + '" aria-label="' + headLabel + '">'
+          + headBody + '<span class="meal-chev" aria-hidden="true">▾</span></button>'
+        : '<div class="meal-head meal-head-static" aria-label="' + headLabel + '">' + headBody + '</div>';
+      return '<section class="card meal-card" data-meal="' + meal + '">'
+        + headEl + body + '</section>';
     }).join('');
 
     return summaryHTML
@@ -4598,7 +4604,14 @@
     var action = el.dataset.action;
     if (action === 'toggle-meal') {
       var mm = el.dataset.meal;
-      if (mm) { openMeals[mm] = !openMeals[mm]; render(); }
+      if (!mm) return;
+      // 열람 모드에서 기록 0건인 끼니는 빈 '기록 없음' 박스를 펼치지 않는다 (편집 모드만 허용)
+      if (!canEditNow()) {
+        var mealList = (getDay(selectedDate).meals || []);
+        var hasMealItems = mealList.some(function (m) { return (MEALS.indexOf(m.meal) >= 0 ? m.meal : '간식') === mm; });
+        if (!hasMealItems) return;
+      }
+      openMeals[mm] = !openMeals[mm]; render();
       return;
     }
     if (action === 'toggle-inbody-list') { inbodyListOpen = !inbodyListOpen; render(); return; }
