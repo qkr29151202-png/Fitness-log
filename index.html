@@ -357,6 +357,40 @@
   .sum-tile-bar i { display: block; height: 100%; border-radius: 3px; background: var(--lime-accent); }
   .sum-tile:active, .goal-bar:active, .goal-journey-main:active { transform: scale(.975); transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1); }
 
+  /* ---------- 요약 탭: 오늘 순 밸런스 · 이번 주 누적 적자 카드 (탭하면 체성분 탭) ---------- */
+  .net-card {
+    align-items: stretch; gap: 7px; text-align: left; color: var(--text); font-family: inherit;
+    padding: 14px 16px 15px; cursor: pointer;
+    transition: transform .14s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .net-card:active { transform: scale(.97); transition: transform .14s cubic-bezier(0.22, 1, 0.36, 1); }
+  .net-head { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .net-title { font-size: 15px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; }
+  .net-badge {
+    display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.25; white-space: nowrap;
+    background: var(--fill); color: var(--quiet);
+  }
+  .net-badge.deficit { background: var(--good-soft); color: var(--good); }
+  .net-badge.surplus { background: var(--signal-soft); color: var(--signal); }
+  .net-chev { margin-left: auto; }
+  .net-main { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; line-height: 1.02; letter-spacing: -0.05em; }
+  .net-main b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 34px; font-weight: 900; color: var(--faint); }
+  .net-main.deficit b { color: var(--good); }
+  .net-main.surplus b { color: var(--signal); }
+  .net-main .u { margin-left: 2px; font-size: 12px; font-weight: 800; color: var(--faint); letter-spacing: 0; }
+  .net-week { display: flex; flex-direction: column; gap: 6px; margin-top: 3px; padding-top: 10px; border-top: 1px solid var(--line); min-width: 0; }
+  .net-week-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+  .net-week-title { font-size: 12px; font-weight: 800; color: var(--quiet); letter-spacing: -0.01em; line-height: 1.3; white-space: nowrap; }
+  .net-week-val { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 900; color: var(--quiet); letter-spacing: -0.03em; line-height: 1.3; white-space: nowrap; }
+  .net-week-val b { font-weight: 900; color: var(--good); }
+  .net-week-val.idle b { color: var(--faint); }
+  .net-week-val.surplus b { color: var(--signal); }
+  .net-week-val em { font-style: normal; margin-left: 5px; font-size: 11px; font-weight: 900; color: var(--quiet); }
+  .net-week-bar { display: block; height: 4px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+  .net-week-bar i { display: block; height: 100%; border-radius: 999px; background: var(--good); }
+  .net-week-bar i.surplus { background: var(--signal); }
+
   /* ---------- 요약 탭: 슬림 목표 설정 바 + 목표 체중 여정 카드 ---------- */
   .goal-bar {
     display: flex; align-items: center; gap: 8px; width: 100%;
@@ -531,6 +565,13 @@
     color: var(--text); gap: 8px; border-radius: 18px; padding: 16px 16px 14px;
   }
   .cycle-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cycle-top-right { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .help-dot {
+    flex: 0 0 24px; width: 24px; height: 24px; padding: 0; border-radius: 50%;
+    border: 1px solid var(--line-strong); background: var(--fill); color: var(--quiet);
+    font-size: 12px; font-weight: 900; line-height: 1; display: grid; place-items: center; cursor: pointer;
+  }
+  .help-dot:active { transform: scale(.94); background: var(--fill2); }
   .cycle-range { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: var(--quiet); }
   .cycle-chip {
     font-size: 9.5px; font-weight: 900; letter-spacing: .06em; color: var(--accent);
@@ -657,22 +698,26 @@
   .wo-toggle.revert { background: var(--fill); color: var(--quiet); }
   .wo-toggle:active { transform: scale(.96); }
 
-  .rec-list { display: flex; flex-direction: column; }
-  .rec-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; }
-  .rec-row:first-child { padding-top: 0; }
-  .rec-row:last-child { padding-bottom: 0; }
-  .rec-row + .rec-row { border-top: 1px solid var(--line); }
-  .rec-name { flex: 1; min-width: 0; }
-  .rec-title { font-size: 13px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; }
-  .rec-pr { font-size: 10.5px; color: var(--quiet); font-weight: 600; margin-top: 2px; }
-  .rec-weight { text-align: right; flex: 0 0 auto; }
-  .rec-kg { font-size: 17px; font-weight: 900; letter-spacing: -0.04em; white-space: nowrap; }
-  .rec-kg small { font-size: 9.5px; font-weight: 700; color: var(--faint); margin-left: 2px; letter-spacing: 0; font-family: var(--font-sans); }
-  .rec-pct { font-size: 9.5px; color: var(--good); font-weight: 900; margin-top: 1px; white-space: nowrap; letter-spacing: .02em; }
-  .rec-reps { font-size: 10px; font-weight: 700; color: var(--quiet); margin-top: 1px; white-space: nowrap; }
-  .pill {
-    flex: 0 0 auto; font-size: 9.5px; font-weight: 800; letter-spacing: .03em; padding: 2px 5px; border-radius: 4px;
-    background: transparent; border: 1px solid var(--line-strong); color: var(--quiet); white-space: nowrap; line-height: 1.35;
+  /* ---------- 대표운동 PR 타일: 2열 타일 그리드 (PR 탭) ---------- */
+  .rec-list, .pr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+  .pr-tile {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+    min-height: 142px; min-width: 0; padding: 14px; border-radius: 16px;
+    background: var(--card2); border: 1px solid var(--line); text-align: left;
+    transition: transform .14s cubic-bezier(0.22, 1, 0.36, 1), background .18s ease;
+  }
+  .pr-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+  .pr-tile-week { flex: 0 0 auto; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 9.5px; font-weight: 800; color: var(--faint); letter-spacing: -0.01em; white-space: nowrap; }
+  .pr-tile-name { font-size: 16.5px; font-weight: 900; line-height: 1.22; letter-spacing: -0.02em; color: var(--text); word-break: keep-all; overflow-wrap: anywhere; }
+  .pr-tile-foot { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .pr-tile-kg { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 900; letter-spacing: -0.05em; line-height: 1.15; color: var(--text); white-space: nowrap; }
+  .pr-tile-kg .hi { color: var(--accent); }
+  .pr-tile-kg small { font-size: 10px; font-weight: 700; color: var(--faint); margin-left: 1px; letter-spacing: 0; font-family: var(--font-sans); }
+  .pr-tile-meta { font-size: 10.5px; font-weight: 700; color: var(--quiet); line-height: 1.35; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pr-tile-meta.pr-tile-pr { color: var(--faint); font-weight: 600; }
+  .pr-tile .pill {
+    flex: 0 0 auto; font-size: 11px; font-weight: 900; letter-spacing: .01em; padding: 3px 7px; border-radius: 6px;
+    background: var(--fill); border: 1px solid var(--line-strong); color: var(--text); white-space: nowrap; line-height: 1.3;
   }
   .empty-box { letter-spacing: -0.01em; }
   .recent-group + .recent-group { border-top: 1px solid var(--line); }
@@ -725,6 +770,11 @@
   .nike-hero-actions .edit-btn { color: var(--quiet); }
   .nike-hero .wo-toggle { background: var(--accent); color: var(--on-accent); }
   .nike-hero .wo-toggle.revert { background: var(--fill); color: var(--quiet); }
+
+  /* ---------- 운동: 예정 운동 없음(빈 상태) ---------- */
+  .plan-empty-card { align-items: center; justify-content: center; gap: 2px; padding: 16px 14px; text-align: center; }
+  .plan-empty-main { font-size: 14px; font-weight: 900; letter-spacing: -0.02em; color: var(--text); line-height: 1.3; }
+  .plan-empty-sub { font-size: 11.5px; font-weight: 600; color: var(--faint); line-height: 1.4; }
 
   /* ---------- 운동: 오늘 운동 소모 (심플 1~2줄) ---------- */
   .burn-card { gap: 6px; }
@@ -817,28 +867,13 @@
   }
   .pg-empty { font-size: 12px; font-weight: 600; color: var(--quiet); }
 
-  .lift { padding: 12px 10px; margin: 0 -10px; border-radius: 12px; cursor: pointer; transition: transform .14s cubic-bezier(0.22, 1, 0.36, 1), background .18s ease; }
+  .lift { cursor: pointer; }
   .lift:active { transform: scale(.97); }
-  .lift:first-of-type { padding-top: 12px; }
-  .lift:last-of-type { padding-bottom: 12px; }
-  .lift + .lift { border-top: 1px solid var(--line); border-top-left-radius: 0; border-top-right-radius: 0; }
   .lift.sel { background: var(--accent-soft); }
-  .lift.sel + .lift { border-top-color: transparent; }
-  .lift-top { display: flex; align-items: center; gap: 8px; }
-  .lift-name { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 900; letter-spacing: -0.02em; }
-  .lift-pr { font-size: 18px; font-weight: 900; letter-spacing: -0.04em; white-space: nowrap; }
-  .lift-pr small { font-size: 9px; color: var(--faint); font-weight: 800; letter-spacing: .06em; margin-right: 5px; font-family: var(--font-sans); }
-  .lift-rec {
-    margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: var(--card2); border-radius: 12px; padding: 8px 10px;
-  }
-  .lift.sel .lift-rec { background: var(--card); }
-  .lift-rec-label { font-size: 10.5px; font-weight: 800; color: var(--quiet); line-height: 1.35; letter-spacing: -0.01em; }
-  .lift-rec-side { font-size: 10px; color: var(--faint); font-weight: 600; margin-top: 1px; }
-  .lift-rec-kg { font-size: 16px; font-weight: 900; color: var(--text); white-space: nowrap; letter-spacing: -0.04em; }
-  .lift-rec-right { flex: 0 0 auto; text-align: right; }
-  .lift-rec-reps { font-size: 10px; font-weight: 700; color: var(--quiet); margin-top: 1px; white-space: nowrap; }
-  .lift-acts { display: flex; justify-content: flex-end; gap: 4px; margin-top: 6px; }
+  .lift-name { min-width: 0; }
+  .lift-pr { white-space: nowrap; }
+  .lift-pr small { font-size: 10px; color: var(--faint); font-weight: 800; letter-spacing: 0; margin-left: 1px; font-family: var(--font-sans); }
+  .lift-acts { display: flex; justify-content: flex-end; gap: 4px; margin-top: 2px; }
   .lift-hint { font-size: 10px; font-weight: 700; color: var(--accent); white-space: nowrap; letter-spacing: -0.01em; }
 
   .switch { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--quiet); cursor: pointer; user-select: none; }
@@ -1331,7 +1366,7 @@
   <button class="tab active" type="button" data-tab="summary" aria-selected="true" aria-label="요약 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.8"/></svg></span><span class="tab-lab">요약</span></button>
   <button class="tab" type="button" data-tab="diet" aria-selected="false" aria-label="식단 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3v6a2.5 2.5 0 0 0 5 0V3"/><path d="M7.5 3v18"/><path d="M16.5 3c-1.6 1.4-2.5 3.4-2.5 5.5 0 1.6.9 2.8 2.5 3.1V21"/><path d="M16.5 3v18"/></svg></span><span class="tab-lab">식단</span></button>
   <button class="tab" type="button" data-tab="workout" aria-selected="false" aria-label="운동 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11"/><path d="M3 9.5v5"/><path d="M17.5 6.5v11"/><path d="M21 9.5v5"/><path d="M6.5 12h11"/></svg></span><span class="tab-lab">운동</span></button>
-  <button class="tab" type="button" data-tab="pr" aria-selected="false" aria-label="PR·루틴 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10v4.5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13.5V19"/><path d="M8 20.5h8"/></svg></span><span class="tab-lab">PR·루틴</span></button>
+  <button class="tab" type="button" data-tab="pr" aria-selected="false" aria-label="PR 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10v4.5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13.5V19"/><path d="M8 20.5h8"/></svg></span><span class="tab-lab">PR</span></button>
   <button class="tab" type="button" data-tab="inbody" aria-selected="false" aria-label="체성분 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6.5 4 13L16 12h5"/></svg></span><span class="tab-lab">체성분</span></button>
 </nav>
 
@@ -2731,93 +2766,11 @@
   }
 
   function summaryHTML() {
-    var today = todayStr();
-    var isToday = selectedDate === today;
-    var day = getDay(selectedDate);
     var ringCard = ringsCardHTML({ link: true });
-
-    // 타일 A — 오늘 소모 (완료 kcal 크게 + 예정 합계 + 미니 바)
-    var doneKcal = 0, doneCnt = 0, planKcal = 0, planCnt = 0;
-    (day.workouts || []).forEach(function (w) {
-      var b = numOrNull(w.burnedKcal);
-      if (b == null || b <= 0) return;
-      if (w.status === 'planned') { planKcal += b; planCnt++; }
-      else { doneKcal += b; doneCnt++; }
-    });
-    var totalBurn = doneKcal + planKcal;
-    var burnPctW = totalBurn > 0 ? Math.round(doneKcal / totalBurn * 100) : 0;
-    var burnSubParts = [];
-    if (doneCnt) burnSubParts.push('완료 ' + doneCnt + '건');
-    if (planCnt) burnSubParts.push('예정 +' + kcalFmt(planKcal) + ' kcal');
-    var burnTile = '<button type="button" class="sum-tile lime" data-tab="workout" aria-label="' + esc((isToday ? '오늘' : fmtDateLong(selectedDate)) + ' 운동 소모 ' + kcalFmt(doneKcal) + ' kcal, 완료 ' + doneCnt + '건' + (planCnt ? ', 예정 +' + kcalFmt(planKcal) + ' kcal' : '') + ', 운동 탭 보기') + '">'
-      + '<span class="sum-tile-top"><span class="sum-tile-title">' + (isToday ? '오늘 소모' : '운동 소모') + '</span><span class="sum-tile-chev" aria-hidden="true">›</span></span>'
-      + '<span class="sum-tile-big"><b>' + kcalFmt(doneKcal) + '</b><span class="u">kcal</span></span>'
-      + '<span class="sum-tile-sub' + (burnSubParts.length ? '' : ' dim') + '">' + esc(burnSubParts.length ? burnSubParts.join(' · ') : '운동 기록 없음') + '</span>'
-      + '<span class="sum-tile-bar" aria-hidden="true"><i style="width:' + burnPctW + '%"></i></span>'
-      + '</button>';
-
-    // 타일 B — 오늘 운동 / 세션 (지금 시간대 예정 → 다음 예정 → 최근 완료)
-    var ordered = (day.workouts || []).map(function (w, i) {
-      return { w: w, i: i, ti: planTimeInfo(w) };
-    }).sort(function (a, b) { return a.ti.start - b.ti.start || a.i - b.i; });
-    var nowD = new Date();
-    var nowMin = nowD.getHours() * 60 + nowD.getMinutes();
-    var cur = null, next = null;
-    if (isToday) {
-      for (var oi = 0; oi < ordered.length; oi++) {
-        var ow = ordered[oi].w;
-        if (ow.status !== 'planned') continue;
-        if (!cur && planInWindow(ow, nowMin)) cur = ordered[oi];
-        if (!next && ordered[oi].ti.start > nowMin) next = ordered[oi];
-      }
-    } else {
-      for (var ni = 0; ni < ordered.length; ni++) {
-        if (ordered[ni].w.status === 'planned') { next = ordered[ni]; break; }
-      }
-    }
-    var lastDone = null;
-    for (var li = ordered.length - 1; li >= 0; li--) {
-      if (ordered[li].w.status !== 'planned') { lastDone = ordered[li]; break; }
-    }
-    var session = cur || next || lastDone;
-    var sessKicker = cur ? '지금 운동' : next ? '다음 운동' : '오늘 운동';
-    var sessHTML;
-    if (session) {
-      var sw = session.w;
-      var sPlanned = sw.status === 'planned';
-      var sName = String(sw.title || '운동').replace(/\s*\(([^)]+)\)\s*$/, ' · $1');
-      var sTime = String(sw.time || '').trim();
-      var sMetaParts = [];
-      if (sTime) sMetaParts.push(sTime);
-      if (sw.focus) sMetaParts.push(String(sw.focus));
-      var sReco = workoutRecoLabel(sw);
-      var sSubParts = [];
-      if (!cur && !next && lastDone) {
-        sMetaParts.push('완료');
-        var sb = numOrNull(sw.burnedKcal);
-        if (sb != null && sb > 0) sSubParts.push(kcalFmt(sb) + ' kcal 소모');
-        if (sw.detail) sSubParts.push(String(sw.detail));
-        if (!sSubParts.length && sw.plan) sSubParts.push(String(sw.plan));
-      } else {
-        if (sReco) sSubParts.push('추천 ' + sReco);
-        var sp = sPlanned ? (sw.plan || sw.detail || '') : (sw.detail || sw.plan || '');
-        if (sp) sSubParts.push(String(sp));
-      }
-      sessHTML = '<span class="sum-tile-top"><span class="sum-tile-title">' + sessKicker + '</span><span class="sum-tile-chev" aria-hidden="true">›</span></span>'
-        + '<span class="sum-tile-name">' + esc(sName) + '</span>'
-        + '<span class="sum-tile-meta">' + esc(sMetaParts.join(' · ')) + '</span>'
-        + '<span class="sum-tile-sub' + (sSubParts.length ? '' : ' dim') + '">' + esc(sSubParts.length ? sSubParts.join(' · ') : '상세 기록 없음') + '</span>';
-    } else {
-      sessHTML = '<span class="sum-tile-top"><span class="sum-tile-title">오늘 운동</span><span class="sum-tile-chev" aria-hidden="true">›</span></span>'
-        + '<span class="sum-tile-name">예정된 운동 없음</span>'
-        + '<span class="sum-tile-sub dim">운동 탭에서 기록을 확인해요</span>';
-    }
-    var sessionTile = '<button type="button" class="sum-tile cyan" data-tab="workout" aria-label="' + esc(sessKicker + ' ' + (session ? String(session.w.title || '운동') : '예정된 운동 없음') + ' · 운동 탭 보기') + '">' + sessHTML + '</button>';
-
-    // 하단: 체성분·대표 PR 타일은 각 전용 탭에 있으므로 제거 → 풀-와이드 목표 체중 여정 그래프 카드로 교체
+    // 순서: 목표 바 → 식단 4겹 링(당류·남은 칼로리 타일 포함) → 오늘 순 밸런스·이번 주 누적 적자 → 목표 체중 여정 그래프
     return goalBarHTML()
       + ringCard
-      + '<div class="sum-grid">' + burnTile + sessionTile + '</div>'
+      + netBalanceCardHTML()
       + goalJourneyCardHTML();
   }
 
@@ -3020,29 +2973,47 @@
     return false;
   }
 
-  // 오늘의 운동 플랜 — 오늘(selectedDate === 오늘)이면서 지금이 운동 시작 기준 -30분 ~ +120분 윈도우에
-  // 해당하는 예정(planned) 운동 딱 1개만 크게. 과거·미래 날짜이거나 시간대가 아니거나
-  // 완료된 운동뿐이면 카드 자체를 렌더링하지 않음.
+  // 오늘의 예정 운동 히어로 — 오늘 날짜(selectedDate === 오늘)에 planned 운동 중
+  // 아직 시간창(startMin + 120)이 지나지 않은 시간순 첫 예정 운동 1개를 목표(세트·중량)와 함께 크게 표시.
+  // 현재 시각이 startMin - 30 ~ startMin + 120 안이면 '지금 예정', 그 전이면 '다음 예정 · HH:MM' 배지.
+  // 오늘 남은 예정 운동이 0건일 때만 빈 상태, 과거·미래 날짜는 히어로 숨김.
   function todayPlanHTML() {
     if (selectedDate !== todayStr()) return '';
     var day = getDay(selectedDate);
     var canEdit = canEditNow();
-    var list = (day.workouts || []).map(function (w, i) {
-      var ti = planTimeInfo(w);
-      return { w: w, i: i, ti: ti, id: w.id || ('idx' + i) };
-    });
-    if (!list.length) return '';
-    var ordered = list.slice().sort(function (a, b) { return a.ti.start - b.ti.start || a.i - b.i; });
+    var todayKey = todayStr();
+    var emptyHTML = '<section class="card plan-empty-card" aria-label="다음 운동 미정 · 아직 예정된 운동이 없어요"><span class="plan-empty-main">다음 운동 미정</span><span class="plan-empty-sub">아직 예정된 운동이 없어요</span></section>';
+    function sortedPlanned(ds) {
+      return (getDay(ds).workouts || []).map(function (w, i) {
+        var ti = planTimeInfo(w);
+        return { w: w, i: i, ti: ti, id: w.id || ('idx' + i) };
+      }).filter(function (o) { return o.w.status === 'planned'; })
+        .sort(function (a, b) { return a.ti.start - b.ti.start || a.i - b.i; });
+    }
     var now = new Date();
     var nowMin = now.getHours() * 60 + now.getMinutes();
-    var pick = null;
-    for (var mi = 0; mi < ordered.length; mi++) {
-      var ow = ordered[mi].w;
-      if (ow.status !== 'planned') continue; // 완료된 운동은 시간대라도 노출하지 않음
-      var startMin = ordered[mi].ti.start;
-      if (nowMin >= startMin - 30 && nowMin <= startMin + 120) { pick = ordered[mi]; break; }
+    var pick = null, pickDate = selectedDate, isFuturePick = false;
+    var plannedToday = sortedPlanned(selectedDate);
+    for (var mi = 0; mi < plannedToday.length; mi++) {
+      var startMin = plannedToday[mi].ti.start;
+      // 완료됐거나 시간창(startMin + 120)이 지난 예정은 건너뛰고, 아직 남은 시간순 첫 예정 운동 선택 (시간 정보 없으면 start=9999)
+      if (nowMin <= startMin + 120) { pick = plannedToday[mi]; break; }
     }
-    if (!pick) return ''; // 지금 시간대에 예정 운동 없음 → 카드 숨김
+    if (!pick) {
+      // 오늘 남은 예정 운동이 0건 → 내일 이후(> today) 가장 가까운 날짜의 첫 planned 운동을 '다음 예정 · M/D HH:MM'으로 표시
+      var dateSet = {};
+      Object.keys((DATA && DATA.days) || {}).forEach(function (d) { dateSet[d] = true; });
+      localEntries.forEach(function (e) { if (e && e.kind === 'workout' && e.date) dateSet[e.date] = true; });
+      var futureDays = Object.keys(dateSet).filter(function (d) { return d > todayKey; }).sort();
+      for (var fi = 0; fi < futureDays.length && !pick; fi++) {
+        var fp = sortedPlanned(futureDays[fi]);
+        if (fp.length) { pick = fp[0]; pickDate = futureDays[fi]; isFuturePick = true; }
+      }
+      if (!pick) return emptyHTML;
+    }
+    var pickStart = pick.ti.start;
+    var isNow = !isFuturePick && nowMin >= pickStart - 30 && nowMin <= pickStart + 120;
+    var badgePrefix = isNow ? '지금 예정' : '다음 예정';
     var title = '오늘의 운동 플랜';
     var sub = fmtDateLong(selectedDate);
     var w = pick.w;
@@ -3066,7 +3037,9 @@
     var tMatch = String(w.time || '').match(/(\d{1,2}):(\d{2})/);
     var startTxt = tMatch ? (pad2(+tMatch[1]) + ':' + tMatch[2]) : pick.ti.slot;
     var focus = w.focus ? String(w.focus) : '';
-    var nowTag = 'NOW · ' + startTxt + (focus ? ' ' + focus : '');
+    var nowTag = isFuturePick
+      ? ('다음 예정 · ' + fmtDateShort(pickDate) + ' ' + startTxt + (focus ? ' ' + focus : ''))
+      : (badgePrefix + ' · ' + startTxt + (focus ? ' ' + focus : ''));
     var heroTitle = String(w.title || '운동').replace(/\s*\(([^)]+)\)\s*$/, ' · $1');
     return '<section class="nike-hero" aria-label="' + esc(title + ' ' + heroTitle) + '">'
       + '<div class="nike-hero-top"><span class="nike-hero-now">' + esc(nowTag) + '</span>' + statusTag
@@ -3138,7 +3111,8 @@
     }).join('');
     var banner = '<section class="card cycle-card">'
       + '<div class="cycle-top"><span class="cycle-range">' + rangeTxt + (isCurrentWeek ? ' · 이번 주' : '') + '</span>'
-      + (cyc.rir ? '<span class="cycle-chip">' + esc(cyc.rir) + '</span>' : '') + '</div>'
+      + '<span class="cycle-top-right">' + (cyc.rir ? '<span class="cycle-chip">' + esc(cyc.rir) + '</span>' : '')
+      + '<button type="button" class="help-dot" data-action="open-cycle-guide" aria-label="4주 주기화 가이드 보기">?</button></span></div>'
       + '<div class="cycle-main">' + cyc.week + '주차 ' + esc(cyc.label) + ' · ' + esc(cyc.pctLabel) + '</div>'
       + '<div class="cycle-sub">' + esc(cyc.note) + '</div>'
       + '<div class="cycle-steps">' + steps + '</div>'
@@ -3198,26 +3172,14 @@
         + '</section>'
       : '';
 
-    var recRows = (DATA.program.lifts || []).map(function (l) {
-      var r = recoFor(l, cyc);
-      return '<div class="rec-row">'
-        + (l.muscle ? '<span class="pill">' + esc(l.muscle) + '</span>' : '')
-        + '<div class="rec-name"><div class="rec-title">' + esc(l.name) + '</div><div class="rec-pr">PR ' + fmtNum(l.pr.weight) + 'kg × ' + l.pr.reps + '회</div></div>'
-        + '<div class="rec-weight"><div class="rec-kg">' + fmtNum(r.lo) + ' ~ ' + fmtNum(r.hi) + '<small>kg</small></div>'
-        + (r.reps ? '<div class="rec-reps">' + esc(r.reps) + '</div>' : '')
-        + '<div class="rec-pct">' + cyc.week + '주차 ' + esc(r.label) + '</div></div>'
-        + '</div>';
-    }).join('');
-    var recCard = '<section class="card">'
-      + '<div class="sec-head"><h2 class="sec-title">대표운동 PR · 권장 무게</h2><span class="sec-sub">' + cyc.week + '주차 ' + esc(cyc.label) + ' ' + esc(cyc.pctLabel) + '</span></div>'
-      + (recRows ? '<div class="rec-list">' + recRows + '</div>' : '<div class="empty-box">대표운동 PR이 아직 없어요</div>')
-      + '</section>';
-
-    return planCard + banner + addWorkoutBtn + workoutBurnHTML() + weekRecCard + recCard;
+    // 운동 탭은 4개 섹션만: 오늘 예정 운동(히어로) → 오늘 운동 소모 → 주기화 주차 배너 → 맨 밑 이번 주 운동 기록
+    // (대표운동 PR 타일은 PR 탭으로 일원화)
+    return planCard + workoutBurnHTML() + banner + addWorkoutBtn + weekRecCard;
   }
 
-  // 오늘 에너지 밸런스 — 운동 탭 참고 지표. 식단 탭의 일일 목표(2,600 kcal)·남은 섭취량에는 합산하지 않음
-  function energyBalanceHTML() {
+  // 오늘 에너지 밸런스 — 계산은 ebStats() 한 곳에서 하고 체성분 탭 카드와 요약 탭 요약 카드가 같은 값을 공유한다.
+  // 식단 탭의 일일 목표(2,600 kcal)·남은 섭취량에는 합산하지 않음
+  function ebStats() {
     var profile = (DATA && DATA.profile) || {};
     var baseTdee = numOrNull(profile.baseTdee);
     if (baseTdee == null) baseTdee = 2400;
@@ -3247,6 +3209,10 @@
       ? (net < 0 ? '−' : net > 0 ? '+' : '') + kcalFmt(Math.abs(net)) + '<span>kcal</span>'
       : '—';
     var netSub = hasIntake ? (net < 0 ? '적자' : net > 0 ? '흑자' : '균형') : '식단 기록 없음';
+    var weeklyGoal = numOrNull(profile.targetWeeklyKg);
+    if (weeklyGoal == null) weeklyGoal = -0.4;
+    var dailyTarget = round1(weeklyGoal * 7700 / 7);
+    var goalTxt = (weeklyGoal < 0 ? '−' : '+') + Math.abs(weeklyGoal).toFixed(1) + 'kg';
     var trendCls = '', trendMain;
     if (hasIntake) {
       trendCls = weekly < -0.005 ? 'deficit' : weekly > 0.005 ? 'surplus' : '';
@@ -3259,10 +3225,6 @@
       + ' · 예정 운동 제외 · 7,700 kcal = 1 kg 기준 · 식단 목표에는 미합산';
     var paceHTML = '';
     if (hasIntake) {
-      var weeklyGoal = numOrNull(profile.targetWeeklyKg);
-      if (weeklyGoal == null) weeklyGoal = -0.4;
-      var dailyTarget = round1(weeklyGoal * 7700 / 7);
-      var goalTxt = (weeklyGoal < 0 ? '−' : '+') + Math.abs(weeklyGoal).toFixed(1) + 'kg';
       if (net > dailyTarget + 0.5) {
         var shortfall = round1(net - dailyTarget);
         var mins = Math.max(1, Math.ceil(shortfall / 9));
@@ -3336,20 +3298,66 @@
       + '<div class="eb-week-bar"><div class="eb-week-fill' + (weekNet > 0 ? ' surplus' : '') + '" style="width:' + weekPct.toFixed(1) + '%"></div></div>'
       + '<div class="eb-week-sub">' + weekSubTop + '<br>' + weekSubBottom + '</div>'
       + '</div>';
+    return {
+      baseTdee: baseTdee, intake: intake, burnExercise: burnExercise, burnCount: burnCount,
+      totalBurn: totalBurn, hasIntake: hasIntake, net: net, netCls: netCls, netTxt: netTxt, netSub: netSub,
+      weekly: weekly, monthly: monthly, trendCls: trendCls, trendMain: trendMain, note: note, paceHTML: paceHTML,
+      weeklyGoal: weeklyGoal, dailyTarget: dailyTarget, goalTxt: goalTxt,
+      weekNet: weekNet, weekLogged: weekLogged, weekGoal: weekGoal, weekDeficit: weekDeficit,
+      weekPct: weekPct, weekRemainDays: weekRemainDays, weekCurTxt: weekCurTxt, weekCls: weekCls,
+      weekRemKcal: weekRemKcal, weekSubTop: weekSubTop, weekSubBottom: weekSubBottom,
+      weekHTML: weekHTML, isThisWeek: isThisWeek, weekRangeTxt: weekRangeTxt,
+      weekElapsed: weekElapsed, weekPaceTarget: weekPaceTarget, weekGap: weekGap, weekPaceTxt: weekPaceTxt
+    };
+  }
+
+  function energyBalanceHTML() {
+    var s = ebStats();
+    var today = todayStr();
     return '<section class="card eb-card">'
       + '<div class="sec-head"><h2 class="sec-title">오늘 에너지 밸런스</h2><span class="sec-sub">' + fmtDateLong(today) + ' 기준</span></div>'
       + '<div class="eb-grid">'
-      + '<div class="eb-tile"><div class="eb-label">섭취</div><div class="eb-val">' + kcalFmt(intake) + '<span>kcal</span></div><div class="eb-sub">오늘 식단</div></div>'
-      + '<div class="eb-tile"><div class="eb-label">총 소비</div><div class="eb-val">' + kcalFmt(totalBurn) + '<span>kcal</span></div><div class="eb-sub">기본 ' + kcalFmt(baseTdee) + '<br>+ 운동 ' + kcalFmt(burnExercise) + '</div></div>'
-      + '<div class="eb-tile"><div class="eb-label">순 밸런스</div><div class="eb-val ' + netCls + '">' + netTxt + '</div><div class="eb-sub">' + netSub + '</div></div>'
+      + '<div class="eb-tile"><div class="eb-label">섭취</div><div class="eb-val">' + kcalFmt(s.intake) + '<span>kcal</span></div><div class="eb-sub">오늘 식단</div></div>'
+      + '<div class="eb-tile"><div class="eb-label">총 소비</div><div class="eb-val">' + kcalFmt(s.totalBurn) + '<span>kcal</span></div><div class="eb-sub">기본 ' + kcalFmt(s.baseTdee) + '<br>+ 운동 ' + kcalFmt(s.burnExercise) + '</div></div>'
+      + '<div class="eb-tile"><div class="eb-label">순 밸런스</div><div class="eb-val ' + s.netCls + '">' + s.netTxt + '</div><div class="eb-sub">' + s.netSub + '</div></div>'
       + '</div>'
-      + '<div class="eb-trend ' + trendCls + '"><div class="eb-trend-main">' + trendMain + '</div><div class="eb-trend-note">' + esc(note) + '</div></div>'
-      + paceHTML
-      + weekHTML
+      + '<div class="eb-trend ' + s.trendCls + '"><div class="eb-trend-main">' + s.trendMain + '</div><div class="eb-trend-note">' + esc(s.note) + '</div></div>'
+      + s.paceHTML
+      + s.weekHTML
       + '</section>';
   }
 
-  // ---------- PR·루틴 탭 ----------
+  // 요약 탭 — 오늘 순 밸런스 + 이번 주 누적 적자 요약 카드. ebStats() 값을 그대로 써서 체성분 탭 "오늘 에너지 밸런스"와 100% 일치.
+  // 카드를 탭하면 체성분 탭으로 이동. 적자(목표 순항·적자 진행 중)는 그린, 초과는 오렌지로 상태를 바로 읽히게 표시.
+  function netBalanceCardHTML() {
+    var s = ebStats();
+    var badgeTxt, badgeCls, stateCls;
+    if (!s.hasIntake) { badgeTxt = '기록 없음'; badgeCls = 'idle'; stateCls = 'idle'; }
+    else if (s.net > 0) { badgeTxt = '초과'; badgeCls = 'surplus'; stateCls = 'surplus'; }
+    else if (s.net < 0) {
+      stateCls = 'deficit'; badgeCls = 'deficit';
+      badgeTxt = s.net <= s.dailyTarget + 0.5 ? '목표 순항' : '적자 진행 중';
+    } else { badgeTxt = '균형'; badgeCls = 'idle'; stateCls = 'idle'; }
+    var netVal = s.hasIntake ? (s.net < 0 ? '−' : s.net > 0 ? '+' : '') + kcalFmt(Math.abs(s.net)) : '—';
+    var netUnit = s.hasIntake ? '<span class="u">kcal</span>' : '';
+    var weekLabel = (s.isThisWeek ? '이번 주' : '주간') + ' 누적 적자';
+    var weekValHTML = '<b>' + s.weekCurTxt + '</b> / −' + kcalFmt(s.weekGoal) + ' kcal<em>' + Math.round(s.weekPct) + '%</em>';
+    var aria = '오늘 순 밸런스 ' + (s.hasIntake ? (s.net < 0 ? '−' : s.net > 0 ? '+' : '') + kcalFmt(Math.abs(s.net)) + ' kcal ' + badgeTxt : '기록 없음')
+      + ' · ' + weekLabel + ' ' + (s.weekLogged === 0 ? '기록 없음' : s.weekCurTxt + ' / −' + kcalFmt(s.weekGoal) + ' kcal ' + Math.round(s.weekPct) + '%')
+      + ' · 체성분 탭 보기';
+    return '<button type="button" class="card net-card" data-tab="inbody" aria-label="' + esc(aria) + '">'
+      + '<span class="net-head"><span class="net-title">오늘 순 밸런스</span><span class="net-badge ' + badgeCls + '">' + badgeTxt + '</span>'
+      + '<span class="sum-tile-chev net-chev" aria-hidden="true">›</span></span>'
+      + '<span class="net-main ' + stateCls + '"><b>' + netVal + '</b>' + netUnit + '</span>'
+      + '<span class="net-week">'
+      + '<span class="net-week-head"><span class="net-week-title">' + weekLabel + '</span>'
+      + '<span class="net-week-val' + (s.weekCls ? ' ' + s.weekCls : '') + '">' + weekValHTML + '</span></span>'
+      + '<span class="net-week-bar"><i class="' + (s.weekNet > 0 ? 'surplus' : '') + '" style="width:' + s.weekPct.toFixed(1) + '%"></i></span>'
+      + '</span>'
+      + '</button>';
+  }
+
+  // ---------- PR 탭 ----------
   // 대표운동 중량 성장 그래프 — program.lifts[].history(PR 추가·수정에서 기록한 최고기록)만 추적
   function liftGrowthChartHTML(l) {
     var g = liftGrowthSummary(l);
@@ -3515,7 +3523,6 @@
     var growthCard = prGrowthCardHTML(lifts);
 
     var liftHTML = lifts.map(function (l, i) {
-      var r = recoFor(l, cyc);
       var lname = esc(l.name || '대표운동');
       var liftKey = ' data-index="' + i + '" data-lift-id="' + esc(l.id || '') + '"';
       var lkey = l.id || ('@' + i);
@@ -3526,48 +3533,27 @@
           + '<button type="button" class="del-btn" data-action="del-lift"' + liftKey + ' aria-label="' + lname + ' PR 삭제">✕</button>'
           + '</div>'
         : '';
-      return '<div class="lift' + (selected ? ' sel' : '') + '" role="group" tabindex="0" data-action="pick-lift" data-lift-key="' + esc(lkey) + '" aria-label="' + lname + ' PR 카드 · 중량 성장 그래프 보기">'
-        + '<div class="lift-top">' + (l.muscle ? '<span class="pill">' + esc(l.muscle) + '</span>' : '')
-        + '<span class="lift-name">' + esc(l.name) + '</span>'
-        + '<span class="lift-pr"><small>PR</small>' + fmtNum(l.pr.weight) + 'kg × ' + l.pr.reps + '회</span></div>'
-        + (showRecovery
-          ? '<div class="lift-rec"><div><div class="lift-rec-label">' + cyc.week + '주차 ' + esc(cyc.label) + ' 권장 (' + esc(cyc.pctLabel) + ')</div>'
-            + (l.sideNote ? '<div class="lift-rec-side">' + esc(l.sideNote) + '</div>' : '') + '</div>'
-            + '<div class="lift-rec-right"><div class="lift-rec-kg">' + fmtNum(r.lo) + ' ~ ' + fmtNum(r.hi) + ' kg</div>'
-            + (r.reps ? '<div class="lift-rec-reps">' + esc(r.reps) + '</div>' : '') + '</div></div>'
-          : '')
+      // PR 탭은 최고기록 전용 — 2열 타일: [부위 배지] + 종목명 + 최고기록(kg × 회). 탭하면 그리드 아래 성장 그래프로 포커스
+      return '<div class="lift pr-tile' + (selected ? ' sel' : '') + '" role="group" tabindex="0" data-action="pick-lift" data-lift-key="' + esc(lkey) + '" aria-label="' + lname + ' PR 카드 · 중량 성장 그래프 보기">'
+        + '<div class="pr-tile-top">' + (l.muscle ? '<span class="pill">' + esc(l.muscle) + '</span>' : '<span></span>') + '</div>'
+        + '<div class="lift-name pr-tile-name">' + esc(l.name) + '</div>'
+        + '<div class="pr-tile-foot"><div class="lift-pr pr-tile-kg">' + fmtNum(l.pr.weight) + '<small>kg</small> × ' + l.pr.reps + '회</div></div>'
         + acts
         + '</div>';
     }).join('');
-    if (!liftHTML) liftHTML = '<div class="empty-box">대표운동 PR이 아직 없어요</div>';
 
     var addLiftBtn = editable
       ? '<button type="button" class="add-btn" data-action="open-lift" aria-label="대표운동 PR 추가"><span class="plus">＋</span>대표운동 PR 추가</button>'
       : '';
     var prCard = '<section class="card">'
       + '<div class="sec-head"><h2 class="sec-title">대표운동 최고기록</h2>'
-      + '<label class="switch"><span>권장 무게</span><input type="checkbox" id="dl-toggle"' + (showRecovery ? ' checked' : '') + '><span class="track"></span></label></div>'
-      + liftHTML + addLiftBtn + '</section>';
+      + '<div class="sec-tools">' + (lifts.length ? '<span class="sec-sub">' + lifts.length + '종목 · 탭하면 성장 그래프</span>' : '')
+      + '<button type="button" class="help-dot" data-action="open-cycle-guide" aria-label="4주 주기화 가이드 보기">?</button></div></div>'
+      + (lifts.length ? '<div class="pr-grid">' + liftHTML + '</div>' : '<div class="empty-box">대표운동 PR이 아직 없어요</div>')
+      + addLiftBtn + '</section>';
 
-    var guideHTML = (DATA.program.cycles || []).map(function (c) {
-      var on = c.week === cyc.week;
-      var note = [c.rir, c.note].filter(Boolean).join(' · ');
-      var rowAttrs = editable
-        ? ' role="button" tabindex="0" data-action="set-cycle-week" data-week="' + c.week + '" aria-label="' + c.week + '주차 ' + esc(c.label) + '를 이번 주 주차로 설정"'
-        : '';
-      return '<div class="g-row' + (on ? ' on' : '') + (editable ? ' tappable' : '') + '"' + rowAttrs + '>'
-        + '<span class="g-num">' + c.week + '</span>'
-        + '<div class="g-main"><div class="g-name">' + c.week + '주차 ' + esc(c.label) + (on ? '<span class="g-now">' + (isCurrentWeek ? '이번 주' : '이 주') + '</span>' : '') + '</div>'
-        + '<div class="g-note">' + esc(note) + '</div></div>'
-        + '<span class="g-right">' + esc(c.pctLabel) + '</span></div>';
-    }).join('');
-    var guideCard = '<section class="card">'
-      + '<div class="sec-head"><h2 class="sec-title">4주 주기화 가이드</h2><span class="sec-sub">' + weekRangeLabel(cycInfo.weekStart, cycInfo.weekEnd) + '</span></div>'
-      + '<div class="guide">' + guideHTML + '</div>'
-      + (editable ? '<p class="mini-note">편집 모드 · 주차를 탭하면 이번 주 주차로 바뀌어요</p>' : '')
-      + '</section>';
-
-    return growthCard + prCard + guideCard;
+    // 4주 주기화 가이드는 탭 하단 섹션 대신 '?' 도움말 시트로 이동
+    return prCard + growthCard;
   }
 
   // ---------- 체성분 탭 ----------
@@ -4259,11 +4245,12 @@
       + (inbodyListOpen ? '<ul class="inb-list">' + rowsHTML + '</ul>' : '')
       + '</section>';
 
+    // 순서: 최신 인바디 요약 → 오늘 에너지 밸런스 → 측정 기록 아코디언 → (기록 추가) → 맨 밑 체중 추이 그래프
     return summaryHTML
-      + chartHTML
       + energyBalanceHTML()
+      + listHTML
       + (canEditNow() ? '<button type="button" class="add-btn" data-action="open-inbody" aria-label="인바디 기록 추가"><span class="plus">＋</span>인바디 기록</button>' : '')
-      + listHTML;
+      + chartHTML;
   }
 
   // ---------- sheet ----------
@@ -4875,6 +4862,30 @@
       + '<div class="sheet-actions"><button type="button" class="btn-secondary" data-action="cal-today" aria-label="오늘로 이동">오늘로 이동 (' + fmtDateShort(today) + ')</button></div>'
       + '</div>';
   }
+  // 4주 주기화 가이드 시트 — '?' 버튼으로 열람 (편집 모드에선 주차 행을 탭해 이번 주 주차 설정)
+  function cycleGuideSheetHTML() {
+    var cycInfo = cycleFor(selectedDate);
+    var cyc = cycInfo.cycle;
+    var editable = canEditNow();
+    var isCurrentWeek = cycInfo.weekStart === mondayOf(todayStr());
+    var rows = (DATA.program.cycles || []).map(function (c) {
+      var on = c.week === cyc.week;
+      var note = [c.rir, c.note].filter(Boolean).join(' · ');
+      var rowAttrs = editable
+        ? ' role="button" tabindex="0" data-action="set-cycle-week" data-week="' + c.week + '" aria-label="' + c.week + '주차 ' + esc(c.label) + '를 이번 주 주차로 설정"'
+        : '';
+      return '<div class="g-row' + (on ? ' on' : '') + (editable ? ' tappable' : '') + '"' + rowAttrs + '>'
+        + '<span class="g-num">' + c.week + '</span>'
+        + '<div class="g-main"><div class="g-name">' + c.week + '주차 ' + esc(c.label) + (on ? '<span class="g-now">' + (isCurrentWeek ? '이번 주' : '이 주') + '</span>' : '') + '</div>'
+        + '<div class="g-note">' + esc(note) + '</div></div>'
+        + '<span class="g-right">' + esc(c.pctLabel) + '</span></div>';
+    }).join('');
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">4주 주기화 가이드</h2>'
+      + '<div class="sheet-sub">' + esc(weekRangeLabel(cycInfo.weekStart, cycInfo.weekEnd)) + ' 기준 · 편집 모드에서 탭하면 이번 주 주차로 설정</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body"><div class="guide">' + rows + '</div></div>';
+  }
   function sheetLabelFor(st) {
     if (!st) return '닫김';
     if (st.type === 'food') return st.editId ? '식단 수정' : '식단 추가';
@@ -4888,6 +4899,7 @@
     if (st.type === 'account') return '내 공간 메뉴';
     if (st.type === 'admin-users') return '전체 사용자 보기';
     if (st.type === 'calendar') return '날짜 선택';
+    if (st.type === 'guide') return '4주 주기화 가이드';
     return '추가';
   }
 
@@ -4910,6 +4922,7 @@
       : sheetState.type === 'create' ? createSheetHTML()
       : sheetState.type === 'load' ? loadSheetHTML()
       : sheetState.type === 'calendar' ? calendarSheetHTML()
+      : sheetState.type === 'guide' ? cycleGuideSheetHTML()
       : sheetState.type === 'admin-users' ? adminUsersSheetHTML()
       : accountSheetHTML();
     overlay.hidden = false;
@@ -5401,6 +5414,7 @@
     DATA.program.currentWeek = { start: mondayOf(todayStr()), cycleWeek: w };
     persistUser();
     render();
+    if (sheetState && sheetState.type === 'guide') renderSheet();
     toast('이번 주를 ' + w + '주차로 설정했어요');
   }
 
@@ -5578,6 +5592,7 @@
     if (action === 'cal-prev') { shiftCalMonth(-1); return; }
     if (action === 'cal-next') { shiftCalMonth(1); return; }
     if (action === 'cal-today') { selectedDate = todayStr(); closeSheet(); render(); return; }
+    if (action === 'open-cycle-guide') { sheetState = { type: 'guide' }; renderSheet(); return; }
     if (action === 'open-food') { openFoodSheet(null); return; }
     if (el.dataset.openFood) { openFoodSheet(el.dataset.openFood); return; }
     if (action === 'open-workout') { openWorkoutSheet(); return; }
