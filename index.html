@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -144,17 +144,20 @@
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html, body {
     margin: 0; padding: 0; width: 100%; max-width: 100vw;
+    /* 짧은 페이지(PR·운동 등)에서도 문서 높이를 화면 끝까지 채워 고정 탭바가 긴 페이지와 같은 높이에 뜨게 함 */
+    min-height: 100vh; min-height: 100dvh;
     background: var(--ground); color: var(--text);
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
     word-break: keep-all; overflow-wrap: anywhere;
     -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden; overscroll-behavior-x: none; touch-action: pan-y;
   }
-  html { overflow-x: hidden; }
-  body { overflow-x: hidden; overscroll-behavior-x: none; }
   @supports (overflow-x: clip) { html, body { overflow-x: clip; } }
   body.sheet-open { overflow: hidden; }
   button, input { font-family: inherit; color: inherit; }
+  /* iOS Safari: 입력 포커스 시 자동 확대 방지 — 폼 컨트롤 글자 크기를 16px 이상으로 보장 */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(16px, 1em); }
   button { -webkit-appearance: none; appearance: none; }
   [hidden] { display: none !important; }
 
@@ -756,7 +759,8 @@
   }
   .pg-meta { font-size: 11px; font-weight: 600; color: var(--quiet); line-height: 1.5; letter-spacing: -0.01em; }
   .pg-meta b { color: var(--text); font-weight: 900; }
-  .pg-chips { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; -ms-overflow-style: none; }
+  /* html/body 의 touch-action: pan-y 로 가로 스와이프가 막히지 않게 가로 스크롤 대신 줄바꿈 */
+  .pg-chips { display: flex; flex-wrap: wrap; gap: 5px; padding-bottom: 2px; }
   .pg-chips::-webkit-scrollbar { display: none; }
   .pg-chip {
     flex: 0 0 auto; height: 32px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 6px;
@@ -1003,8 +1007,8 @@
     background: linear-gradient(to top, var(--ground) 38%, rgba(242, 242, 247, 0) 100%);
   }
   .tabbar {
-    position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30;
-    transform: translateX(-50%);
+    position: fixed; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom)); z-index: 30;
+    transform: translate3d(-50%, 0, 0);
     width: calc(100% - 24px); max-width: 520px;
     display: flex; gap: 0;
     padding: 5px 6px;
@@ -1134,7 +1138,7 @@
   .field > span { font-size: 10.5px; font-weight: 800; color: var(--quiet); padding-left: 1px; }
   .field input {
     width: 100%; height: 44px; border-radius: 12px; border: 1px solid var(--line);
-    background: var(--card2); color: var(--text); font-size: 15px; font-weight: 600;
+    background: var(--card2); color: var(--text); font-size: 16px; font-weight: 600;
     padding: 0 12px; outline: none; min-width: 0;
   }
   .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
@@ -1305,6 +1309,18 @@
 <script>
 (function () {
   'use strict';
+
+  // ---------- iOS Safari/PWA 화면 확대(핀치 줌) 차단 — 네이티브 앱처럼 1:1 고정 ----------
+  // iOS Safari 는 접근성 때문에 user-scalable=no 를 무시할 수 있어 제스처 기본 동작도 한 겹 더 막는다.
+  (function preventPageZoom() {
+    function blockZoom(e) { if (e.cancelable) e.preventDefault(); }
+    document.addEventListener('gesturestart', blockZoom, { passive: false });
+    document.addEventListener('gesturechange', blockZoom, { passive: false });
+    document.addEventListener('gestureend', blockZoom, { passive: false });
+    document.addEventListener('touchmove', function (e) {
+      if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault();
+    }, { passive: false });
+  })();
 
   var LS_LOCAL = 'fitness_local_entries';
   var LS_CACHE = 'fitness_data_cache';
