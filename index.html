@@ -599,9 +599,34 @@
   .wo-meta .st.planned { color: var(--warn); }
   .wo-chev { flex: 0 0 auto; font-size: 11px; color: var(--faint); line-height: 1; transition: transform .15s; }
   .wo.open .wo-chev, .recent-group.open .wo-chev { transform: rotate(180deg); }
-  .wo-detail-wrap { padding: 0 0 11px; display: flex; flex-direction: column; gap: 3px; }
-  .wo-detail { margin-top: 3px; font-size: 12px; color: var(--quiet); font-weight: 600; line-height: 1.45; }
-  .wo-plan { margin-top: 3px; font-size: 12px; color: var(--text); font-weight: 600; line-height: 1.45; }
+  /* 운동 상세: 목표(왼쪽) · 실제(오른쪽) 2열 50:50 세로 리스트 */
+  .wo-detail-wrap { padding: 2px 0 13px; display: flex; flex-direction: column; gap: 7px; }
+  .wo-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+  .wo-cols.single { grid-template-columns: 1fr; }
+  .wo-col {
+    min-width: 0; background: var(--card2); border-radius: 12px; padding: 9px 9px 10px;
+    display: flex; flex-direction: column; align-items: stretch;
+  }
+  .wo-block-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 7px; }
+  .wo-block-head .wo-tag { margin-right: 0; vertical-align: 0; font-size: 9.5px; padding: 2px 5px; }
+  .wo-sum-pill {
+    display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35;
+    padding: 2px 7px; border-radius: 999px; background: var(--fill); color: var(--quiet); white-space: nowrap;
+  }
+  .wo-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .wo-lines li {
+    position: relative; padding-left: 12px; font-size: 14.5px; font-weight: 700; line-height: 1.5;
+    letter-spacing: -0.02em; color: var(--text); word-break: keep-all; overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .wo-lines li::before {
+    content: ''; position: absolute; left: 1px; top: .62em; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--good);
+  }
+  .wo-lines.plan li::before { background: var(--warn); }
+  .wo-lines.plan li { font-weight: 600; color: var(--text); }
+  .wo-empty { font-size: 14px; font-weight: 600; color: var(--faint); line-height: 1.5; padding-left: 1px; }
+  .wo-note { font-size: 11.5px; font-weight: 600; color: var(--faint); line-height: 1.45; letter-spacing: -0.01em; padding: 0 2px; }
   .wo-side { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; margin-right: -4px; }
   .wo-side .del-btn { margin: 0; }
   .wo-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; margin-top: -2px; }
@@ -685,6 +710,13 @@
     font-family: var(--font-num); font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.5; letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; border-top: 1px solid var(--line); padding-top: 10px;
   }
+  .nike-hero-main .wo-cols { gap: 10px; }
+  .nike-hero-main .wo-col { padding: 10px 10px 11px; }
+  .nike-hero-main .wo-block-head { margin-bottom: 8px; }
+  .nike-hero-main .wo-lines { gap: 5px; }
+  .nike-hero-main .wo-lines li { font-size: 15px; font-weight: 800; line-height: 1.45; }
+  .nike-hero-main .wo-lines.plan li { font-weight: 700; }
+  .nike-hero-main .wo-note { color: var(--faint); }
   .nike-hero-sub { font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
   .nike-hero-actions { display: flex; align-items: center; gap: 3px; margin-left: auto; }
   .nike-hero-actions .del-btn { margin: 0; color: var(--quiet); }
@@ -2788,7 +2820,93 @@
   }
 
   // ---------- 운동 탭 ----------
-  // 운동 항목: 기본은 시간·운동명·상태·칼로리 한 줄만, 탭하면 실제/목표 상세 펼침. 편집 모드에서는 항상 펼침
+  // 운동 상세(detail)·목표(plan) 문장을 세로 목록으로 분해 — 괄호 밖의 ·, /, →, ',', 줄바꿈을 구분자로 사용.
+  // 문장 끝 괄호 요약(예: "(3세트 · 리커버리)")과 줄 끝 "(3세트)"는 summary 배지로 분리한다.
+  function parseWorkoutLines(text, kind) {
+    var s = String(text || '').replace(/\r/g, '').trim();
+    var out = { lines: [], summary: '', notes: [] };
+    if (!s) return out;
+    var summaryBits = [];
+    var tm = s.match(/^(.*\S)\s*[\(（]\s*([^()（）]+?)\s*[\)）]\s*$/);
+    if (tm && tm[1].trim()) { s = tm[1].trim(); summaryBits.push(tm[2].trim()); }
+    var cur = '', depth = 0, tokens = [];
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (ch === '(' || ch === '（' || ch === '[') depth++;
+      else if (ch === ')' || ch === '）' || ch === ']') depth = Math.max(0, depth - 1);
+      var sep = false;
+      if (depth === 0) {
+        if (ch === '\n' || ch === '·' || ch === '•' || ch === '・' || ch === 'ㆍ' || ch === ',' || ch === '，') sep = true;
+        else if (ch === '→') sep = true;
+        else if (ch === '-' && s[i + 1] === '>') { sep = true; i++; }
+        else if (ch === '/') {
+          var prev = i > 0 ? s[i - 1] : '', next = i < s.length - 1 ? s[i + 1] : '';
+          sep = !(/\d/.test(prev) && /\d/.test(next)); // 12/22 같은 날짜는 자르지 않음
+        }
+      }
+      if (sep) { var t = cur.trim(); if (t) tokens.push(t); cur = ''; }
+      else cur += ch;
+    }
+    var last = cur.trim();
+    if (last) tokens.push(last);
+    tokens.forEach(function (tok) {
+      var sm = tok.match(/^(.*\S)\s*[\(（]\s*(\d+\s*세트)\s*[\)）]\s*$/);
+      if (sm) { tok = sm[1].trim(); summaryBits.push(sm[2].trim()); }
+      if (!tok) return;
+      if (kind === 'plan') {
+        if (/^\d{1,2}:\d{2}\s*(?:[~\-–]\s*\d{1,2}:\d{2})?$/.test(tok)) return; // 시간만 있는 토큰은 헤더에 이미 있어 제외
+        if (/^\d+주차/.test(tok) || /디로딩|회복/.test(tok)) { out.notes.push(tok); return; } // 주차·회복 문구는 각주로
+        var xm = tok.match(/^(.*\S)\s*×\s*(\d+\s*세트)\s*$/); // "… 6~8회 × 3세트" → 세트 수는 배지로
+        if (xm) { tok = xm[1].trim(); summaryBits.push(xm[2].trim()); }
+        tok = tok.replace(/^(.*?)\s*워밍업\s+/, '워밍업 '); // "스쿼트 워밍업 20kg×10" → "워밍업 20kg×10"
+        tok = tok.replace(/^본세트\s*/, '본 ');
+      }
+      if (tok) out.lines.push(tok);
+    });
+    var seen = {};
+    summaryBits.forEach(function (b) {
+      if (b && !seen[b]) { seen[b] = 1; out.summary = out.summary ? out.summary + ' · ' + b : b; }
+    });
+    return out;
+  }
+
+  function woColData(kind, label, text) {
+    var p = parseWorkoutLines(text, kind === 'plan' ? 'plan' : 'detail');
+    return { kind: kind, label: label, lines: p.lines, summary: p.summary, notes: p.notes, empty: !p.lines.length };
+  }
+
+  function woColHTML(col, placeholder) {
+    var tagCls = col.kind === 'actual' ? ' actual' : '';
+    var head = '<div class="wo-block-head"><span class="wo-tag' + tagCls + '">' + esc(col.label) + '</span>'
+      + (col.summary ? '<span class="wo-sum-pill">' + esc(col.summary) + '</span>' : '') + '</div>';
+    if (placeholder) {
+      return '<div class="wo-col wo-col-' + col.kind + ' is-empty">'
+        + '<div class="wo-block-head"><span class="wo-tag' + tagCls + '">' + esc(col.label) + '</span></div>'
+        + '<div class="wo-empty">— 운동 전</div></div>';
+    }
+    var lines = '<ul class="wo-lines' + (col.kind === 'plan' ? ' plan' : '') + '">'
+      + col.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
+    return '<div class="wo-col wo-col-' + col.kind + '">' + head + lines + '</div>';
+  }
+
+  // 운동 상세 본문 — 왼쪽 목표 · 오른쪽 실제 2열(50:50) 세로 리스트.
+  // 예정 운동처럼 실제 기록이 없으면 오른쪽 열은 "— 운동 전" 자리 표시.
+  function woBodyHTML(plan, detail, planned) {
+    var goal = woColData('plan', '목표', plan);
+    var act = woColData('actual', '실제', detail);
+    var notes = goal.notes.concat(act.notes);
+    var noteHTML = notes.length ? '<div class="wo-note">' + esc(notes.join(' · ')) + '</div>' : '';
+    if (!goal.empty && !act.empty) return '<div class="wo-cols">' + woColHTML(goal) + woColHTML(act) + '</div>' + noteHTML;
+    if (!goal.empty) {
+      if (planned) return '<div class="wo-cols">' + woColHTML(goal) + woColHTML(act, true) + '</div>' + noteHTML;
+      return '<div class="wo-cols single">' + woColHTML(goal) + '</div>' + noteHTML;
+    }
+    if (!act.empty) return '<div class="wo-cols single">' + woColHTML(act) + '</div>' + noteHTML;
+    return noteHTML;
+  }
+
+  // 운동 항목: 기본은 시간·운동명·상태·칼로리 한 줄만, 탭하면 상세 펼침. 편집 모드에서는 항상 펼침
+  // 운동 상세는 좌우 2열(왼쪽 목표 · 오른쪽 실제) 세로 배치로 표시.
   function woItemsHTML(list) {
     var canEdit = canEditNow();
     return list.map(function (w) {
@@ -2810,19 +2928,7 @@
         + metaBits.join(' · ') + '</span></span>';
       var plan = w.plan ? String(w.plan) : '';
       var detail = w.detail ? String(w.detail) : '';
-      var body = '';
-      if (planned) {
-        body = plan
-          ? '<div class="wo-plan"><span class="wo-tag">목표</span>' + esc(plan) + '</div>'
-          : (detail ? '<div class="wo-detail">' + esc(detail) + '</div>' : '');
-      } else if (plan && detail) {
-        body = '<div class="wo-detail"><span class="wo-tag actual">실제</span>' + esc(detail) + '</div>'
-          + '<div class="wo-plan"><span class="wo-tag">목표</span>' + esc(plan) + '</div>';
-      } else if (detail) {
-        body = '<div class="wo-detail">' + esc(detail) + '</div>';
-      } else if (plan) {
-        body = '<div class="wo-plan"><span class="wo-tag">목표</span>' + esc(plan) + '</div>';
-      }
+      var body = woBodyHTML(plan, detail, planned);
       var detailHTML = (open && body) ? '<div class="wo-detail-wrap">' + body + '</div>' : '';
       if (canEdit) {
         var toggleBtn = w.id
@@ -2927,10 +3033,7 @@
     var kcalTxt = burn != null && burn > 0 ? (planned ? '예상 ~' : '약 ') + kcalFmt(burn) + ' kcal' : '';
     var plan = w.plan ? String(w.plan) : '';
     var detail = w.detail ? String(w.detail) : '';
-    var mainTxt = planned ? (plan || detail) : (detail || plan);
-    var subTxt = '';
-    if (planned) { if (plan && detail) subTxt = '실제 · ' + detail; }
-    else if (plan && detail) subTxt = '목표 · ' + plan;
+    var heroBody = woBodyHTML(plan, detail, planned);
     var actions = '';
     if (canEdit && w.id) {
       var toggleBtn = planned
@@ -2951,8 +3054,7 @@
       + (kcalTxt ? '<span class="nike-hero-kcal">' + kcalTxt + '</span>' : '')
       + (w._local ? '<span class="tag-local">임시</span>' : '') + actions + '</div>'
       + '<div class="nike-hero-title">' + esc(heroTitle) + '</div>'
-      + (mainTxt ? '<div class="nike-hero-main">' + esc(mainTxt) + '</div>' : '')
-      + (subTxt ? '<div class="nike-hero-sub">' + esc(subTxt) + '</div>' : '')
+      + (heroBody ? '<div class="nike-hero-main">' + heroBody + '</div>' : '')
       + '</section>';
   }
 
