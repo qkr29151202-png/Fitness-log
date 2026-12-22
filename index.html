@@ -1233,6 +1233,8 @@
   .field-hint { font-size: 10.5px; font-weight: 700; color: var(--faint); line-height: 1.4; letter-spacing: -0.01em; padding-left: 1px; }
   .field-hint:empty { display: none; }
   .field-hint.on { color: var(--accent); }
+  .field-error { font-size: 11px; font-weight: 800; color: var(--over); line-height: 1.45; letter-spacing: -0.01em; padding-left: 1px; }
+  .field-error:empty { display: none; }
   .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .field-row.name-row { grid-template-columns: 1.55fr 1fr; }
   .btn-primary {
@@ -3022,6 +3024,28 @@
   // 운동 상세(detail)·목표(plan) 문장을 세로 목록으로 분해 — 괄호 밖의 ·, /, →, ',', 줄바꿈을 구분자로 사용.
   // 문장 끝 괄호 요약(예: "(3세트 · 리커버리)")과 줄 끝 "(3세트)"는 summary 배지로 분리한다.
   // 목표(plan)는 워밍업/웜업 구간을 빼고 본세트만 남긴다 — "본세트"/"본 " 접두어는 떼어낸다.
+  // 렌더링 방어 정규화: 다른 피클이 Firestore에 직접 써넣은 문자열에 '한쪽'·종목명 접두나 '완료' 꼬리표가
+  // 섞여 있어도 카드에는 깔끔한 세트 표기만 그린다 (원본 데이터는 건드리지 않음 · 기존 정상 표기는 그대로).
+  function cleanWorkoutLineForRender(tok) {
+    var t = String(tok == null ? '' : tok).trim();
+    if (!t) return '';
+    // '한쪽', '한쪽 원판', '한쪽씩' 접두·접미·괄호 문구 제거 — 예: "한쪽 25kg×8회" → "25kg×8회"
+    t = t.replace(/[\(（\[]?\s*한쪽\s*(?:원판)?\s*(?:씩)?\s*[\)\）\]]?/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    // 접두 PR(예: "PR 50kg×9회")은 꼬리 PR로 옮긴다
+    var hadPr = false;
+    t = t.replace(/^PR\s+/i, function () { hadPr = true; return ''; });
+    // 종목명 접두(예: "스쿼트 25kg×8회") — 뒤에 '무게kg×횟수' 세트가 이어질 때만 접두를 뺀다
+    t = t.replace(/^[가-힣A-Za-z][가-힣A-Za-z\s]{0,20}?\s+(?=\d+(?:\.\d+)?\s*kg\s*[×xX*]\s*\d+)/, '');
+    // 표준 세트 표기로 정리: "25 kg × 8 회" → "25kg×8회" (PR 꼬리표는 유지)
+    t = t.replace(/^(\d+(?:\.\d+)?)\s*kg\s*[×xX*]\s*(\d+)\s*(?:회)?(\s*PR)?$/i, function (m, w, r, pr) {
+      return w + 'kg×' + r + '회' + (pr ? ' PR' : '');
+    });
+    if (hadPr && /^\d+(?:\.\d+)?kg×\d+회$/i.test(t)) t += ' PR';
+    // 유산소 시간 표기의 꼬리 '완료'는 떼어낸다 — 예: "40분 완료" → "40분"
+    if (/\d+\s*(?:분|시간)/.test(t)) t = t.replace(/\s*완료\s*$/, '').trim();
+    return t;
+  }
   function parseWorkoutLines(text, kind) {
     var s = String(text || '').replace(/\r/g, '').trim();
     var out = { lines: [], summary: '', notes: [] };
@@ -3069,9 +3093,12 @@
         }
         tok = tok.replace(/^본세트\s*/, '').replace(/^본\s+/, ''); // "본세트 75kg×8" → "75kg×8"
       }
-      if (tok) out.lines.push(tok);
+      if (tok) {
+        tok = cleanWorkoutLineForRender(tok);
+        if (tok) out.lines.push(tok);
+      }
     });
-    if (!out.lines.length && warmupSkipped.length) out.lines = warmupSkipped.slice(); // 워밍업만 적힌 목표는 빈손이 되지 않게 그대로
+    if (!out.lines.length && warmupSkipped.length) out.lines = warmupSkipped.map(function (t) { return cleanWorkoutLineForRender(t); }).filter(Boolean); // 워밍업만 적힌 목표는 빈손이 되지 않게 그대로
     var seen = {};
     summaryBits.forEach(function (b) {
       if (b && !seen[b]) { seen[b] = 1; out.summary = out.summary ? out.summary + ' · ' + b : b; }
@@ -4641,8 +4668,12 @@
       + (isEdit ? '' : '<div class="sec-label">종목 프리셋 <span>탭하면 이름이 채워져요</span></div>'
         + '<div class="preset-grid three">' + preHTML + '</div>')
       + '<label class="field"><span>운동 이름</span><input name="title" type="text" placeholder="예: 스쿼트" value="' + esc(st.title || '') + '" aria-label="운동 이름" required></label>'
-      + '<label class="field"><span>상세 내용 (무게×횟수·세트 / 유산소 시간)</span><input name="detail" type="text" placeholder="예: 한쪽 35kg × 8회 · 3세트 / 30분" value="' + esc(st.detail || '') + '" aria-label="상세 내용"></label>'
-      + '<label class="field"><span>계획 (선택)</span><input name="plan" type="text" placeholder="예: 10kg×5 · 15kg×5 · 20kg×5 (한쪽 원판)" value="' + esc(st.plan || '') + '" aria-label="계획 (선택)"></label>'
+      + '<label class="field"><span>상세 내용 · 실제 기록 (무게×횟수 / 유산소 시간)</span><input name="detail" type="text" placeholder="예: 25kg×8회 · 30kg×8회 · 30kg×8회" value="' + esc(st.detail || '') + '" aria-label="상세 내용 · 실제 기록"></label>'
+      + '<div class="field-hint" id="wo-detail-hint"></div>'
+      + '<div class="field-error" id="wo-detail-error" role="alert"></div>'
+      + '<label class="field"><span>계획 · 목표 (선택)</span><input name="plan" type="text" placeholder="예: 10kg×5 · 15kg×5 · 20kg×5" value="' + esc(st.plan || '') + '" aria-label="계획 · 목표 (선택)"></label>'
+      + '<div class="field-hint" id="wo-plan-hint"></div>'
+      + '<div class="field-error" id="wo-plan-error" role="alert"></div>'
       + '<label class="field"><span>소모 칼로리 (kcal) · 선택</span><input name="burnedKcal" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 370" value="' + numVal(st.burnedKcal) + '" aria-label="소모 칼로리 (kcal)"></label>'
       + '<button type="submit" class="btn-primary" aria-label="' + (isEdit ? '운동 수정 저장하기' : '운동 저장하기') + '">' + (isEdit ? '수정 저장하기' : '저장하기') + '</button>'
       + '</form>'
@@ -5250,6 +5281,7 @@
     sheet.scrollTop = 0;
     if (sheetState.type === 'goal') updateGoalPreview(true);
     if (sheetState.type === 'lift') updateLiftPlateUI();
+    if (sheetState.type === 'workout') updateWorkoutHints();
   }
   function openFoodSheet(meal, entry) {
     if (!guardEdit()) return;
@@ -5481,6 +5513,79 @@
     addMealEntry(payload);
   }
 
+  // ---------- 운동 입력 형식 검증 (2026-12-22) ----------
+  // 도협님·다른 사용자 피클이 잘못된 형식으로 넣지 않도록 시트 저장 전에 검증한다.
+  //   근력: 세트 토큰마다 '무게kg×횟수회' (또는 '무게kg×횟수', 'PR' 꼬리표) · 구분자 · / , 줄바꿈
+  //   원판 종목(바벨·스미스머신): 한쪽 원판 0kg(빈 바) 또는 5kg 단위
+  //   유산소: 시간/거리 표기만 (분·시간·초·km·m) — kg·×N회 불가
+  var WORKOUT_ERR_CARDIO = '유산소 운동은 시간(예: 40분)만 입력할 수 있습니다.';
+  var WORKOUT_ERR_STRENGTH = "근력 운동은 '무게kg×횟수회' 형식만 입력할 수 있습니다. 시간·종목명·'한쪽' 문구는 빼주세요 (예: 25kg×8회 · 30kg×8회).";
+  var WORKOUT_ERR_PLATE = '원판 종목은 한쪽 5kg 단위(0, 5, 10, 15...)만 입력할 수 있습니다.';
+  var WORKOUT_HINT_STRENGTH = '예: 25kg×8회 · 30kg×8회 · 30kg×8회 (무게·횟수만 입력, 시간/종목명 제외 · 원판 종목은 한쪽 5kg 단위, 빈 바 0kg)';
+  var WORKOUT_HINT_CARDIO = '예: 40분 (유산소는 시간(분)만 입력)';
+  function isCardioWorkout(x) {
+    if (x && typeof x === 'object') {
+      if (String(x.focus || '').trim() === '유산소') return true;
+      return isCardioWorkout(x.title || '');
+    }
+    return /유산소|러닝|계단|사이클|걷기|트레드밀|running|cycle|walk|treadmill/i.test(String(x || ''));
+  }
+  function splitWorkoutTokens(text) {
+    return String(text == null ? '' : text).replace(/\r/g, '')
+      .split(/[·•・ㆍ,，\n\/]+|->|→/).map(function (t) { return t.trim(); })
+      .filter(function (t) { return !!t; });
+  }
+  function isCardioTimeToken(tok) {
+    var t = String(tok || '').trim();
+    if (!t || /kg/i.test(t)) return false;
+    if (/[×xX*]\s*\d/.test(t) || /\d\s*회/.test(t)) return false;
+    var ok = /^\d+(?:\.\d+)?(?:\s*:\s*\d{2})?\s*(?:시간|분|초|km|m|미터)?(?:\s*\d+(?:\.\d+)?\s*(?:분|초))?(?:\s*[~\-–]\s*\d+(?:\.\d+)?\s*(?:시간|분|초|km|m|미터))?$/i.test(t);
+    return ok && /(?:시간|분|초|km|m|미터|:)/i.test(t);
+  }
+  // 반환: 통과 null / 실패 시 인라인 오류 문구
+  function validateWorkoutText(text, opts) {
+    opts = opts || {};
+    var raw = String(text == null ? '' : text).trim();
+    if (!raw) return null;
+    var tokens = splitWorkoutTokens(raw);
+    if (!tokens.length) return null;
+    if (opts.isCardio) {
+      var badCardio = tokens.some(function (t) { return !isCardioTimeToken(t); });
+      return badCardio ? WORKOUT_ERR_CARDIO : null;
+    }
+    var weights = [];
+    var badStrength = false;
+    tokens.forEach(function (t) {
+      var m = t.match(/^(\d+(?:\.\d+)?)\s*kg\s*[×xX*]\s*(\d+)\s*(?:회)?(?:\s*PR)?$/i);
+      if (!m) badStrength = true;
+      else weights.push(Number(m[1]));
+    });
+    if (badStrength) return WORKOUT_ERR_STRENGTH;
+    if (opts.isPlate) {
+      var badPlate = weights.some(function (w) { return Math.abs(w / 5 - Math.round(w / 5)) > 1e-9; });
+      if (badPlate) return WORKOUT_ERR_PLATE;
+    }
+    return null;
+  }
+  function workoutInputHint(isCardio) { return isCardio ? WORKOUT_HINT_CARDIO : WORKOUT_HINT_STRENGTH; }
+  // 운동 시트 입력 안내 — 운동 종류(유산소)에 따라 문구·placeholder가 바뀐다
+  function updateWorkoutHints() {
+    if (!sheetState || sheetState.type !== 'workout') return;
+    var form = document.getElementById('workout-form');
+    var titleEl = form && form.elements ? form.elements.title : null;
+    var title = titleEl ? titleEl.value : (sheetState.title || '');
+    var isCardio = isCardioWorkout({ focus: sheetState.focus || '', title: title });
+    var hint = workoutInputHint(isCardio);
+    var dh = document.getElementById('wo-detail-hint');
+    var ph = document.getElementById('wo-plan-hint');
+    if (dh) dh.textContent = hint;
+    if (ph) ph.textContent = hint;
+    if (form && form.elements) {
+      if (form.elements.detail) form.elements.detail.setAttribute('placeholder', isCardio ? '예: 40분' : '예: 25kg×8회 · 30kg×8회 · 30kg×8회');
+      if (form.elements.plan) form.elements.plan.setAttribute('placeholder', isCardio ? '예: 40분' : '예: 10kg×5 · 15kg×5 · 20kg×5');
+    }
+  }
+
   function handleWorkoutSubmit(form) {
     if (!guardEdit()) return;
     var fd = new FormData(form);
@@ -5490,6 +5595,28 @@
     var plan = String(fd.get('plan') || '').trim();
     var burnRaw = String(fd.get('burnedKcal') || '').trim();
     if (burnRaw !== '' && (!isFinite(Number(burnRaw)) || Number(burnRaw) < 0)) { toast('소모 칼로리를 숫자로 입력해 주세요'); if (form.elements.burnedKcal) form.elements.burnedKcal.focus(); return; }
+    // 저장 전 형식 검증 — 수정 시 기존 저장값 그대로인 필드(자동 목표·레거시 문구)는 통과시키고,
+    // 새로 입력·변경한 값(또는 운동 종류가 바뀐 경우)만 엄격하게 검증한다.
+    var editLoc = sheetState.editId ? (MODE === 'multi' ? findWorkoutInUser(sheetState.editId) : findLocalEntry(sheetState.editId)) : null;
+    var editItem = editLoc ? (MODE === 'multi' ? editLoc.item : editLoc) : null;
+    var origDetail = editItem ? String(editItem.detail || '').trim() : '';
+    var origPlan = editItem ? String(editItem.plan || '').trim() : '';
+    var isCardio = isCardioWorkout({ focus: sheetState.focus || '', title: title });
+    var isPlate = !isCardio && isPlateExercise(title);
+    var clsChanged = !!editItem && (isCardio !== isCardioWorkout({ focus: editItem.focus || '', title: editItem.title || '' })
+      || isPlate !== (!isCardioWorkout({ focus: editItem.focus || '', title: editItem.title || '' }) && isPlateExercise(editItem.title || '')));
+    var vOpts = { isCardio: isCardio, isPlate: isPlate, fieldName: 'detail' };
+    var detailErr = (clsChanged || detail !== origDetail) ? validateWorkoutText(detail, vOpts) : null;
+    vOpts.fieldName = 'plan';
+    var planErr = (clsChanged || plan !== origPlan) ? validateWorkoutText(plan, vOpts) : null;
+    setFormError('wo-detail-error', detailErr || '');
+    setFormError('wo-plan-error', planErr || '');
+    if (detailErr || planErr) {
+      toast(detailErr || planErr);
+      var errField = detailErr ? form.elements.detail : form.elements.plan;
+      if (errField) errField.focus();
+      return;
+    }
     var payload = {
       time: sheetState.time, focus: sheetState.focus || '', title: title, detail: detail, plan: plan,
       status: sheetState.status === 'planned' ? 'planned' : 'done',
@@ -6073,6 +6200,7 @@
       sheetState.focus = el.dataset.focusPick;
       var g2 = el.parentElement;
       if (g2) g2.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === el); });
+      updateWorkoutHints();
       return;
     }
     if (el.dataset.statusPick) {
@@ -6094,6 +6222,7 @@
           b.classList.toggle('on', b.dataset.focusPick === sheetState.focus);
         });
       }
+      updateWorkoutHints();
       return;
     }
     if (el.dataset.liftPreset) {
@@ -6291,6 +6420,11 @@
     }
     if (e.target && (e.target.name === 'name' || e.target.name === 'weight') && e.target.closest && e.target.closest('#lift-form')) {
       updateLiftPlateUI();
+    }
+    if (sheetState && sheetState.type === 'workout' && e.target && e.target.closest && e.target.closest('#workout-form')) {
+      if (e.target.name === 'title') updateWorkoutHints();
+      if (e.target.name === 'detail') setFormError('wo-detail-error', '');
+      if (e.target.name === 'plan') setFormError('wo-plan-error', '');
     }
     if (sheetState && sheetState.type === 'goal' && e.target && e.target.closest && e.target.closest('#goal-form')) {
       var gnm = e.target.name;
