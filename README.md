@@ -1,10 +1,11 @@
 # 운동&식단
 
-도협님 개인 운동·식단 트래커 (정적 HTML + `data.json`, GitHub Pages).
+도협님 개인 운동·식단 트래커 (정적 HTML GitHub Pages + Firestore 멀티유저).
 
 - 앱: `index.html`
-- 데이터: `data.json` (채팅으로 기록을 말하면 어시스턴트가 이 파일을 수정해 커밋·푸시)
-- 앱에서 급하게 추가한 항목은 기기 `localStorage`의 `fitness_local_entries`에 임시 저장되고 `data.json`과 합쳐 표시됨
+- 기록 저장: Firestore `fitness_users/<userId>` 문서 (사용자별 공간, `data`는 아래 `data.json` 구조와 동일). 도협님 공간은 `?user=도협` (개인 PIN).
+- 공개 `data.json`: 개인 기록 없이 빈 예시 템플릿만 둔다. `?mode=personal` 폴백 화면이 이 템플릿을 읽는다.
+- 앱에서 추가·수정한 기록은 `localStorage` 임시값이 아니라 Firestore 문서에 곧바로 저장된다.
 - 식단 일일 목표(`2,600 kcal`, 탄 325g · 단 163g · 지 72g, 당류 상한 65g)는 고정 — 유산소 소모 칼로리를 더하지 않음
 - 하단 탭 4개: `🍽️ 식단` · `🏋️ 운동` · `🏆 PR·루틴` · `📊 체성분`
 
@@ -25,7 +26,8 @@
   - `latest`: 최근 인바디 측정 `{ date, weightKg, skeletalMuscleKg, bodyFatPct, musclePercentile }`
   - `standardWeightKg`: 체중 차트 기준선 fallback (78.0kg). `profile.targetWeightKg`가 있으면 그 값을 우선 사용
   - `history[]`: `{ date, weightKg, skeletalMuscleKg, bodyFatPct, note }` (미측정 값은 `null`)
-  - `📊 체성분` 탭에서 체중·골격근량·체지방률 추이를 전환하며 보고, `＋ 체중·인바디 기록 추가`로 임시 기록을 더할 수 있음
+  - `📊 체성분` 탭에서 체중·골격근량·체지방률 추이를 전환하며 보고, `＋ 인바디 기록`으로 기록을 더할 수 있음 (`측정 기록` 카드는 기본 접힘, 헤더 탭으로 펼침)
+- 상단 날짜(`12월 22일 (화)`)를 탭하면 월간 달력 팝업(기록 있는 날 점, 오늘 하이라이트, `오늘로 이동`)이 열림 — 앱을 열면 항상 오늘 날짜로 시작
 - `program`: 4주 주기화(`currentWeek.start` + `cycleWeek`, 주차별 `repsSets` 권장 횟수·세트) · 대표운동 5종 PR · 평일 루틴
 
 ## GitHub Pages
@@ -34,3 +36,18 @@
 - 소스(기본 브랜치): `main`
 - 배포 브랜치: `gh-pages` — `main`에 커밋한 뒤 `git push origin main` 과 `git push origin main:gh-pages` 둘 다 푸시
 주소: `https://qkr29151202-png.github.io/Fitness-log/`
+
+## 멀티유저·직접 입력 모드 (2026-12-22 라이브)
+
+- `index.html` 상단 `FIREBASE_CONFIG` 에 Firebase 웹 앱 SDK 설정값이 들어 있다 (`projectId: fitness-log-bf1c3`, Firestore `asia-northeast3`).
+  - 기본 주소는 시작 화면(멀티유저 랜딩 — 개인 `data.json` 미노출). 예전처럼 개인 `data.json` 화면을 보려면 `?mode=personal`.
+  - Firestore 보안 규칙은 **테스트 모드**로 열려 있다 — 만료일 **`2027-01-21`** (만료 전 규칙 연장 필요).
+- 사용자 공간 URL: `?user=<닉네임>` (공백은 `-`로 바뀜). 없으면 시작 화면 → `내 기록 시작하기`(닉네임 + 4자리 PIN) 또는 `기존 기록 불러오기`.
+- 저장 위치: Firestore `fitness_users/<userId>` 문서 `{ userId, nickname, pinAlgo, pinSalt, pinHash, createdAt, updatedAt, data }` — `data`는 `data.json`과 같은 구조. 오프라인·SDK 로드 실패 시 `localStorage`의 `fitness_user_v1_<userId>` 로 대체.
+- PIN은 `pinSalt + ':' + PIN` 의 SHA-256 해시만 저장(평문 없음). 프론트엔드 잠금이라 Firestore 보안 규칙과 별개 — 민감 정보 용도가 아니므로 공개 문서 규칙이어도 무방한 수준으로만 쓸 것.
+- 직접 입력: `+ 식단 추가`(끼니·음식명·분량·kcal·탄단지·당류, 수정·삭제), `+ 운동 추가`(시간대·종류·상태 예정/완료·이름·상세·계획·소모 kcal, 예정→완료 원클릭 토글·수정·삭제), `+ 인바디 기록`(날짜·체중·골격근량·체지방률·FitScore, 수정·삭제), `목표 설정`(목표 체중·일자·일일 kcal/탄단지/당류·기본 소비 kcal·주간 감량).
+- 계정 메뉴(상단 `👤 닉네임`): 공유 주소 복사, 목표 설정, 내 공간 잠그기, 다른 사용자로 전환.
+- **관리자 전용 `👥 전체 사용자 보기`** (2026-12-22 추가): 잠금 해제한 사용자가 `도협`일 때만 계정 메뉴에 나타난다.
+  - `fitness_users` 컬렉션 전체를 조회해 닉네임·최근 업데이트·오늘 섭취 kcal·최근 체중·오늘 운동 요약을 목록으로 보여준다.
+  - 사용자를 탭하면 PIN 없이 **읽기 전용**으로 그 사람의 식단·운동·PR·체성분을 열람하고, 상단 `👀 {닉네임} 열람 중 · 돌아가기` 배너로 도협님 화면에 돌아온다. 열람 중에는 추가·수정·삭제·목표 설정 버튼이 숨겨지고 액션도 막힌다.
+  - 다른 사용자 공간에서는 버튼이 렌더링되지 않는다.

@@ -154,10 +154,6 @@
     flex: 0 0 auto; height: 32px; padding: 0 10px; border: 0; border-radius: 999px;
     background: var(--fill); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer;
   }
-  .date-input {
-    position: fixed; left: 50%; top: 120px; width: 1px; height: 1px;
-    opacity: 0; pointer-events: none; border: 0; padding: 0;
-  }
 
   /* ---------- layout ---------- */
   .wrap {
@@ -343,7 +339,10 @@
   .wo:first-child { padding-top: 2px; }
   .wo:last-child { padding-bottom: 2px; }
   .wo + .wo { border-top: 1px solid var(--line); }
-  .wo-time { flex: 0 0 34px; font-size: 11.5px; font-weight: 800; color: var(--quiet); padding-top: 3px; }
+  .wo-time {
+    flex: 0 0 auto; min-width: 34px; max-width: 96px; font-size: 11px; font-weight: 800;
+    color: var(--quiet); padding-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .wo-body { flex: 1; min-width: 0; }
   .wo-title-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .wo-title { font-size: 14.5px; font-weight: 800; line-height: 1.3; }
@@ -351,7 +350,48 @@
   .wo-title-row .wtag.strength { color: var(--accent); }
   .wo-title-row .wtag.cardio { color: var(--carb-text); }
   .wo-detail { margin-top: 2px; font-size: 12.5px; color: var(--quiet); font-weight: 600; line-height: 1.4; }
-  .wo .del-btn { margin-top: -3px; margin-right: -6px; }
+  .wo-side { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; margin-top: -3px; margin-right: -6px; }
+  .wo-side .del-btn { margin: 0; }
+  .sec-tools { display: flex; align-items: center; gap: 6px; min-width: 0; }
+
+  /* ---------- 체성분: 측정 기록 아코디언 ---------- */
+  .inb-acc-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border: 0; background: transparent; color: inherit; padding: 0; cursor: pointer; text-align: left;
+  }
+  .inb-acc-chevron { font-size: 13px; color: var(--quiet); font-weight: 800; transition: transform .18s ease; }
+  .inb-acc-btn[aria-expanded="true"] .inb-acc-chevron { transform: rotate(180deg); }
+  .inb-acc-hint { margin-left: 6px; font-size: 11px; color: var(--faint); font-weight: 600; white-space: nowrap; }
+
+  /* ---------- 날짜 선택 달력 ---------- */
+  .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cal-title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .cal-nav {
+    width: 40px; height: 40px; flex: 0 0 40px; border: 0; border-radius: 12px; background: var(--fill);
+    color: var(--text); font-size: 22px; line-height: 1; display: grid; place-items: center; cursor: pointer; padding-bottom: 3px;
+  }
+  .cal-nav:active { background: var(--fill2); }
+  .cal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 2px; }
+  .cal-weekdays span { text-align: center; font-size: 11px; font-weight: 700; color: var(--quiet); padding: 2px 0; }
+  .cal-weekdays span:first-child { color: var(--over); }
+  .cal-weekdays span:last-child { color: var(--protein); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cal-empty { height: 44px; }
+  .cal-day {
+    position: relative; height: 44px; border: 1.5px solid transparent; border-radius: 12px;
+    background: var(--card2); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .cal-day:active { background: var(--fill2); }
+  .cal-day.today { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+  .cal-day.selected { background: var(--key); color: var(--on-key); border-color: var(--key); font-weight: 800; }
+  .cal-day .cal-dot {
+    position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%);
+    width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+  }
+  .cal-day.selected .cal-dot { background: var(--on-key); }
+  .cal-legend { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; color: var(--quiet); font-weight: 600; }
+  .cal-legend i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
   .empty-box {
     padding: 14px 12px; border-radius: 14px; background: var(--card2);
     color: var(--quiet); font-size: 13px; font-weight: 600; text-align: center;
@@ -700,6 +740,97 @@
   .state-card { text-align: center; padding: 26px 18px; }
   .state-card h2 { margin: 0 0 6px; font-size: 17px; font-weight: 800; }
   .state-card p { margin: 0; font-size: 13px; color: var(--quiet); font-weight: 600; line-height: 1.5; }
+
+  /* ---------- 멀티유저 · 사용자 공간 · PIN 잠금 ---------- */
+  .topbar-actions { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .user-chip {
+    max-width: 150px; height: 34px; padding: 0 11px; border: 0; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 12.5px; font-weight: 800; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .user-chip:active { transform: scale(.96); }
+  .btn-admin {
+    height: 48px; border: 0; border-radius: 14px; cursor: pointer;
+    background: var(--accent-soft); color: var(--accent); font-size: 15px; font-weight: 800;
+  }
+  .btn-admin:active { transform: scale(.985); }
+  .view-banner { margin-top: 6px; }
+  .view-banner-btn {
+    width: 100%; height: 38px; border: 0; border-radius: 12px; cursor: pointer;
+    background: var(--carb-soft); color: var(--carb-text);
+    font-size: 13px; font-weight: 800; letter-spacing: -0.01em;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 10px;
+  }
+  .view-banner-btn b { font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+  .view-banner-btn:active { transform: scale(.985); }
+  .admin-list { display: flex; flex-direction: column; gap: 7px; }
+  .admin-user {
+    width: 100%; display: flex; align-items: center; gap: 11px; text-align: left;
+    border: 1px solid var(--line); background: var(--card2); border-radius: 16px;
+    padding: 11px 12px; color: var(--text); cursor: pointer; min-width: 0;
+  }
+  .admin-user:active { background: var(--accent-soft); }
+  .admin-user .user-avatar { width: 38px; height: 38px; flex: 0 0 38px; font-size: 17px; }
+  .admin-user-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .admin-user-top { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .admin-user-top .r-sub { margin-left: auto; white-space: nowrap; }
+  .admin-me {
+    font-size: 9.5px; font-weight: 800; color: var(--accent); background: var(--accent-soft);
+    border-radius: 999px; padding: 1px 6px; flex: 0 0 auto;
+  }
+  .admin-user-meta { font-size: 11.5px; color: var(--quiet); font-weight: 600; line-height: 1.35; }
+  .admin-user-meta b { color: var(--text); font-weight: 800; }
+  .admin-user-arrow { font-size: 20px; color: var(--faint); font-weight: 700; flex: 0 0 auto; }
+  .gate-card { text-align: center; gap: 14px; padding: 28px 20px; }
+  .gate-emoji { font-size: 40px; line-height: 1; }
+  .gate-title { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .gate-desc { margin: 0; font-size: 13.5px; color: var(--quiet); font-weight: 600; line-height: 1.55; }
+  .gate-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .gate-actions .btn-primary, .gate-actions .btn-secondary { width: 100%; }
+  .btn-secondary {
+    height: 48px; border: 0; border-radius: 14px;
+    background: var(--fill); color: var(--text); font-size: 15px; font-weight: 800; cursor: pointer;
+  }
+  .btn-secondary:active { transform: scale(.985); }
+  .btn-ghost {
+    height: 40px; border: 0; border-radius: 12px; background: transparent;
+    color: var(--quiet); font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .pin-input { text-align: center; letter-spacing: .4em; font-size: 22px !important; font-weight: 800 !important; padding-left: 20px !important; }
+  .pin-desc { margin: 0; font-size: 12px; color: var(--quiet); font-weight: 600; line-height: 1.5; }
+  .pin-error { margin: 0; font-size: 12.5px; color: var(--over); font-weight: 700; min-height: 1em; }
+  .sheet-note { margin: 0; font-size: 12px; color: var(--quiet); font-weight: 600; line-height: 1.5; }
+  .sheet-code {
+    display: block; padding: 9px 11px; border-radius: 11px; background: var(--card2);
+    color: var(--text); font-size: 12px; font-weight: 700; line-height: 1.45; word-break: break-all; text-align: left;
+  }
+  .sheet-actions { display: flex; flex-direction: column; gap: 8px; }
+  .edit-btn {
+    width: 32px; height: 32px; border: 0; border-radius: 50%; flex: 0 0 32px;
+    background: var(--fill); color: var(--quiet);
+    font-size: 14px; font-weight: 800; display: grid; place-items: center; cursor: pointer;
+  }
+  .edit-btn:active { background: var(--accent-soft); color: var(--accent); }
+  .wo-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; margin-top: -2px; }
+  .wo-toggle {
+    height: 30px; padding: 0 10px; border: 0; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .wo-toggle.revert { background: var(--fill); color: var(--quiet); }
+  .wo-toggle:active { transform: scale(.96); }
+  .goal-btn {
+    height: 30px; padding: 0 10px; border: 0; border-radius: 999px;
+    background: var(--fill); color: var(--text); font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .goal-btn:active { transform: scale(.96); }
+  .user-head { display: flex; align-items: center; gap: 10px; }
+  .user-avatar {
+    width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent); font-size: 20px; font-weight: 800;
+  }
 </style>
 </head>
 <body>
@@ -707,7 +838,10 @@
   <div class="topbar-inner">
     <div class="topbar-row">
       <h1 class="app-title">운동&amp;식단</h1>
-      <button id="refresh-btn" class="refresh-btn" type="button" aria-label="새로고침"><span class="refresh-ico">🔄</span><span>새로고침</span></button>
+      <div class="topbar-actions">
+        <button id="user-chip" class="user-chip" type="button" data-action="open-account" aria-label="내 공간 메뉴" hidden>👤</button>
+        <button id="refresh-btn" class="refresh-btn" type="button" aria-label="새로고침"><span class="refresh-ico">🔄</span><span>새로고침</span></button>
+      </div>
     </div>
     <div class="datebar">
       <button id="prev-day" class="nav-arrow" type="button" aria-label="이전 날">‹</button>
@@ -717,11 +851,13 @@
       <button id="next-day" class="nav-arrow" type="button" aria-label="다음 날">›</button>
       <button id="go-today" class="go-today" type="button" hidden>오늘로</button>
     </div>
+    <div id="view-banner" class="view-banner" hidden></div>
   </div>
 </header>
-<input type="date" id="date-input" class="date-input" tabindex="-1" aria-hidden="true">
 
 <main class="wrap">
+  <section id="gate-landing" class="panel" aria-label="시작 화면" hidden></section>
+  <section id="gate-lock" class="panel" aria-label="PIN 잠금 화면" hidden></section>
   <section id="panel-diet" class="panel" data-panel="diet"></section>
   <section id="panel-workout" class="panel" data-panel="workout" hidden></section>
   <section id="panel-pr" class="panel" data-panel="pr" hidden></section>
@@ -729,11 +865,11 @@
   <div id="foot-note" class="foot-note"></div>
 </main>
 
-<nav class="tabbar" aria-label="화면 전환">
-  <button class="tab active" type="button" data-tab="diet" aria-selected="true"><span class="tab-ico">🍽️</span><span class="tab-lab">식단</span></button>
-  <button class="tab" type="button" data-tab="workout" aria-selected="false"><span class="tab-ico">🏋️</span><span class="tab-lab">운동</span></button>
-  <button class="tab" type="button" data-tab="pr" aria-selected="false"><span class="tab-ico">🏆</span><span class="tab-lab">PR·루틴</span></button>
-  <button class="tab" type="button" data-tab="inbody" aria-selected="false"><span class="tab-ico">📊</span><span class="tab-lab">체성분</span></button>
+<nav id="tabbar" class="tabbar" aria-label="화면 전환">
+  <button class="tab active" type="button" data-tab="diet" aria-selected="true" aria-label="식단 탭"><span class="tab-ico">🍽️</span><span class="tab-lab">식단</span></button>
+  <button class="tab" type="button" data-tab="workout" aria-selected="false" aria-label="운동 탭"><span class="tab-ico">🏋️</span><span class="tab-lab">운동</span></button>
+  <button class="tab" type="button" data-tab="pr" aria-selected="false" aria-label="PR·루틴 탭"><span class="tab-ico">🏆</span><span class="tab-lab">PR·루틴</span></button>
+  <button class="tab" type="button" data-tab="inbody" aria-selected="false" aria-label="체성분 탭"><span class="tab-ico">📊</span><span class="tab-lab">체성분</span></button>
 </nav>
 
 <div id="sheet-overlay" class="sheet-overlay" hidden>
@@ -747,9 +883,39 @@
 
   var LS_LOCAL = 'fitness_local_entries';
   var LS_CACHE = 'fitness_data_cache';
+  var LS_USER_PREFIX = 'fitness_user_v1_';
+  var SS_UNLOCK_PREFIX = 'fitness_unlocked_';
+  var FB_SDK_VERSION = '10.12.5';
+
+  // ▼▼ Firebase 콘솔 > 프로젝트 설정 > 내 앱 > SDK 설정값을 여기에 붙여넣으면
+  //    자동으로 Firestore 멀티유저 모드(기본 주소 = 시작 화면)로 전환됩니다.
+  //    예) var FIREBASE_CONFIG = { apiKey: '...', authDomain: '...', projectId: '...', storageBucket: '...', messagingSenderId: '...', appId: '...' };
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAVvDRCQcVwuEeR61Nwb_sHtRiHk9pBIqU",
+    authDomain: "fitness-log-bf1c3.firebaseapp.com",
+    projectId: "fitness-log-bf1c3",
+    storageBucket: "fitness-log-bf1c3.firebasestorage.app",
+    messagingSenderId: "374604669814",
+    appId: "1:374604669814:web:be03433c294f38be7d9057"
+  };
+  // ▲▲
+
   var MEALS = ['아침', '점심', '저녁', '간식'];
   var MEAL_EMOJI = { '아침': '🌅', '점심': '🍱', '저녁': '🌙', '간식': '🍪' };
   var WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  var DEFAULT_CYCLES = [
+    { week: 1, label: '적응', rir: 'RIR 2~3', note: '자세·볼륨', repsSets: '8~10회 × 3세트', pct: [70, 80], pctLabel: '70~80%' },
+    { week: 2, label: '과부하', rir: '', note: '세트·반복 증량', repsSets: '6~8회 × 4세트', pct: [80, 90], pctLabel: '80~90%' },
+    { week: 3, label: '피크/PR', rir: 'RIR 0~1', note: '최고 기록 도전', repsSets: '3~5회 × 3~4세트', pct: [90, 100], pctLabel: '90~100%' },
+    { week: 4, label: '디로딩', rir: '', note: '무게·세트 60~70% 회복', repsSets: '6~8회 × 3세트', pct: [60, 70], pctLabel: '60~70%' }
+  ];
+  var DEFAULT_PRESETS = [
+    { id: 'p-rice-210', name: '쌀밥 1공기 210g', kcal: 310, carbs: 68, protein: 6, fat: 1, sugar: 0 },
+    { id: 'p-chicken-100', name: '닭가슴살 100g', kcal: 110, carbs: 1, protein: 23, fat: 1.5, sugar: 0 },
+    { id: 'p-friedegg-1', name: '계란후라이 1개', kcal: 93, carbs: 0.5, protein: 6.5, fat: 7, sugar: 0 },
+    { id: 'p-banana-1', name: '바나나 1개', kcal: 105, carbs: 27, protein: 1, fat: 0, sugar: 14 },
+    { id: 'p-americano-1', name: '아메리카노 1잔', kcal: 10, carbs: 2, protein: 0, fat: 0, sugar: 0 }
+  ];
 
   var DATA = null;
   var localEntries = loadLocal();
@@ -765,6 +931,22 @@
   var sheetState = null;
   var toastTimer = null;
   var undoState = null;
+
+  // 멀티유저 상태 (MODE = 'personal'이면 기존 data.json 개인 화면 그대로)
+  var MODE = 'personal';
+  var requestedUserId = '';
+  var currentUser = null;
+  var fbDb = null;
+  var fbReady = false;
+  var fbLoadError = '';
+  var currentScreen = 'app'; // 'app' | 'landing' | 'lock' | 'notfound' | 'loading'
+  var gateInfo = null;
+  var viewingUser = null; // 관리자(도협)가 다른 사용자 기록을 읽기 전용으로 열람 중일 때 { docId, userId, nickname, updatedAt, data }
+  var adminUsers = null;
+  var adminLoading = false;
+  var adminError = '';
+  var inbodyListOpen = false;
+  var calYM = '';
 
   // ---------- utils ----------
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -822,6 +1004,238 @@
   }
   function round25(x) { return Math.round(x / 2.5) * 2.5; }
   function clampPct(p) { return Math.max(0, Math.min(100, p)); }
+  function nowIso() { return new Date().toISOString(); }
+  function numVal(v) { return (v === null || v === undefined || v === '') ? '' : String(v); }
+  function slugifyUser(raw) {
+    return String(raw == null ? '' : raw).trim().replace(/\s+/g, '-')
+      .replace(/[\/\\#?%&]+/g, '').replace(/^\.+$/, '').slice(0, 40);
+  }
+  function fbConfigured() {
+    return !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+  }
+  function userKey(id) { return LS_USER_PREFIX + id; }
+
+  // ---------- multi-user storage: Firestore + localStorage fallback ----------
+  function loadFirebase() {
+    if (!fbConfigured()) return Promise.resolve(null);
+    if (window.firebase && window.firebase.firestore) {
+      try {
+        if (!window.firebase.apps || !window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CONFIG);
+        return Promise.resolve(window.firebase.firestore());
+      } catch (err) { return Promise.reject(err); }
+    }
+    return new Promise(function (resolve, reject) {
+      var urls = [
+        'https://www.gstatic.com/firebasejs/' + FB_SDK_VERSION + '/firebase-app-compat.js',
+        'https://www.gstatic.com/firebasejs/' + FB_SDK_VERSION + '/firebase-firestore-compat.js'
+      ];
+      var i = 0;
+      function next() {
+        if (i >= urls.length) {
+          try {
+            if (!window.firebase.apps || !window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CONFIG);
+            resolve(window.firebase.firestore());
+          } catch (err) { reject(err); }
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = urls[i++];
+        s.onload = next;
+        s.onerror = function () { reject(new Error('Firebase SDK를 불러오지 못했어요')); };
+        document.head.appendChild(s);
+      }
+      next();
+    });
+  }
+  function fbGetUser(uid) {
+    return fbDb.collection('fitness_users').doc(uid).get().then(function (doc) {
+      return doc.exists ? doc.data() : null;
+    });
+  }
+  function fbSetUser(rec) {
+    return fbDb.collection('fitness_users').doc(rec.userId).set(rec, { merge: true });
+  }
+  function fbListUsers() {
+    if (!fbDb) return Promise.reject(new Error('Firestore에 연결되어 있지 않아요'));
+    return fbDb.collection('fitness_users').get().then(function (snap) {
+      var list = [];
+      snap.forEach(function (doc) {
+        var rec = doc.data() || {};
+        var uid = rec.userId || doc.id;
+        list.push({
+          docId: doc.id, userId: uid, nickname: rec.nickname || uid,
+          createdAt: rec.createdAt || '', updatedAt: rec.updatedAt || (rec.data && rec.data.updatedAt) || '',
+          data: rec.data || {}
+        });
+      });
+      list.sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
+      return list;
+    });
+  }
+  function isAdminUser() {
+    return MODE === 'multi' && !!currentUser && currentUser.userId === '도협';
+  }
+  function userSummary(rec) {
+    var d = rec.data || {};
+    var t = todayStr();
+    var day = (d.days && d.days[t]) || {};
+    var meals = Array.isArray(day.meals) ? day.meals : [];
+    var intake = round1(meals.reduce(function (s, m) { return s + num(m && m.kcal); }, 0));
+    var goal = num((d.goals || {}).calories);
+    var hist = (d.inbody && Array.isArray(d.inbody.history)) ? d.inbody.history : [];
+    var latest = null;
+    hist.forEach(function (r) {
+      if (!r || !r.date || numOrNull(r.weightKg) == null) return;
+      if (!latest || String(r.date) > String(latest.date)) latest = r;
+    });
+    var w = latest ? numOrNull(latest.weightKg) : numOrNull((d.profile || {}).weightKg);
+    var workouts = Array.isArray(day.workouts) ? day.workouts : [];
+    var done = 0, planned = 0, focusNames = [];
+    workouts.forEach(function (w) {
+      if (!w) return;
+      if (w.status === 'planned') planned++; else done++;
+      if (w.focus && focusNames.indexOf(w.focus) < 0) focusNames.push(w.focus);
+    });
+    return {
+      intake: intake, goal: goal, weightKg: w, weightDate: (latest && latest.date) || '',
+      done: done, planned: planned, focusNames: focusNames
+    };
+  }
+  function localGetUser(uid) {
+    try {
+      var raw = localStorage.getItem(userKey(uid));
+      var rec = raw ? JSON.parse(raw) : null;
+      return (rec && rec.userId) ? rec : null;
+    } catch (e) { return null; }
+  }
+  function localSetUser(rec) {
+    try { localStorage.setItem(userKey(rec.userId), JSON.stringify(rec)); } catch (e) {}
+  }
+  function getUserRecord(uid) {
+    var local = localGetUser(uid);
+    if (!fbDb) return Promise.resolve(local);
+    return fbGetUser(uid).then(function (rec) { return rec || local; }).catch(function (err) {
+      fbLoadError = String((err && err.message) || err);
+      return local;
+    });
+  }
+  function saveUserRecord(rec) {
+    localSetUser(rec);
+    if (fbDb) {
+      return fbSetUser(rec).catch(function (err) {
+        fbLoadError = String((err && err.message) || err);
+        toast('Firestore 저장 실패 · 이 기기에는 저장했어요');
+      });
+    }
+    return Promise.resolve();
+  }
+  function randomSalt() {
+    var a = new Uint8Array(12);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  function simpleHash(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    return (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
+  }
+  function hashPin(pin, salt) {
+    var text = String(salt || '') + ':' + String(pin);
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      }).catch(function () { return simpleHash(text); });
+    }
+    return Promise.resolve(simpleHash(text));
+  }
+  function defaultCycles() { return JSON.parse(JSON.stringify(DEFAULT_CYCLES)); }
+  function defaultPresets() { return JSON.parse(JSON.stringify(DEFAULT_PRESETS)); }
+  function normalizeUserData(raw, nickname) {
+    var d = Object.assign({}, raw || {});
+    d.profile = Object.assign({
+      name: nickname || '', baseTdee: 2000, targetWeightKg: 70,
+      targetDate: addDays(todayStr(), 90), targetWeeklyKg: -0.4
+    }, d.profile || {});
+    if (nickname) d.profile.name = nickname;
+    d.goals = Object.assign({
+      calories: 2000, carbs: 250, protein: 120, fat: 60,
+      sugarLimit: 50, sugarLimitNote: '권고 상한 50g — 2,000 kcal의 10% 기준'
+    }, d.goals || {});
+    d.presets = Array.isArray(d.presets) ? d.presets : defaultPresets();
+    d.days = (d.days && typeof d.days === 'object') ? d.days : {};
+    Object.keys(d.days).forEach(function (dt) {
+      var day = d.days[dt] || (d.days[dt] = {});
+      if (!Array.isArray(day.meals)) day.meals = [];
+      if (!Array.isArray(day.workouts)) day.workouts = [];
+      var compact = dt.replace(/-/g, '');
+      day.meals.forEach(function (m, i) { if (m && !m.id) m.id = 'm-' + compact + '-' + (i + 1); });
+      day.workouts.forEach(function (w, i) { if (w && !w.id) w.id = 'w-' + compact + '-' + (i + 1); });
+    });
+    d.inbody = (d.inbody && typeof d.inbody === 'object') ? d.inbody : {};
+    d.inbody.history = Array.isArray(d.inbody.history) ? d.inbody.history : [];
+    d.inbody.history.forEach(function (r) {
+      if (r && r.date && !r.id) r.id = 'ib-' + String(r.date).replace(/-/g, '');
+    });
+    var prog = (d.program && typeof d.program === 'object') ? d.program : {};
+    if (!Array.isArray(prog.cycles) || !prog.cycles.length) prog.cycles = defaultCycles();
+    if (!prog.currentWeek || !prog.currentWeek.start) prog.currentWeek = { start: todayStr(), cycleWeek: 1 };
+    if (!Array.isArray(prog.lifts)) prog.lifts = [];
+    if (!prog.routine) prog.routine = { weekday: {}, protein: [] };
+    d.program = prog;
+    return d;
+  }
+  function ensureDay(date) {
+    if (!DATA.days) DATA.days = {};
+    if (!DATA.days[date]) DATA.days[date] = { meals: [], workouts: [] };
+    if (!Array.isArray(DATA.days[date].meals)) DATA.days[date].meals = [];
+    if (!Array.isArray(DATA.days[date].workouts)) DATA.days[date].workouts = [];
+    return DATA.days[date];
+  }
+  function findLocalEntry(id) {
+    for (var i = 0; i < localEntries.length; i++) if (localEntries[i] && localEntries[i].id === id) return localEntries[i];
+    return null;
+  }
+  function findMealInUser(id) {
+    if (!DATA || !DATA.days) return null;
+    var dates = Object.keys(DATA.days);
+    for (var i = 0; i < dates.length; i++) {
+      var list = (DATA.days[dates[i]] && DATA.days[dates[i]].meals) || [];
+      for (var j = 0; j < list.length; j++) if (list[j] && list[j].id === id) return { kind: 'meal', date: dates[i], list: list, index: j, item: list[j] };
+    }
+    return null;
+  }
+  function findWorkoutInUser(id) {
+    if (!DATA || !DATA.days) return null;
+    var dates = Object.keys(DATA.days);
+    for (var i = 0; i < dates.length; i++) {
+      var list = (DATA.days[dates[i]] && DATA.days[dates[i]].workouts) || [];
+      for (var j = 0; j < list.length; j++) if (list[j] && list[j].id === id) return { kind: 'workout', date: dates[i], list: list, index: j, item: list[j] };
+    }
+    return null;
+  }
+  function findInbodyInUser(id) {
+    var list = (DATA && DATA.inbody && DATA.inbody.history) || [];
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return { kind: 'inbody', list: list, index: i, item: list[i] };
+    return null;
+  }
+  function persistUser() {
+    if (MODE !== 'multi' || !currentUser || viewingUser) return;
+    var now = nowIso();
+    DATA.updatedAt = now;
+    currentUser.data = DATA;
+    currentUser.updatedAt = now;
+    saveUserRecord({
+      userId: currentUser.userId, nickname: currentUser.nickname,
+      pinAlgo: currentUser.pinAlgo, pinSalt: currentUser.pinSalt, pinHash: currentUser.pinHash,
+      createdAt: currentUser.createdAt, updatedAt: now, data: DATA
+    });
+    if (fbDb) dataSource = 'firebase'; else dataSource = 'local';
+  }
 
   // ---------- local overlay ----------
   function loadLocal() {
@@ -952,9 +1366,54 @@
     var isToday = selectedDate === todayStr();
     document.getElementById('today-pill').hidden = !isToday;
     document.getElementById('go-today').hidden = isToday;
+    document.getElementById('date-btn').setAttribute('aria-label', '날짜 선택 (' + fmtDateLong(selectedDate) + ') · 월간 달력 열기');
+  }
+
+  function renderViewBanner() {
+    var banner = document.getElementById('view-banner');
+    if (!banner) return;
+    var show = MODE === 'multi' && currentScreen === 'app' && !!viewingUser;
+    banner.hidden = !show;
+    if (show) {
+      banner.innerHTML = '<button type="button" class="view-banner-btn" data-action="exit-view" aria-label="'
+        + esc(viewingUser.nickname) + '님 기록 읽기 전용 열람 중 · 내 기록으로 돌아가기">👀 '
+        + esc(viewingUser.nickname) + ' 열람 중 · <b>돌아가기</b></button>';
+    } else {
+      banner.innerHTML = '';
+    }
   }
 
   function render() {
+    var landingEl = document.getElementById('gate-landing');
+    var lockEl = document.getElementById('gate-lock');
+    var tabsEl = document.getElementById('tabbar');
+    var chip = document.getElementById('user-chip');
+    var datebarEl = document.querySelector('.datebar');
+    if (MODE === 'multi') {
+      if (currentScreen !== 'app') {
+        document.querySelectorAll('.panel').forEach(function (p) { p.hidden = true; });
+        tabsEl.hidden = true;
+        document.getElementById('foot-note').innerHTML = '';
+        chip.hidden = true;
+        if (datebarEl) datebarEl.hidden = true;
+        landingEl.hidden = !(currentScreen === 'landing' || currentScreen === 'notfound' || currentScreen === 'loading');
+        lockEl.hidden = currentScreen !== 'lock';
+        if (!landingEl.hidden) landingEl.innerHTML = gateLandingHTML();
+        if (!lockEl.hidden) lockEl.innerHTML = gateLockHTML();
+        return;
+      }
+      landingEl.hidden = true; lockEl.hidden = true; tabsEl.hidden = false;
+      if (datebarEl) datebarEl.hidden = false;
+      chip.hidden = !currentUser || !!viewingUser;
+      if (currentUser) {
+        var cname = currentUser.nickname || currentUser.userId;
+        chip.textContent = '👤 ' + cname;
+        chip.setAttribute('aria-label', '내 공간 메뉴: ' + cname);
+      }
+    } else {
+      landingEl.hidden = true; lockEl.hidden = true; tabsEl.hidden = false; if (datebarEl) datebarEl.hidden = false; chip.hidden = true;
+    }
+    renderViewBanner();
     renderHeader();
     var panels = {
       diet: document.getElementById('panel-diet'),
@@ -985,10 +1444,174 @@
   function renderFoot() {
     var el = document.getElementById('foot-note');
     if (!DATA) { el.innerHTML = ''; return; }
-    el.innerHTML = '<p>채팅으로 “더단백 먹음”, “계단 40분”처럼 말하면 <b>data.json</b>에 반영돼요.<br>'
-      + '여기서 급하게 추가한 항목은 이 기기에 <b>임시 저장(local_entries)</b>되고 최신 data.json과 합쳐 보여요.</p>'
-      + '<p class="foot-meta">data.json 갱신 ' + esc(fmtUpdated(DATA.updatedAt)) + ' · '
-      + (dataSource === 'cache' ? '오프라인 캐시' : '실시간 로드') + ' · 임시 저장 ' + localEntries.length + '건</p>';
+    if (MODE === 'multi') {
+      if (viewingUser) {
+        el.innerHTML = '<p class="foot-meta">👀 <b>' + esc(viewingUser.nickname) + '</b> · ?user=' + esc(viewingUser.userId)
+          + ' · 읽기 전용 열람 중 (관리자) · 마지막 저장 ' + esc(fmtUpdated(DATA.updatedAt)) + '</p>';
+        return;
+      }
+      var u = currentUser || {};
+      el.innerHTML = '<p class="foot-meta"><b>' + esc((DATA.profile && DATA.profile.name) || u.nickname || '') + '</b> · ?user=' + esc(u.userId || '')
+        + ' · ' + (fbReady ? 'Firestore 동기화' : '이 브라우저(localStorage) 저장')
+        + ' · 마지막 저장 ' + esc(fmtUpdated(DATA.updatedAt)) + '</p>';
+      return;
+    }
+    el.innerHTML = '<p class="foot-meta">data.json 갱신 ' + esc(fmtUpdated(DATA.updatedAt)) + ' · '
+      + (dataSource === 'cache' ? '오프라인 캐시' : '실시간 로드')
+      + (localEntries.length ? ' · 임시 저장 ' + localEntries.length + '건' : '') + '</p>';
+  }
+
+  // ---------- multi-user: landing / lock screens ----------
+  function gateLandingHTML() {
+    if (currentScreen === 'loading') {
+      return '<div class="card gate-card"><div class="gate-emoji">⏳</div><h2 class="gate-title">기록을 불러오는 중…</h2></div>';
+    }
+    if (currentScreen === 'notfound') {
+      var uid = (gateInfo && gateInfo.userId) || '';
+      return '<div class="card gate-card">'
+        + '<div class="gate-emoji">🔎</div>'
+        + '<h2 class="gate-title">‘' + esc(uid) + '’ 기록이 아직 없어요</h2>'
+        + '<p class="gate-desc">이 닉네임으로 새 기록을 시작하거나,<br>다른 닉네임으로 기존 기록을 불러와요.</p>'
+        + '<div class="gate-actions">'
+        + '<button type="button" class="btn-primary" data-action="open-create" data-nickname="' + esc(uid) + '" aria-label="내 기록 시작하기">내 기록 시작하기</button>'
+        + '<button type="button" class="btn-secondary" data-action="open-load" aria-label="기존 기록 불러오기">기존 기록 불러오기</button>'
+        + '</div></div>';
+    }
+    return '<div class="card gate-card">'
+      + '<div class="gate-emoji">🏃</div>'
+      + '<h2 class="gate-title">운동&amp;식단</h2>'
+      + '<p class="gate-desc">내 식단·운동·인바디를 웹에서 직접 기록해요.<br>'
+      + (fbReady ? 'Firestore에 저장돼 어느 기기에서든 같은 기록을 불러와요.' : '지금은 이 브라우저(기기)에 저장돼요.') + '</p>'
+      + '<div class="gate-actions">'
+      + '<button type="button" class="btn-primary" data-action="open-create" aria-label="내 기록 시작하기 (닉네임과 4자리 PIN 만들기)">내 기록 시작하기</button>'
+      + '<button type="button" class="btn-secondary" data-action="open-load" aria-label="기존 기록 불러오기">기존 기록 불러오기</button>'
+      + '</div>'
+      + '<p class="pin-desc">처음이면 닉네임과 4자리 PIN만 만들면 돼요.<br>내 공유 주소는 <b>?user=닉네임</b> 형식이에요.</p>'
+      + '</div>';
+  }
+  function gateLockHTML() {
+    var rec = gateInfo && gateInfo.user;
+    if (!rec) return '';
+    return '<div class="card gate-card">'
+      + '<div class="gate-emoji">🔒</div>'
+      + '<h2 class="gate-title">' + esc(rec.nickname || rec.userId) + '님의 기록</h2>'
+      + '<p class="gate-desc">4자리 PIN을 입력하면 잠금이 풀려요.</p>'
+      + '<form id="unlock-form" class="form" autocomplete="off" novalidate>'
+      + '<label class="field"><span>4자리 PIN</span>'
+      + '<input name="pin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="4자리 PIN" required></label>'
+      + '<p class="pin-error" id="pin-error" role="alert"></p>'
+      + '<button type="submit" class="btn-primary" aria-label="잠금 해제">잠금 해제</button>'
+      + '</form>'
+      + '<button type="button" class="btn-ghost" data-action="go-landing" aria-label="다른 사용자로 전환">다른 사용자로 전환</button>'
+      + '</div>';
+  }
+  function setScreen(screen, info) {
+    currentScreen = screen;
+    gateInfo = info || null;
+    render();
+  }
+  function showLockScreen(rec) {
+    currentUser = null;
+    viewingUser = null;
+    setScreen('lock', { user: rec });
+  }
+  function setUserUrl(uid) {
+    try { history.replaceState(null, '', location.pathname + '?user=' + encodeURIComponent(uid)); } catch (e) {}
+  }
+  function goLanding() {
+    try { history.replaceState(null, '', location.pathname + '?mode=multi'); } catch (e) {}
+    requestedUserId = '';
+    currentUser = null;
+    viewingUser = null;
+    setScreen('landing');
+  }
+  function applyUserRecord(rec, unlocked) {
+    viewingUser = null;
+    currentUser = {
+      userId: rec.userId, nickname: rec.nickname || rec.userId,
+      pinAlgo: rec.pinAlgo || 'sha256', pinSalt: rec.pinSalt || '', pinHash: rec.pinHash || '',
+      createdAt: rec.createdAt || '', updatedAt: rec.updatedAt || '',
+      data: normalizeUserData(rec.data, rec.nickname || rec.userId)
+    };
+    DATA = currentUser.data;
+    localEntries = [];
+    dataSource = fbDb ? 'firebase' : 'local';
+    dataError = '';
+    currentScreen = 'app';
+    gateInfo = null;
+    if (unlocked) { try { sessionStorage.setItem(SS_UNLOCK_PREFIX + currentUser.userId, '1'); } catch (e) {} }
+    activeTab = 'diet';
+    selectedDate = todayStr();
+    render();
+  }
+  function createUserSpace(nicknameRaw, pin) {
+    var nickname = String(nicknameRaw || '').trim();
+    var uid = slugifyUser(nickname);
+    if (!nickname || !uid) return Promise.reject(new Error('닉네임을 입력해 주세요'));
+    if (!/^\d{4}$/.test(String(pin || ''))) return Promise.reject(new Error('4자리 숫자 PIN을 입력해 주세요'));
+    return getUserRecord(uid).then(function (existing) {
+      if (existing) {
+        var err = new Error('이미 사용 중인 닉네임이에요. “기존 기록 불러오기”로 PIN을 입력해 주세요.');
+        err.code = 'exists';
+        throw err;
+      }
+      var salt = randomSalt();
+      return hashPin(pin, salt).then(function (hash) {
+        var now = nowIso();
+        var rec = {
+          userId: uid, nickname: nickname, pinAlgo: 'sha256', pinSalt: salt, pinHash: hash,
+          createdAt: now, updatedAt: now,
+          data: normalizeUserData({ profile: { name: nickname } }, nickname)
+        };
+        rec.data.updatedAt = now;
+        return saveUserRecord(rec).then(function () { return rec; });
+      });
+    });
+  }
+  function initMulti() {
+    document.getElementById('tabbar').hidden = true;
+    if (fbConfigured()) {
+      setScreen('loading');
+      loadFirebase().then(function (db) {
+        fbDb = db; fbReady = !!db;
+      }).catch(function (err) {
+        fbLoadError = String((err && err.message) || err);
+        fbReady = false;
+        toast('Firebase 연결 실패 · 이 기기에만 저장돼요');
+      }).then(function () {
+        continueMultiInit();
+      });
+    } else {
+      fbReady = false;
+      continueMultiInit();
+    }
+  }
+  function continueMultiInit() {
+    if (!requestedUserId) { setScreen('landing'); return; }
+    setScreen('loading');
+    getUserRecord(requestedUserId).then(function (rec) {
+      if (!rec) { setScreen('notfound', { userId: requestedUserId }); return; }
+      var unlocked = false;
+      try { unlocked = sessionStorage.getItem(SS_UNLOCK_PREFIX + rec.userId) === '1'; } catch (e) {}
+      if (unlocked) applyUserRecord(rec, false);
+      else showLockScreen(rec);
+    }).catch(function (err) {
+      toast('기록을 불러오지 못했어요: ' + String((err && err.message) || err));
+      setScreen('landing');
+    });
+  }
+  function initMode() {
+    var userQ = '', modeQ = '';
+    try {
+      var q = new URLSearchParams(location.search);
+      userQ = q.get('user') || '';
+      modeQ = q.get('mode') || '';
+    } catch (e) {}
+    requestedUserId = slugifyUser(userQ);
+    if (requestedUserId) { MODE = 'multi'; return; }
+    if (modeQ === 'multi') { MODE = 'multi'; return; }
+    if (modeQ === 'personal') { MODE = 'personal'; return; }
+    MODE = fbConfigured() ? 'multi' : 'personal';
   }
 
   // ---------- 식단 탭 ----------
@@ -1095,18 +1718,24 @@
         var name = esc(m.name || '음식');
         var amt = m.amount ? '<span class="food-amt">' + esc(m.amount) + '</span>' : '';
         var tag = m._local ? '<span class="tag-local">임시</span>' : '';
-        var del = m._local
+        var canEdit = (MODE === 'multi' || m._local) && !viewingUser;
+        var edit = canEdit && m.id
+          ? '<button type="button" class="edit-btn" data-action="edit-meal" data-id="' + esc(m.id) + '" aria-label="' + name + ' 수정">✎</button>'
+          : '';
+        var del = canEdit && m.id
           ? '<button type="button" class="del-btn" data-action="del-entry" data-id="' + esc(m.id) + '" aria-label="' + name + ' 삭제">✕</button>'
           : '';
         return '<li class="food" data-entry-id="' + esc(m.id) + '">'
           + '<div class="food-main"><div class="food-name">' + name + amt + tag + '</div>'
           + '<div class="food-macro">탄 ' + fmtNum(m.carbs) + ' · 단 ' + fmtNum(m.protein) + ' · 지 ' + fmtNum(m.fat) + 'g · 당 ' + fmtNum(m.sugar) + 'g</div></div>'
-          + '<div class="food-right"><div class="food-kcal">' + kcalFmt(m.kcal) + '<small>kcal</small></div>' + del + '</div>'
+          + '<div class="food-right"><div class="food-kcal">' + kcalFmt(m.kcal) + '<small>kcal</small></div>' + edit + del + '</div>'
           + '</li>';
       }).join('');
       var body = items.length
         ? '<ul class="food-list">' + rows + '</ul>'
-        : '<div class="empty"><span>기록 없음</span><button type="button" class="mini-add" data-open-food="' + meal + '">＋ 추가</button></div>';
+        : '<div class="empty"><span>기록 없음</span>'
+          + (viewingUser ? '' : '<button type="button" class="mini-add" data-open-food="' + meal + '" aria-label="' + meal + ' 식단 추가">＋ 추가</button>')
+          + '</div>';
       return '<section class="card meal-card" data-meal="' + meal + '">'
         + '<header class="meal-head">'
         + '<h3 class="meal-title"><span class="meal-emoji">' + MEAL_EMOJI[meal] + '</span>' + meal
@@ -1116,7 +1745,7 @@
     }).join('');
 
     return summaryHTML
-      + '<button type="button" class="add-btn" data-action="open-food"><span class="plus">＋</span>음식 빠르게 추가</button>'
+      + (viewingUser ? '' : '<button type="button" class="add-btn" data-action="open-food" aria-label="식단 추가"><span class="plus">＋</span>식단 추가</button>')
       + mealBlocks;
   }
 
@@ -1132,8 +1761,18 @@
         ? '<span class="wo-burn' + (planned ? ' planned' : '') + '">' + (planned ? '예상 약 ' : '약 ') + kcalFmt(burn) + ' kcal' + (planned ? '' : ' 소모') + '</span>'
         : '';
       var localTag = w._local ? '<span class="tag-local">임시</span>' : '';
-      var del = w._local
-        ? '<button type="button" class="del-btn" data-action="del-entry" data-id="' + esc(w.id) + '" aria-label="' + esc(w.title || '운동') + ' 삭제">✕</button>'
+      var wname = esc(w.title || '운동');
+      var canEdit = (MODE === 'multi' || w._local) && !viewingUser;
+      var toggleBtn = (canEdit && w.id)
+        ? (planned
+          ? '<button type="button" class="wo-toggle" data-action="toggle-workout" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 완료 처리">✓ 완료</button>'
+          : '<button type="button" class="wo-toggle revert" data-action="toggle-workout" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 예정으로 되돌리기">예정으로</button>')
+        : '';
+      var editBtn = (canEdit && w.id)
+        ? '<button type="button" class="edit-btn" data-action="edit-workout" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 수정">✎</button>'
+        : '';
+      var del = (canEdit && w.id)
+        ? '<button type="button" class="del-btn" data-action="del-entry" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 삭제">✕</button>'
         : '';
       var plan = w.plan ? String(w.plan) : '';
       var detail = w.detail ? String(w.detail) : '';
@@ -1152,9 +1791,9 @@
       }
       return '<li class="wo" data-entry-id="' + esc(w.id) + '">'
         + '<span class="wo-time">' + esc(w.time || '') + '</span>'
-        + '<div class="wo-body"><div class="wo-title-row"><span class="wo-title">' + esc(w.title || '운동') + '</span>' + tag + statusBadge + burnBadge + localTag + '</div>'
+        + '<div class="wo-body"><div class="wo-title-row"><span class="wo-title">' + esc(w.title || '운동') + '</span>' + tag + statusBadge + burnBadge + localTag + toggleBtn + '</div>'
         + body
-        + '</div>' + del + '</li>';
+        + '</div><div class="wo-side">' + editBtn + del + '</div></li>';
     }).join('');
   }
 
@@ -1214,7 +1853,7 @@
     var dayCard = '<section class="card">'
       + '<div class="sec-head"><h2 class="sec-title">' + (selIsToday ? '오늘의 운동' : fmtDateLong(selectedDate)) + '</h2><span class="sec-sub">' + (selIsToday ? fmtDateLong(selectedDate) : '운동 기록') + '</span></div>'
       + (day.workouts.length ? '<ul class="wo-list">' + woItemsHTML(day.workouts) + '</ul>' : '<div class="empty-box">이 날은 운동 기록이 없어요</div>')
-      + '<button type="button" class="add-btn" data-action="open-workout"><span class="plus">＋</span>운동 기록 추가</button>'
+      + (viewingUser ? '' : '<button type="button" class="add-btn" data-action="open-workout" aria-label="운동 추가"><span class="plus">＋</span>운동 추가</button>')
       + '</section>';
 
     var dateSet = {};
@@ -1403,6 +2042,7 @@
           : '')
         + '</div>';
     }).join('');
+    if (!liftHTML) liftHTML = '<div class="empty-box">대표운동 PR이 아직 없어요</div>';
 
     var prCard = '<section class="card">'
       + '<div class="sec-head"><h2 class="sec-title">대표운동 최고기록</h2>'
@@ -1422,19 +2062,7 @@
       + '<div class="sec-head"><h2 class="sec-title">4주 주기화 가이드</h2><span class="sec-sub">' + weekRangeLabel(cycInfo.weekStart, cycInfo.weekEnd) + '</span></div>'
       + '<div class="guide">' + guideHTML + '</div></section>';
 
-    var rt = (DATA.program && DATA.program.routine) || {};
-    var wd = rt.weekday || {};
-    var proteinTimes = (rt.protein || []).map(function (p) { return p.time; }).filter(Boolean).join(' · ');
-    var routineCard = '<section class="card">'
-      + '<div class="sec-head"><h2 class="sec-title">평일 루틴</h2><span class="sec-sub">' + esc(wd.days || '월~금') + '</span></div>'
-      + '<div class="routine">'
-      + '<div class="r-row"><span class="r-ico">🌙</span><div class="r-main"><div class="r-title">' + esc(wd.label || '평일 새벽 운동') + '</div><div class="r-sub">새벽 운동 · ' + esc(wd.days || '월~금') + '</div></div>'
-      + '<div class="r-time">' + esc(wd.time || '') + '</div></div>'
-      + '<div class="r-row"><span class="r-ico">🥤</span><div class="r-main"><div class="r-title">프로틴</div><div class="r-sub">더단백 1병씩</div></div>'
-      + '<div class="r-time">' + esc(proteinTimes) + '</div></div>'
-      + '</div></section>';
-
-    return prCard + guideCard + routineCard;
+    return prCard + guideCard;
   }
 
   // ---------- 체성분 탭 ----------
@@ -1465,10 +2093,12 @@
     return base.concat(loc).map(function (r) {
       return {
         id: r.id || null,
+        kind: 'inbody',
         date: String(r.date || ''),
         weightKg: numOrNull(r.weightKg),
         skeletalMuscleKg: numOrNull(r.skeletalMuscleKg),
         bodyFatPct: numOrNull(r.bodyFatPct),
+        fitScore: numOrNull(r.fitScore),
         _local: !!r._local
       };
     }).filter(function (r) { return /^\d{4}-\d{2}-\d{2}$/.test(r.date); })
@@ -1781,9 +2411,12 @@
     var ib = (DATA && DATA.inbody) || {};
     var list = inbodyRecords();
     if (!list.length) {
-      return '<section class="card"><div class="sec-head"><h2 class="sec-title">체성분</h2></div>'
+      return '<section class="card"><div class="sec-head"><h2 class="sec-title">체성분</h2>'
+        + (MODE === 'multi' && !viewingUser ? '<button type="button" class="goal-btn" data-action="open-goal" aria-label="목표 설정">목표 설정</button>' : '')
+        + '</div>'
         + '<div class="empty-box">체성분 기록이 아직 없어요</div>'
-        + '<button type="button" class="add-btn" data-action="open-inbody"><span class="plus">＋</span>체중·인바디 기록 추가</button></section>';
+        + (viewingUser ? '' : '<button type="button" class="add-btn" data-action="open-inbody" aria-label="인바디 기록 추가"><span class="plus">＋</span>인바디 기록</button>')
+        + '</section>';
     }
     var latestIb = ib.latest || {};
 
@@ -1815,7 +2448,7 @@
       + '<div class="inb-sub">' + (lastFull ? fmtMD(lastFull.date) + ' 측정' : '기록 없음') + '</div>'
       + '<div class="inb-sub2">&nbsp;</div>'
       + '</div>';
-    var headSub = '인바디 ' + fmtDotDate(latestIb.date || (lastFull ? lastFull.date : list[list.length - 1].date));
+    var headSub = '인바디 ' + fmtDotDate(list[list.length - 1].date);
     var targetW = numOrNull((DATA.profile || {}).targetWeightKg);
     if (targetW == null) targetW = numOrNull(ib.standardWeightKg);
     var curW = lastW ? lastW.weightKg : null;
@@ -1907,7 +2540,10 @@
         + '</div>';
     }
     var summaryHTML = '<section class="card">'
-      + '<div class="sec-head"><h2 class="sec-title">체성분 요약</h2><span class="sec-sub">' + esc(headSub) + '</span></div>'
+      + '<div class="sec-head"><h2 class="sec-title">체성분 요약</h2>'
+      + '<div class="sec-tools"><span class="sec-sub">' + esc(headSub) + '</span>'
+      + (MODE === 'multi' && !viewingUser ? '<button type="button" class="goal-btn" data-action="open-goal" aria-label="목표 설정">목표 설정</button>' : '')
+      + '</div></div>'
       + '<div class="inb-grid">' + weightTile + muscleTile + fatTile + '</div>'
       + goalHTML
       + roadmapHTML
@@ -1967,7 +2603,8 @@
     var lastIdx = list.length - 1;
     function valSpan(label, v, unit) {
       if (v == null) return '<span class="none">' + label + ' —</span>';
-      return '<span>' + label + ' <b>' + fmtKg(v) + '</b>' + unit + '</span>';
+      var txt = unit === '점' ? String(Math.round(v)) : fmtKg(v);
+      return '<span>' + label + ' <b>' + txt + '</b>' + unit + '</span>';
     }
     var rowsHTML = list.map(function (r, i) { return { r: r, i: i }; }).reverse().map(function (o) {
       var r = o.r;
@@ -1976,21 +2613,28 @@
       if (wMax != null && r.skeletalMuscleKg != null && r.weightKg === wMax) flags += '<span class="inb-flag minmax">기간 최고</span>';
       if (o.i === lastIdx) flags += '<span class="inb-flag latest">최신</span>';
       if (r._local) flags += '<span class="tag-local">임시</span>';
-      var del = r._local
+      var canEdit = (MODE === 'multi' || r._local) && !viewingUser;
+      var edit = canEdit && r.id
+        ? '<button type="button" class="edit-btn" data-action="edit-inbody" data-id="' + esc(r.id) + '" aria-label="' + fmtDotDate(r.date) + ' 인바디 기록 수정">✎</button>'
+        : '';
+      var del = canEdit && r.id
         ? '<button type="button" class="del-btn" data-action="del-entry" data-id="' + esc(r.id) + '" aria-label="' + fmtDotDate(r.date) + ' 체성분 기록 삭제">✕</button>'
         : '';
       return '<li class="inb-row" data-entry-id="' + esc(r.id || r.date) + '">'
         + '<div class="inb-row-main"><div class="inb-row-top"><span class="inb-row-date">' + fmtDotDate(r.date) + ' (' + WD_KO[dow(r.date)] + ')</span>' + flags + '</div>'
-        + '<div class="inb-row-vals">' + valSpan('체중', r.weightKg, 'kg') + valSpan('골격근량', r.skeletalMuscleKg, 'kg') + valSpan('체지방률', r.bodyFatPct, '%') + '</div></div>'
-        + del + '</li>';
+        + '<div class="inb-row-vals">' + valSpan('체중', r.weightKg, 'kg') + valSpan('골격근량', r.skeletalMuscleKg, 'kg') + valSpan('체지방률', r.bodyFatPct, '%') + (r.fitScore != null ? valSpan('FitScore', r.fitScore, '점') : '') + '</div></div>'
+        + '<div class="wo-side">' + edit + del + '</div></li>';
     }).join('');
     var listHTML = '<section class="card">'
-      + '<div class="sec-head"><h2 class="sec-title">측정 기록</h2><span class="sec-sub">최신순 · ' + list.length + '건</span></div>'
-      + '<ul class="inb-list">' + rowsHTML + '</ul></section>';
+      + '<button type="button" class="inb-acc-btn" data-action="toggle-inbody-list" aria-expanded="' + (inbodyListOpen ? 'true' : 'false') + '" aria-label="측정 기록 ' + (inbodyListOpen ? '접기' : '펼치기') + ' (최신순 ' + list.length + '건)">'
+      + '<span class="sec-title">측정 기록 <span class="inb-acc-hint">최신순 · ' + list.length + '건</span></span>'
+      + '<span class="inb-acc-chevron" aria-hidden="true">▾</span></button>'
+      + (inbodyListOpen ? '<ul class="inb-list">' + rowsHTML + '</ul>' : '')
+      + '</section>';
 
     return summaryHTML
       + chartHTML
-      + '<button type="button" class="add-btn" data-action="open-inbody"><span class="plus">＋</span>체중·인바디 기록 추가</button>'
+      + (viewingUser ? '' : '<button type="button" class="add-btn" data-action="open-inbody" aria-label="인바디 기록 추가"><span class="plus">＋</span>인바디 기록</button>')
       + listHTML;
   }
 
@@ -2014,47 +2658,50 @@
   function foodSheetHTML() {
     var presets = (DATA && DATA.presets) || [];
     var meal = sheetState.meal;
+    var e = sheetState.entry || {};
+    var isEdit = !!sheetState.editId;
     var mealBtns = MEALS.map(function (m) {
-      return '<button type="button" data-meal-pick="' + m + '" class="' + (m === meal ? 'on' : '') + '">' + m + '</button>';
+      return '<button type="button" data-meal-pick="' + m + '" class="' + (m === meal ? 'on' : '') + '" aria-label="끼니 ' + m + '">' + m + '</button>';
     }).join('');
     var presetHTML = presets.map(function (p) {
       var sugarTxt = num(p.sugar) ? (' · 당 ' + fmtNum(p.sugar) + 'g') : ' · 당 0g';
-      return '<button type="button" class="preset" data-preset="' + esc(p.id) + '">'
+      return '<button type="button" class="preset" data-preset="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' ' + meal + '에 추가">'
         + '<span class="preset-name">' + esc(p.name) + '</span>'
         + '<span class="preset-meta">' + kcalFmt(p.kcal) + ' kcal · 단 ' + fmtNum(p.protein) + 'g' + sugarTxt + '</span></button>';
     }).join('');
     return '<div class="grabber"></div>'
-      + '<div class="sheet-head"><div><h2 class="sheet-title">음식 추가</h2><div class="sheet-sub" id="sheet-sub">' + fmtDateLong(selectedDate) + ' · ' + meal + '</div></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">' + (isEdit ? '식단 수정' : '식단 추가') + '</h2><div class="sheet-sub" id="sheet-sub">' + fmtDateLong(selectedDate) + ' · ' + meal + '</div></div>'
       + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
       + '<div class="sheet-body">'
       + '<div class="seg" id="meal-seg" role="group" aria-label="끼니 선택">' + mealBtns + '</div>'
-      + '<div class="sec-label">자주 먹는 음식 <span id="preset-hint">탭하면 ' + meal + '에 바로 추가</span></div>'
-      + '<div class="preset-grid">' + presetHTML + '</div>'
-      + '<div class="sec-label">직접 입력 <span>당류는 선택 (기본 0g)</span></div>'
+      + (isEdit ? '' : '<div class="sec-label">자주 먹는 음식 <span id="preset-hint">탭하면 ' + meal + '에 바로 추가</span></div>'
+        + '<div class="preset-grid">' + presetHTML + '</div>')
+      + '<div class="sec-label">' + (isEdit ? '내용 수정' : '직접 입력') + ' <span>당류는 선택 (기본 0g)</span></div>'
       + '<form id="food-form" class="form" autocomplete="off" novalidate>'
       + '<div class="field-row name-row">'
-      + '<label class="field"><span>음식 이름</span><input name="name" type="text" placeholder="예: 닭가슴살 100g" required></label>'
-      + '<label class="field"><span>양 (선택)</span><input name="amount" type="text" placeholder="예: 1인분"></label>'
+      + '<label class="field"><span>음식 이름</span><input name="name" type="text" placeholder="예: 닭가슴살 100g" value="' + esc(e.name || '') + '" aria-label="음식 이름" required></label>'
+      + '<label class="field"><span>분량 (선택)</span><input name="amount" type="text" placeholder="예: 1인분" value="' + esc(e.amount || '') + '" aria-label="분량 (선택)"></label>'
       + '</div>'
       + '<div class="field-row">'
-      + '<label class="field"><span>칼로리 (kcal)</span><input name="kcal" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required></label>'
-      + '<label class="field"><span>탄수화물 (g)</span><input name="carbs" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>'
+      + '<label class="field"><span>칼로리 (kcal)</span><input name="kcal" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="' + numVal(e.kcal) + '" aria-label="칼로리 (kcal)" required></label>'
+      + '<label class="field"><span>탄수화물 (g)</span><input name="carbs" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="' + numVal(e.carbs) + '" aria-label="탄수화물 (g)"></label>'
       + '</div>'
       + '<div class="field-row">'
-      + '<label class="field"><span>단백질 (g)</span><input name="protein" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>'
-      + '<label class="field"><span>지방 (g)</span><input name="fat" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>'
+      + '<label class="field"><span>단백질 (g)</span><input name="protein" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="' + numVal(e.protein) + '" aria-label="단백질 (g)"></label>'
+      + '<label class="field"><span>지방 (g)</span><input name="fat" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="' + numVal(e.fat) + '" aria-label="지방 (g)"></label>'
       + '</div>'
       + '<div class="field-row">'
-      + '<label class="field"><span>당류 (g) · 선택</span><input name="sugar" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>'
+      + '<label class="field"><span>당류 (g) · 선택</span><input name="sugar" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="' + numVal(e.sugar) + '" aria-label="당류 (g) (선택)"></label>'
       + '<div></div>'
       + '</div>'
-      + '<button type="submit" class="btn-primary" id="food-submit">' + meal + '에 추가하기</button>'
+      + '<button type="submit" class="btn-primary" id="food-submit" aria-label="' + (isEdit ? '식단 수정 저장하기' : meal + ' 식단 저장하기') + '">' + (isEdit ? '수정 저장하기' : '저장하기') + '</button>'
       + '</form>'
       + '</div>';
   }
 
   function workoutSheetHTML() {
     var st = sheetState;
+    var isEdit = !!st.editId;
     var times = ['새벽', '아침', '점심', '저녁', '야간'];
     var foci = ['가슴', '하체', '어깨', '등', '삼두', '유산소'];
     var presets = [
@@ -2066,54 +2713,240 @@
       { name: '계단 오르기', focus: '유산소' }
     ];
     var timeBtns = times.map(function (t) {
-      return '<button type="button" data-time-pick="' + t + '" class="' + (t === st.time ? 'on' : '') + '">' + t + '</button>';
+      return '<button type="button" data-time-pick="' + t + '" class="' + (t === st.time ? 'on' : '') + '" aria-label="시간대 ' + t + '">' + t + '</button>';
     }).join('');
     var focusBtns = foci.map(function (f) {
-      return '<button type="button" data-focus-pick="' + f + '" class="' + (f === st.focus ? 'on' : '') + '">' + f + '</button>';
+      return '<button type="button" data-focus-pick="' + f + '" class="' + (f === st.focus ? 'on' : '') + '" aria-label="운동 종류 ' + f + '">' + f + '</button>';
+    }).join('');
+    var statusBtns = [['planned', '예정'], ['done', '완료']].map(function (s) {
+      return '<button type="button" data-status-pick="' + s[0] + '" class="' + ((st.status || 'done') === s[0] ? 'on' : '') + '" aria-label="상태 ' + s[1] + '">' + s[1] + '</button>';
     }).join('');
     var preHTML = presets.map(function (p) {
-      return '<button type="button" class="preset" data-wo-preset="' + esc(p.name) + '" data-focus="' + esc(p.focus) + '">'
+      return '<button type="button" class="preset" data-wo-preset="' + esc(p.name) + '" data-focus="' + esc(p.focus) + '" aria-label="종목 프리셋 ' + esc(p.name) + '">'
         + '<span class="preset-name">' + esc(p.name) + '</span><span class="preset-meta">' + esc(p.focus) + '</span></button>';
     }).join('');
     return '<div class="grabber"></div>'
-      + '<div class="sheet-head"><div><h2 class="sheet-title">운동 기록 추가</h2><div class="sheet-sub">' + fmtDateLong(selectedDate) + '</div></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">' + (isEdit ? '운동 수정' : '운동 추가') + '</h2><div class="sheet-sub">' + fmtDateLong(st.date || selectedDate) + '</div></div>'
       + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
       + '<div class="sheet-body">'
       + '<div class="sec-label">시간대</div>'
-      + '<div class="seg" data-group="time">' + timeBtns + '</div>'
-      + '<div class="sec-label">운동 종류</div>'
-      + '<div class="seg" data-group="focus">' + focusBtns + '</div>'
+      + '<div class="seg" id="wo-time-seg" role="group" aria-label="시간대 선택">' + timeBtns + '</div>'
+      + '<div class="sec-label">운동 종류 <span>선택</span></div>'
+      + '<div class="seg" id="wo-focus-seg" role="group" aria-label="운동 종류 선택">' + focusBtns + '</div>'
+      + '<div class="sec-label">상태</div>'
+      + '<div class="seg" id="wo-status-seg" role="group" aria-label="운동 상태 선택">' + statusBtns + '</div>'
       + '<form id="workout-form" class="form" autocomplete="off" novalidate>'
-      + '<div class="sec-label">종목 프리셋 <span>탭하면 이름이 채워져요</span></div>'
-      + '<div class="preset-grid three">' + preHTML + '</div>'
-      + '<label class="field"><span>운동 이름</span><input name="title" type="text" placeholder="예: 스쿼트" value="' + esc(st.title) + '" required></label>'
-      + '<label class="field"><span>상세 (무게×횟수·세트 / 유산소 시간)</span><input name="detail" type="text" placeholder="예: 100kg × 8회 · 3세트 / 30분" value="' + esc(st.detail) + '"></label>'
-      + '<div class="field-row">'
-      + '<label class="field"><span>소모 칼로리 (kcal) · 선택</span><input name="burnedKcal" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 370"></label>'
-      + '<div></div>'
-      + '</div>'
-      + '<button type="submit" class="btn-primary">운동 기록 추가하기</button>'
+      + (isEdit ? '' : '<div class="sec-label">종목 프리셋 <span>탭하면 이름이 채워져요</span></div>'
+        + '<div class="preset-grid three">' + preHTML + '</div>')
+      + '<label class="field"><span>운동 이름</span><input name="title" type="text" placeholder="예: 스쿼트" value="' + esc(st.title || '') + '" aria-label="운동 이름" required></label>'
+      + '<label class="field"><span>상세 내용 (무게×횟수·세트 / 유산소 시간)</span><input name="detail" type="text" placeholder="예: 100kg × 8회 · 3세트 / 30분" value="' + esc(st.detail || '') + '" aria-label="상세 내용"></label>'
+      + '<label class="field"><span>계획 (선택)</span><input name="plan" type="text" placeholder="예: 스쿼트 80kg 3세트" value="' + esc(st.plan || '') + '" aria-label="계획 (선택)"></label>'
+      + '<label class="field"><span>소모 칼로리 (kcal) · 선택</span><input name="burnedKcal" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 370" value="' + numVal(st.burnedKcal) + '" aria-label="소모 칼로리 (kcal)"></label>'
+      + '<button type="submit" class="btn-primary" aria-label="' + (isEdit ? '운동 수정 저장하기' : '운동 저장하기') + '">' + (isEdit ? '수정 저장하기' : '저장하기') + '</button>'
       + '</form>'
       + '</div>';
   }
 
   function inbodySheetHTML() {
+    var e = sheetState.entry || {};
+    var isEdit = !!sheetState.editId;
     return '<div class="grabber"></div>'
-      + '<div class="sheet-head"><div><h2 class="sheet-title">체중·인바디 기록 추가</h2><div class="sheet-sub">이 기기에 임시 저장되고 차트·목록에 바로 반영돼요</div></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">' + (isEdit ? '인바디 기록 수정' : '인바디 기록 추가') + '</h2><div class="sheet-sub">' + (MODE === 'multi' && DATA && DATA.profile ? esc(DATA.profile.name || '') + ' · ' : '') + '차트·목록에 바로 반영돼요</div></div>'
       + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
       + '<div class="sheet-body">'
       + '<form id="inbody-form" class="form" autocomplete="off" novalidate>'
       + '<div class="field-row">'
-      + '<label class="field"><span>날짜</span><input name="date" type="date" value="' + todayStr() + '" required></label>'
-      + '<label class="field"><span>체중 (kg)</span><input name="weightKg" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 83.0" required></label>'
+      + '<label class="field"><span>날짜</span><input name="date" type="date" value="' + esc(e.date || todayStr()) + '" aria-label="측정 날짜" required></label>'
+      + '<label class="field"><span>체중 (kg)</span><input name="weightKg" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 83.0" value="' + numVal(e.weightKg) + '" aria-label="체중 (kg)" required></label>'
       + '</div>'
       + '<div class="field-row">'
-      + '<label class="field"><span>골격근량 (kg) · 선택</span><input name="skeletalMuscleKg" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 39.6"></label>'
-      + '<label class="field"><span>체지방률 (%) · 선택</span><input name="bodyFatPct" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="예: 16.2"></label>'
+      + '<label class="field"><span>골격근량 (kg) · 선택</span><input name="skeletalMuscleKg" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 39.6" value="' + numVal(e.skeletalMuscleKg) + '" aria-label="골격근량 (kg) (선택)"></label>'
+      + '<label class="field"><span>체지방률 (%) · 선택</span><input name="bodyFatPct" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="예: 16.2" value="' + numVal(e.bodyFatPct) + '" aria-label="체지방률 (%) (선택)"></label>'
       + '</div>'
-      + '<button type="submit" class="btn-primary">기록 추가하기</button>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>FitScore (점) · 선택</span><input name="fitScore" type="number" inputmode="numeric" min="0" max="1000" step="1" placeholder="예: 840" value="' + numVal(e.fitScore) + '" aria-label="FitScore (점) (선택)"></label>'
+      + '<div></div>'
+      + '</div>'
+      + '<button type="submit" class="btn-primary" aria-label="' + (isEdit ? '인바디 기록 수정 저장하기' : '인바디 기록 저장하기') + '">' + (isEdit ? '수정 저장하기' : '저장하기') + '</button>'
       + '</form>'
       + '</div>';
+  }
+
+  function goalSheetHTML() {
+    var p = (DATA && DATA.profile) || {};
+    var g = (DATA && DATA.goals) || {};
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">목표 설정</h2><div class="sheet-sub">체중·일일 목표·기본 소비 칼로리</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<form id="goal-form" class="form" autocomplete="off" novalidate>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>목표 체중 (kg)</span><input name="targetWeightKg" type="number" inputmode="decimal" min="0" step="0.1" value="' + numVal(p.targetWeightKg) + '" aria-label="목표 체중 (kg)" required></label>'
+      + '<label class="field"><span>목표 일자 (YYYY-MM-DD)</span><input name="targetDate" type="date" value="' + esc(p.targetDate || '') + '" aria-label="목표 일자 (YYYY-MM-DD)" required></label>'
+      + '</div>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>일일 목표 칼로리 (kcal)</span><input name="calories" type="number" inputmode="numeric" min="0" step="1" value="' + numVal(g.calories) + '" aria-label="일일 목표 칼로리 (kcal)" required></label>'
+      + '<label class="field"><span>기본 소비 칼로리 (kcal)</span><input name="baseTdee" type="number" inputmode="numeric" min="0" step="1" value="' + numVal(p.baseTdee) + '" aria-label="기본 소비 칼로리 (kcal)" required></label>'
+      + '</div>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>탄수화물 (g)</span><input name="carbs" type="number" inputmode="decimal" min="0" step="any" value="' + numVal(g.carbs) + '" aria-label="일일 목표 탄수화물 (g)"></label>'
+      + '<label class="field"><span>단백질 (g)</span><input name="protein" type="number" inputmode="decimal" min="0" step="any" value="' + numVal(g.protein) + '" aria-label="일일 목표 단백질 (g)"></label>'
+      + '</div>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>지방 (g)</span><input name="fat" type="number" inputmode="decimal" min="0" step="any" value="' + numVal(g.fat) + '" aria-label="일일 목표 지방 (g)"></label>'
+      + '<label class="field"><span>당류 상한 (g)</span><input name="sugarLimit" type="number" inputmode="decimal" min="0" step="any" value="' + numVal(g.sugarLimit) + '" aria-label="일일 당류 상한 (g)"></label>'
+      + '</div>'
+      + '<label class="field"><span>주간 목표 감량 (kg/주 · 음수 = 감량)</span><input name="targetWeeklyKg" type="number" inputmode="decimal" step="0.05" value="' + numVal(p.targetWeeklyKg) + '" aria-label="주간 목표 감량 (kg/주)"></label>'
+      + '<button type="submit" class="btn-primary" aria-label="목표 저장하기">목표 저장하기</button>'
+      + '</form></div>';
+  }
+
+  function createSheetHTML() {
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">내 기록 시작하기</h2><div class="sheet-sub">닉네임과 4자리 PIN을 만들어요</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<form id="create-form" class="form" autocomplete="off" novalidate>'
+      + '<label class="field"><span>닉네임 (공유 주소에 쓰여요)</span><input name="nickname" type="text" placeholder="예: 지민" value="' + esc(sheetState.nickname || '') + '" aria-label="닉네임" required></label>'
+      + '<label class="field"><span>4자리 PIN</span><input name="pin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="4자리 PIN" required></label>'
+      + '<p class="sheet-note">공유 주소는 <b>?user=닉네임</b> 형식이에요. 같은 닉네임이 이미 있으면 “기존 기록 불러오기”로 PIN을 입력해 주세요.</p>'
+      + '<button type="submit" class="btn-primary" aria-label="기록 시작하기">기록 시작하기</button>'
+      + '</form></div>';
+  }
+
+  function loadSheetHTML() {
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">기존 기록 불러오기</h2><div class="sheet-sub">닉네임과 PIN으로 내 공간을 열어요</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<form id="load-form" class="form" autocomplete="off" novalidate>'
+      + '<label class="field"><span>닉네임 (또는 아이디)</span><input name="userId" type="text" placeholder="예: 지민" value="' + esc(sheetState.userId || '') + '" aria-label="닉네임 (또는 아이디)" required></label>'
+      + '<label class="field"><span>4자리 PIN</span><input name="pin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="4자리 PIN" required></label>'
+      + '<button type="submit" class="btn-primary" aria-label="기존 기록 불러오기">기록 불러오기</button>'
+      + '</form></div>';
+  }
+
+  function accountSheetHTML() {
+    var u = currentUser || {};
+    var url = location.origin + location.pathname + '?user=' + (u.userId || '');
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">내 공간 메뉴</h2><div class="sheet-sub">' + esc(u.nickname || '') + ' · ?user=' + esc(u.userId || '') + '</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<div class="user-head"><div class="user-avatar">' + esc((u.nickname || '?').slice(0, 1)) + '</div>'
+      + '<div><div class="r-title">' + esc(u.nickname || '') + '</div><div class="r-sub">' + (fbReady ? 'Firestore 저장 중' : '이 브라우저(localStorage) 저장 중') + '</div></div></div>'
+      + '<div class="sheet-actions">'
+      + (isAdminUser() && !viewingUser ? '<button type="button" class="btn-admin" data-action="open-admin-users" aria-label="전체 사용자 보기">👥 전체 사용자 보기</button>' : '')
+      + '<button type="button" class="btn-primary" data-action="open-goal" aria-label="목표 설정">목표 설정</button>'
+      + '<button type="button" class="btn-secondary" data-action="copy-share-url" aria-label="공유 주소 복사">공유 주소 복사</button>'
+      + '<button type="button" class="btn-secondary" data-action="lock-space" aria-label="내 공간 잠그기">내 공간 잠그기</button>'
+      + '<button type="button" class="btn-secondary" data-action="go-landing" aria-label="다른 사용자로 전환">다른 사용자로 전환</button>'
+      + '</div>'
+      + '<div class="sec-label">내 공유 주소</div>'
+      + '<code class="sheet-code" id="share-url">' + esc(url) + '</code>'
+      + '<p class="sheet-note">' + (fbReady ? '이 주소를 지인에게 공유하면 같은 기록을 봐요.' : 'Firebase 설정 전에는 이 브라우저(기기)에만 저장돼요.') + '</p>'
+      + '</div>';
+  }
+
+  function adminUsersSheetHTML() {
+    var list = adminUsers || [];
+    var body;
+    if (adminLoading && !list.length) {
+      body = '<div class="empty-box">사용자 목록을 불러오는 중…</div>';
+    } else if (adminError && !list.length) {
+      body = '<div class="empty-box">목록을 불러오지 못했어요<br>' + esc(adminError) + '</div>';
+    } else if (!list.length) {
+      body = '<div class="empty-box">아직 가입한 사용자가 없어요</div>';
+    } else {
+      body = '<div class="admin-list">' + list.map(function (rec) {
+        var s = userSummary(rec);
+        var isMe = currentUser && rec.userId === currentUser.userId;
+        var intake = s.intake > 0
+          ? '오늘 <b>' + kcalFmt(s.intake) + ' kcal</b>' + (s.goal ? ' / ' + kcalFmt(s.goal) + ' kcal' : '')
+          : '오늘 식단 기록 없음';
+        var weight = s.weightKg != null
+          ? '최근 체중 <b>' + fmtKg(s.weightKg) + ' kg</b>' + (s.weightDate ? ' (' + fmtMD(s.weightDate) + ')' : '')
+          : '체중 기록 없음';
+        var wo = (s.done || s.planned)
+          ? '운동 ' + s.done + '완료' + (s.planned ? ' · ' + s.planned + '예정' : '') + (s.focusNames.length ? ' (' + esc(s.focusNames.join('·')) + ')' : '')
+          : '오늘 운동 기록 없음';
+        return '<button type="button" class="admin-user" data-action="view-user" data-doc-id="' + esc(rec.docId) + '" aria-label="' + esc(rec.nickname) + ' 기록 열람">'
+          + '<span class="user-avatar">' + esc((rec.nickname || '?').slice(0, 1)) + '</span>'
+          + '<span class="admin-user-main">'
+          + '<span class="admin-user-top"><span class="r-title">' + esc(rec.nickname) + '</span>'
+          + (isMe ? '<span class="admin-me">나</span>' : '')
+          + '<span class="r-sub">' + esc(fmtUpdated(rec.updatedAt)) + '</span></span>'
+          + '<span class="admin-user-meta">' + intake + '</span>'
+          + '<span class="admin-user-meta">' + weight + ' · ' + wo + '</span>'
+          + '</span>'
+          + '<span class="admin-user-arrow" aria-hidden="true">›</span>'
+          + '</button>';
+      }).join('') + '</div>';
+    }
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">👥 전체 사용자 보기</h2><div class="sheet-sub">'
+      + (adminLoading ? 'Firestore에서 불러오는 중…' : 'Firestore fitness_users · ' + list.length + '명')
+      + '</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<p class="sheet-note">사용자를 탭하면 PIN 없이 <b>읽기 전용</b>으로 식단·운동·체성분을 열람해요.</p>'
+      + body
+      + '<div class="sheet-actions"><button type="button" class="btn-secondary" data-action="open-admin-users" aria-label="전체 사용자 목록 새로고침">🔄 목록 새로고침</button></div>'
+      + '</div>';
+  }
+
+  function dayHasRecord(ds) {
+    var day = (DATA && DATA.days && DATA.days[ds]) || null;
+    if (day && ((day.meals && day.meals.length) || (day.workouts && day.workouts.length))) return true;
+    var h = (DATA && DATA.inbody && DATA.inbody.history) || [];
+    for (var i = 0; i < h.length; i++) if (h[i] && h[i].date === ds) return true;
+    for (var j = 0; j < localEntries.length; j++) if (localEntries[j] && localEntries[j].date === ds) return true;
+    return false;
+  }
+  function calendarSheetHTML() {
+    var ym = /^\d{4}-\d{2}$/.test(calYM) ? calYM : selectedDate.slice(0, 7);
+    var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+    var firstDow = new Date(y, m - 1, 1).getDay();
+    var daysInMonth = new Date(y, m, 0).getDate();
+    var today = todayStr();
+    var cells = '';
+    for (var i = 0; i < firstDow; i++) cells += '<span class="cal-empty" aria-hidden="true"></span>';
+    for (var d = 1; d <= daysInMonth; d++) {
+      var ds = ym + '-' + pad2(d);
+      var rec = dayHasRecord(ds);
+      var isToday = ds === today, isSel = ds === selectedDate;
+      cells += '<button type="button" class="cal-day' + (isToday ? ' today' : '') + (isSel ? ' selected' : '') + '"'
+        + ' data-cal-day="' + ds + '"'
+        + ' aria-label="' + fmtDateLong(ds) + (isToday ? ', 오늘' : '') + (rec ? ', 기록 있음' : '') + ' 날짜 선택">'
+        + d + (rec ? '<i class="cal-dot" aria-hidden="true"></i>' : '') + '</button>';
+    }
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">날짜 선택</h2><div class="sheet-sub">기록 있는 날은 점으로 표시돼요</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<div class="cal-head">'
+      + '<button type="button" class="cal-nav" data-action="cal-prev" aria-label="이전 달">‹</button>'
+      + '<div class="cal-title" id="cal-title">' + y + '년 ' + m + '월</div>'
+      + '<button type="button" class="cal-nav" data-action="cal-next" aria-label="다음 달">›</button>'
+      + '</div>'
+      + '<div class="cal-weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>'
+      + '<div class="cal-grid" role="group" aria-label="' + y + '년 ' + m + '월 날짜">' + cells + '</div>'
+      + '<div class="cal-legend"><i aria-hidden="true"></i>기록 있는 날</div>'
+      + '<div class="sheet-actions"><button type="button" class="btn-secondary" data-action="cal-today" aria-label="오늘로 이동">오늘로 이동 (' + fmtDateShort(today) + ')</button></div>'
+      + '</div>';
+  }
+  function sheetLabelFor(st) {
+    if (!st) return '닫김';
+    if (st.type === 'food') return st.editId ? '식단 수정' : '식단 추가';
+    if (st.type === 'workout') return st.editId ? '운동 수정' : '운동 추가';
+    if (st.type === 'inbody') return st.editId ? '인바디 기록 수정' : '인바디 기록 추가';
+    if (st.type === 'goal') return '목표 설정';
+    if (st.type === 'create') return '내 기록 시작하기';
+    if (st.type === 'load') return '기존 기록 불러오기';
+    if (st.type === 'account') return '내 공간 메뉴';
+    if (st.type === 'admin-users') return '전체 사용자 보기';
+    if (st.type === 'calendar') return '날짜 선택';
+    return '추가';
   }
 
   function renderSheet() {
@@ -2125,24 +2958,127 @@
       document.body.classList.remove('sheet-open');
       return;
     }
+    sheet.setAttribute('aria-label', sheetLabelFor(sheetState));
     sheet.innerHTML = sheetState.type === 'food' ? foodSheetHTML()
       : sheetState.type === 'inbody' ? inbodySheetHTML()
-      : workoutSheetHTML();
+      : sheetState.type === 'workout' ? workoutSheetHTML()
+      : sheetState.type === 'goal' ? goalSheetHTML()
+      : sheetState.type === 'create' ? createSheetHTML()
+      : sheetState.type === 'load' ? loadSheetHTML()
+      : sheetState.type === 'calendar' ? calendarSheetHTML()
+      : sheetState.type === 'admin-users' ? adminUsersSheetHTML()
+      : accountSheetHTML();
     overlay.hidden = false;
     requestAnimationFrame(function () { overlay.classList.add('open'); });
     document.body.classList.add('sheet-open');
     sheet.scrollTop = 0;
   }
-  function openFoodSheet(meal) {
-    sheetState = { type: 'food', meal: meal && MEALS.indexOf(meal) >= 0 ? meal : defaultMealForNow() };
+  function openFoodSheet(meal, entry) {
+    if (viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return; }
+    if (entry) {
+      sheetState = { type: 'food', meal: MEALS.indexOf(entry.meal) >= 0 ? entry.meal : (meal || '간식'), editId: entry.id, entry: entry };
+    } else {
+      sheetState = { type: 'food', meal: meal && MEALS.indexOf(meal) >= 0 ? meal : defaultMealForNow() };
+    }
     renderSheet();
   }
-  function openWorkoutSheet() {
-    sheetState = { type: 'workout', time: defaultWorkoutTime(), focus: '', title: '', detail: '' };
+  function openWorkoutSheet(entry) {
+    if (viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return; }
+    if (entry) {
+      sheetState = {
+        type: 'workout', editId: entry.id, date: entry.date || selectedDate,
+        time: entry.time || defaultWorkoutTime(), focus: entry.focus || '',
+        status: entry.status === 'planned' ? 'planned' : 'done',
+        title: entry.title || '', detail: entry.detail || '', plan: entry.plan || '', burnedKcal: entry.burnedKcal
+      };
+    } else {
+      sheetState = { type: 'workout', date: selectedDate, time: defaultWorkoutTime(), focus: '', status: 'done', title: '', detail: '', plan: '', burnedKcal: null };
+    }
     renderSheet();
   }
-  function openInbodySheet() {
-    sheetState = { type: 'inbody' };
+  function openInbodySheet(entry) {
+    if (viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return; }
+    sheetState = entry ? { type: 'inbody', editId: entry.id, entry: entry } : { type: 'inbody', entry: {} };
+    renderSheet();
+  }
+  function openGoalSheet() {
+    if (viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return; }
+    sheetState = { type: 'goal' };
+    renderSheet();
+  }
+  function openCreateSheet(nickname) { sheetState = { type: 'create', nickname: nickname || '' }; renderSheet(); }
+  function openLoadSheet(prefill) { sheetState = { type: 'load', userId: prefill || '' }; renderSheet(); }
+  function openAccountSheet() { sheetState = { type: 'account' }; renderSheet(); }
+  function openAdminUsers() {
+    if (!isAdminUser() || viewingUser) return;
+    adminError = '';
+    adminLoading = true;
+    if (!adminUsers) adminUsers = [];
+    sheetState = { type: 'admin-users' };
+    renderSheet();
+    if (!fbDb) {
+      adminLoading = false;
+      adminError = 'Firestore에 연결되어 있지 않아요';
+      renderSheet();
+      return;
+    }
+    fbListUsers().then(function (list) {
+      adminUsers = list;
+      adminLoading = false;
+      adminError = '';
+      if (sheetState && sheetState.type === 'admin-users') renderSheet();
+    }).catch(function (err) {
+      adminLoading = false;
+      adminError = String((err && err.message) || err);
+      if (sheetState && sheetState.type === 'admin-users') renderSheet();
+      toast('사용자 목록을 불러오지 못했어요');
+    });
+  }
+  function viewUserByDocId(docId) {
+    if (!isAdminUser() || viewingUser) return;
+    var rec = null;
+    (adminUsers || []).forEach(function (r) { if (r.docId === docId) rec = r; });
+    if (!rec) { toast('사용자를 찾지 못했어요'); return; }
+    if (currentUser && rec.userId === currentUser.userId) { closeSheet(); toast('내 공간이에요'); return; }
+    closeSheet();
+    var d = normalizeUserData(rec.data, rec.nickname || rec.userId);
+    viewingUser = {
+      docId: rec.docId, userId: rec.userId, nickname: rec.nickname || rec.userId,
+      updatedAt: rec.updatedAt || d.updatedAt || '', data: d
+    };
+    DATA = d;
+    localEntries = [];
+    inbodyListOpen = false;
+    inbodySelected = null;
+    selectedDate = todayStr();
+    render();
+    window.scrollTo(0, 0);
+    toast('👀 ' + viewingUser.nickname + '님 기록을 읽기 전용으로 열람 중');
+  }
+  function exitViewing() {
+    if (!viewingUser) return;
+    viewingUser = null;
+    DATA = currentUser ? currentUser.data : DATA;
+    localEntries = [];
+    inbodyListOpen = false;
+    inbodySelected = null;
+    selectedDate = todayStr();
+    activeTab = 'diet';
+    render();
+    window.scrollTo(0, 0);
+    toast('내 기록(도협)으로 돌아왔어요');
+  }
+  function openCalendarSheet() {
+    calYM = selectedDate.slice(0, 7);
+    sheetState = { type: 'calendar' };
+    renderSheet();
+  }
+  function shiftCalMonth(delta) {
+    var ym = /^\d{4}-\d{2}$/.test(calYM) ? calYM : selectedDate.slice(0, 7);
+    var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) + delta;
+    if (m < 1) { y -= 1; m = 12; }
+    if (m > 12) { y += 1; m = 1; }
+    calYM = y + '-' + pad2(m);
     renderSheet();
   }
   function closeSheet() {
@@ -2155,13 +3091,31 @@
   }
 
   // ---------- actions ----------
+  function removeMultiEntryById(id) {
+    var loc = findMealInUser(id) || findWorkoutInUser(id) || findInbodyInUser(id);
+    if (!loc) return null;
+    loc.list.splice(loc.index, 1);
+    persistUser();
+    return loc;
+  }
   function addMealEntry(data) {
+    if (viewingUser) return;
     var entry = {
-      id: uid('loc-meal'), kind: 'meal', date: selectedDate, meal: data.meal || sheetState.meal,
+      id: uid('meal'), kind: 'meal', date: selectedDate, meal: data.meal || sheetState.meal,
       name: data.name, amount: data.amount || '',
       kcal: num(data.kcal), carbs: num(data.carbs), protein: num(data.protein), fat: num(data.fat), sugar: num(data.sugar),
-      createdAt: new Date().toISOString()
+      createdAt: nowIso()
     };
+    if (MODE === 'multi') {
+      entry.date = selectedDate;
+      ensureDay(selectedDate).meals.push(entry);
+      persistUser();
+      closeSheet();
+      render();
+      toast(entry.name + ' · ' + entry.meal + '에 추가 (+' + kcalFmt(entry.kcal) + ' kcal)', { type: 'multi-remove-entry', id: entry.id });
+      return;
+    }
+    entry.id = uid('loc-meal');
     localEntries.push(entry);
     saveLocal();
     closeSheet();
@@ -2170,18 +3124,20 @@
   }
 
   function addPreset(id) {
+    if (viewingUser) return;
     var p = ((DATA && DATA.presets) || []).filter(function (x) { return x.id === id; })[0];
     if (!p || !sheetState) return;
     addMealEntry({ meal: sheetState.meal, name: p.name, amount: '', kcal: p.kcal, carbs: p.carbs, protein: p.protein, fat: p.fat, sugar: p.sugar });
   }
 
   function handleFoodSubmit(form) {
+    if (viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return; }
     var fd = new FormData(form);
     var name = String(fd.get('name') || '').trim();
     var kcalRaw = String(fd.get('kcal') || '').trim();
     if (!name) { toast('음식 이름을 입력해 주세요'); if (form.elements.name) form.elements.name.focus(); return; }
     if (kcalRaw === '' || !isFinite(Number(kcalRaw)) || Number(kcalRaw) < 0) { toast('칼로리를 숫자로 입력해 주세요'); if (form.elements.kcal) form.elements.kcal.focus(); return; }
-    addMealEntry({
+    var payload = {
       meal: sheetState.meal,
       name: name,
       amount: String(fd.get('amount') || '').trim(),
@@ -2190,32 +3146,94 @@
       protein: num(fd.get('protein')),
       fat: num(fd.get('fat')),
       sugar: num(fd.get('sugar'))
-    });
+    };
+    if (sheetState.editId) {
+      payload.updatedAt = nowIso();
+      if (MODE === 'multi') {
+        var loc = findMealInUser(sheetState.editId);
+        if (!loc) { toast('수정할 기록을 찾지 못했어요'); closeSheet(); render(); return; }
+        Object.assign(loc.item, payload);
+        persistUser();
+      } else {
+        var le = findLocalEntry(sheetState.editId);
+        if (!le) { toast('수정할 기록을 찾지 못했어요'); closeSheet(); render(); return; }
+        Object.assign(le, payload);
+        saveLocal();
+      }
+      closeSheet();
+      render();
+      toast(name + ' · ' + payload.meal + ' 기록을 수정했어요');
+      return;
+    }
+    addMealEntry(payload);
   }
 
   function handleWorkoutSubmit(form) {
+    if (viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return; }
     var fd = new FormData(form);
     var title = String(fd.get('title') || '').trim();
     if (!title) { toast('운동 이름을 입력해 주세요'); if (form.elements.title) form.elements.title.focus(); return; }
     var detail = String(fd.get('detail') || '').trim();
-    if (sheetState.focus === '유산소' && !detail) detail = '';
+    var plan = String(fd.get('plan') || '').trim();
     var burnRaw = String(fd.get('burnedKcal') || '').trim();
     if (burnRaw !== '' && (!isFinite(Number(burnRaw)) || Number(burnRaw) < 0)) { toast('소모 칼로리를 숫자로 입력해 주세요'); if (form.elements.burnedKcal) form.elements.burnedKcal.focus(); return; }
-    var entry = {
-      id: uid('loc-wo'), kind: 'workout', date: selectedDate,
-      time: sheetState.time, focus: sheetState.focus, title: title, detail: detail, status: 'done',
-      burnedKcal: burnRaw === '' ? null : Math.round(Number(burnRaw)),
-      createdAt: new Date().toISOString()
+    var payload = {
+      time: sheetState.time, focus: sheetState.focus || '', title: title, detail: detail, plan: plan,
+      status: sheetState.status === 'planned' ? 'planned' : 'done',
+      burnedKcal: burnRaw === '' ? null : Math.round(Number(burnRaw))
     };
+    var dateStr = sheetState.date || selectedDate;
+    if (sheetState.editId) {
+      payload.updatedAt = nowIso();
+      if (MODE === 'multi') {
+        var loc = findWorkoutInUser(sheetState.editId);
+        if (!loc) { toast('수정할 기록을 찾지 못했어요'); closeSheet(); render(); return; }
+        Object.assign(loc.item, payload);
+        dateStr = loc.date;
+        persistUser();
+      } else {
+        var le = findLocalEntry(sheetState.editId);
+        if (!le) { toast('수정할 기록을 찾지 못했어요'); closeSheet(); render(); return; }
+        Object.assign(le, payload);
+        dateStr = le.date;
+        saveLocal();
+      }
+      closeSheet();
+      render();
+      toast(title + ' · ' + dateStr.slice(5).replace('-', '/') + ' 운동을 수정했어요');
+      return;
+    }
+    var entry = Object.assign({ id: MODE === 'multi' ? uid('wo') : uid('loc-wo'), kind: 'workout', date: dateStr, createdAt: nowIso() }, payload);
+    if (MODE === 'multi') {
+      ensureDay(dateStr).workouts.push(entry);
+      persistUser();
+      closeSheet();
+      render();
+      toast(title + ' · ' + dateStr.slice(5).replace('-', '/') + ' 운동에 추가' + (entry.focus ? ' (' + entry.focus + ')' : ''), { type: 'multi-remove-entry', id: entry.id });
+      return;
+    }
     localEntries.push(entry);
     saveLocal();
-    var focus = entry.focus;
     closeSheet();
     render();
-    toast(title + ' · ' + selectedDate.slice(5).replace('-', '/') + ' 운동에 추가' + (focus ? ' (' + focus + ')' : ''), { type: 'remove-entry', id: entry.id });
+    toast(title + ' · ' + dateStr.slice(5).replace('-', '/') + ' 운동에 추가' + (entry.focus ? ' (' + entry.focus + ')' : ''), { type: 'remove-entry', id: entry.id });
+  }
+
+  function toggleWorkoutStatus(id) {
+    if (viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return; }
+    var w = null;
+    if (MODE === 'multi') { var loc = findWorkoutInUser(id); w = loc && loc.item; }
+    else { var le = findLocalEntry(id); w = le && le.kind === 'workout' ? le : null; }
+    if (!w) return;
+    w.status = (w.status === 'planned') ? 'done' : 'planned';
+    w.updatedAt = nowIso();
+    if (MODE === 'multi') persistUser(); else saveLocal();
+    render();
+    toast((w.title || '운동') + ' · ' + (w.status === 'done' ? '완료 처리했어요' : '예정으로 되돌렸어요'));
   }
 
   function handleInbodySubmit(form) {
+    if (viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return; }
     var fd = new FormData(form);
     var date = String(fd.get('date') || '').trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('날짜를 선택해 주세요'); if (form.elements.date) form.elements.date.focus(); return; }
@@ -2223,15 +3241,57 @@
     if (wRaw === '' || !isFinite(Number(wRaw)) || Number(wRaw) <= 0) { toast('체중을 숫자로 입력해 주세요'); if (form.elements.weightKg) form.elements.weightKg.focus(); return; }
     var mRaw = String(fd.get('skeletalMuscleKg') || '').trim();
     var fRaw = String(fd.get('bodyFatPct') || '').trim();
+    var sRaw = String(fd.get('fitScore') || '').trim();
     if (mRaw !== '' && (!isFinite(Number(mRaw)) || Number(mRaw) <= 0)) { toast('골격근량을 숫자로 입력해 주세요'); if (form.elements.skeletalMuscleKg) form.elements.skeletalMuscleKg.focus(); return; }
     if (fRaw !== '' && (!isFinite(Number(fRaw)) || Number(fRaw) <= 0 || Number(fRaw) > 100)) { toast('체지방률을 0~100 사이 숫자로 입력해 주세요'); if (form.elements.bodyFatPct) form.elements.bodyFatPct.focus(); return; }
-    var entry = {
-      id: uid('loc-inbody'), kind: 'inbody', date: date,
+    if (sRaw !== '' && (!isFinite(Number(sRaw)) || Number(sRaw) < 0 || Number(sRaw) > 1000)) { toast('FitScore를 0~1000 사이 숫자로 입력해 주세요'); if (form.elements.fitScore) form.elements.fitScore.focus(); return; }
+    var payload = {
+      date: date,
       weightKg: round1(Number(wRaw)),
       skeletalMuscleKg: mRaw === '' ? null : round1(Number(mRaw)),
       bodyFatPct: fRaw === '' ? null : round1(Number(fRaw)),
-      createdAt: new Date().toISOString()
+      fitScore: sRaw === '' ? null : Math.round(Number(sRaw))
     };
+    if (sheetState.editId) {
+      payload.updatedAt = nowIso();
+      if (MODE === 'multi') {
+        var loc = findInbodyInUser(sheetState.editId);
+        if (!loc) { toast('수정할 기록을 찾지 못했어요'); closeSheet(); render(); return; }
+        Object.assign(loc.item, payload);
+        persistUser();
+      } else {
+        var le = findLocalEntry(sheetState.editId);
+        if (!le) { toast('수정할 기록을 찾지 못했어요'); closeSheet(); render(); return; }
+        Object.assign(le, payload);
+        saveLocal();
+      }
+      closeSheet();
+      render();
+      toast('인바디 기록 수정 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')');
+      return;
+    }
+    var entry = Object.assign({ id: MODE === 'multi' ? 'ib-' + date.replace(/-/g, '') : uid('loc-inbody'), kind: 'inbody', createdAt: nowIso() }, payload);
+    if (MODE === 'multi') {
+      if (!DATA.inbody) DATA.inbody = {};
+      if (!Array.isArray(DATA.inbody.history)) DATA.inbody.history = [];
+      var existingIdx = -1;
+      for (var i = 0; i < DATA.inbody.history.length; i++) if (DATA.inbody.history[i] && DATA.inbody.history[i].date === date) { existingIdx = i; break; }
+      if (existingIdx >= 0) {
+        entry.id = DATA.inbody.history[existingIdx].id || entry.id;
+        DATA.inbody.history[existingIdx] = Object.assign({}, DATA.inbody.history[existingIdx], payload, { id: entry.id });
+        persistUser();
+        closeSheet();
+        render();
+        toast('기존 날짜 기록 업데이트 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')');
+        return;
+      }
+      DATA.inbody.history.push(entry);
+      persistUser();
+      closeSheet();
+      render();
+      toast('인바디 기록 추가 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')', { type: 'multi-remove-entry', id: entry.id });
+      return;
+    }
     localEntries.push(entry);
     saveLocal();
     closeSheet();
@@ -2239,27 +3299,93 @@
     toast('체중 기록 추가 · ' + fmtKg(entry.weightKg) + 'kg (' + fmtMD(date) + ')', { type: 'remove-entry', id: entry.id });
   }
 
+  function handleGoalSubmit(form) {
+    if (viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return; }
+    var fd = new FormData(form);
+    var tw = Number(String(fd.get('targetWeightKg') || '').trim());
+    var td = String(fd.get('targetDate') || '').trim();
+    var cal = Number(String(fd.get('calories') || '').trim());
+    var tdee = Number(String(fd.get('baseTdee') || '').trim());
+    var carbs = String(fd.get('carbs') || '').trim();
+    var protein = String(fd.get('protein') || '').trim();
+    var fat = String(fd.get('fat') || '').trim();
+    var sugar = String(fd.get('sugarLimit') || '').trim();
+    var weekly = String(fd.get('targetWeeklyKg') || '').trim();
+    if (!(tw > 0)) { toast('목표 체중을 숫자로 입력해 주세요'); if (form.elements.targetWeightKg) form.elements.targetWeightKg.focus(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(td)) { toast('목표 일자를 선택해 주세요'); if (form.elements.targetDate) form.elements.targetDate.focus(); return; }
+    if (!(cal > 0)) { toast('일일 목표 칼로리를 숫자로 입력해 주세요'); if (form.elements.calories) form.elements.calories.focus(); return; }
+    if (!(tdee > 0)) { toast('기본 소비 칼로리를 숫자로 입력해 주세요'); if (form.elements.baseTdee) form.elements.baseTdee.focus(); return; }
+    if (!DATA.profile) DATA.profile = {};
+    if (!DATA.goals) DATA.goals = {};
+    DATA.profile.targetWeightKg = round1(tw);
+    DATA.profile.targetDate = td;
+    DATA.profile.baseTdee = Math.round(tdee);
+    if (weekly !== '' && isFinite(Number(weekly))) DATA.profile.targetWeeklyKg = Math.round(Number(weekly) * 100) / 100;
+    DATA.goals.calories = Math.round(cal);
+    DATA.goals.carbs = num(carbs);
+    DATA.goals.protein = num(protein);
+    DATA.goals.fat = num(fat);
+    DATA.goals.sugarLimit = num(sugar);
+    DATA.goals.sugarLimitNote = '권고 상한 ' + fmtNum(DATA.goals.sugarLimit) + 'g — ' + kcalFmt(DATA.goals.calories) + ' kcal의 10% 기준';
+    if (MODE === 'multi') persistUser();
+    closeSheet();
+    render();
+    toast('목표를 저장했어요 · 목표 ' + fmtKg(DATA.profile.targetWeightKg) + 'kg / ' + kcalFmt(DATA.goals.calories) + ' kcal');
+  }
+
   function deleteEntry(id) {
+    if (viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return; }
+    if (MODE === 'multi') {
+      var loc = findMealInUser(id) || findWorkoutInUser(id) || findInbodyInUser(id);
+      if (!loc) return;
+      var removed = loc.item;
+      loc.list.splice(loc.index, 1);
+      persistUser();
+      render();
+      var label = removed.name || removed.title || (loc.kind === 'inbody' ? '인바디 ' + removed.date + ' 기록' : '항목');
+      toast(label + ' 삭제했어요', { type: 'multi-restore-entry', kind: loc.kind, date: loc.date, entry: removed });
+      return;
+    }
     var idx = -1;
     for (var i = 0; i < localEntries.length; i++) if (localEntries[i].id === id) { idx = i; break; }
     if (idx < 0) return;
-    var removed = localEntries.splice(idx, 1)[0];
+    var removedLoc = localEntries.splice(idx, 1)[0];
     saveLocal();
     render();
-    var label = removed.name || removed.title || (removed.kind === 'inbody' ? '체중 ' + fmtKg(removed.weightKg) + 'kg 기록' : '항목');
-    toast(label + ' 삭제했어요', { type: 'restore-entry', entry: removed });
+    var labelLoc = removedLoc.name || removedLoc.title || (removedLoc.kind === 'inbody' ? '체중 ' + fmtKg(removedLoc.weightKg) + 'kg 기록' : '항목');
+    toast(labelLoc + ' 삭제했어요', { type: 'restore-entry', entry: removedLoc });
   }
 
   function doUndo() {
     if (!undoState) return;
     if (undoState.type === 'remove-entry') {
       localEntries = localEntries.filter(function (e) { return e.id !== undoState.id; });
+      undoState = null;
+      saveLocal();
+      render();
     } else if (undoState.type === 'restore-entry') {
       localEntries.push(undoState.entry);
+      undoState = null;
+      saveLocal();
+      render();
+    } else if (undoState.type === 'multi-remove-entry') {
+      removeMultiEntryById(undoState.id);
+      undoState = null;
+      render();
+    } else if (undoState.type === 'multi-restore-entry') {
+      var u = undoState;
+      undoState = null;
+      if (u.kind === 'meal' || u.kind === 'workout') {
+        var day = ensureDay(u.date);
+        if (u.kind === 'meal') day.meals.push(u.entry); else day.workouts.push(u.entry);
+      } else if (u.kind === 'inbody') {
+        if (!DATA.inbody) DATA.inbody = {};
+        if (!Array.isArray(DATA.inbody.history)) DATA.inbody.history = [];
+        DATA.inbody.history.push(u.entry);
+      }
+      persistUser();
+      render();
     }
-    undoState = null;
-    saveLocal();
-    render();
     var el = document.getElementById('toast');
     el.classList.remove('show');
     clearTimeout(toastTimer);
@@ -2270,7 +3396,7 @@
     var el = document.getElementById('toast');
     clearTimeout(toastTimer);
     undoState = undo || null;
-    el.innerHTML = '<span class="toast-msg">' + esc(msg) + '</span>' + (undo ? '<button type="button" data-action="undo">되돌리기</button>' : '');
+    el.innerHTML = '<span class="toast-msg">' + esc(msg) + '</span>' + (undo ? '<button type="button" data-action="undo" aria-label="되돌리기">되돌리기</button>' : '');
     el.classList.add('show');
     toastTimer = setTimeout(function () {
       el.classList.remove('show');
@@ -2307,14 +3433,68 @@
       render();
       return;
     }
+    if (el.dataset.calDay) {
+      selectedDate = el.dataset.calDay;
+      closeSheet();
+      render();
+      return;
+    }
     var action = el.dataset.action;
+    if (action === 'toggle-inbody-list') { inbodyListOpen = !inbodyListOpen; render(); return; }
+    if (action === 'cal-prev') { shiftCalMonth(-1); return; }
+    if (action === 'cal-next') { shiftCalMonth(1); return; }
+    if (action === 'cal-today') { selectedDate = todayStr(); closeSheet(); render(); return; }
     if (action === 'open-food') { openFoodSheet(null); return; }
     if (el.dataset.openFood) { openFoodSheet(el.dataset.openFood); return; }
     if (action === 'open-workout') { openWorkoutSheet(); return; }
     if (action === 'open-inbody') { openInbodySheet(); return; }
+    if (action === 'open-goal') { openGoalSheet(); return; }
+    if (action === 'open-create') { openCreateSheet(el.dataset.nickname || ''); return; }
+    if (action === 'open-load') { openLoadSheet(''); return; }
+    if (action === 'open-account') { openAccountSheet(); return; }
+    if (action === 'open-admin-users') { openAdminUsers(); return; }
+    if (action === 'view-user') { viewUserByDocId(el.dataset.docId); return; }
+    if (action === 'exit-view') { exitViewing(); return; }
     if (action === 'close-sheet') { closeSheet(); return; }
     if (action === 'del-entry') { deleteEntry(el.dataset.id); return; }
     if (action === 'undo') { doUndo(); return; }
+    if (action === 'toggle-workout') { toggleWorkoutStatus(el.dataset.id); return; }
+    if (action === 'edit-meal') {
+      var em = MODE === 'multi' ? (findMealInUser(el.dataset.id) || {}).item : findLocalEntry(el.dataset.id);
+      if (em) openFoodSheet(em.meal, em);
+      return;
+    }
+    if (action === 'edit-workout') {
+      var ew = MODE === 'multi' ? (findWorkoutInUser(el.dataset.id) || {}).item : findLocalEntry(el.dataset.id);
+      if (ew) openWorkoutSheet(ew);
+      return;
+    }
+    if (action === 'edit-inbody') {
+      var ei = MODE === 'multi' ? (findInbodyInUser(el.dataset.id) || {}).item : findLocalEntry(el.dataset.id);
+      if (ei) openInbodySheet(ei);
+      return;
+    }
+    if (action === 'copy-share-url') {
+      var u = currentUser || {};
+      var shareUrl = location.origin + location.pathname + '?user=' + (u.userId || '');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(function () { toast('공유 주소를 복사했어요'); }, function () { toast('공유 주소: ' + shareUrl); });
+      } else { toast('공유 주소: ' + shareUrl); }
+      return;
+    }
+    if (action === 'lock-space') {
+      if (!currentUser) return;
+      var recSnap = {
+        userId: currentUser.userId, nickname: currentUser.nickname, pinAlgo: currentUser.pinAlgo,
+        pinSalt: currentUser.pinSalt, pinHash: currentUser.pinHash,
+        createdAt: currentUser.createdAt, updatedAt: currentUser.updatedAt, data: DATA
+      };
+      try { sessionStorage.removeItem(SS_UNLOCK_PREFIX + currentUser.userId); } catch (e2) {}
+      closeSheet();
+      showLockScreen(recSnap);
+      return;
+    }
+    if (action === 'go-landing') { closeSheet(); goLanding(); return; }
     if (action === 'pick-day') {
       if (el.dataset.date) { selectedDate = el.dataset.date; render(); }
       return;
@@ -2330,7 +3510,11 @@
       var hint = document.getElementById('preset-hint');
       if (hint) hint.textContent = '탭하면 ' + m + '에 바로 추가';
       var sb = document.getElementById('food-submit');
-      if (sb) sb.textContent = m + '에 추가하기';
+      if (sb) {
+        var isEd = !!sheetState.editId;
+        sb.textContent = isEd ? '수정 저장하기' : '저장하기';
+        sb.setAttribute('aria-label', isEd ? '식단 수정 저장하기' : m + ' 식단 저장하기');
+      }
       return;
     }
     if (el.dataset.preset) { addPreset(el.dataset.preset); return; }
@@ -2346,6 +3530,13 @@
       sheetState.focus = el.dataset.focusPick;
       var g2 = el.parentElement;
       if (g2) g2.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === el); });
+      return;
+    }
+    if (el.dataset.statusPick) {
+      if (!sheetState) return;
+      sheetState.status = el.dataset.statusPick === 'planned' ? 'planned' : 'done';
+      var g3 = el.parentElement;
+      if (g3) g3.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === el); });
       return;
     }
     if (el.dataset.woPreset) {
@@ -2364,10 +3555,81 @@
     }
   });
 
+  function handleUnlockSubmit(form) {
+    var fd = new FormData(form);
+    var pin = String(fd.get('pin') || '').trim();
+    var errEl = document.getElementById('pin-error');
+    var rec = gateInfo && gateInfo.user;
+    if (!rec) return;
+    if (!/^\d{4}$/.test(pin)) {
+      if (errEl) errEl.textContent = '4자리 숫자 PIN을 입력해 주세요.';
+      if (form.elements.pin) form.elements.pin.focus();
+      return;
+    }
+    hashPin(pin, rec.pinSalt || '').then(function (h) {
+      if (h === rec.pinHash) {
+        applyUserRecord(rec, true);
+        toast((rec.nickname || rec.userId) + '님의 기록을 열었어요');
+      } else {
+        if (errEl) errEl.textContent = 'PIN이 일치하지 않아요. 다시 입력해 주세요.';
+        if (form.elements.pin) { form.elements.pin.value = ''; form.elements.pin.focus(); }
+      }
+    });
+  }
+
+  function handleCreateSubmit(form) {
+    var fd = new FormData(form);
+    var nickname = String(fd.get('nickname') || '').trim();
+    var pin = String(fd.get('pin') || '').trim();
+    if (!nickname) { toast('닉네임을 입력해 주세요'); if (form.elements.nickname) form.elements.nickname.focus(); return; }
+    if (!/^\d{4}$/.test(pin)) { toast('4자리 숫자 PIN을 입력해 주세요'); if (form.elements.pin) form.elements.pin.focus(); return; }
+    createUserSpace(nickname, pin).then(function (rec) {
+      closeSheet();
+      setUserUrl(rec.userId);
+      applyUserRecord(rec, true);
+      toast('“' + rec.nickname + '” 기록 공간을 만들었어요 · 주소 ?user=' + rec.userId);
+    }).catch(function (err) {
+      var msg = (err && err.message) || '기록을 만들지 못했어요';
+      toast(msg);
+      if (err && err.code === 'exists') {
+        closeSheet();
+        openLoadSheet(slugifyUser(nickname));
+      }
+    });
+  }
+
+  function handleLoadSubmit(form) {
+    var fd = new FormData(form);
+    var uid = slugifyUser(String(fd.get('userId') || '').trim());
+    var pin = String(fd.get('pin') || '').trim();
+    if (!uid) { toast('닉네임을 입력해 주세요'); if (form.elements.userId) form.elements.userId.focus(); return; }
+    if (!/^\d{4}$/.test(pin)) { toast('4자리 숫자 PIN을 입력해 주세요'); if (form.elements.pin) form.elements.pin.focus(); return; }
+    getUserRecord(uid).then(function (rec) {
+      if (!rec) { toast('“' + uid + '” 기록을 찾을 수 없어요'); return; }
+      return hashPin(pin, rec.pinSalt || '').then(function (h) {
+        if (h !== rec.pinHash) {
+          toast('PIN이 일치하지 않아요');
+          if (form.elements.pin) { form.elements.pin.value = ''; form.elements.pin.focus(); }
+          return;
+        }
+        closeSheet();
+        setUserUrl(rec.userId);
+        applyUserRecord(rec, true);
+        toast('“' + (rec.nickname || rec.userId) + '” 기록을 불러왔어요');
+      });
+    }).catch(function (err) {
+      toast('기록을 불러오지 못했어요: ' + String((err && err.message) || err));
+    });
+  }
+
   document.addEventListener('submit', function (e) {
     if (e.target.id === 'food-form') { e.preventDefault(); handleFoodSubmit(e.target); return; }
     if (e.target.id === 'workout-form') { e.preventDefault(); handleWorkoutSubmit(e.target); return; }
     if (e.target.id === 'inbody-form') { e.preventDefault(); handleInbodySubmit(e.target); return; }
+    if (e.target.id === 'goal-form') { e.preventDefault(); handleGoalSubmit(e.target); return; }
+    if (e.target.id === 'unlock-form') { e.preventDefault(); handleUnlockSubmit(e.target); return; }
+    if (e.target.id === 'create-form') { e.preventDefault(); handleCreateSubmit(e.target); return; }
+    if (e.target.id === 'load-form') { e.preventDefault(); handleLoadSubmit(e.target); return; }
   });
 
   document.addEventListener('change', function (e) {
@@ -2394,25 +3656,45 @@
   document.getElementById('next-day').addEventListener('click', function () { selectedDate = addDays(selectedDate, 1); render(); });
   document.getElementById('go-today').addEventListener('click', function () { selectedDate = todayStr(); render(); });
 
-  var dateInput = document.getElementById('date-input');
-  document.getElementById('date-btn').addEventListener('click', function () {
-    dateInput.value = selectedDate;
-    try {
-      if (typeof dateInput.showPicker === 'function') dateInput.showPicker();
-      else { dateInput.focus(); dateInput.click(); }
-    } catch (err) {
-      try { dateInput.focus(); dateInput.click(); } catch (e2) {}
-    }
-  });
-  dateInput.addEventListener('change', function () {
-    if (dateInput.value) { selectedDate = dateInput.value; render(); }
-  });
+  document.getElementById('date-btn').addEventListener('click', function () { openCalendarSheet(); });
 
-  document.getElementById('refresh-btn').addEventListener('click', function () { fetchData(true); });
+  document.getElementById('refresh-btn').addEventListener('click', function () {
+    if (MODE === 'multi') {
+      if (!currentUser) return;
+      var btn = document.getElementById('refresh-btn');
+      btn.classList.add('spinning'); btn.disabled = true;
+      var targetUid = viewingUser ? viewingUser.userId : currentUser.userId;
+      getUserRecord(targetUid).then(function (rec) {
+        btn.classList.remove('spinning'); btn.disabled = false;
+        if (rec && rec.data) {
+          var nd = normalizeUserData(rec.data, rec.nickname || rec.userId);
+          DATA = nd;
+          if (viewingUser) {
+            viewingUser.data = nd;
+            viewingUser.updatedAt = rec.updatedAt || nd.updatedAt || '';
+          } else {
+            currentUser.data = DATA;
+          }
+          render();
+          toast('최신 기록을 불러왔어요 · ' + fmtUpdated(DATA.updatedAt));
+        } else { render(); toast('저장된 기록을 찾지 못했어요'); }
+      }).catch(function (err) {
+        btn.classList.remove('spinning'); btn.disabled = false;
+        toast('기록을 불러오지 못했어요: ' + String((err && err.message) || err));
+      });
+      return;
+    }
+    fetchData(true);
+  });
 
   // ---------- init ----------
-  render();
-  fetchData(false);
+  initMode();
+  if (MODE === 'multi') {
+    initMulti();
+  } else {
+    render();
+    fetchData(false);
+  }
 })();
 </script>
 </body>

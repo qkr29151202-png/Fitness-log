@@ -1,41 +1,23 @@
 {
-  "updatedAt": "2026-12-22T08:27:41+09:00",
+  "updatedAt": "2026-12-22T09:00:00+09:00",
   "profile": {
-    "name": "도협",
-    "weightKg": 83.7,
+    "name": "예시 사용자",
+    "weightKg": 70,
     "heightCm": 175,
-    "baseTdee": 2400,
-    "targetWeightKg": 78,
-    "targetWeeklyKg": -0.6,
-    "targetDate": "2027-02-26"
+    "baseTdee": 2000,
+    "targetWeightKg": 68,
+    "targetWeeklyKg": -0.4,
+    "targetDate": "2027-03-31"
   },
   "goals": {
-    "calories": 2600,
-    "carbs": 325,
-    "protein": 163,
-    "fat": 72,
-    "sugarLimit": 65,
-    "sugarLimitNote": "권고 상한 65g — 2,600 kcal의 10% 기준"
+    "calories": 2000,
+    "carbs": 250,
+    "protein": 120,
+    "fat": 60,
+    "sugarLimit": 50,
+    "sugarLimitNote": "권고 상한 50g — 2,000 kcal의 10% 기준"
   },
   "presets": [
-    {
-      "id": "p-danbaek-dark-330",
-      "name": "더단백 다크초코 330ml",
-      "kcal": 168,
-      "carbs": 5,
-      "protein": 35,
-      "fat": 1,
-      "sugar": 0.9
-    },
-    {
-      "id": "p-danbaek-choco-250",
-      "name": "더단백 드링크 초코 250ml",
-      "kcal": 105,
-      "carbs": 7,
-      "protein": 20,
-      "fat": 1,
-      "sugar": 1
-    },
     {
       "id": "p-rice-210",
       "name": "쌀밥 1공기 210g",
@@ -43,6 +25,15 @@
       "carbs": 68,
       "protein": 6,
       "fat": 1,
+      "sugar": 0
+    },
+    {
+      "id": "p-chicken-100",
+      "name": "닭가슴살 100g",
+      "kcal": 110,
+      "carbs": 1,
+      "protein": 23,
+      "fat": 1.5,
       "sugar": 0
     },
     {
@@ -55,328 +46,50 @@
       "sugar": 0
     },
     {
-      "id": "p-chicken-100",
-      "name": "닭가슴살 100g",
-      "kcal": 110,
-      "carbs": 1,
-      "protein": 23,
-      "fat": 1.5,
+      "id": "p-banana-1",
+      "name": "바나나 1개",
+      "kcal": 105,
+      "carbs": 27,
+      "protein": 1,
+      "fat": 0,
+      "sugar": 14
+    },
+    {
+      "id": "p-americano-1",
+      "name": "아메리카노 1잔",
+      "kcal": 10,
+      "carbs": 2,
+      "protein": 0,
+      "fat": 0,
       "sugar": 0
     }
   ],
-  "days": {
-    "2026-12-21": {
-      "meals": [
-        {
-          "id": "m-20261221-01",
-          "meal": "점심",
-          "name": "만둣국",
-          "amount": "1인분",
-          "kcal": 580,
-          "carbs": 75,
-          "protein": 24,
-          "fat": 20,
-          "sugar": 2
-        },
-        {
-          "id": "m-20261221-02",
-          "meal": "간식",
-          "name": "렉서스 피넛 크래커",
-          "amount": "2입",
-          "kcal": 97,
-          "carbs": 11,
-          "protein": 2,
-          "fat": 5,
-          "sugar": 3
-        },
-        {
-          "id": "m-20261221-03",
-          "meal": "간식",
-          "name": "명가꽈배기 참깨",
-          "amount": "2개",
-          "kcal": 78,
-          "carbs": 7,
-          "protein": 1,
-          "fat": 5,
-          "sugar": 2
-        },
-        {
-          "id": "m-20261221-04",
-          "meal": "간식",
-          "name": "말랑카우 밀크",
-          "amount": "1개",
-          "kcal": 15,
-          "carbs": 3,
-          "protein": 0,
-          "fat": 1,
-          "sugar": 2
-        },
-        {
-          "id": "m-20261221-05",
-          "meal": "간식",
-          "name": "더단백 드링크 초코 250ml",
-          "amount": "",
-          "kcal": 105,
-          "carbs": 7,
-          "protein": 20,
-          "fat": 1,
-          "sugar": 1
-        },
-        {
-          "id": "m-20261221-06",
-          "meal": "간식",
-          "name": "담터 호두아몬드율무차",
-          "amount": "1포",
-          "kcal": 85,
-          "carbs": 12,
-          "protein": 3,
-          "fat": 3,
-          "sugar": 4
-        },
-        {
-          "id": "m-20261221-07",
-          "meal": "저녁",
-          "name": "주꾸미볶음",
-          "amount": "150g",
-          "kcal": 159,
-          "carbs": 17,
-          "protein": 14,
-          "fat": 4,
-          "sugar": 4
-        },
-        {
-          "id": "m-20261221-08",
-          "meal": "저녁",
-          "name": "쌀밥",
-          "amount": "1공기 210g",
-          "kcal": 310,
-          "carbs": 68,
-          "protein": 6,
-          "fat": 1,
-          "sugar": 0
-        },
-        {
-          "id": "m-20261221-09",
-          "meal": "저녁",
-          "name": "프레지던트 포션버터",
-          "amount": "1개 10g",
-          "kcal": 74,
-          "carbs": 0,
-          "protein": 0,
-          "fat": 8,
-          "sugar": 0
-        },
-        {
-          "id": "m-20261221-10",
-          "meal": "저녁",
-          "name": "계란후라이",
-          "amount": "2개",
-          "kcal": 185,
-          "carbs": 1,
-          "protein": 13,
-          "fat": 14,
-          "sugar": 0
-        },
-        {
-          "id": "m-20261221-11",
-          "meal": "간식",
-          "name": "빠다코코낫",
-          "amount": "1/2봉 25g",
-          "kcal": 124,
-          "carbs": 17,
-          "protein": 2,
-          "fat": 6,
-          "sugar": 6
-        },
-        {
-          "id": "m-20261221-12",
-          "meal": "간식",
-          "name": "만쥬",
-          "amount": "1개 35g",
-          "kcal": 115,
-          "carbs": 22,
-          "protein": 2,
-          "fat": 2,
-          "sugar": 10
-        },
-        {
-          "id": "m-20261221-13",
-          "meal": "간식",
-          "name": "오리온 치킨팝",
-          "amount": "1봉 81g",
-          "kcal": 418,
-          "carbs": 52,
-          "protein": 3,
-          "fat": 22,
-          "sugar": 23
-        },
-        {
-          "id": "m-20261221-14",
-          "meal": "간식",
-          "name": "더단백 드링크 초코 250ml",
-          "amount": "",
-          "kcal": 105,
-          "carbs": 7,
-          "protein": 20,
-          "fat": 1,
-          "sugar": 1
-        }
-      ],
-      "workouts": [
-        {
-          "id": "w-20261221-01",
-          "time": "저녁",
-          "focus": "등",
-          "title": "등 운동 (리커버리)",
-          "detail": "18:20~19:00 (40분) · 스미스 바벨로우 한쪽 15kg씩 15회 · 리커버리",
-          "burnedKcal": 180
-        },
-        {
-          "id": "w-20261221-02",
-          "time": "야간",
-          "focus": "유산소",
-          "title": "계단 오르기 (유산소)",
-          "detail": "45분",
-          "burnedKcal": 420
-        }
-      ]
-    },
-    "2026-12-22": {
-      "meals": [
-        {
-          "id": "m-20261222-01",
-          "meal": "아침",
-          "name": "스크램블 에그 · 첵스초코 우유",
-          "amount": "스크램블 에그 2개 · 첵스초코 ~45g · 우유 ~150ml",
-          "kcal": 430,
-          "carbs": 46,
-          "protein": 21,
-          "fat": 18,
-          "sugar": 21,
-          "note": "구내식당 아침 (스크램블 에그 2개, 첵스초코 ~45g, 우유 ~150ml)",
-          "updatedAt": "2026-12-22T07:52:27+09:00"
-        },
-        {
-          "id": "m-20261222-02",
-          "meal": "간식",
-          "name": "이디야 카페라떼 (L)",
-          "amount": "1잔 (520ml · HOT 기준)",
-          "kcal": 215,
-          "carbs": 19,
-          "protein": 10,
-          "fat": 11,
-          "sugar": 15,
-          "note": "이디야 (L) HOT 카페라떼 520ml 공식 기준",
-          "updatedAt": "2026-12-22T08:13:32+09:00"
-        },
-        {
-          "id": "m-20261222-03",
-          "meal": "간식",
-          "name": "나고야 오구라 토스트 러스크",
-          "amount": "1개",
-          "kcal": 58,
-          "carbs": 8,
-          "protein": 1,
-          "fat": 2,
-          "sugar": 3,
-          "note": "名古屋小倉トーストラスク 공식 기준 (58kcal, 탄8.1·단1.4·지2.1g)",
-          "updatedAt": "2026-12-22T08:27:41+09:00"
-        }
-      ],
-      "workouts": [
-        {
-          "id": "w-20261222-01",
-          "time": "06:50~07:30",
-          "focus": "하체",
-          "title": "하체 운동 (리커버리)",
-          "status": "done",
-          "plan": "06:50~07:30 · 스쿼트 워밍업 20kg×10 → 55kg×8 / 본세트 75kg×8 → 80kg×8 → 85kg×6~8회 (3세트) · 4주차 디로딩 60~70% 회복",
-          "detail": "스쿼트 70kg×8회 · 80kg×8회 · 80kg×8회 (3세트 · 리커버리)",
-          "burnedKcal": 200,
-          "updatedAt": "2026-12-22T07:30:20+09:00"
-        },
-        {
-          "id": "w-20261222-02",
-          "time": "18:00~19:00",
-          "focus": "어깨",
-          "title": "어깨 운동 (리커버리)",
-          "status": "planned",
-          "plan": "4주차 디로딩 · 밀리터리 프레스 25~27.5kg 6~8회 × 3세트",
-          "detail": "",
-          "burnedKcal": 180
-        },
-        {
-          "id": "w-20261222-03",
-          "time": "21:30~22:10",
-          "focus": "유산소",
-          "title": "유산소 40분 (계단 등)",
-          "status": "planned",
-          "plan": "계단 오르기 40분",
-          "detail": "",
-          "burnedKcal": 370
-        }
-      ]
-    },
-    "2026-12-17": {
-      "meals": [],
-      "workouts": [
-        {
-          "id": "w-20261217-01",
-          "time": "아침",
-          "focus": "등",
-          "title": "등 운동",
-          "detail": "스미스 바벨로우 90kg × 10회 PR",
-          "burnedKcal": 220
-        }
-      ]
-    },
-    "2026-12-16": {
-      "meals": [],
-      "workouts": [
-        {
-          "id": "w-20261216-01",
-          "time": "아침",
-          "focus": "하체",
-          "title": "하체 운동",
-          "detail": "스쿼트 120kg × 9회 PR",
-          "burnedKcal": 250
-        },
-        {
-          "id": "w-20261216-02",
-          "time": "저녁",
-          "focus": "삼두",
-          "title": "삼두 운동",
-          "detail": "케이블 푸쉬다운 70kg × 6회 PR",
-          "burnedKcal": 130
-        }
-      ]
-    }
-  },
+  "days": {},
   "inbody": {
-    "source": "인바디 핏플러스 그래프 · 2026.03.09 ~ 2026.11.18",
+    "source": "빈 예시 템플릿 — 개인 기록은 Firestore fitness_users/<userId>에 저장됩니다",
     "latest": {
-      "date": "2026-12-21",
-      "weightKg": 83.7,
-      "skeletalMuscleKg": 40.4,
-      "bodyFatPct": 16.6,
-      "fitScore": 840,
-      "musclePercentile": 95
+      "date": "2026-12-01",
+      "weightKg": 70.0,
+      "skeletalMuscleKg": 32.0,
+      "bodyFatPct": 18.0,
+      "fitScore": 780,
+      "musclePercentile": 60
     },
-    "standardWeightKg": 78.0,
+    "standardWeightKg": 68.0,
     "history": [
-      { "date": "2026-03-09", "weightKg": 80.6, "skeletalMuscleKg": 38.8, "bodyFatPct": 16.4 },
-      { "date": "2026-06-20", "weightKg": 75.5, "skeletalMuscleKg": 36.9, "bodyFatPct": 12.3, "note": "기간 최저" },
-      { "date": "2026-11-05", "weightKg": 82.9, "skeletalMuscleKg": 40.7, "bodyFatPct": 17.1, "note": "기간 최고" },
-      { "date": "2026-11-09", "weightKg": 82.1, "skeletalMuscleKg": 40.2, "bodyFatPct": 15.1, "note": "FitScore 846 전후 구간" },
-      { "date": "2026-11-18", "weightKg": 82.2, "skeletalMuscleKg": 39.6, "bodyFatPct": 16.2 },
-      { "date": "2026-12-16", "weightKg": 83.0, "skeletalMuscleKg": null, "bodyFatPct": null, "note": "체중 기록" },
-      { "date": "2026-12-21", "weightKg": 83.7, "skeletalMuscleKg": 40.4, "bodyFatPct": 16.6, "note": "22:43 인바디 실측 · FitScore 840" }
+      {
+        "date": "2026-12-01",
+        "weightKg": 70.0,
+        "skeletalMuscleKg": 32.0,
+        "bodyFatPct": 18.0,
+        "fitScore": 780
+      }
     ]
   },
   "program": {
     "currentWeek": {
       "start": "2026-12-21",
-      "cycleWeek": 4
+      "cycleWeek": 1
     },
     "cycles": [
       {
@@ -385,7 +98,10 @@
         "rir": "RIR 2~3",
         "note": "자세·볼륨",
         "repsSets": "8~10회 × 3세트",
-        "pct": [70, 80],
+        "pct": [
+          70,
+          80
+        ],
         "pctLabel": "70~80%"
       },
       {
@@ -394,7 +110,10 @@
         "rir": "",
         "note": "세트·반복 증량",
         "repsSets": "6~8회 × 4세트",
-        "pct": [80, 90],
+        "pct": [
+          80,
+          90
+        ],
         "pctLabel": "80~90%"
       },
       {
@@ -403,7 +122,10 @@
         "rir": "RIR 0~1",
         "note": "최고 기록 도전",
         "repsSets": "3~5회 × 3~4세트",
-        "pct": [90, 100],
+        "pct": [
+          90,
+          100
+        ],
         "pctLabel": "90~100%"
       },
       {
@@ -412,57 +134,17 @@
         "rir": "",
         "note": "무게·세트 60~70% 회복",
         "repsSets": "6~8회 × 3세트",
-        "pct": [60, 70],
+        "pct": [
+          60,
+          70
+        ],
         "pctLabel": "60~70%"
       }
     ],
-    "lifts": [
-      {
-        "id": "bench",
-        "muscle": "가슴",
-        "name": "벤치프레스",
-        "pr": { "weight": 90, "reps": 9 },
-        "sideNote": "한쪽 17.5~20kg"
-      },
-      {
-        "id": "squat",
-        "muscle": "하체",
-        "name": "스쿼트",
-        "pr": { "weight": 120, "reps": 9 },
-        "sideNote": "한쪽 25~32.5kg"
-      },
-      {
-        "id": "ohp",
-        "muscle": "어깨",
-        "name": "밀리터리 프레스",
-        "pr": { "weight": 40, "reps": 5 },
-        "sideNote": "한쪽 2.5~3.75kg"
-      },
-      {
-        "id": "row",
-        "muscle": "등",
-        "name": "스미스 바벨로우",
-        "pr": { "weight": 90, "reps": 10 },
-        "sideNote": "한쪽 15~20kg"
-      },
-      {
-        "id": "pushdown",
-        "muscle": "삼두",
-        "name": "케이블 푸쉬다운",
-        "pr": { "weight": 70, "reps": 6 },
-        "sideNote": ""
-      }
-    ],
+    "lifts": [],
     "routine": {
-      "weekday": {
-        "label": "평일 새벽 운동",
-        "time": "06:50 ~ 07:30",
-        "days": "월~금"
-      },
-      "protein": [
-        { "time": "10:00", "label": "프로틴 1병" },
-        { "time": "15:00", "label": "프로틴 1병" }
-      ]
+      "weekday": {},
+      "protein": []
     }
   }
 }
