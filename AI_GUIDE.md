@@ -1,5 +1,9 @@
 # 득근득근 — AI 어시스턴트용 퀵 스타트 & 스키마 규격
 
+**Guide Version: v1 (2026-12-23)**
+
+> 다른 AI는 이 버전을 기억해 두었다가 `index.html`의 `ai-guide-version`이 바뀔 때만 이 문서를 다시 읽으면 됨.
+
 > **한눈에**: 앱은 GitHub Pages 정적 페이지이고, 기록은 Firebase Firestore의 `fitness_users/{닉네임}` 문서 `data` 필드에 저장된다.
 > 모든 자동화(AI 어시스턴트·스크립트)는 **① GET으로 현재 문서 읽기 → ② 바꿀 날짜/필드만 `updateMask`로 `documents:commit` → ③ 다시 GET해서 검증** 순서로만 쓴다. 전체 문서 덮어쓰기는 금지다.
 
