@@ -1560,12 +1560,13 @@
   }
   function round25(x) { return Math.round(x / 2.5) * 2.5; }
   // ---------- 원판(바벨·스미스머신) 종목 한쪽 원판 무게 ----------
-  // Firestore에는 기존처럼 총중량(바 20kg 포함)을 저장하고, 화면 표시·목표 계산만 한쪽 원판 무게로 바꾼다.
-  //   한쪽 원판 = (총중량 - 바 20kg) / 2  · 최소 원판 단위 1.25kg
+  // Firestore에는 총중량(바 20kg 포함)을 저장하고, 목표·세트 계산·운동 탭 표시만 한쪽 원판 무게로 바꾼다.
+  //   한쪽 원판 = (총중량 - 바 20kg) / 2  · 한쪽 원판 최소 단위 5kg (5, 10, 15, 20, 25...)
   //   예) 벤치프레스 총 90kg → 한쪽 35kg / 스쿼트 120kg → 한쪽 50kg / 바벨 컬 40kg → 한쪽 10kg
+  //   PR 기록·입력·e1RM은 바 20kg 포함 총중량 그대로.
   //   케이블·핀 머신(렛풀다운·케이블 푸쉬다운), 덤벨, 맨몸 종목은 원판을 꽂지 않으므로 기존 무게 그대로.
   var PLATE_BAR_KG = 20;
-  var PLATE_UNIT_KG = 1.25;
+  var PLATE_UNIT_KG = 5;
   function fmtPlate(n) {
     var v = Math.round(num(n) * 100) / 100;
     return String(v);
@@ -1586,21 +1587,20 @@
   }
   function platePerSide(total) { return Math.max(0, (num(total) - PLATE_BAR_KG) / 2); }
   function plateTotalFromPerSide(per) { return Math.round((num(per) * 2 + PLATE_BAR_KG) * 100) / 100; }
-  function roundPlate125(x) { return Math.round((num(x) + 1e-9) / PLATE_UNIT_KG) * PLATE_UNIT_KG; }
-  // 자동 목표용: PR 총중량 × 비율 → 총중량 1kg·2.5kg 단위 → 한쪽 원판 1.25kg 단위 (최소 1.25kg)
-  //   90kg × 60/65/70% → 54/58.5/63 → 55/60/62.5 → 한쪽 17.5/20/21.25kg
+  function roundPlateUnit(x) { return Math.round((num(x) + 1e-9) / PLATE_UNIT_KG) * PLATE_UNIT_KG; }
+  // 한쪽 원판 무게: 5kg 단위 반올림, 최소 5kg
+  function roundPlate5(x) { return Math.max(PLATE_UNIT_KG, roundPlateUnit(x)); }
+  // 자동 목표용: PR 총중량 × 비율 → (총중량 − 바 20kg) ÷ 2 → 한쪽 원판 5kg 단위 (최소 5kg)
+  //   90kg × 60/65/70% → 54/58.5/63 → 17/19.25/21.5 → 한쪽 15/20/20kg
   function platePlanSide(prTotal, ratio) {
-    var total = round25(Math.round(num(prTotal) * ratio));
-    var side = roundPlate125(platePerSide(total));
-    if (side < PLATE_UNIT_KG) side = PLATE_UNIT_KG;
-    return side;
+    return roundPlate5(platePerSide(num(prTotal) * ratio));
   }
   // ---------- 짐 웬들러 5/3/1 4주 주기화 ----------
   //   추정 1RM(e1RM) = reps <= 1 ? weight : weight × (1 + reps / 30)   (Epley)
   //   Training Max(TM) = e1RM × 0.90
   //   1주차 5s: 65%×5 · 75%×5 · 85%×5+  /  2주차 3s: 70%×3 · 80%×3 · 90%×3+
   //   3주차 5/3/1: 75%×5 · 85%×3 · 95%×1+  /  4주차 디로딩: 40%×5 · 50%×5 · 60%×5
-  //   원판 종목은 총중량 목표에서 바 20kg를 빼고 ÷2 한 한쪽 원판 무게를 1.25kg 단위로, 비원판은 총중량을 2.5kg 단위로 반올림.
+  //   원판 종목은 총중량 목표에서 바 20kg를 빼고 ÷2 한 한쪽 원판 무게를 5kg 단위(최소 5kg)로, 비원판은 총중량을 2.5kg 단위로 반올림.
   var MODE_531_WEEKS = {
     1: { label: '5s', pctLabel: '65 / 75 / 85%', bannerNote: '5회 × 3세트 · 마지막 세트 5+', guide: '65%×5 · 75%×5 · 85%×5+', planNote: '1주차 5s (5/3/1 65~85%)', sets: [[0.65, 5, false], [0.75, 5, false], [0.85, 5, true]] },
     2: { label: '3s', pctLabel: '70 / 80 / 90%', bannerNote: '3회 × 3세트 · 마지막 세트 3+', guide: '70%×3 · 80%×3 · 90%×3+', planNote: '2주차 3s (5/3/1 70~90%)', sets: [[0.70, 3, false], [0.80, 3, false], [0.90, 3, true]] },
@@ -1616,7 +1616,7 @@
     if (!(w > 0)) return 0;
     return r <= 1 ? w : w * (1 + r / 30);
   }
-  // 추정 1RM(Epley) = weight × (1 + reps / 30) · 표시용: 원판 종목은 한쪽 원판 환산(1.25kg 단위), 비원판은 총중량(소수 1자리)
+  // 추정 1RM(Epley) = weight × (1 + reps / 30) · 표시용: 바 20kg 포함 총중량, 정수 반올림
   function e1rmFromWeightReps(weight, reps) {
     var w = num(weight), r = num(reps);
     if (!(w > 0)) return 0;
@@ -1625,8 +1625,7 @@
   function liftE1RMForDisplay(lift, totalWeight, reps) {
     var e = e1rmFromWeightReps(totalWeight, reps);
     if (!(e > 0)) return 0;
-    if (isPlateExercise(lift)) return roundPlate125(platePerSide(e));
-    return Math.round(e * 10) / 10;
+    return Math.round(e);
   }
   function liftE1RMDisplay(lift) {
     return liftE1RMForDisplay(lift, lift && lift.pr && lift.pr.weight, lift && lift.pr && lift.pr.reps);
@@ -1640,8 +1639,7 @@
       var total = tm * s[0];
       var w;
       if (plate) {
-        w = roundPlate125(platePerSide(total));
-        if (w < PLATE_UNIT_KG) w = PLATE_UNIT_KG;
+        w = roundPlate5(platePerSide(total));
       } else {
         w = Math.max(2.5, round25(total));
       }
@@ -2292,7 +2290,7 @@
     if (!(week >= 1 && week <= 4)) week = 1;
     var rawNote = rawPlan.trim();
     if (programMode() === '531') {
-      // 짐 웬들러 5/3/1: TM 90% 기준 주차별 3세트 (원판 종목은 한쪽 원판 1.25kg 단위, 비원판은 2.5kg 단위)
+      // 짐 웬들러 5/3/1: TM(e1RM×90%) 기준 주차별 3세트 (원판 종목은 한쪽 원판 5kg 단위·최소 5kg, 비원판은 총중량 2.5kg 단위)
       var info = MODE_531_WEEKS[week] || MODE_531_WEEKS[1];
       var sets = sets531(bestLift, week);
       var goal531 = sets.map(function (s) { return fmtPlate(s.weight) + 'kg×' + s.reps + (s.plus ? '+' : ''); }).join(' · ');
@@ -2302,7 +2300,7 @@
     }
     var ratios = AUTO_PLAN_RATIOS[week] || AUTO_PLAN_RATIOS[1];
     var plate = isPlateExercise(bestLift);
-    // 원판 종목은 한쪽 원판 무게(1.25kg 단위, 최소 1.25kg)로 3세트 목표를 만든다
+    // 원판 종목은 한쪽 원판 무게(5kg 단위, 최소 5kg)로 3세트 목표를 만든다
     var goal = ratios.map(function (r) {
       if (plate) return fmtPlate(platePlanSide(prw, r)) + 'kg×' + reps;
       var w = round25(prw * r);
@@ -2340,8 +2338,8 @@
     var pct = cyc.pct || [60, 70];
     var bw = num(lift.pr && lift.pr.weight);
     if (isPlateExercise(lift)) {
-      var plo = Math.max(PLATE_UNIT_KG, roundPlate125(platePerSide(round25(Math.round(bw * pct[0] / 100)))));
-      var phi = Math.max(PLATE_UNIT_KG, roundPlate125(platePerSide(round25(Math.round(bw * pct[1] / 100)))));
+      var plo = roundPlate5(platePerSide(bw * pct[0] / 100));
+      var phi = roundPlate5(platePerSide(bw * pct[1] / 100));
       return { lo: plo, hi: phi, plate: true, label: cyc.pctLabel || (pct[0] + '~' + pct[1] + '%'), reps: cyc.repsSets || '' };
     }
     return {
@@ -3722,7 +3720,7 @@
       return draw ? dot : '';
     }).join('');
 
-    var svg = '<svg class="pg-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(l.name) + ' ' + (g.plate ? '한쪽 원판 환산 ' : '') + 'e1RM 성장 그래프 · 시작 '
+    var svg = '<svg class="pg-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(l.name) + ' e1RM 성장 그래프(바 포함 총중량) · 시작 '
       + wfmt(g.first.weight) + 'kg에서 최신 ' + wfmt(g.last.weight) + 'kg (' + (g.delta >= 0 ? '+' : '−') + wfmt(Math.abs(g.delta)) + 'kg)">'
       + grid + xticks
       + (areaD && n > 1 ? '<path d="' + areaD + '" fill="var(--accent)" opacity="0.08"/>' : '')
@@ -3733,7 +3731,7 @@
       + '<span><i></i>시작 <b>' + fmtDateShort(g.first.date) + ' · ' + sideTxt + wfmt(g.first.weight) + 'kg</b></span>'
       + '<span><i class="solid"></i>최신 <b>' + fmtDateShort(g.last.date) + ' · ' + sideTxt + wfmt(g.last.weight) + 'kg</b></span>'
       + '<span>기록 <b>' + n + '회</b></span>'
-      + (g.plate ? '<span class="pg-unit">단위: 한쪽 원판 환산 e1RM (바 20kg 별도)</span>' : '<span class="pg-unit">단위: 추정 1RM (총중량)</span>')
+      + '<span class="pg-unit">단위: 추정 1RM (바 포함 총중량, 정수 반올림)</span>'
       + '</div>';
   }
 
@@ -3759,18 +3757,18 @@
     var deltaNum = Math.abs(g.delta) < 0.05 ? '0' : ((g.delta > 0 ? '+' : '−') + wfmt(Math.abs(g.delta)));
     var pctNum = Math.abs(g.pct) < 0.05 ? '0' : ((g.pct > 0 ? '+' : '−') + Math.abs(g.pct).toFixed(1));
     var n = g.pts.length;
-    var sideTxt = g.plate ? '한쪽 ' : '';
-    var basis = g.plate ? '한쪽 원판 환산 e1RM 기준 · ' : 'e1RM 기준 · ';
+    var sideTxt = '';
+    var basis = 'e1RM 기준 · ';
     var meta = n > 1
       ? basis + '시작 <b>' + fmtDateShort(g.first.date) + ' · ' + sideTxt + wfmt(g.first.weight) + 'kg</b> → 최신 <b>' + fmtDateShort(g.last.date) + ' · ' + sideTxt + wfmt(g.last.weight) + 'kg</b>'
       : basis + '시작 <b>' + fmtDateShort(g.first.date) + ' · ' + sideTxt + wfmt(g.first.weight) + 'kg</b> · 다음 PR을 기록하면 추세선이 그려져요';
-    return '<section class="card pr-growth" aria-label="' + esc(sel.name) + ' ' + (g.plate ? '한쪽 원판 환산 ' : '') + 'e1RM 성장 추세">'
-      + '<div class="pg-head"><span class="pg-eyebrow">e1RM 시작 대비 성장' + (g.plate ? ' · 한쪽 원판' : '') + '</span><span class="sec-sub">' + esc(sel.name) + '</span></div>'
+    return '<section class="card pr-growth" aria-label="' + esc(sel.name) + ' e1RM 성장 추세">'
+      + '<div class="pg-head"><span class="pg-eyebrow">e1RM 시작 대비 성장</span><span class="sec-sub">' + esc(sel.name) + '</span></div>'
       + '<div class="pg-chips" role="group" aria-label="종목 선택">' + chips + '</div>'
       + '<div class="pg-hero"><div class="pg-delta ' + deltaCls + '">' + deltaNum + '<span>kg</span></div><div class="pg-pct">' + pctNum + '%</div></div>'
       + '<div class="pg-meta">' + meta + '</div>'
       + liftGrowthChartHTML(sel)
-      + '<div class="pg-note"><span class="pg-tag">e1RM TREND</span><span>추정 1RM = 무게 × (1 + 횟수 ÷ 30) 기준 성장 곡선이에요. ' + (g.plate ? '원판 종목은 한쪽 원판 환산(e1RM − 바 20kg ÷ 2, 1.25kg 단위)으로 표시해요. ' : '') + 'PR 추가·수정에서 기록한 최고기록만 추적해요.</span></div>'
+      + '<div class="pg-note"><span class="pg-tag">e1RM TREND</span><span>추정 1RM = 무게 × (1 + 횟수 ÷ 30) 기준 성장 곡선이에요. 바 20kg를 포함한 총중량을 정수로 반올림해 표시해요. ' + 'PR 추가·수정에서 기록한 최고기록만 추적해요.</span></div>'
       + '</section>';
   }
 
@@ -3793,18 +3791,15 @@
           + '<button type="button" class="del-btn" data-action="del-lift"' + liftKey + ' aria-label="' + lname + ' PR 삭제">✕</button>'
           + '</div>'
         : '';
-      // PR 탭은 최고기록 전용 — 2열 타일: [부위 배지] + 종목명 + 최고기록(kg × 회). 탭하면 그리드 아래 성장 그래프로 포커스
-      // 원판 종목(바벨·스미스머신)은 한쪽 원판 무게로 표시하고 '한쪽 원판' 배지를 달아 총중량과 헷갈리지 않게 한다.
-      var plate = isPlateExercise(l);
-      var prShown = plate ? platePerSide(l.pr.weight) : num(l.pr.weight);
-      var prTxt = plate ? fmtPlate(prShown) : fmtNum(prShown);
-      var e1rmTxt = plate ? fmtPlate(liftE1RMDisplay(l)) : fmtNum(liftE1RMDisplay(l));
-      var platePill = plate ? '<span class="pill plate-pill">한쪽 원판</span>' : '<span></span>';
-      return '<div class="lift pr-tile' + (selected ? ' sel' : '') + (plate ? ' plate' : '') + '" role="group" tabindex="0" data-action="pick-lift" data-lift-key="' + esc(lkey) + '" aria-label="' + lname + (plate ? ' 한쪽 원판 ' : ' ') + 'PR ' + esc(prTxt) + 'kg × ' + l.pr.reps + '회 · e1RM ' + (plate ? '한쪽 ' : '') + esc(e1rmTxt) + 'kg · 성장 그래프 보기">'
-        + '<div class="pr-tile-top">' + (l.muscle ? '<span class="pill">' + esc(l.muscle) + '</span>' : '<span></span>') + platePill + '</div>'
+      // PR 탭은 최고기록 전용 — 2열 타일: [부위 배지] + 종목명 + 최고기록(총중량 kg × 회) + e1RM(총중량 정수 반올림). 탭하면 그리드 아래 성장 그래프로 포커스
+      // 원판 종목도 PR 기록·e1RM은 바 20kg 포함 총중량 그대로 표시한다 (한쪽 원판 계산은 운동 탭 목표·세트에서만).
+      var prTxt = fmtNum(l.pr.weight);
+      var e1rmTxt = fmtNum(liftE1RMDisplay(l));
+      return '<div class="lift pr-tile' + (selected ? ' sel' : '') + '" role="group" tabindex="0" data-action="pick-lift" data-lift-key="' + esc(lkey) + '" aria-label="' + lname + ' PR ' + esc(prTxt) + 'kg × ' + l.pr.reps + '회 · e1RM ' + esc(e1rmTxt) + 'kg · 성장 그래프 보기">'
+        + '<div class="pr-tile-top">' + (l.muscle ? '<span class="pill">' + esc(l.muscle) + '</span>' : '<span></span>') + '<span></span></div>'
         + '<div class="lift-name pr-tile-name">' + esc(l.name) + '</div>'
-        + '<div class="pr-tile-foot"><div class="lift-pr pr-tile-kg">' + (plate ? '<span class="plate-side">한쪽</span>' : '') + esc(prTxt) + '<small>kg</small> × ' + l.pr.reps + '회</div>'
-        + '<div class="pr-tile-e1rm"><span>e1RM</span>' + (plate ? '한쪽 ' : '') + '<b>' + esc(e1rmTxt) + 'kg</b></div></div>'
+        + '<div class="pr-tile-foot"><div class="lift-pr pr-tile-kg">' + esc(prTxt) + '<small>kg</small> × ' + l.pr.reps + '회</div>'
+        + '<div class="pr-tile-e1rm"><span>e1RM</span><b>' + esc(e1rmTxt) + 'kg</b></div></div>'
         + acts
         + '</div>';
     }).join('');
@@ -3954,15 +3949,15 @@
     var hist = liftHistory(l);
     if (!hist.length) return null;
     // 각 기록 포인트의 추정 1RM(Epley = 무게 × (1 + 횟수/30)) 기준 추세.
-    // 원판 종목은 한쪽 원판 환산(e1RM − 바 20kg ÷ 2, 1.25kg 단위), 비원판은 총중량 e1RM.
-    var plate = isPlateExercise(l);
+    // 원판 종목도 포함해 바 20kg 포함 총중량 e1RM, 정수 반올림(Math.round)으로 표시한다.
+    var plate = false;
     var pts = hist.map(function (h) {
       var o = Object.assign({}, h);
       o.weight = liftE1RMForDisplay(l, h.weight, h.reps);
       return o;
     });
     var first = pts[0], last = pts[pts.length - 1];
-    var delta = Math.round((last.weight - first.weight) * 100) / 100;
+    var delta = Math.round((last.weight - first.weight) * 10) / 10;
     var pct = first.weight > 0 ? (delta / first.weight * 100) : 0;
     return { pts: pts, first: first, last: last, delta: delta, pct: pct, plate: plate, e1rm: true };
   }
@@ -4641,7 +4636,7 @@
         + '<div class="preset-grid three">' + preHTML + '</div>')
       + '<label class="field"><span>운동 이름</span><input name="title" type="text" placeholder="예: 스쿼트" value="' + esc(st.title || '') + '" aria-label="운동 이름" required></label>'
       + '<label class="field"><span>상세 내용 (무게×횟수·세트 / 유산소 시간)</span><input name="detail" type="text" placeholder="예: 한쪽 35kg × 8회 · 3세트 / 30분" value="' + esc(st.detail || '') + '" aria-label="상세 내용"></label>'
-      + '<label class="field"><span>계획 (선택)</span><input name="plan" type="text" placeholder="예: 벤치프레스 17.5kg×9 · 20kg×9 · 21.25kg×9" value="' + esc(st.plan || '') + '" aria-label="계획 (선택)"></label>'
+      + '<label class="field"><span>계획 (선택)</span><input name="plan" type="text" placeholder="예: 10kg×5 · 15kg×5 · 20kg×5 (한쪽 원판)" value="' + esc(st.plan || '') + '" aria-label="계획 (선택)"></label>'
       + '<label class="field"><span>소모 칼로리 (kcal) · 선택</span><input name="burnedKcal" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 370" value="' + numVal(st.burnedKcal) + '" aria-label="소모 칼로리 (kcal)"></label>'
       + '<button type="submit" class="btn-primary" aria-label="' + (isEdit ? '운동 수정 저장하기' : '운동 저장하기') + '">' + (isEdit ? '수정 저장하기' : '저장하기') + '</button>'
       + '</form>'
@@ -4667,7 +4662,6 @@
       return '<button type="button" class="preset" data-lift-preset="' + esc(p.name) + '" data-lift-preset-muscle="' + esc(p.muscle) + '" aria-label="대표운동 프리셋 ' + esc(p.name) + '">'
         + '<span class="preset-name">' + esc(p.name) + '</span><span class="preset-meta">' + esc(p.muscle) + '</span></button>';
     }).join('');
-    var plateNow = isPlateExercise(st.name || '');
     return '<div class="grabber"></div>'
       + '<div class="sheet-head"><div><h2 class="sheet-title">' + (isEdit ? '대표운동 PR 수정' : '대표운동 PR 추가') + '</h2><div class="sheet-sub">운동 탭 권장 무게도 주차 비율로 자동 계산돼요</div></div>'
       + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
@@ -4680,7 +4674,7 @@
       + '<label class="field"><span>부위 (직접 입력 · 선택)</span><input name="muscle" type="text" placeholder="예: 하체" value="' + esc(curMuscle) + '" aria-label="부위"></label>'
       + '<label class="field"><span>운동 이름</span><input name="name" type="text" placeholder="예: 데드리프트" value="' + esc(st.name || '') + '" aria-label="운동 이름" required></label>'
       + '<div class="field-row">'
-      + '<label class="field"><span id="lift-weight-label">' + (plateNow ? '한쪽 원판 무게 (kg)' : 'PR 무게 (kg)') + '</span><input name="weight" type="number" inputmode="decimal" min="0" step="' + (plateNow ? '1.25' : 'any') + '" placeholder="' + (plateNow ? '예: 35 (한쪽)' : '예: 140') + '" value="' + numVal(st.weight) + '" aria-label="' + (plateNow ? '한쪽 원판 무게 (kg)' : 'PR 무게 (kg)') + '" required></label>'
+      + '<label class="field"><span id="lift-weight-label">PR 무게 (kg)</span><input name="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 90" value="' + numVal(st.weight) + '" aria-label="PR 무게 (kg)" required></label>'
       + '<label class="field"><span>반복 횟수 (회)</span><input name="reps" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 5" value="' + numVal(st.reps) + '" aria-label="반복 횟수 (회)" required></label>'
       + '</div>'
       + '<div class="field-hint" id="lift-plate-hint"></div>'
@@ -4688,27 +4682,19 @@
       + '</form>'
       + '</div>';
   }
-  // 대표운동 PR 시트 — 운동 이름이 원판 종목이면 무게 입력 칸을 '한쪽 원판 무게'로 바꾸고 총중량 변환을 안내한다
+  // 대표운동 PR 시트 — 입력은 바 20kg 포함 총중량 그대로. 원판 종목이면 한쪽 원판 환산만 안내한다
   function updateLiftPlateUI() {
     var form = document.getElementById('lift-form');
     if (!form || !form.elements) return;
     var plate = isPlateExercise(form.elements.name ? form.elements.name.value : '');
     var wEl = form.elements.weight;
-    var lab = document.getElementById('lift-weight-label');
     var hint = document.getElementById('lift-plate-hint');
-    var labelTxt = plate ? '한쪽 원판 무게 (kg)' : 'PR 무게 (kg)';
-    if (lab) lab.textContent = labelTxt;
-    if (wEl) {
-      wEl.setAttribute('aria-label', labelTxt);
-      wEl.setAttribute('placeholder', plate ? '예: 35 (한쪽)' : '예: 140');
-      wEl.setAttribute('step', plate ? '1.25' : 'any');
-    }
     if (hint) {
       if (!plate) { hint.textContent = ''; hint.classList.remove('on'); }
       else {
         var v = Number(wEl ? wEl.value : '');
-        var tot = (wEl && wEl.value !== '' && isFinite(v) && v > 0) ? ' · 바 20kg 포함 총 ' + fmtPlate(plateTotalFromPerSide(v)) + 'kg로 저장' : '';
-        hint.textContent = '바 20kg를 뺀 한쪽 원판 무게만 적어요' + tot;
+        var per = (wEl && wEl.value !== '' && isFinite(v) && v > PLATE_BAR_KG) ? platePerSide(v) : null;
+        hint.textContent = '바 20kg 포함 총중량' + (per != null ? ' · 한쪽 원판 ' + fmtPlate(per) + 'kg씩' : '');
         hint.classList.add('on');
       }
     }
@@ -5205,7 +5191,7 @@
       ? '<div class="guide-531"><div class="g531-title">짐 웬들러 5/3/1 · Training Max 90%</div>'
         + '<div class="g531-line">추정 1RM(e1RM) = 무게 × (1 + 횟수 ÷ 30)</div>'
         + '<div class="g531-line">Training Max(TM) = e1RM × 0.90 · 주차별 %는 TM 기준</div>'
-        + '<div class="g531-line">원판 종목은 한쪽 원판 무게(1.25kg 단위)로 변환해 표시</div></div>'
+        + '<div class="g531-line">원판 종목 세트 목표는 한쪽 원판 무게(5kg 단위, 최소 5kg)로 표시 · PR·e1RM은 바 20kg 포함 총중량</div></div>'
       : '';
     return '<div class="grabber"></div>'
       + '<div class="sheet-head"><div><h2 class="sheet-title">4주 주기화 가이드' + (use531 ? ' · 5/3/1' : '') + '</h2>'
@@ -5308,12 +5294,11 @@
   function openLiftSheet(entry, idx) {
     if (!guardEdit()) return;
     if (entry) {
-      var plateEntry = isPlateExercise(entry);
       sheetState = {
         type: 'lift', editIndex: idx, editId: entry.id || '',
         muscle: entry.muscle || '', name: entry.name || '',
-        // 원판 종목은 저장된 총중량을 한쪽 원판 무게로 바꿔 보여주고, 저장할 때 다시 총중량으로 되돌린다
-        weight: entry.pr ? (plateEntry ? fmtPlate(platePerSide(entry.pr.weight)) : entry.pr.weight) : '',
+        // PR 기록은 원판 종목도 바 20kg 포함 총중량 그대로 보여주고 저장한다
+        weight: entry.pr ? entry.pr.weight : '',
         reps: entry.pr ? entry.pr.reps : ''
       };
     } else {
@@ -5686,14 +5671,13 @@
     var wRaw = String(fd.get('weight') || '').trim();
     var rRaw = String(fd.get('reps') || '').trim();
     if (!name) { toast('운동 이름을 입력해 주세요'); if (form.elements.name) form.elements.name.focus(); return; }
-    var plate = isPlateExercise(name);
     var wNum = Number(wRaw), rNum = Number(rRaw);
-    if (wRaw === '' || !isFinite(wNum) || wNum <= 0) { toast(plate ? '한쪽 원판 무게를 숫자로 입력해 주세요' : 'PR 무게를 숫자로 입력해 주세요'); if (form.elements.weight) form.elements.weight.focus(); return; }
+    if (wRaw === '' || !isFinite(wNum) || wNum <= 0) { toast('PR 무게를 숫자로 입력해 주세요'); if (form.elements.weight) form.elements.weight.focus(); return; }
     if (rRaw === '' || !isFinite(rNum) || rNum < 1) { toast('반복 횟수를 1회 이상 숫자로 입력해 주세요'); if (form.elements.reps) form.elements.reps.focus(); return; }
-    // 원판 종목은 입력값이 '한쪽 원판 무게' → DB에는 기존과 같은 총중량(한쪽×2 + 바 20kg)으로 저장한다
-    var weight = plate ? plateTotalFromPerSide(wNum) : Math.round(wNum * 10) / 10;
+    // PR 기록은 원판 종목도 바 20kg 포함 총중량 그대로 저장한다 (한쪽 원판 계산은 운동 탭 목표·세트에서만)
+    var weight = Math.round(wNum * 10) / 10;
     var reps = Math.round(rNum);
-    var toastKg = plate ? ('한쪽 ' + fmtPlate(wNum) + 'kg') : (fmtNum(weight) + 'kg');
+    var toastKg = fmtNum(weight) + 'kg';
     var list = prLifts();
     if (sheetState.editIndex != null) {
       var li = findLiftIndex(sheetState.editIndex, sheetState.editId);
