@@ -209,6 +209,43 @@
   .refresh-ico { display: inline-flex; width: 13px; height: 13px; }
   .refresh-ico svg { width: 13px; height: 13px; display: block; }
   .refresh-btn.spinning .refresh-ico { animation: spin .8s linear infinite; }
+  /* ---------- 홈 화면에 추가(앱 설치) 버튼 ---------- */
+  .install-btn {
+    display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
+    height: 34px; padding: 0 11px; border: 1px solid var(--accent); border-radius: 999px;
+    background: var(--accent-soft); color: var(--text);
+    -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.34);
+    font-size: 12px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer; white-space: nowrap;
+    transition: transform .12s ease-out;
+  }
+  html[data-theme="light"] .install-btn {
+    background: rgba(255, 255, 255, 0.82); border-color: rgba(60, 60, 67, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 14px rgba(60, 60, 67, 0.10);
+  }
+  .install-btn:active { transform: scale(.96); background: var(--fill); }
+  .install-btn .install-emoji { font-size: 13px; line-height: 1; }
+  .install-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .install-steps li {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--card2); border: 1px solid var(--line); border-radius: 14px;
+    padding: 11px 12px; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--text);
+  }
+  .install-steps li b { font-weight: 900; }
+  .install-step-num {
+    flex: 0 0 22px; width: 22px; height: 22px; border-radius: 999px; margin-top: 1px;
+    display: grid; place-items: center; background: var(--accent); color: var(--on-accent);
+    font-family: var(--font-num); font-size: 11px; font-weight: 900; line-height: 1;
+  }
+  .install-kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 20px; height: 20px; padding: 0 5px; margin: 0 1px;
+    border-radius: 5px; background: var(--fill2); color: var(--text);
+    font-size: 11px; font-weight: 900; line-height: 1; vertical-align: 1px;
+  }
+  .install-ico { display: inline-flex; width: 15px; height: 15px; vertical-align: -2px; margin: 0 1px; }
+  .install-ico svg { width: 15px; height: 15px; display: block; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 350px) { .install-btn .install-btn-label { display: none; } .install-btn { padding: 0 9px; } }
   @keyframes spin { to { transform: rotate(360deg); } }
   .datebar { display: flex; align-items: center; gap: 0; margin-top: 4px; }
   .nav-arrow {
@@ -1359,6 +1396,7 @@
     <div class="topbar-row">
       <h1 class="app-title">득근득근</h1>
       <div class="topbar-actions">
+        <button id="install-btn" class="install-btn" type="button" aria-label="홈 화면에 추가 (앱 설치)" hidden><span class="install-emoji" aria-hidden="true">📲</span><span class="install-btn-label">홈 추가</span></button>
         <button id="user-chip" class="user-chip" type="button" data-action="open-account" aria-label="내 공간 메뉴" hidden>내 공간</button>
         <button id="refresh-btn" class="refresh-btn" type="button" aria-label="새로고침"><span class="refresh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4v7h-7"/></svg></span><span>새로고침</span></button>
       </div>
@@ -1398,6 +1436,9 @@
 
 <div id="sheet-overlay" class="sheet-overlay" hidden>
   <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="추가"></div>
+</div>
+<div id="install-overlay" class="sheet-overlay" hidden>
+  <div id="install-sheet" class="sheet" role="dialog" aria-modal="true" aria-label="홈 화면에 추가 안내"></div>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -6676,6 +6717,183 @@
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(function () {});
   }
+</script>
+<script>
+  // ---------- 📲 홈 화면에 추가(앱 설치) ----------
+  // 일반 브라우저로 열었을 때만 헤더 버튼을 보여주고, OS·브라우저별로 네이티브 설치 팝업 또는 안내 시트를 띄운다.
+  // 기존 앱 스크립트와 분리된 독립 블록 — 시트(#sheet-overlay)·토스트에는 관여하지 않는다.
+  (function () {
+    'use strict';
+    var btn = document.getElementById('install-btn');
+    var overlay = document.getElementById('install-overlay');
+    var sheet = document.getElementById('install-sheet');
+    if (!btn || !overlay || !sheet) return;
+
+    var deferredPrompt = null;
+    var installed = false;
+    var ua = navigator.userAgent || '';
+
+    function isStandalone() {
+      try {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) ||
+          window.navigator.standalone === true;
+      } catch (e) { return false; }
+    }
+    function isIOS() {
+      return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+    function isAndroid() { return /Android/i.test(ua); }
+    function isSamsungInternet() { return /SamsungBrowser/i.test(ua); }
+    function isInAppBrowser() {
+      return /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|Twitter|TikTok|musical_ly|BytedanceWebview|Snapchat|DaumApps|Band|WhatsApp|Threads|everytime|MicroMessenger|;\s*wv\)/i.test(ua);
+    }
+
+    function updateVisibility() {
+      btn.hidden = installed || isStandalone();
+    }
+    updateVisibility();
+    try {
+      var mq = window.matchMedia('(display-mode: standalone)');
+      if (mq.addEventListener) mq.addEventListener('change', updateVisibility);
+      else if (mq.addListener) mq.addListener(updateVisibility);
+    } catch (e) {}
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      updateVisibility();
+    });
+    window.addEventListener('appinstalled', function () {
+      deferredPrompt = null;
+      installed = true;
+      updateVisibility();
+      closeGuide();
+    });
+
+    // ---------- 안내 시트 ----------
+    var SHARE_SVG = '<span class="install-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg></span>';
+    function stepList(steps) {
+      return '<ol class="install-steps">' + steps.map(function (s, i) {
+        return '<li><span class="install-step-num">' + (i + 1) + '</span><span>' + s + '</span></li>';
+      }).join('') + '</ol>';
+    }
+    function guideContent(kind) {
+      if (kind === 'inapp') {
+        return {
+          title: '인앱 브라우저에서는 홈 화면 추가가 안 돼요',
+          sub: '카카오톡 · 네이버 · 인스타그램 등',
+          body: stepList([
+            '오른쪽 <b>상단/하단 메뉴(⋯ 또는 ⋮)</b>를 누르세요.',
+            '<b>Safari로 열기</b> 또는 <b>크롬으로 열기</b>(기본 브라우저로 열기)를 선택하세요.',
+            '열린 브라우저에서 상단의 <b>📲 홈 추가</b> 버튼을 다시 누르세요.'
+          ]),
+          note: '인앱 브라우저 안에서는 홈 화면에 아이콘을 추가할 수 없어요.'
+        };
+      }
+      if (kind === 'ios') {
+        return {
+          title: '홈 화면에 추가하기',
+          sub: 'iPhone · Safari',
+          body: stepList([
+            'Safari 하단 가운데의 <b>공유 버튼 ' + SHARE_SVG + '</b>을 누르세요.',
+            '메뉴를 내려 <b>‘홈 화면에 추가’</b>를 선택하세요.',
+            '오른쪽 위 <b>‘추가’</b>를 누르면 홈 화면에 <b>득근득근</b> 아이콘이 생겨요.'
+          ]),
+          note: 'Chrome 등 다른 브라우저로 열었다면 Safari에서 열어야 ‘홈 화면에 추가’가 보여요.'
+        };
+      }
+      if (kind === 'samsung') {
+        return {
+          title: '홈 화면에 추가하기',
+          sub: 'Android · 삼성 인터넷',
+          body: stepList([
+            '주소창의 <b>↓ 아이콘</b>을 누르거나 <b>≡ 메뉴 → ‘홈 화면에 추가’</b>를 선택하세요.',
+            '<b>‘추가’</b>를 누르면 홈 화면에 <b>득근득근</b> 아이콘이 생겨요.',
+            '크롬에서 열면 상단 <b>📲 홈 추가</b> 버튼을 눌러 설치 팝업으로 바로 설치할 수 있어요.'
+          ]),
+          note: '주소창에 ↓ 아이콘이 없으면 ≡ 메뉴에서 ‘홈 화면에 추가’를 찾아 주세요.'
+        };
+      }
+      if (kind === 'android') {
+        return {
+          title: '홈 화면에 추가하기',
+          sub: 'Android · Chrome / 삼성 인터넷',
+          body: stepList([
+            '<b>크롬</b>: 주소창 오른쪽 <span class="install-kbd">⋮</span> → <b>‘홈 화면에 추가’</b> → <b>‘설치’</b>',
+            '<b>삼성 인터넷</b>: 주소창의 <span class="install-kbd">↓</span> 아이콘 → <b>‘홈 화면에 추가’</b> → <b>‘추가’</b>',
+            '홈 화면에 생긴 <b>득근득근</b> 아이콘을 누르면 앱처럼 전체 화면으로 열려요.'
+          ]),
+          note: '크롬에서 열면 상단 <b>📲 홈 추가</b> 버튼을 누르는 것만으로 설치 팝업이 떠요.'
+        };
+      }
+      return {
+        title: '앱으로 설치하기',
+        sub: 'PC 브라우저',
+        body: stepList([
+          '주소창 오른쪽의 <b>설치 아이콘</b>(모니터 ↓ 모양)을 누르세요.',
+          '또는 <span class="install-kbd">⋮</span> → <b>‘앱 설치’</b>(또는 <b>‘홈 화면에 추가’</b>)를 선택하세요.',
+          '<b>‘설치’</b>를 누르면 득근득근이 독립 앱으로 열려요.'
+        ]),
+        note: '설치 아이콘이 안 보이면 새로고침 한 번 후 다시 시도해 보세요.'
+      };
+    }
+    var guideTimer = null;
+    function openGuide(kind) {
+      var c = guideContent(kind);
+      sheet.innerHTML = '<div class="grabber"></div>'
+        + '<div class="sheet-head"><div><h2 class="sheet-title">' + c.title + '</h2><div class="sheet-sub">' + c.sub + '</div></div>'
+        + '<button type="button" class="sheet-close" data-install-close aria-label="닫기">✕</button></div>'
+        + '<div class="sheet-body">' + c.body
+        + '<p class="sheet-note">' + c.note + '</p>'
+        + '<div class="sheet-actions"><button type="button" class="btn-secondary" data-install-close aria-label="안내 닫기">닫기</button></div>'
+        + '</div>';
+      if (guideTimer) { clearTimeout(guideTimer); guideTimer = null; }
+      overlay.hidden = false;
+      requestAnimationFrame(function () { overlay.classList.add('open'); });
+      document.body.classList.add('sheet-open');
+      sheet.scrollTop = 0;
+    }
+    function closeGuide() {
+      if (overlay.hidden) return;
+      overlay.classList.remove('open');
+      if (!document.getElementById('sheet-overlay').classList.contains('open')) document.body.classList.remove('sheet-open');
+      guideTimer = setTimeout(function () { overlay.hidden = true; }, 220);
+    }
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay || (e.target.closest && e.target.closest('[data-install-close]'))) closeGuide();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !overlay.hidden) closeGuide();
+    });
+
+    // ---------- 버튼 클릭: OS·브라우저별 분기 ----------
+    btn.addEventListener('click', function () {
+      if (isInAppBrowser()) { openGuide('inapp'); return; }
+      if (deferredPrompt && typeof deferredPrompt.prompt === 'function') {
+        var p = deferredPrompt;
+        deferredPrompt = null; // prompt()는 한 번만 호출 가능
+        try {
+          p.prompt();
+          if (p.userChoice && p.userChoice.then) {
+            p.userChoice.then(function (choice) {
+              if (choice && choice.outcome === 'accepted') {
+                installed = true;
+                updateVisibility();
+              }
+            }).catch(function () {});
+          }
+          return;
+        } catch (err) {
+          // 호출 실패 시 아래 안내 시트로 폴백
+        }
+      }
+      if (isIOS()) { openGuide('ios'); return; }
+      if (isSamsungInternet()) { openGuide('samsung'); return; }
+      if (isAndroid()) { openGuide('android'); return; }
+      openGuide('desktop');
+    });
+  })();
 </script>
 </body>
 </html>
