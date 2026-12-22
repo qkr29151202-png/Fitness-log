@@ -2169,7 +2169,7 @@
       return Math.max(2.5, w); // 최소 2.5kg
     });
     var goal = sets.map(function (w) { return fmtNum(w) + 'kg×' + reps; }).join(' · ');
-    return String(bestLift.name).trim() + ' ' + goal;
+    return goal; // 종목명은 운동 카드 제목에 이미 있으므로 목표 칸에는 세트 3줄만 표시
   }
 
   function recoFor(lift, cyc) {
@@ -2942,11 +2942,13 @@
   // 목표가 있으면 예정/완료 구분 없이 항상 2열, 실제 기록이 비어 있으면 오른쪽 열은 "— 운동 전" 자리 표시.
   function woBodyHTML(plan, detail, planned, autoSets) {
     var goal = woColData('plan', '목표', plan);
-    var act = woColData('actual', '실제', detail);
+    // 예정(planned) 운동은 데이터 detail(actual)에 값이 잘못 들어가 있어도 오른쪽 '실제' 칸을 항상 '— 운동 전'으로 표시 (원본 데이터는 수정하지 않음)
+    var act = woColData('actual', '실제', planned ? '' : detail);
     if (autoSets && !goal.empty && !goal.summary) goal.summary = '3세트'; // PR 자동 계산 3세트 목표
     var notes = goal.notes.concat(act.notes);
     var noteHTML = notes.length ? '<div class="wo-note">' + esc(notes.join(' · ')) + '</div>' : '';
-    if (!goal.empty) return '<div class="wo-cols">' + woColHTML(goal) + (act.empty ? woColHTML(act, true) : woColHTML(act)) + '</div>' + noteHTML;
+    if (!goal.empty) return '<div class="wo-cols">' + woColHTML(goal) + (planned || act.empty ? woColHTML(act, true) : woColHTML(act)) + '</div>' + noteHTML;
+    if (planned) return '<div class="wo-cols single">' + woColHTML(act, true) + '</div>' + noteHTML;
     if (!act.empty) return '<div class="wo-cols single">' + woColHTML(act) + '</div>' + noteHTML;
     return noteHTML;
   }
