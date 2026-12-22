@@ -3091,7 +3091,7 @@
     });
   }
 
-  function woColHTML(col, placeholder) {
+  function woColHTML(col, placeholder, placeholderText) {
     var tagCls = col.kind === 'actual' ? ' actual' : '';
     var head = '<div class="wo-block-head"><span class="wo-tag' + tagCls + '">' + esc(col.label) + '</span>'
       + (col.summary ? '<span class="wo-sum-pill">' + esc(col.summary) + '</span>' : '')
@@ -3099,7 +3099,7 @@
     if (placeholder) {
       return '<div class="wo-col wo-col-' + col.kind + ' is-empty">'
         + '<div class="wo-block-head"><span class="wo-tag' + tagCls + '">' + esc(col.label) + '</span></div>'
-        + '<div class="wo-empty">— 운동 전</div></div>';
+        + '<div class="wo-empty">' + esc(placeholderText || '— 운동 전') + '</div></div>';
     }
     var lines = '<ul class="wo-lines' + (col.kind === 'plan' ? ' plan' : '') + '">'
       + col.lines.map(function (l) { return '<li class="wo-line">' + woNumTokens(esc(l)) + '</li>'; }).join('') + '</ul>';
@@ -3107,19 +3107,25 @@
   }
 
   // 운동 상세 본문 — 왼쪽 목표 · 오른쪽 실제 2열(50:50) 세로 리스트.
-  // 목표가 있으면 예정/완료 구분 없이 항상 2열, 실제 기록이 비어 있으면 오른쪽 열은 "— 운동 전" 자리 표시.
+  // 목표가 있으면 예정/완료 구분 없이 항상 2열, 실제 기록이 비어 있으면 예정은 "— 운동 전", 완료는 "— 기록 전" 자리 표시.
   function woBodyHTML(plan, detail, planned, autoSets, plateGoal) {
     var goal = woColData('plan', '목표', plan);
     // 예정(planned) 운동은 데이터 detail(actual)에 값이 잘못 들어가 있어도 오른쪽 '실제' 칸을 항상 '— 운동 전'으로 표시 (원본 데이터는 수정하지 않음)
     var act = woColData('actual', '실제', planned ? '' : detail);
     if (autoSets && !goal.empty && !goal.summary) goal.summary = '3세트'; // PR 자동 계산 3세트 목표
     if (plateGoal && !goal.empty) goal.plate = true; // 원판 종목 목표 — '한쪽 원판' 배지
+    // 원판 종목 실제 기록도 kg 기록이 있을 때만 '한쪽 원판' 배지 (유산소 시간 문자열 "45분"·"50분 완료" 등은 제외, 0kg 빈 바는 포함)
+    var actHasKg = !planned && !act.empty && act.lines.some(function (l) { return /\d+(?:\.\d+)?\s*kg/i.test(l); });
+    if (plateGoal && actHasKg) act.plate = true;
     var notes = goal.notes.concat(act.notes);
     var noteHTML = notes.length ? '<div class="wo-note">' + esc(notes.join(' · ')) + '</div>' : '';
-    if (!goal.empty) return '<div class="wo-cols">' + woColHTML(goal) + (planned || act.empty ? woColHTML(act, true) : woColHTML(act)) + '</div>' + noteHTML;
-    if (planned) return '<div class="wo-cols single">' + woColHTML(act, true) + '</div>' + noteHTML;
+    if (!goal.empty) {
+      var actCol = planned ? woColHTML(act, true, '— 운동 전') : (act.empty ? woColHTML(act, true, '— 기록 전') : woColHTML(act));
+      return '<div class="wo-cols">' + woColHTML(goal) + actCol + '</div>' + noteHTML;
+    }
+    if (planned) return '<div class="wo-cols single">' + woColHTML(act, true, '— 운동 전') + '</div>' + noteHTML;
     if (!act.empty) return '<div class="wo-cols single">' + woColHTML(act) + '</div>' + noteHTML;
-    return noteHTML;
+    return '<div class="wo-cols single">' + woColHTML(act, true, '— 기록 전') + '</div>' + noteHTML;
   }
 
   // 운동 항목: 기본은 시간·운동명·상태·칼로리 한 줄만, 탭하면 상세 펼침. 편집 모드에서는 항상 펼침
