@@ -1162,7 +1162,8 @@
   var LS_LOCAL = 'fitness_local_entries';
   var LS_CACHE = 'fitness_data_cache';
   var LS_USER_PREFIX = 'fitness_user_v1_';
-  var SS_UNLOCK_PREFIX = 'fitness_unlocked_';
+  var LS_UNLOCK_PREFIX = 'fitness_unlocked_'; // 로그인(잠금 해제) 상태 — localStorage에 영구 저장, 직접 로그아웃(잠그기/전환) 전까지 유지
+  var LS_LAST_USER = 'fitness_last_user';    // ?user= 없는 기본 주소로 들어올 때 불러올 마지막 로그인 사용자
   var FB_SDK_VERSION = '10.12.5';
 
   // ▼▼ Firebase 콘솔 > 프로젝트 설정 > 내 앱 > SDK 설정값을 여기에 붙여넣으면
@@ -1213,6 +1214,7 @@
   // 멀티유저 상태 (MODE = 'personal'이면 기존 data.json 개인 화면 그대로)
   var MODE = 'personal';
   var requestedUserId = '';
+  var requestedFromLastUser = false; // 기본 주소 진입 시 LS_LAST_USER에서 불러온 userId인지
   var currentUser = null;
   var fbDb = null;
   var fbReady = false;
@@ -1311,6 +1313,33 @@
     return !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
   }
   function userKey(id) { return LS_USER_PREFIX + id; }
+  // ---------- 로그인(잠금 해제) 상태: localStorage에 영구 저장 ----------
+  // 한 번 PIN을 풀면 직접 '내 공간 잠그기'/'다른 사용자로 전환'으로 로그아웃하기 전까지
+  // 앱을 껐다 켜거나 며칠이 지나도 유지된다. 다른 사람(?user=타인)은 이 기기에 키가 없으니 PIN 화면.
+  function unlockKey(id) { return LS_UNLOCK_PREFIX + id; }
+  function isUserUnlocked(id) {
+    if (!id) return false;
+    try { return localStorage.getItem(unlockKey(id)) === '1'; } catch (e) { return false; }
+  }
+  function setUserUnlocked(id) {
+    if (!id) return;
+    try { localStorage.setItem(unlockKey(id), '1'); } catch (e) {}
+  }
+  function clearUserUnlocked(id) {
+    if (!id) return;
+    try { localStorage.removeItem(unlockKey(id)); } catch (e) {}
+    try { sessionStorage.removeItem(unlockKey(id)); } catch (e2) {}
+  }
+  function getLastUserId() {
+    try { return slugifyUser(localStorage.getItem(LS_LAST_USER) || ''); } catch (e) { return ''; }
+  }
+  function setLastUserId(id) {
+    if (!id) return;
+    try { localStorage.setItem(LS_LAST_USER, id); } catch (e) {}
+  }
+  function clearLastUserId() {
+    try { localStorage.removeItem(LS_LAST_USER); } catch (e) {}
+  }
 
   // ---------- multi-user storage: Firestore + localStorage fallback ----------
   function loadFirebase() {
@@ -1900,8 +1929,12 @@
     editRequested = editMode;
   }
   function goLanding() {
+    // 다른 사용자로 전환 = 지금 로그인된 사용자는 로그아웃 (잠금 해제 상태·마지막 사용자 해제)
+    if (currentUser) clearUserUnlocked(currentUser.userId);
+    clearLastUserId();
     try { history.replaceState(null, '', location.pathname + '?mode=multi'); } catch (e) {}
     requestedUserId = '';
+    requestedFromLastUser = false;
     currentUser = null;
     viewingUser = null;
     editMode = false;
@@ -1923,7 +1956,8 @@
     currentScreen = 'app';
     gateInfo = null;
     editMode = !!editRequested;
-    if (unlocked) { try { sessionStorage.setItem(SS_UNLOCK_PREFIX + currentUser.userId, '1'); } catch (e) {} }
+    if (unlocked) setUserUnlocked(currentUser.userId);
+    setLastUserId(currentUser.userId);
     activeTab = 'summary';
     selectedDate = todayStr();
     render();
@@ -1975,10 +2009,13 @@
     if (!requestedUserId) { setScreen('landing'); return; }
     setScreen('loading');
     getUserRecord(requestedUserId).then(function (rec) {
-      if (!rec) { setScreen('notfound', { userId: requestedUserId }); return; }
-      var unlocked = false;
-      try { unlocked = sessionStorage.getItem(SS_UNLOCK_PREFIX + rec.userId) === '1'; } catch (e) {}
-      if (unlocked) applyUserRecord(rec, false);
+      if (!rec) {
+        if (requestedFromLastUser) { clearLastUserId(); requestedUserId = ''; requestedFromLastUser = false; setScreen('landing'); return; }
+        setScreen('notfound', { userId: requestedUserId }); return;
+      }
+      // 한 번 PIN 잠금 해제한 사용자는 localStorage 키가 남아 있는 동안 PIN 없이 바로 연다.
+      // 키가 없는 사용자(?user=타인 링크, 다른 기기)는 기존대로 PIN 잠금 화면.
+      if (isUserUnlocked(rec.userId)) applyUserRecord(rec, false);
       else showLockScreen(rec);
     }).catch(function (err) {
       toast('기록을 불러오지 못했어요: ' + String((err && err.message) || err));
@@ -1995,10 +2032,16 @@
     } catch (e) {}
     editRequested = (editQ === '1');
     requestedUserId = slugifyUser(userQ);
+    requestedFromLastUser = false;
     if (requestedUserId) { MODE = 'multi'; return; }
     if (modeQ === 'multi') { MODE = 'multi'; return; }
     if (modeQ === 'personal') { MODE = 'personal'; return; }
     MODE = fbConfigured() ? 'multi' : 'personal';
+    if (MODE === 'multi') {
+      // ?user= 없는 기본 주소: 마지막으로 로그인한 사용자를 불러온다 (잠금 해제 키가 있으면 PIN 없이 바로 열림)
+      var lastUid = getLastUserId();
+      if (lastUid) { requestedUserId = lastUid; requestedFromLastUser = true; }
+    }
   }
 
   // ---------- 식단 탭 ----------
@@ -4710,7 +4753,7 @@
         pinSalt: currentUser.pinSalt, pinHash: currentUser.pinHash,
         createdAt: currentUser.createdAt, updatedAt: currentUser.updatedAt, data: DATA
       };
-      try { sessionStorage.removeItem(SS_UNLOCK_PREFIX + currentUser.userId); } catch (e2) {}
+      clearUserUnlocked(currentUser.userId);
       closeSheet();
       showLockScreen(recSnap);
       return;
