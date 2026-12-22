@@ -625,6 +625,8 @@
   }
   .wo-lines.plan li::before { background: var(--warn); }
   .wo-lines.plan li { font-weight: 600; color: var(--text); }
+  .wo-line { word-break: keep-all; }
+  .wo-num { white-space: nowrap; }
   .wo-empty { font-size: 14px; font-weight: 600; color: var(--faint); line-height: 1.5; padding-left: 1px; }
   .wo-note { font-size: 11.5px; font-weight: 600; color: var(--faint); line-height: 1.45; letter-spacing: -0.01em; padding: 0 2px; }
   .wo-side { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; margin-right: -4px; }
@@ -2822,6 +2824,7 @@
   // ---------- 운동 탭 ----------
   // 운동 상세(detail)·목표(plan) 문장을 세로 목록으로 분해 — 괄호 밖의 ·, /, →, ',', 줄바꿈을 구분자로 사용.
   // 문장 끝 괄호 요약(예: "(3세트 · 리커버리)")과 줄 끝 "(3세트)"는 summary 배지로 분리한다.
+  // 목표(plan)는 워밍업/웜업 구간을 빼고 본세트만 남긴다 — "본세트"/"본 " 접두어는 떼어낸다.
   function parseWorkoutLines(text, kind) {
     var s = String(text || '').replace(/\r/g, '').trim();
     var out = { lines: [], summary: '', notes: [] };
@@ -2849,6 +2852,7 @@
     }
     var last = cur.trim();
     if (last) tokens.push(last);
+    var warmupSkipped = [], inWarmup = false;
     tokens.forEach(function (tok) {
       var sm = tok.match(/^(.*\S)\s*[\(（]\s*(\d+\s*세트)\s*[\)）]\s*$/);
       if (sm) { tok = sm[1].trim(); summaryBits.push(sm[2].trim()); }
@@ -2858,11 +2862,19 @@
         if (/^\d+주차/.test(tok) || /디로딩|회복/.test(tok)) { out.notes.push(tok); return; } // 주차·회복 문구는 각주로
         var xm = tok.match(/^(.*\S)\s*×\s*(\d+\s*세트)\s*$/); // "… 6~8회 × 3세트" → 세트 수는 배지로
         if (xm) { tok = xm[1].trim(); summaryBits.push(xm[2].trim()); }
-        tok = tok.replace(/^(.*?)\s*워밍업\s+/, '워밍업 '); // "스쿼트 워밍업 20kg×10" → "워밍업 20kg×10"
-        tok = tok.replace(/^본세트\s*/, '본 ');
+        // 워밍업/웜업 구간은 목표에서 아예 제외 — "워밍업 20kg×10 → 55kg×8"처럼 이어지는 중량·횟수 토큰도 함께 뺀다.
+        if (/워밍업|웜업|워밍\s*업|warm[\s\-]?up/i.test(tok)) { inWarmup = true; warmupSkipped.push(tok); return; }
+        var isMain = /^본세트(?:\s|$)/.test(tok) || /^본\s+/.test(tok);
+        if (inWarmup) {
+          // "본세트"/"본 " 접두어나 운동명이 나오면 워밍업 구간 종료, 순수 중량·횟수 토큰은 워밍업으로 보고 제외
+          if (!isMain && !/[가-힣]/.test(tok.replace(/회|세트|kg/g, ''))) { warmupSkipped.push(tok); return; }
+          inWarmup = false;
+        }
+        tok = tok.replace(/^본세트\s*/, '').replace(/^본\s+/, ''); // "본세트 75kg×8" → "75kg×8"
       }
       if (tok) out.lines.push(tok);
     });
+    if (!out.lines.length && warmupSkipped.length) out.lines = warmupSkipped.slice(); // 워밍업만 적힌 목표는 빈손이 되지 않게 그대로
     var seen = {};
     summaryBits.forEach(function (b) {
       if (b && !seen[b]) { seen[b] = 1; out.summary = out.summary ? out.summary + ' · ' + b : b; }
@@ -2875,6 +2887,13 @@
     return { kind: kind, label: label, lines: p.lines, summary: p.summary, notes: p.notes, empty: !p.lines.length };
   }
 
+  // 무게·횟수·시간 토큰(25~27.5kg, 6~8회, 40분, 180 kcal, ×10 …)이 좁은 2열에서 숫자 중간에 쪼개지지 않도록 nowrap으로 감싼다.
+  function woNumTokens(escaped) {
+    return escaped.replace(/\d+(?:\.\d+)?(?:\s*[~\-–]\s*\d+(?:\.\d+)?)?\s*(?:kg|회|분|kcal|세트|%)|×\s*\d+(?:\.\d+)?(?:\s*[~\-–]\s*\d+(?:\.\d+)?)?(?:\s*(?:회|세트|kg))?/gi, function (m) {
+      return '<span class="wo-num">' + m + '</span>';
+    });
+  }
+
   function woColHTML(col, placeholder) {
     var tagCls = col.kind === 'actual' ? ' actual' : '';
     var head = '<div class="wo-block-head"><span class="wo-tag' + tagCls + '">' + esc(col.label) + '</span>'
@@ -2885,7 +2904,7 @@
         + '<div class="wo-empty">— 운동 전</div></div>';
     }
     var lines = '<ul class="wo-lines' + (col.kind === 'plan' ? ' plan' : '') + '">'
-      + col.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
+      + col.lines.map(function (l) { return '<li class="wo-line">' + woNumTokens(esc(l)) + '</li>'; }).join('') + '</ul>';
     return '<div class="wo-col wo-col-' + col.kind + '">' + head + lines + '</div>';
   }
 
