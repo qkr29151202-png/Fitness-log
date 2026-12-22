@@ -1609,6 +1609,14 @@
     3: { label: '5/3/1', pctLabel: '75 / 85 / 95%', bannerNote: '5회 → 3회 → 1회+ 피크', guide: '75%×5 · 85%×3 · 95%×1+', planNote: '3주차 5/3/1 (75~95%)', sets: [[0.75, 5, false], [0.85, 3, false], [0.95, 1, true]] },
     4: { label: '디로딩', pctLabel: '40 / 50 / 60%', bannerNote: '5회 × 3세트 회복', guide: '40%×5 · 50%×5 · 60%×5', planNote: '4주차 디로딩 (5/3/1 40~60%)', sets: [[0.40, 5, false], [0.50, 5, false], [0.60, 5, false]] }
   };
+  // 5/3/1 같은 주 같은 부위 2회차+ 보조 세트 — 1회차 메인 세트에 지장 없게 TM 기준 경량 3세트.
+  //   1주차 60/65/70% × 8~10회 · 2주차 60/65/70% × 8~10회 · 3주차(피크) 50/55/60% × 8회 · 4주차(디로딩) 40/45/50% × 5회
+  var MODE_531_SECONDARY = {
+    1: { pcts: [0.60, 0.65, 0.70], reps: '8~10', note: '1주차 2회차 보조 (5/3/1 TM 60~70% · RIR 2~3)' },
+    2: { pcts: [0.60, 0.65, 0.70], reps: '8~10', note: '2주차 2회차 보조 (5/3/1 TM 60~70% · RIR 2~3)' },
+    3: { pcts: [0.50, 0.55, 0.60], reps: '8', note: '3주차 2회차 보조 (5/3/1 TM 50~60% · 피크 주 경량)' },
+    4: { pcts: [0.40, 0.45, 0.50], reps: '5', note: '4주차 2회차 보조 (5/3/1 TM 40~50% · 회복)' }
+  };
   function programMode() {
     return (DATA && DATA.program && DATA.program.mode === 'hypertrophy') ? 'hypertrophy' : '531';
   }
@@ -1646,6 +1654,21 @@
         w = Math.max(2.5, round25(total));
       }
       return { weight: w, reps: s[1], plus: s[2] };
+    });
+  }
+  function sets531Secondary(lift, week) {
+    var tm = liftTM(lift);
+    var info = MODE_531_SECONDARY[week] || MODE_531_SECONDARY[1];
+    var plate = isPlateExercise(lift);
+    return info.pcts.map(function (p) {
+      var total = tm * p;
+      var w;
+      if (plate) {
+        w = roundPlate5(platePerSide(total));
+      } else {
+        w = Math.max(2.5, round25(total));
+      }
+      return { weight: w, reps: info.reps };
     });
   }
   function clampPct(p) { return Math.max(0, Math.min(100, p)); }
@@ -2277,7 +2300,48 @@
     });
     return bestLift;
   }
-  function autoPlanForWorkout(workout, dateStr) {
+  // 같은 주(월~일)에 같은 대표운동(lift.id, 없으면 부위)이 이미 1회 이상 있으면 2회차 이상으로 판정
+  function workoutGroupInfo(w) {
+    if (!w || isCardioWorkout(w)) return null;
+    var bl = autoPlanBestLift(w);
+    var focus = autoPlanNorm(w.muscle || w.focus || '');
+    if (bl) return { liftId: String(bl.id || bl.name || ''), focus: focus };
+    if (!focus) return null;
+    return { liftId: '', focus: focus };
+  }
+  function sameWorkoutGroup(a, b) {
+    if (!a || !b) return false;
+    if (a.liftId && b.liftId) return a.liftId === b.liftId;
+    if (a.focus && b.focus) return a.focus === b.focus;
+    return false;
+  }
+  // 이번 주(월~일)에서 해당 운동보다 앞선(날짜 오름차순 → 같은 날 배열 순서) 같은 그룹 운동 수 (유산소 제외, plan 직접 입력 여부 무관)
+  function workoutSecondaryCountBefore(workout, dateStr, idxInDay) {
+    var grp = workoutGroupInfo(workout);
+    if (!grp) return 0;
+    var ds = dateStr || (workout && workout.date) || selectedDate;
+    if (!ds) return 0;
+    var targetIdx = idxInDay;
+    if (targetIdx == null) {
+      var same = getDay(ds).workouts || [];
+      for (var k = 0; k < same.length; k++) {
+        if (same[k] === workout || (workout.id && same[k].id === workout.id)) { targetIdx = k; break; }
+      }
+      if (targetIdx == null) return 0;
+    }
+    var ws = mondayOf(ds), we = addDays(ws, 6);
+    var count = 0;
+    for (var d = ws; d <= we; d = addDays(d, 1)) {
+      if (d > ds) break; // 해당 운동 날짜 이후(미래)는 세지 않는다
+      var list = getDay(d).workouts || [];
+      var upto = (d === ds) ? targetIdx : list.length;
+      for (var i = 0; i < upto; i++) {
+        if (sameWorkoutGroup(grp, workoutGroupInfo(list[i]))) count++;
+      }
+    }
+    return count;
+  }
+  function autoPlanForWorkout(workout, dateStr, idxInDay) {
     if (!workout) return '';
     var rawPlan = workout.plan == null ? '' : String(workout.plan);
     if (rawPlan.trim() && parseWorkoutLines(rawPlan, 'plan').lines.length > 0) return rawPlan;
@@ -2292,6 +2356,14 @@
     if (!(week >= 1 && week <= 4)) week = 1;
     var rawNote = rawPlan.trim();
     if (programMode() === '531') {
+      // 같은 주 같은 부위 2회차 이상 → 메인 5/3/1 대신 '2회차 보조' 세트 (유산소 제외)
+      if (workoutSecondaryCountBefore(workout, dateStr, idxInDay) >= 1) {
+        var sInfo = MODE_531_SECONDARY[week] || MODE_531_SECONDARY[1];
+        var secSets = sets531Secondary(bestLift, week);
+        var goalSec = secSets.map(function (s) { return fmtPlate(s.weight) + 'kg×' + s.reps; }).join(' · ');
+        var keepSec = rawNote && !(/디로딩|회복|^\d+주차/.test(rawNote) && parseWorkoutLines(rawNote, 'plan').lines.length === 0);
+        return (keepSec ? rawNote + ' · ' : '') + goalSec + ' · ' + sInfo.note;
+      }
       // 짐 웬들러 5/3/1: TM(e1RM×90%) 기준 주차별 3세트 (원판 종목은 한쪽 원판 5kg 단위·최소 5kg, 비원판은 총중량 2.5kg 단위)
       var info = MODE_531_WEEKS[week] || MODE_531_WEEKS[1];
       var sets = sets531(bestLift, week);
@@ -3052,7 +3124,8 @@
     if (!s) return out;
     var summaryBits = [];
     var tm = s.match(/^(.*\S)\s*[\(（]\s*([^()（）]+?)\s*[\)）]\s*$/);
-    if (tm && tm[1].trim()) { s = tm[1].trim(); summaryBits.push(tm[2].trim()); }
+    // '2회차 보조 (...)' 각주는 괄호 안까지 통째로 notes로 보낸다 (요약 배지로 빼앗기지 않게)
+    if (tm && tm[1].trim() && !/2회차\s*보조/.test(tm[1])) { s = tm[1].trim(); summaryBits.push(tm[2].trim()); }
     var cur = '', depth = 0, tokens = [];
     for (var i = 0; i < s.length; i++) {
       var ch = s[i];
@@ -3159,7 +3232,7 @@
   // 운동 상세는 좌우 2열(왼쪽 목표 · 오른쪽 실제) 세로 배치로 표시.
   function woItemsHTML(list, dateStr) {
     var canEdit = canEditNow();
-    return list.map(function (w) {
+    return list.map(function (w, wi) {
       var focus = w.focus || '';
       var planned = w.status === 'planned';
       var wid = w.id || ((w.date || '') + '|' + (w.time || '') + '|' + (w.title || ''));
@@ -3176,7 +3249,7 @@
         + '<span class="wo-main"><span class="wo-title">' + wname + localTag + '</span>'
         + '<span class="wo-meta">' + (focus ? '<i class="wo-dot ' + (focus === '유산소' ? 'cardio' : 'strength') + '"></i>' : '')
         + metaBits.join(' · ') + '</span></span>';
-      var plan = autoPlanForWorkout(w, dateStr || w.date || selectedDate);
+      var plan = autoPlanForWorkout(w, dateStr || w.date || selectedDate, wi);
       var detail = w.detail ? String(w.detail) : '';
       var body = woBodyHTML(plan, detail, planned, !!(plan && autoPlanNeeded(w)), workoutPlateGoal(w, plan));
       var detailHTML = (open && body) ? '<div class="wo-detail-wrap">' + body + '</div>' : '';
@@ -3299,7 +3372,7 @@
     var wname = esc(w.title || '운동');
     var burn = numOrNull(w.burnedKcal);
     var kcalTxt = burn != null && burn > 0 ? (planned ? '예상 ~' : '약 ') + kcalFmt(burn) + ' kcal' : '';
-    var plan = autoPlanForWorkout(w, pickDate);
+    var plan = autoPlanForWorkout(w, pickDate, pick.i);
     var detail = w.detail ? String(w.detail) : '';
     var heroBody = woBodyHTML(plan, detail, planned, !!(plan && autoPlanNeeded(w)), workoutPlateGoal(w, plan));
     var actions = '';
