@@ -2105,8 +2105,9 @@
     return w;
   }
 
-  // 목표(plan)가 비어 있는 운동은 그 사용자의 program.lifts PR + 이번 주 주기화 주차로 3세트 목표를 자동 계산.
-  // - workout.plan이 이미 있으면 원본 그대로 반환(데이터는 건드리지 않음)
+  // 목표(plan)의 세트/운동 라인이 비어 있는 운동은 그 사용자의 program.lifts PR + 이번 주 주기화 주차로 3세트 목표를 자동 계산.
+  // - workout.plan에 세트 라인이 이미 있으면 원본 그대로 반환(데이터는 건드리지 않음)
+  // - "4주차 디로딩 (60~70%)"처럼 각주 문구만 있는 plan은 각주로 보존하고 세트 목표를 이어 붙임
   // - 제목에 운동명이 겹치면 우선, 없으면 부위(정확→팔↔이두/삼두 유연) 매칭, 유산소·스트레칭 등은 빈 문자열
   var AUTO_PLAN_RATIOS = {
     1: [0.70, 0.75, 0.80],   // 적응
@@ -2125,12 +2126,19 @@
     var arm = { '팔': 1, '이두': 1, '삼두': 1, '이두근': 1, '삼두근': 1, '이두근육': 1, '삼두근육': 1 };
     return !!(arm[a] && arm[b]);
   }
+  // workout.plan이 비어 있거나 "4주차 디로딩 (60~70%)"처럼 각주 문구만 있어 세트 라인이 없으면 자동 목표 대상
+  function autoPlanNeeded(workout) {
+    if (!workout) return false;
+    var rawPlan = workout.plan == null ? '' : String(workout.plan);
+    if (!rawPlan.trim()) return true;
+    return parseWorkoutLines(rawPlan, 'plan').lines.length === 0;
+  }
   function autoPlanForWorkout(workout, dateStr) {
     if (!workout) return '';
     var rawPlan = workout.plan == null ? '' : String(workout.plan);
-    if (rawPlan.trim()) return rawPlan;
+    if (rawPlan.trim() && parseWorkoutLines(rawPlan, 'plan').lines.length > 0) return rawPlan;
     var lifts = (DATA && DATA.program && Array.isArray(DATA.program.lifts)) ? DATA.program.lifts : [];
-    if (!lifts.length) return '';
+    if (!lifts.length) return rawPlan.trim() ? rawPlan : '';
     var titleNorm = autoPlanNorm(workout.title);
     var woMuscle = String(workout.muscle || workout.focus || '').trim();
     var generic = { '스미스머신': 1, '스미스': 1, '머신': 1, '바벨': 1, '덤벨': 1, '케이블': 1, '바': 1, '웨이트': 1, '어시스트': 1, '싱글': 1, '양손': 1, '한손': 1, '원암': 1 };
@@ -2158,7 +2166,7 @@
       }
       if (score > bestScore) { bestScore = score; bestLift = lift; }
     });
-    if (!bestLift) return '';
+    if (!bestLift) return rawPlan.trim() ? rawPlan : '';
     var prw = num(bestLift.pr && bestLift.pr.weight);
     var prr = num(bestLift.pr && bestLift.pr.reps);
     var reps = (prr > 0) ? Math.round(prr) : 8;
@@ -2169,7 +2177,8 @@
       return Math.max(2.5, w); // 최소 2.5kg
     });
     var goal = sets.map(function (w) { return fmtNum(w) + 'kg×' + reps; }).join(' · ');
-    return goal; // 종목명은 운동 카드 제목에 이미 있으므로 목표 칸에는 세트 3줄만 표시
+    // 종목명은 운동 카드 제목에 이미 있으므로 목표 칸에는 세트 3줄만 표시. 각주만 있던 원래 plan 문구는 앞에 붙여 보존
+    return rawPlan.trim() ? (rawPlan.trim() + ' · ' + goal) : goal;
   }
 
   function recoFor(lift, cyc) {
@@ -2976,7 +2985,7 @@
         + metaBits.join(' · ') + '</span></span>';
       var plan = autoPlanForWorkout(w, dateStr || w.date || selectedDate);
       var detail = w.detail ? String(w.detail) : '';
-      var body = woBodyHTML(plan, detail, planned, !!(plan && !String(w.plan || '').trim()));
+      var body = woBodyHTML(plan, detail, planned, !!(plan && autoPlanNeeded(w)));
       var detailHTML = (open && body) ? '<div class="wo-detail-wrap">' + body + '</div>' : '';
       if (canEdit) {
         var toggleBtn = w.id
@@ -3099,7 +3108,7 @@
     var kcalTxt = burn != null && burn > 0 ? (planned ? '예상 ~' : '약 ') + kcalFmt(burn) + ' kcal' : '';
     var plan = autoPlanForWorkout(w, pickDate);
     var detail = w.detail ? String(w.detail) : '';
-    var heroBody = woBodyHTML(plan, detail, planned, !!(plan && !String(w.plan || '').trim()));
+    var heroBody = woBodyHTML(plan, detail, planned, !!(plan && autoPlanNeeded(w)));
     var actions = '';
     if (canEdit && w.id) {
       var toggleBtn = planned
