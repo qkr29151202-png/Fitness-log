@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -60,8 +61,8 @@
     --hero-a: #17171A;
     --hero-b: #0B0B0C;
     --radius: 12px;
-    --font-sans: Pretendard, "Apple SD Gothic Neo", "Helvetica Neue", Arial, system-ui, sans-serif;
-    --font-num: "DIN Alternate", "Helvetica Neue", "Arial Narrow", Arial, Pretendard, "Apple SD Gothic Neo", sans-serif;
+    --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    --font-num: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -391,23 +392,38 @@
   .week-summary { font-size: 12px; font-weight: 900; color: var(--text); letter-spacing: -0.01em; }
 
   .wo-list { list-style: none; margin: 0; padding: 0; }
-  .wo { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; }
-  .wo:first-child { padding-top: 0; }
-  .wo:last-child { padding-bottom: 0; }
-  .wo + .wo { border-top: 1px solid var(--line); }
-  .wo-time {
-    flex: 0 0 auto; min-width: 32px; max-width: 96px; font-size: 10.5px; font-weight: 800;
-    color: var(--faint); padding-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em;
+  .wo { padding: 0; }
+  .wo + .wo, .recent-group .wo:first-child { border-top: 1px solid var(--line); }
+  .wo-head {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 11px 0; background: transparent; border: 0; color: inherit;
+    text-align: left; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent;
   }
-  .wo-body { flex: 1; min-width: 0; }
-  .wo-title-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  .wo-title { font-size: 14px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; }
-  .wo-title-row .wtag { background: transparent; font-size: 9.5px; padding: 1px 5px; border: 1px solid var(--line); }
-  .wo-title-row .wtag.strength { color: var(--good); }
-  .wo-title-row .wtag.cardio { color: var(--carb-text); }
+  .wo-head:active { opacity: .72; }
+  .wo-head-edit { cursor: default; }
+  .wo-head-edit:active { opacity: 1; }
+  .wo-time {
+    flex: 0 0 auto; min-width: 44px; max-width: 78px; font-size: 10.5px; font-weight: 800;
+    color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em;
+  }
+  .wo-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .wo-title { font-size: 14px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wo-title .tag-local { margin-left: 4px; }
+  .wo-meta {
+    display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--quiet);
+    line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .wo-dot { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+  .wo-dot.cardio { background: var(--carb-text); }
+  .wo-meta .st { font-weight: 900; }
+  .wo-meta .st.done { color: var(--good); }
+  .wo-meta .st.planned { color: var(--warn); }
+  .wo-chev { flex: 0 0 auto; font-size: 11px; color: var(--faint); line-height: 1; transition: transform .15s; }
+  .wo.open .wo-chev, .recent-group.open .wo-chev { transform: rotate(180deg); }
+  .wo-detail-wrap { padding: 0 0 11px; display: flex; flex-direction: column; gap: 3px; }
   .wo-detail { margin-top: 3px; font-size: 12px; color: var(--quiet); font-weight: 600; line-height: 1.45; }
   .wo-plan { margin-top: 3px; font-size: 12px; color: var(--text); font-weight: 600; line-height: 1.45; }
-  .wo-side { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; margin-top: -2px; margin-right: -4px; }
+  .wo-side { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; margin-right: -4px; }
   .wo-side .del-btn { margin: 0; }
   .wo-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; margin-top: -2px; }
   .wstatus {
@@ -453,8 +469,62 @@
     background: transparent; border: 1px solid var(--line-strong); color: var(--quiet); white-space: nowrap; line-height: 1.35;
   }
   .empty-box { letter-spacing: -0.01em; }
-  .recent-group + .recent-group { border-top: 1px solid var(--line); padding-top: 10px; }
+  .recent-group + .recent-group { border-top: 1px solid var(--line); }
   .recent-date { font-size: 10.5px; font-weight: 900; color: var(--faint); letter-spacing: .03em; margin-bottom: 6px; }
+  .wday-head {
+    display: flex; align-items: center; gap: 6px; width: 100%; padding: 11px 0;
+    background: transparent; border: 0; color: inherit; text-align: left; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent;
+  }
+  .wday-head:active { opacity: .72; }
+  .wday-head-edit { cursor: default; }
+  .wday-head-edit:active { opacity: 1; }
+  .wday-date { flex: 0 0 auto; font-size: 12.5px; font-weight: 900; color: var(--text); letter-spacing: -0.01em; white-space: nowrap; }
+  .wday-sum { flex: 1; min-width: 0; font-size: 11.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .recent-group.open .wday-head { padding-bottom: 8px; }
+
+  /* ---------- 운동: 오늘의 운동 히어로 카드 (해당 시간대에만 · 나이키 히어로 스타일) ---------- */
+  .nike-hero {
+    position: relative; display: flex; flex-direction: column; gap: 10px;
+    background: linear-gradient(150deg, #1D1D21 0%, #0B0B0C 70%);
+    border: 1px solid rgba(255, 255, 255, .10); border-radius: 18px;
+    padding: 20px 18px 20px; color: #FFFFFF; overflow: hidden;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .20);
+  }
+  .nike-hero-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .nike-hero-now {
+    display: inline-flex; align-items: center; gap: 4px; background: var(--volt); color: #111111;
+    font-size: 11px; font-weight: 900; letter-spacing: .06em; line-height: 1.2; padding: 5px 9px; border-radius: 999px;
+    white-space: nowrap; text-transform: uppercase;
+  }
+  .nike-hero-status {
+    display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: .04em; line-height: 1.35; padding: 3px 8px;
+    border-radius: 999px; white-space: nowrap; background: rgba(255, 255, 255, .12); color: #FFFFFF;
+  }
+  .nike-hero-status.done { background: rgba(74, 222, 128, .20); color: #86EFAC; }
+  .nike-hero-kcal { font-size: 11px; font-weight: 800; color: rgba(255, 255, 255, .72); white-space: nowrap; }
+  .nike-hero-title { font-size: 25px; font-weight: 900; letter-spacing: -0.035em; line-height: 1.22; color: #FFFFFF; word-break: keep-all; overflow-wrap: anywhere; }
+  .nike-hero-main {
+    font-family: var(--font-num); font-size: 16px; font-weight: 800; color: #FFFFFF; line-height: 1.5; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; border-top: 1px solid rgba(255, 255, 255, .14); padding-top: 10px;
+  }
+  .nike-hero-sub { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .70); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+  .nike-hero-actions { display: flex; align-items: center; gap: 3px; margin-left: auto; }
+  .nike-hero-actions .del-btn { margin: 0; color: rgba(255, 255, 255, .8); }
+  .nike-hero-actions .edit-btn { color: rgba(255, 255, 255, .8); }
+  .nike-hero .wo-toggle { background: var(--volt); color: #111111; }
+  .nike-hero .wo-toggle.revert { background: rgba(255, 255, 255, .14); color: #FFFFFF; }
+  @media (prefers-color-scheme: dark) {
+    .nike-hero { background: linear-gradient(150deg, #17171A 0%, #0A0A0B 75%); border: 1.5px solid var(--volt); box-shadow: 0 0 0 1px rgba(212, 255, 0, .18), 0 12px 28px rgba(0, 0, 0, .55); }
+  }
+
+  /* ---------- 운동: 오늘 운동 소모 (심플 1~2줄) ---------- */
+  .burn-card { gap: 6px; }
+  .burn-main { display: flex; align-items: baseline; gap: 4px; line-height: 1.05; }
+  .burn-main b { font-family: var(--font-num); font-size: 36px; font-weight: 900; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .burn-main.big b { font-size: 44px; }
+  .burn-main small { font-size: 13px; font-weight: 800; color: var(--faint); letter-spacing: 0; }
+  .burn-sub { font-size: 12px; font-weight: 700; color: var(--quiet); line-height: 1.45; }
+  .burn-sub b { color: var(--text); font-weight: 900; }
 
   /* ---------- 운동: 오늘 에너지 밸런스 ---------- */
   .eb-card { gap: 11px; }
@@ -502,7 +572,7 @@
   .pg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .pg-eyebrow { font-size: 10px; font-weight: 900; letter-spacing: .08em; color: var(--faint); }
   .pg-hero { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
-  .pg-delta { font-size: 46px; font-weight: 900; letter-spacing: -0.055em; line-height: .92; white-space: nowrap; }
+  .pg-delta { font-size: 46px; font-weight: 900; letter-spacing: -0.03em; line-height: .92; white-space: nowrap; }
   .pg-delta span { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; color: var(--quiet); margin-left: 3px; font-family: var(--font-sans); }
   .pg-delta.up { color: var(--good); }
   .pg-delta.down { color: var(--warn); }
@@ -1054,6 +1124,8 @@
   var adminError = '';
   var inbodyListOpen = false;
   var openMeals = {}; // 식단 끼니 카드 펼침 상태 (기본 접힘 · 편집 모드에서는 항상 펼침)
+  var openWorkoutDays = {}; // 운동 기록 날짜 접힘 상태 (기본: 선택 날짜만 펼침)
+  var openWorkoutItems = {}; // 운동 항목 상세 펼침 상태 (기본 접힘)
   var prSelectedLiftId = ''; // PR 탭 중량 성장 그래프에서 보고 있는 대표운동
   var calYM = '';
   var editRequested = false; // URL ?edit=1 로 편집 모드 요청됨
@@ -1958,30 +2030,26 @@
   }
 
   // ---------- 운동 탭 ----------
+  // 운동 항목: 기본은 시간·운동명·상태·칼로리 한 줄만, 탭하면 실제/목표 상세 펼침. 편집 모드에서는 항상 펼침
   function woItemsHTML(list) {
+    var canEdit = canEditNow();
     return list.map(function (w) {
       var focus = w.focus || '';
-      var tag = focus ? '<span class="wtag ' + (focus === '유산소' ? 'cardio' : 'strength') + '">' + esc(focus) + '</span>' : '';
       var planned = w.status === 'planned';
-      var statusBadge = '<span class="wstatus ' + (planned ? 'planned' : 'done') + '">' + (planned ? '예정' : '완료') + '</span>';
-      var burn = numOrNull(w.burnedKcal);
-      var burnBadge = burn != null && burn > 0
-        ? '<span class="wo-burn' + (planned ? ' planned' : '') + '">' + (planned ? '예상 약 ' : '약 ') + kcalFmt(burn) + ' kcal' + (planned ? '' : ' 소모') + '</span>'
-        : '';
-      var localTag = w._local ? '<span class="tag-local">임시</span>' : '';
+      var wid = w.id || ((w.date || '') + '|' + (w.time || '') + '|' + (w.title || ''));
+      var open = canEdit || !!openWorkoutItems[wid];
       var wname = esc(w.title || '운동');
-      var canEdit = canEditNow();
-      var toggleBtn = (canEdit && w.id)
-        ? (planned
-          ? '<button type="button" class="wo-toggle" data-action="toggle-workout" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 완료 처리">✓ 완료</button>'
-          : '<button type="button" class="wo-toggle revert" data-action="toggle-workout" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 예정으로 되돌리기">예정으로</button>')
-        : '';
-      var editBtn = (canEdit && w.id)
-        ? '<button type="button" class="edit-btn" data-action="edit-workout" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 수정">✎</button>'
-        : '';
-      var del = (canEdit && w.id)
-        ? '<button type="button" class="del-btn" data-action="del-entry" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 삭제">✕</button>'
-        : '';
+      var burn = numOrNull(w.burnedKcal);
+      var kcalTxt = burn != null && burn > 0 ? (planned ? '~' : '') + kcalFmt(burn) + ' kcal' : '';
+      var metaBits = [];
+      if (focus) metaBits.push(esc(focus));
+      metaBits.push('<span class="st ' + (planned ? 'planned' : 'done') + '">' + (planned ? '예정' : '완료') + '</span>');
+      if (kcalTxt) metaBits.push(kcalTxt);
+      var localTag = w._local ? '<span class="tag-local">임시</span>' : '';
+      var headInner = '<span class="wo-time">' + esc(w.time || '') + '</span>'
+        + '<span class="wo-main"><span class="wo-title">' + wname + localTag + '</span>'
+        + '<span class="wo-meta">' + (focus ? '<i class="wo-dot ' + (focus === '유산소' ? 'cardio' : 'strength') + '"></i>' : '')
+        + metaBits.join(' · ') + '</span></span>';
       var plan = w.plan ? String(w.plan) : '';
       var detail = w.detail ? String(w.detail) : '';
       var body = '';
@@ -1997,12 +2065,168 @@
       } else if (plan) {
         body = '<div class="wo-plan"><span class="wo-tag">목표</span>' + esc(plan) + '</div>';
       }
-      return '<li class="wo" data-entry-id="' + esc(w.id) + '">'
-        + '<span class="wo-time">' + esc(w.time || '') + '</span>'
-        + '<div class="wo-body"><div class="wo-title-row"><span class="wo-title">' + esc(w.title || '운동') + '</span>' + tag + statusBadge + burnBadge + localTag + toggleBtn + '</div>'
-        + body
-        + '</div><div class="wo-side">' + editBtn + del + '</div></li>';
+      var detailHTML = (open && body) ? '<div class="wo-detail-wrap">' + body + '</div>' : '';
+      if (canEdit) {
+        var toggleBtn = w.id
+          ? (planned
+            ? '<button type="button" class="wo-toggle" data-action="toggle-workout" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 완료 처리">✓ 완료</button>'
+            : '<button type="button" class="wo-toggle revert" data-action="toggle-workout" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 예정으로 되돌리기">예정으로</button>')
+          : '';
+        var editBtn = w.id
+          ? '<button type="button" class="edit-btn" data-action="edit-workout" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 수정">✎</button>'
+          : '';
+        var del = w.id
+          ? '<button type="button" class="del-btn" data-action="del-entry" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 삭제">✕</button>'
+          : '';
+        return '<li class="wo' + (open ? ' open' : '') + '" data-entry-id="' + esc(w.id) + '">'
+          + '<div class="wo-head wo-head-edit">' + headInner + '<span class="wo-side">' + toggleBtn + editBtn + del + '</span></div>'
+          + detailHTML + '</li>';
+      }
+      if (!body) {
+        return '<li class="wo" data-entry-id="' + esc(w.id) + '"><div class="wo-head">' + headInner + '</div></li>';
+      }
+      return '<li class="wo' + (open ? ' open' : '') + '" data-entry-id="' + esc(w.id) + '">'
+        + '<button type="button" class="wo-head" data-action="toggle-workout-item" data-wid="' + esc(wid) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-label="' + wname + ' ' + (open ? '상세 접기' : '상세 펼치기') + '">'
+        + headInner + '<span class="wo-chev" aria-hidden="true">▾</span></button>'
+        + detailHTML + '</li>';
     }).join('');
+  }
+
+  // 운동 시간 문자열 파싱 — 시간순 정렬과 현재 시각 기준 다음 운동 선택에 사용
+  function planTimeInfo(w) {
+    var t = String(w.time || '').trim();
+    var start = null, end = null, word = '';
+    var m = t.match(/(\d{1,2}):(\d{2})\s*(?:~|-|–|—)\s*(\d{1,2}):(\d{2})/);
+    if (m) {
+      start = (+m[1]) * 60 + (+m[2]); end = (+m[3]) * 60 + (+m[4]);
+      if (end <= start) end = start + 60;
+    } else {
+      var s = t.match(/(\d{1,2}):(\d{2})/);
+      if (s) { start = (+s[1]) * 60 + (+s[2]); end = start + 60; }
+    }
+    if (start == null) {
+      if (/새벽|아침/.test(t)) { word = '아침'; start = 6 * 60; end = 9 * 60; }
+      else if (/점심/.test(t)) { word = '점심'; start = 12 * 60; end = 14 * 60; }
+      else if (/오후/.test(t)) { word = '오후'; start = 14 * 60; end = 18 * 60; }
+      else if (/저녁/.test(t)) { word = '저녁'; start = 18 * 60; end = 20 * 60; }
+      else if (/밤|야간|심야/.test(t)) { word = '밤'; start = 21 * 60; end = 23 * 60; }
+    }
+    var slot = word;
+    if (!slot && start != null) {
+      var h = Math.floor(start / 60);
+      slot = h < 12 ? '아침' : h < 17 ? '오후' : h < 21 ? '저녁' : '밤';
+    }
+    if (!slot) slot = '운동';
+    var label = (!t || t === slot) ? slot : (slot + ' · ' + t);
+    return { start: start == null ? 9999 : start, end: end == null ? 9999 : end, slot: slot, label: label };
+  }
+
+  // 현재 시각(nowMin)이 해당 운동 시간대 안인지 판정
+  // 종료 시각은 무시하고 시작 시각 기준 start - 30분 ~ start + 120분(총 150분 윈도우)
+  function planInWindow(w, nowMin) {
+    var t = String(w.time || '').trim();
+    var m = t.match(/(\d{1,2}):(\d{2})/);
+    if (m) {
+      var s = (+m[1]) * 60 + (+m[2]);
+      return nowMin >= s - 30 && nowMin <= s + 120;
+    }
+    if (/새벽|아침/.test(t)) return nowMin >= 5 * 60 && nowMin <= 10 * 60 + 59;
+    if (/점심/.test(t)) return nowMin >= 11 * 60 && nowMin <= 15 * 60 + 59;
+    if (/오후|저녁/.test(t)) return nowMin >= 16 * 60 && nowMin <= 20 * 60 + 29;
+    if (/밤|야간|심야/.test(t)) return nowMin >= 20 * 60 + 30 && nowMin <= 23 * 60 + 59;
+    return false;
+  }
+
+  // 오늘의 운동 플랜 — 오늘은 '지금 시간대에 해당하는 예정(planned) 운동' 딱 1개만 크게.
+  // 시간대가 아니거나 완료된 운동뿐이면 카드 자체를 렌더링하지 않음. 다른 날짜는 첫 예정(없으면 마지막 완료) 1개
+  function todayPlanHTML() {
+    var today = todayStr();
+    var isToday = selectedDate === today;
+    var day = getDay(selectedDate);
+    var canEdit = canEditNow();
+    var list = (day.workouts || []).map(function (w, i) {
+      var ti = planTimeInfo(w);
+      return { w: w, i: i, ti: ti, id: w.id || ('idx' + i) };
+    });
+    if (!list.length) return '';
+    var ordered = list.slice().sort(function (a, b) { return a.ti.start - b.ti.start || a.i - b.i; });
+    var pick = null;
+    if (isToday) {
+      var now = new Date();
+      var nowMin = now.getHours() * 60 + now.getMinutes();
+      for (var mi = 0; mi < ordered.length; mi++) {
+        var ow = ordered[mi].w;
+        if (ow.status !== 'planned') continue; // 완료된 운동은 시간대라도 노출하지 않음
+        if (planInWindow(ow, nowMin)) { pick = ordered[mi]; break; }
+      }
+      if (!pick) return ''; // 지금 시간대에 예정 운동 없음 → 카드 숨김
+    } else {
+      for (var pi = 0; pi < ordered.length; pi++) {
+        if (ordered[pi].w.status === 'planned') { pick = ordered[pi]; break; }
+      }
+      if (!pick) pick = ordered[ordered.length - 1];
+    }
+    var title = isToday ? '오늘의 운동 플랜' : fmtDateLong(selectedDate) + ' 운동 플랜';
+    var sub = isToday ? fmtDateLong(selectedDate) : '운동 플랜';
+    var w = pick.w;
+    var planned = w.status === 'planned';
+    var wname = esc(w.title || '운동');
+    var burn = numOrNull(w.burnedKcal);
+    var kcalTxt = burn != null && burn > 0 ? (planned ? '예상 ~' : '약 ') + kcalFmt(burn) + ' kcal' : '';
+    var plan = w.plan ? String(w.plan) : '';
+    var detail = w.detail ? String(w.detail) : '';
+    var mainTxt = planned ? (plan || detail) : (detail || plan);
+    var subTxt = '';
+    if (planned) { if (plan && detail) subTxt = '실제 · ' + detail; }
+    else if (plan && detail) subTxt = '목표 · ' + plan;
+    var actions = '';
+    if (canEdit && w.id) {
+      var toggleBtn = planned
+        ? '<button type="button" class="wo-toggle" data-action="toggle-workout" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 완료 처리">✓ 완료</button>'
+        : '<button type="button" class="wo-toggle revert" data-action="toggle-workout" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 예정으로 되돌리기">예정으로</button>';
+      actions = '<span class="nike-hero-actions">' + toggleBtn
+        + '<button type="button" class="edit-btn" data-action="edit-workout" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 수정">✎</button>'
+        + '<button type="button" class="del-btn" data-action="del-entry" data-id="' + esc(w.id) + '" aria-label="' + wname + ' 삭제">✕</button></span>';
+    }
+    var statusTag = '<span class="nike-hero-status ' + (planned ? 'planned' : 'done') + '">' + (planned ? '예정' : '완료') + '</span>';
+    var tMatch = String(w.time || '').match(/(\d{1,2}):(\d{2})/);
+    var startTxt = tMatch ? (pad2(+tMatch[1]) + ':' + tMatch[2]) : pick.ti.slot;
+    var focus = w.focus ? String(w.focus) : '';
+    var nowTag = isToday ? ('NOW · ' + startTxt + (focus ? ' ' + focus : '')) : (pick.ti.label + (focus ? ' · ' + focus : ''));
+    var heroTitle = String(w.title || '운동').replace(/\s*\(([^)]+)\)\s*$/, ' · $1');
+    return '<section class="nike-hero" aria-label="' + esc(title + ' ' + heroTitle) + '">'
+      + '<div class="nike-hero-top"><span class="nike-hero-now">' + esc(nowTag) + '</span>' + statusTag
+      + (kcalTxt ? '<span class="nike-hero-kcal">' + kcalTxt + '</span>' : '')
+      + (w._local ? '<span class="tag-local">임시</span>' : '') + actions + '</div>'
+      + '<div class="nike-hero-title">' + esc(heroTitle) + '</div>'
+      + (mainTxt ? '<div class="nike-hero-main">' + esc(mainTxt) + '</div>' : '')
+      + (subTxt ? '<div class="nike-hero-sub">' + esc(subTxt) + '</div>' : '')
+      + '</section>';
+  }
+
+  // 오늘 운동 소모 — 선택 날짜에 완료한 운동으로 실제 소모한 칼로리만 크게, 예정은 +로 한 줄 요약
+  function workoutBurnHTML() {
+    var today = todayStr();
+    var isToday = selectedDate === today;
+    var day = getDay(selectedDate);
+    var doneKcal = 0, doneCnt = 0, planKcal = 0, planCnt = 0;
+    (day.workouts || []).forEach(function (w) {
+      var b = numOrNull(w.burnedKcal);
+      if (b == null || b <= 0) return;
+      if (w.status === 'planned') { planKcal += b; planCnt++; }
+      else { doneKcal += b; doneCnt++; }
+    });
+    var subParts = [];
+    if (doneCnt) subParts.push('완료 ' + doneCnt + '건');
+    if (planCnt) subParts.push('예정 +' + kcalFmt(planKcal) + ' kcal');
+    var subTxt = subParts.length ? subParts.join(' · ') : '운동 기록 없음';
+    var title = isToday ? '오늘 운동 소모' : fmtDateLong(selectedDate) + ' 운동 소모';
+    var sub = isToday ? fmtDateLong(selectedDate) : '운동 소모';
+    return '<section class="card burn-card">'
+      + '<div class="sec-head"><h2 class="sec-title">' + esc(title) + '</h2><span class="sec-sub">' + esc(sub) + '</span></div>'
+      + '<div class="burn-main' + (doneKcal > 0 ? ' big' : '') + '"><b>' + kcalFmt(doneKcal) + '</b><small>kcal</small></div>'
+      + '<div class="burn-sub">' + esc(subTxt) + '</div>'
+      + '</section>';
   }
 
   function workoutHTML() {
@@ -2057,23 +2281,46 @@
       + '<p class="mini-note">유산소 소모 칼로리는 식단 일일 목표(' + kcalFmt(DATA.goals.calories) + ' kcal)에 더하지 않아요. 식단은 고정 목표 기준으로만 계산해요.</p>'
       + '</section>';
 
-    var selIsToday = selectedDate === today;
-    var dayCard = '<section class="card">'
-      + '<div class="sec-head"><h2 class="sec-title">' + (selIsToday ? '오늘의 운동' : fmtDateLong(selectedDate)) + '</h2><span class="sec-sub">' + (selIsToday ? fmtDateLong(selectedDate) : '운동 기록') + '</span></div>'
-      + (day.workouts.length ? '<ul class="wo-list">' + woItemsHTML(day.workouts) + '</ul>' : '<div class="empty-box">이 날은 운동 기록이 없어요</div>')
-      + (canEditNow() ? '<button type="button" class="add-btn" data-action="open-workout" aria-label="운동 추가"><span class="plus">＋</span>운동 추가</button>' : '')
-      + '</section>';
+    var planCard = todayPlanHTML();
+    var addWorkoutBtn = canEditNow()
+      ? '<button type="button" class="add-btn" data-action="open-workout" aria-label="운동 추가"><span class="plus">＋</span>운동 추가</button>'
+      : '';
 
+    // 이번 주(선택 날짜가 속한 일~토) 운동 기록만. 선택 날짜 기본 펼침 · 나머지 날짜 기본 접힘 · 항목은 한 줄 + 탭 상세
     var dateSet = {};
     Object.keys(DATA.days || {}).forEach(function (d) { dateSet[d] = true; });
     localEntries.forEach(function (e) { if (e && e.kind === 'workout' && e.date) dateSet[e.date] = true; });
-    var recentDates = Object.keys(dateSet)
-      .filter(function (d) { return d !== selectedDate && d <= today && getDay(d).workouts.length > 0; })
-      .sort().reverse().slice(0, 6);
-    var recentCard = recentDates.length
-      ? '<section class="card"><div class="sec-head"><h2 class="sec-title">최근 운동 기록</h2><span class="sec-sub">최근 ' + recentDates.length + '일</span></div>'
-        + recentDates.map(function (d) {
-          return '<div class="recent-group"><div class="recent-date">' + fmtDateLong(d) + '</div><ul class="wo-list">' + woItemsHTML(getDay(d).workouts) + '</ul></div>';
+    var wkStart = addDays(selectedDate, -dow(selectedDate));
+    var wkEnd = addDays(wkStart, 6);
+    var isSelWeekCur = wkStart === addDays(today, -dow(today));
+    var weekDates = Object.keys(dateSet)
+      .filter(function (d) { return d >= wkStart && d <= wkEnd && (d <= today || d === selectedDate) && getDay(d).workouts.length > 0; })
+      .sort().reverse();
+    var defaultOpenDay = weekDates.indexOf(selectedDate) >= 0 ? selectedDate : (weekDates.indexOf(today) >= 0 ? today : (weekDates[0] || ''));
+    var weekRecCard = weekDates.length
+      ? '<section class="card week-rec-card"><div class="sec-head"><h2 class="sec-title">' + (isSelWeekCur ? '이번 주 운동 기록' : '주간 운동 기록') + '</h2><span class="sec-sub">' + weekRangeLabel(wkStart, wkEnd) + '</span></div>'
+        + weekDates.map(function (d) {
+          var wos = getDay(d).workouts;
+          var focuses = [], burnSum = 0, plannedCnt = 0;
+          wos.forEach(function (w) {
+            var f = w.focus || '';
+            if (f && focuses.indexOf(f) < 0) focuses.push(f);
+            if (w.status === 'planned') { plannedCnt++; return; }
+            var b = numOrNull(w.burnedKcal);
+            if (b != null && b > 0) burnSum += b;
+          });
+          var sumParts = [];
+          if (focuses.length) sumParts.push(focuses.join('·'));
+          if (burnSum > 0) sumParts.push(kcalFmt(burnSum) + ' kcal');
+          if (!burnSum && plannedCnt === wos.length) sumParts.push('예정');
+          var sumTxt = sumParts.length ? ' · ' + sumParts.join(' · ') : '';
+          var openDay = canEditNow() || (openWorkoutDays[d] != null ? !!openWorkoutDays[d] : d === defaultOpenDay);
+          var dlabel = fmtDateLong(d) + sumTxt;
+          var dayHead = canEditNow()
+            ? '<div class="wday-head wday-head-edit"><span class="wday-date">' + fmtDateLong(d) + '</span><span class="wday-sum">' + esc(sumTxt) + '</span></div>'
+            : '<button type="button" class="wday-head" data-action="toggle-workout-day" data-date="' + d + '" aria-expanded="' + (openDay ? 'true' : 'false') + '" aria-label="' + esc(dlabel) + ' ' + (openDay ? '접기' : '펼치기') + '"><span class="wday-date">' + fmtDateLong(d) + '</span><span class="wday-sum">' + esc(sumTxt) + '</span><span class="wo-chev" aria-hidden="true">▾</span></button>';
+          return '<div class="recent-group' + (openDay ? ' open' : '') + '">' + dayHead
+            + (openDay ? '<ul class="wo-list">' + woItemsHTML(wos) + '</ul>' : '') + '</div>';
         }).join('')
         + '</section>'
       : '';
@@ -2093,7 +2340,7 @@
       + (recRows ? '<div class="rec-list">' + recRows + '</div>' : '<div class="empty-box">대표운동 PR이 아직 없어요</div>')
       + '</section>';
 
-    return banner + energyBalanceHTML() + weekCard + dayCard + recentCard + recCard;
+    return planCard + banner + addWorkoutBtn + workoutBurnHTML() + weekRecCard + recCard;
   }
 
   // 오늘 에너지 밸런스 — 운동 탭 참고 지표. 식단 탭의 일일 목표(2,600 kcal)·남은 섭취량에는 합산하지 않음
@@ -2891,7 +3138,8 @@
         + '</div>'
         + '<div class="empty-box">체성분 기록이 아직 없어요</div>'
         + (canEditNow() ? '<button type="button" class="add-btn" data-action="open-inbody" aria-label="인바디 기록 추가"><span class="plus">＋</span>인바디 기록</button>' : '')
-        + '</section>';
+        + '</section>'
+        + energyBalanceHTML();
     }
     var latestIb = ib.latest || {};
 
@@ -3135,6 +3383,7 @@
 
     return summaryHTML
       + chartHTML
+      + energyBalanceHTML()
       + (canEditNow() ? '<button type="button" class="add-btn" data-action="open-inbody" aria-label="인바디 기록 추가"><span class="plus">＋</span>인바디 기록</button>' : '')
       + listHTML;
   }
@@ -4147,6 +4396,16 @@
     if (action === 'close-sheet') { closeSheet(); return; }
     if (action === 'del-entry') { deleteEntry(el.dataset.id); return; }
     if (action === 'undo') { doUndo(); return; }
+    if (action === 'toggle-workout-day') {
+      var wd = el.dataset.date;
+      if (wd) { openWorkoutDays[wd] = el.getAttribute('aria-expanded') !== 'true'; render(); }
+      return;
+    }
+    if (action === 'toggle-workout-item') {
+      var wwid = el.dataset.wid;
+      if (wwid) { openWorkoutItems[wwid] = el.getAttribute('aria-expanded') !== 'true'; render(); }
+      return;
+    }
     if (action === 'toggle-workout') { toggleWorkoutStatus(el.dataset.id); return; }
     if (action === 'edit-meal') {
       var em = MODE === 'multi' ? (findMealInUser(el.dataset.id) || {}).item : findLocalEntry(el.dataset.id);
