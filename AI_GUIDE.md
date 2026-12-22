@@ -1,0 +1,430 @@
+# 득근득근 — AI 어시스턴트용 퀵 스타트 & 스키마 규격
+
+> **한눈에**: 앱은 GitHub Pages 정적 페이지이고, 기록은 Firebase Firestore의 `fitness_users/{닉네임}` 문서 `data` 필드에 저장된다.
+> 모든 자동화(AI 어시스턴트·스크립트)는 **① GET으로 현재 문서 읽기 → ② 바꿀 날짜/필드만 `updateMask`로 `documents:commit` → ③ 다시 GET해서 검증** 순서로만 쓴다. 전체 문서 덮어쓰기는 금지다.
+
+---
+
+## 1. 접속 정보
+
+| 항목 | 값 |
+|---|---|
+| 앱 URL | `https://qkr29151202-png.github.io/Fitness-log/?user={닉네임}` |
+| Firestore 문서 | `fitness_users/{닉네임}` (프로젝트 `fitness-log-bf1c3`, DB `(default)`) |
+| REST GET | `https://firestore.googleapis.com/v1/projects/fitness-log-bf1c3/databases/(default)/documents/fitness_users/{닉네임}` |
+| REST 쓰기 | `POST https://firestore.googleapis.com/v1/projects/fitness-log-bf1c3/databases/(default)/documents:commit` |
+| 인증 | 없음(현재 Firestore 테스트 모드) — 본인·허가된 사용자의 문서만 다룬다 |
+| 시간대 | 날짜 키는 한국 시간(`Asia/Seoul`) 기준 `YYYY-MM-DD` |
+
+- `{닉네임}`은 문서 ID와 같다. 앱은 `?user=` 값을 **NFC 정규화 → 앞뒤 공백 제거 → 공백을 `-`로 → `/\#?%&` 제거 → 최대 40자**로 바꿔 문서 ID로 쓴다(예: `홍 길동` → `홍-길동`). URL 경로에는 퍼센트 인코딩한다(`도협` → `%EB%8F%84%ED%98%91`).
+- 앱 기본 화면은 **열람 모드**다. 편집 UI는 `&edit=1` 또는 PIN 잠금 해제 후 계정 메뉴에서 열린다. AI는 앱 화면을 거치지 않고 Firestore REST를 직접 쓰므로 PIN을 알 필요도, 쓰지도 않는다.
+- 아직 없는 사용자는 앱에서 먼저 `?user={닉네임}`으로 들어가 닉네임 + 4자리 PIN으로 공간을 만든 뒤에 문서가 생긴다(문서가 없으면 GET이 404).
+
+---
+
+## 2. 필수 안전 규칙 (반드시 지킬 것)
+
+1. **쓰기 전에 반드시 GET**으로 현재 문서를 읽어 최신 `updateTime`을 확보한다.
+2. 쓰기는 `POST documents:commit`의 write 1건으로 한다.
+   - `writes[0].update.name`: `projects/fitness-log-bf1c3/databases/(default)/documents/fitness_users/{닉네임}`
+   - `writes[0].update.fields`: **바꿀 필드만** (중첩 map은 `data.days` → `YYYY-MM-DD` → `meals`처럼 감싸는 구조를 포함)
+   - `writes[0].updateMask.fieldPaths`: **바꿀 경로만**
+   - `writes[0].currentDocument.updateTime`: 1에서 읽은 `updateTime` 값(낙관적 선조건)
+3. **전체 덮어쓰기 금지** — 문서 전체를 `fields`에 넣거나, `updateMask`를 생략하거나 `*`로 두지 않는다.
+4. **배열 필드(`meals`, `workouts`, `inbody.history`, `program.lifts`, `presets`)는 `updateMask`가 배열 전체를 교체**한다. GET에서 읽은 그날 배열을 복사해 대상 항목만 추가·수정한 **전체 배열**을 쓴다. 같은 날짜·같은 배열의 다른 항목은 반드시 그대로 유지한다.
+5. 쓰기 직후 **다시 GET**해서 바뀐 항목이 정확한지, 다른 날짜(`days`의 다른 키)와 다른 배열이 그대로인지 검증한다.
+6. `409 FAILED_PRECONDITION`(updateTime 불일치)이면 1번(GET)부터 다시 한다. 재시도 전 문서가 그사이 어떻게 바뀌었는지 확인한다.
+7. 날짜별 필드 경로는 **백틱**으로 감싼다: ``data.days.`2026-12-23`.meals``. (백틱을 빼면 `2026-12-23`이 하이픈 경로 식별자로 잘못 해석될 수 있다.)
+8. 함께 갱신하는 필드: `data.updatedAt`(UTC ISO 문자열, 예 `2026-12-23T00:00:00.000000Z`)과 최상위 `updatedAt`. 항목의 `updatedAt`은 한국시간 오프셋이 붙은 ISO 문자열(예 `2026-12-23T08:00:00+09:00`)을 쓴다.
+9. 최상위의 `userId`, `nickname`, `pinAlgo`, `pinSalt`, `pinHash`, `createdAt` 등 **계정·인증 필드는 읽기·수정 대상이 아니다. 건드리지 않는다.**
+10. 다른 사용자의 문서는 읽거나 쓰지 않는다(허가받은 경우 제외).
+11. 수치 추정치(칼로리·탄단지·소모 칼로리)를 넣을 때는 사용자가 말한 값·라벨·표시된 값을 우선하고, 임의로 만들어 낸 값을 사실처럼 넣지 않는다.
+
+### 커밋 요청 본문 뼈대
+
+```json
+{
+  "writes": [
+    {
+      "update": {
+        "name": "projects/fitness-log-bf1c3/databases/(default)/documents/fitness_users/{닉네임}",
+        "fields": {
+          "updatedAt": { "stringValue": "2026-12-23T00:00:00.000000Z" },
+          "data": {
+            "mapValue": {
+              "fields": {
+                "updatedAt": { "stringValue": "2026-12-23T00:00:00.000000Z" },
+                "days": {
+                  "mapValue": {
+                    "fields": {
+                      "2026-12-23": {
+                        "mapValue": {
+                          "fields": {
+                            "meals": {
+                              "arrayValue": {
+                                "values": [
+                                  { "mapValue": { "fields": { "...기존 항목 그대로...": { "stringValue": "..." } } } },
+                                  { "mapValue": { "fields": { "...새 항목...": { "stringValue": "..." } } } }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "updateMask": {
+        "fieldPaths": ["data.days.`2026-12-23`.meals", "data.updatedAt", "updatedAt"]
+      },
+      "currentDocument": { "updateTime": "2026-12-22T23:05:35.251126Z" }
+    }
+  ]
+}
+```
+
+### Firestore REST 값 표기
+
+- 문자열 `{"stringValue": "..."}`, 정수 `{"integerValue": "8"}`(문자열로), 소수 `{"doubleValue": 1.5}`, 불리언 `{"booleanValue": true}`, 없음 `{"nullValue": null}`
+- map `{"mapValue": {"fields": {...}}}`, 배열 `{"arrayValue": {"values": [...]}}`
+- 기존 데이터에는 숫자가 `stringValue`로 저장된 경우가 있다(예 `"kcal": "580"`). 앱은 `Number()`로 읽으므로 둘 다 동작하지만, **새로 쓰는 숫자는 `integerValue`/`doubleValue`**를 권장한다.
+
+---
+
+## 3. 문서 구조
+
+문서 최상위:
+
+```
+fitness_users/{닉네임}
+├─ userId, nickname, pinAlgo, pinSalt, pinHash, createdAt   ← 계정 필드(절대 수정 금지)
+├─ updatedAt                                                ← 최상위 갱신 시각(UTC ISO)
+└─ data                                                     ← 앱의 모든 기록
+   ├─ updatedAt
+   ├─ profile   { name, weightKg, heightCm, baseTdee, targetWeightKg, targetWeeklyKg, targetDate, sex, activityLevel }
+   ├─ goals     { calories/dailyKcal, carbs/carbsG, protein/proteinG, fat/fatG, sugarLimit, ... }
+   ├─ presets   [ { id, name, kcal, carbs, protein, fat, sugar } ]
+   ├─ days      { "YYYY-MM-DD": { meals: [...], workouts: [...] } }
+   ├─ inbody    { source?, standardWeightKg, latest, history: [...] }
+   └─ program   { mode, currentWeek, cycles, lifts: [...], routine }
+```
+
+앱(2026-12 기준)이 읽는 주요 `data` 키는 위와 같다. 새 필드를 만들기보다 아래 규격의 필드를 채우고, 없는 하위 키는 앱이 기본값으로 채운다는 점을 알아 둔다.
+
+---
+
+### 3.1 식단 — `data.days["YYYY-MM-DD"].meals[]`
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| `id` | string | ✔ | `m-YYYYMMDD-NN` (예 `m-20261223-01`). 그날 기존 meals에서 가장 큰 NN + 1, 2자리로 채운다. `id`가 없는 기존 항목은 앱이 `m-YYYYMMDD-(순번+1)`을 부여한다. |
+| `meal` | string | ✔ | `아침` · `점심` · `저녁` · `간식` 중 하나 |
+| `time` | string | 권장 | 24시간 `HH:MM` (예 `12:10`) |
+| `name` | string | ✔ | 음식 이름 (예 `닭가슴살 도시락`) |
+| `amount` | string |  | 분량 문구 (예 `1개`, `1공기`, `1인분`) |
+| `note` | string |  | 메모 (선택, 비어 있으면 생략 가능) |
+| `kcal` | number | ✔ | 열량(kcal) |
+| `carbs` | number |  | 탄수화물(g) |
+| `protein` | number |  | 단백질(g) |
+| `fat` | number |  | 지방(g) |
+| `sugar` | number |  | 당류(g) |
+| `updatedAt` | string | ✔ | ISO 문자열 (예 `2026-12-23T12:10:00+09:00`) |
+
+**입력 규칙**
+- **음식 품목별로 개별 항목을 만드는 것을 권장**한다. 끼니 카드 안에서 품목 목록이 펼쳐지고, 탄단지·당류 합산이 끼니와 하루 요약에 쓰이기 때문이다.
+- 단, **시리얼+우유처럼 한 그릇에 섞어 먹는 경우는 1건**으로 적어도 된다.
+- 끼니는 `아침`·`점심`·`저녁`·`간식` 네 가지뿐이다.
+- 예시:
+
+```json
+{
+  "id": "m-20261223-01",
+  "meal": "점심",
+  "time": "12:10",
+  "name": "닭가슴살 도시락",
+  "amount": "1개",
+  "note": "편의점",
+  "kcal": 560,
+  "carbs": 62,
+  "protein": 42,
+  "fat": 14,
+  "sugar": 6,
+  "updatedAt": "2026-12-23T12:10:00+09:00"
+}
+```
+
+- 하루 식단 합계는 그날 meals의 `kcal`·`carbs`·`protein`·`fat`·`sugar` 단순 합이다.
+- updateMask 경로: ``data.days.`2026-12-23`.meals``
+- 추가는 "기존 배열 + 새 항목", 수정·삭제는 "기존 배열에서 대상 항목(보통 `id` 일치)만 교체·제거한 전체 배열"을 보낸다.
+
+---
+
+### 3.2 운동 — `data.days["YYYY-MM-DD"].workouts[]`
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| `id` | string | ✔ | `w-YYYYMMDD-NN` (예 `w-20261223-01`). id가 없으면 앱이 `w-YYYYMMDD-(순번+1)` 부여. |
+| `time` | string | ✔ | 시간대. `06:50~07:30`, `18:10~19:00` 같은 범위, `HH:MM`, 또는 `아침`·`점심`·`저녁`·`야간` 같은 말 |
+| `focus` | string | ✔ | 부위·종류: `가슴` · `등` · `하체` · `어깨` · `이두` · `삼두` · `유산소` 등 (예: `팔`, `전신`, `복근`) |
+| `title` | string | ✔ | 운동 제목 (예 `하체 운동`, `벤치프레스`, `유산소 40분 (계단 등)`) |
+| `plan` | string |  | **목표** 세트. 비우거나 각주만 두면 앱이 대표운동 PR·주차로 자동 목표(3세트)를 만든다. |
+| `detail` | string |  | **실제** 수행 기록. `planned`일 때는 비워 둔다. |
+| `burnedKcal` | number |  | 소모(예정이면 예상) 칼로리 |
+| `status` | string | ✔ | `planned`(예정) 또는 `done`(완료). 값이 없으면 앱은 완료로 본다. |
+| `updatedAt` | string | ✔ | ISO 문자열 (예 `2026-12-23T07:30:00+09:00`) |
+
+**상태 규칙**
+- `planned`: 예정 배지, 왼쪽 `목표` 열에 `plan`, 오른쪽 `실제` 열은 `— 운동 전`. 실제로 한 뒤에는 `status: "done"`, `detail`(실제 기록), `burnedKcal`(필요 시)를 채우고 **`plan`은 지우지 않는다**.
+- `done`: `detail`이 실제 기록으로 표시되고, `plan`이 있으면 목표/실제 2열로 나란히 보인다.
+
+**입력 형식 (앱의 저장 전 검증과 같은 규칙 — 어기면 앱 입력 시트에서 거부된다)**
+- 세트 구분자는 `·`(가운뎃점), `/`, `,`, 줄바꿈을 쓴다.
+- **근력**: 세트 토큰은 `무게kg×횟수회` 형식만 허용한다. 예 `25kg×8회`, `30kg×8`, `0kg×10회`, `50kg×9회 PR`
+  - 시간(`분`·`시`·`~`), 종목명, `한쪽` 문구는 넣지 않는다 → `"근력 운동은 '무게kg×횟수회' 형식만 입력할 수 있습니다. 시간·종목명·'한쪽' 문구는 빼주세요 (예: 25kg×8회 · 30kg×8회)."`
+  - 예: `"25kg×8회 · 30kg×8회 · 30kg×8회"`
+- **원판 종목(바벨·스미스머신)**: 운동 탭의 `plan`·`detail` 무게는 **한쪽 원판 무게(per-side)**로 적고 **5kg 단위(0, 5, 10, 15, 20…)**만 허용한다. `0kg`은 빈 바(바 20kg).
+  - 예: 스쿼트 `20kg×5회` = 한쪽 20kg → 총 60kg(바 20kg + 양쪽 20kg×2)
+  - 원판 종목 판별(앱 기준): `스미스` 또는 `벤치|스쿼트|데드리프트|바벨|밀리터리|오버헤드|숄더프레스|티바|t바|레그프레스|굿모닝`이 이름/제목에 있고, `덤벨|케이블|렛풀|랫풀|푸쉬다운|푸시다운|풀다운|풀업|푸쉬업|푸시업|딥스|맨몸|싯업|플랭크|크런치|레그익스텐션|레그컬|레그레이즈|페크|버터플라이|풀오버|어시스트|런지|스텝업|브릿지|머신`(스미스 제외)은 원판 종목이 아니다.
+  - 원판이 아닌 종목(덤벨·케이블·머신·맨몸)은 총중량을 그대로 적는다.
+  - **PR·e1RM·성장 그래프(`program.lifts`)는 바 20kg을 포함한 총중량**이다. 운동 탭 목표·세트 표시만 한쪽 원판 무게로 바뀐다. 두 값을 섞지 않는다.
+  - 예: `"10kg×5 · 15kg×5 · 20kg×5"` (한쪽 원판 무게)
+- **유산소**(`focus === "유산소"` 또는 제목에 `유산소|러닝|계단|사이클|걷기|트레드밀|running|cycle|walk|treadmill`): 시간·거리 토큰만 허용한다. 예 `40분`, `30분`, `1시간 20분`, `5km`. `kg`·`×N회` 등이 있으면 → `"유산소 운동은 시간(예: 40분)만 입력할 수 있습니다."`
+  - 예: `detail: "40분"`, `plan: "40분"`
+- `plan`에 세트 라인이 없고 각주만 있거나 비어 있으면(예 `4주차 디로딩`) 앱이 자동 목표를 덧붙인다. 자동 목표 규칙은 3.3 `program` 참고.
+
+**예시 — 예정/완료**
+
+```json
+{
+  "id": "w-20261223-01",
+  "time": "06:50~07:30",
+  "focus": "가슴",
+  "title": "가슴 운동 (5/3/1 1주차)",
+  "plan": "10kg×5 · 15kg×5 · 20kg×5",
+  "detail": "",
+  "burnedKcal": 180,
+  "status": "planned",
+  "updatedAt": "2026-12-23T06:30:00+09:00"
+}
+```
+
+```json
+{
+  "id": "w-20261223-01",
+  "time": "06:50~07:30",
+  "focus": "가슴",
+  "title": "가슴 운동 (5/3/1 1주차)",
+  "plan": "10kg×5 · 15kg×5 · 20kg×5",
+  "detail": "10kg×5회 · 15kg×5회 · 20kg×8회",
+  "burnedKcal": 200,
+  "status": "done",
+  "updatedAt": "2026-12-23T07:32:00+09:00"
+}
+```
+
+- updateMask 경로: ``data.days.`2026-12-23`.workouts``
+
+---
+
+### 3.3 프로그램 — `data.program`
+
+```json
+{
+  "mode": "531",
+  "currentWeek": { "start": "2026-12-21", "cycleWeek": 1 },
+  "cycles": [
+    { "week": 1, "label": "적응",   "repsSets": "8~10회 × 3세트", "pct": [70, 80],  "pctLabel": "70~80%",   "rir": "RIR 2~3", "note": "자세·볼륨" },
+    { "week": 2, "label": "과부하", "repsSets": "6~8회 × 4세트",  "pct": [80, 90],  "pctLabel": "80~90%",   "rir": "",        "note": "세트·반복 증량" },
+    { "week": 3, "label": "피크/PR","repsSets": "3~5회 × 3~4세트","pct": [90, 100], "pctLabel": "90~100%",  "rir": "RIR 0~1", "note": "최고 기록 도전" },
+    { "week": 4, "label": "디로딩", "repsSets": "6~8회 × 3세트",  "pct": [60, 70],  "pctLabel": "60~70%",   "rir": "",        "note": "무게·세트 60~70% 회복" }
+  ],
+  "lifts": [
+    {
+      "id": "bench",
+      "name": "벤치프레스",
+      "muscle": "가슴",
+      "pr": { "weight": 100, "reps": 9 },
+      "history": [ { "date": "2026-12-22", "weight": 100, "reps": 9 } ],
+      "sideNote": "한쪽 20~25kg",
+      "createdAt": "2026-12-22T05:00:00.000Z"
+    }
+  ],
+  "routine": {
+    "weekday": { "days": "월~금", "label": "평일 새벽 운동", "time": "06:50 ~ 07:30" },
+    "protein": [ { "time": "10:00", "label": "프로틴 1병" } ]
+  }
+}
+```
+
+| 필드 | 설명 |
+|---|---|
+| `mode` | `"531"`(기본, 짐 웬들러 5/3/1 4주 주기화) 또는 `"hypertrophy"`(레거시 근비대 모드). 기본이면 `"531"`로 둔다. |
+| `currentWeek.start` | 그 주의 **월요일** 날짜(`YYYY-MM-DD`). 4주 주기는 이 주를 기준으로 ±주차를 계산해 1→2→3→4를 순환한다. |
+| `currentWeek.cycleWeek` | `start` 주가 몇 주차인지 `1`~`4`. |
+| `cycles` | 4주 정의(레거시 모드의 권장 비율·반복·세트). 기본값은 위 표와 같다. |
+| `lifts` | 대표운동 PR 목록. `pr.weight`는 **바 20kg 포함 총중량(kg)**, `pr.reps`는 횟수. `id`는 보통 `bench`·`squat`·`ohp`·`row`·`pushdown`·`curl` 같은 슬러그, `muscle`은 부위(`가슴`,`하체`,`어깨`,`등`,`삼두`,`이두` 등). `history`는 **PR 전용** 성장 그래프 점 `{date, weight, reps}` — 같은 날짜는 갱신, 다른 날짜는 누적, 날짜 오름차순 정렬. 일상 운동 기록·디로딩 무게는 넣지 않는다. `sideNote`·`createdAt`·`updatedAt`은 선택. |
+| `routine` | 주간 루틴·프로틴 시간 표시용(선택) |
+
+#### 5/3/1 계산 규칙 (앱 자동 목표)
+
+- `e1RM`(추정 1RM, Epley) = `weight × (1 + reps / 30)` (reps ≤ 1이면 `weight`). 표시는 총중량 정수 반올림.
+- `TM`(Training Max) = `e1RM × 0.90`
+- 주차별 메인 세트(3세트, 마지막 세트는 AMRAP `+`):
+
+| 주차 | 비율 × 횟수 |
+|---|---|
+| 1주차 (5s) | 65%×5 · 75%×5 · 85%×5+ |
+| 2주차 (3s) | 70%×3 · 80%×3 · 90%×3+ |
+| 3주차 (5/3/1) | 75%×5 · 85%×3 · 95%×1+ |
+| 4주차 (디로딩) | 40%×5 · 50%×5 · 60%×5 |
+
+- 무게 변환: **원판 종목**은 `(TM×비율 − 바 20kg) ÷ 2`를 **한쪽 원판 5kg 단위, 최소 5kg**으로 반올림하고 `한쪽 n kg` 목표로 표시·기록한다. **비원판 종목**은 총중량을 2.5kg 단위(최소 2.5kg)로 반올림한다.
+- 목표 문구 예: `10kg×5 · 15kg×5 · 20kg×5 · 1주차 5s (5/3/1 65~85%)`
+- **같은 주(월~일) 같은 부위 2회차 이상 자동 '2회차 보조' 세트**: 해당 주에서 그 운동보다 **앞선**(날짜 오름차순 → 같은 날 배열 순서) 같은 그룹의 운동이 이미 1건 이상 있으면, 메인 5/3/1 대신 TM 기준 경량 3세트를 자동 목표로 쓴다. 같은 그룹 판정은 제목·부위·종목명으로 `lifts`에서 찾은 대표운동 `id` 우선, 없으면 `focus`가 같으면 같은 그룹이다. **유산소는 제외.**
+  
+  | 주차 | 2회차 보조 세트 (TM 기준) |
+  |---|---|
+  | 1주차 | 60/65/70% × 8~10회 (RIR 2~3) |
+  | 2주차 | 60/65/70% × 8~10회 (RIR 2~3) |
+  | 3주차 | 50/55/60% × 8회 (피크 주 경량) |
+  | 4주차 | 40/45/50% × 5회 (회복) |
+  
+  각주 예: `1주차 2회차 보조 (5/3/1 TM 60~70% · RIR 2~3)`
+- 자동 목표는 그 운동의 `plan`이 **비어 있거나 세트 라인이 없을 때**(각주만 있을 때)만 적용된다. `plan`에 세트를 직접 적으면 그 값을 그대로 쓴다.
+
+#### 대표운동 PR 추가 시
+
+- 새 항목: `{ "id": "lift-...", "name": "...", "muscle": "...", "pr": {"weight": 총중량, "reps": 횟수}, "history": [{"date": "YYYY-MM-DD", "weight": 총중량, "reps": 횟수}], "createdAt": ISO }`
+- `program.lifts`는 배열 전체 교체이므로 updateMask를 `data.program.lifts`로 두고 **기존 lifts + 새 항목 전체**를 보낸다.
+
+---
+
+### 3.4 인바디·체성분 — `data.inbody`
+
+```json
+{
+  "source": "인바디 핏플러스 그래프 · 2026.03.09 ~ 2026.11.18",
+  "standardWeightKg": 78.0,
+  "latest": { "date": "2026-12-22", "weightKg": 83.6, "skeletalMuscleKg": 39.0, "bodyFatPct": 18.6, "fitScore": 811 },
+  "history": [
+    { "id": "ib-20261222", "date": "2026-12-22", "weightKg": 83.6, "skeletalMuscleKg": 39.0, "bodyFatPct": 18.6, "fitScore": 811, "note": "19:45 인바디 실측 · FitScore 811" }
+  ]
+}
+```
+
+| 필드 | 설명 |
+|---|---|
+| `history[]` | `{ id, date, weightKg, skeletalMuscleKg, bodyFatPct, fitScore, note, updatedAt? }` — **날짜당 1건**이다. `id`는 `ib-YYYYMMDD`. `weightKg`는 필수, 골격근량·체지방률·FitScore는 미측정이면 `null` 또는 생략. `fitScore`는 0~1000 정수. `note` 자유. 앱은 새 기록을 날짜로 찾아 같은 날짜가 있으면 그 항목을 갱신하고, 없으면 추가한다. |
+| `latest` | 가장 최근 기록과 같은 값(표시용 미러). `history`에서 날짜가 가장 늦은 항목을 쓴다. |
+| `standardWeightKg` | 체중 차트 기준선 fallback(kg). `profile.targetWeightKg`가 있으면 그 값이 우선. |
+| `source` | 표시용 출처 문구(선택). |
+
+- updateMask: `data.inbody.history` (그리고 `data.inbody.latest`를 갱신했다면 함께).
+- 예: 체중만 잰 날 `{ "id": "ib-20261223", "date": "2026-12-23", "weightKg": 83.4, "skeletalMuscleKg": null, "bodyFatPct": null, "note": "체중 기록" }`
+
+---
+
+### 3.5 목표·프로필 — `data.goals`, `data.profile`
+
+`goals`는 구형 필드와 스마트 목표 필드가 **짝으로 미러링**된다. 둘 중 하나만 바꾸면 앱이 읽을 때 구형 필드를 우선하므로, **목표를 바꿀 때는 둘 다 같은 값으로** 맞춘다.
+
+| 의미 | 구형/공통 필드 | 스마트 목표 필드 |
+|---|---|---|
+| 하루 섭취 kcal | `calories` | `dailyKcal` |
+| 탄수화물(g) | `carbs` | `carbsG` |
+| 단백질(g) | `protein` | `proteinG` |
+| 지방(g) | `fat` | `fatG` |
+| 당류 상한(g) | `sugarLimit` (+ `sugarLimitNote`) | — |
+| 목표 체중(kg) | `targetWeightKg` (goals·profile 양쪽) | `goals.targetWeightKg` |
+| 목표일 | `targetDate` (goals·profile) | `goals.targetDate` |
+| 주간 목표 감량(kg/주) | `targetWeeklyKg` (감량이면 음수, 예 `-0.59`) | `goals.targetWeeklyKg` |
+| 키(cm) | `heightCm` | `goals.heightCm` |
+| 성별 | `profile.sex` | `goals.sex` (`male`/`female`) |
+| 활동 수준 | `profile.activityLevel` | `goals.activityLevel` (`low`/`medium`/`high`) |
+| 목표 유형 | — | `goals.goalType` (`loss`/`maintain`/`gain`) |
+| 계산값 | `profile.baseTdee`(TDEE), `profile.target*` | `goals.baseTdee`, `goals.bmr`, `goals.exerciseKcal`, `goals.goalConfigured`, `goals.goalUpdatedAt` |
+
+- 기본값(아직 아무것도 없을 때): `calories 2000`, `carbs 250`, `protein 120`, `fat 60`, `sugarLimit 50`.
+- 앱의 스마트 목표 계산: Mifflin-St Jeor BMR × 활동계수(`low` 1.2 · `medium` 1.45 · `high` 1.7) → TDEE(`baseTdee`) → 목표 속도에 맞춘 하루 kcal·탄단지·운동 권장량. `baseTdee`는 "운동 별도" 일상 소비로 쓴다.
+- `goals.goalConfigured`가 없어도 `profile.targetWeightKg`와 `profile.targetDate`가 있으면 설정된 것으로 본다.
+- 에너지 밸런스(앱 표시): **총 소비 = `profile.baseTdee` + 그날 `status: "done"` 운동의 `burnedKcal` 합** (`planned` 제외) · **순 밸런스 = 그날 식단 `kcal` 합 − 총 소비** · 예상 주간 변화 = 순 밸런스 × 7 ÷ 7,700. 식단 탭 목표·남은 섭취량에는 운동 소모를 더하지 않는다(`goals.calories` 기준).
+- updateMask 예: `data.goals.calories`, `data.goals.dailyKcal`, … (바꾼 필드만 나열)
+
+`profile` 예:
+
+```json
+{ "name": "{닉네임}", "weightKg": 70, "heightCm": 175, "baseTdee": 2400, "targetWeightKg": 68, "targetWeeklyKg": -0.4, "targetDate": "2027-03-31", "sex": "male", "activityLevel": "medium" }
+```
+
+---
+
+### 3.6 프리셋 — `data.presets[]` (선택)
+
+```json
+[ { "id": "p-chicken-100", "name": "닭가슴살 100g", "kcal": 110, "carbs": 1, "protein": 23, "fat": 1.5, "sugar": 0 } ]
+```
+
+앱의 원터치 추가용 템플릿이다. AI가 식단을 넣을 때는 프리셋에 없어도 `meals`에 직접 항목을 추가하면 된다.
+
+---
+
+## 4. 자주 나는 오류
+
+| 증상 | 원인 / 해결 |
+|---|---|
+| `409 FAILED_PRECONDITION` | `currentDocument.updateTime`이 오래됨. 다시 GET해 최신 `updateTime`으로 재시도. |
+| `404 NOT_FOUND` | 문서 `fitness_users/{닉네임}`이 없음. 앱에서 `?user={닉네임}`으로 먼저 공간을 만들었는지, 닉네임 정규화(공백→`-` 등)가 맞는지 확인. |
+| `400` 필드 경로 오류 | 날짜 키를 백틱 없이 쓴 경우. ``data.days.`2026-12-23`.meals``처럼 백틱 사용. |
+| 같은 날 다른 식단·운동이 사라짐 | 배열 전체 교체 특성을 무시하고 새 항목만 보냄. GET에서 읽은 배열 전체를 복사해 대상만 바꿔 보낼 것. |
+| `400` 값 타입 오류 | 숫자에 `stringValue` 대신 `integerValue`/`doubleValue`를 써야 하는 자리, 또는 그 반대. |
+| 앱 운동 칸에 오류 표시 | `detail`/`plan`이 형식 검증에 걸림. 3.2의 근력 `무게kg×횟수회`·원판 5kg 단위·유산소 `40분` 규칙 확인. |
+| 다른 날짜 기록이 바뀜 | `updateMask`에 날짜가 빠지거나 `*`를 씀. 바꿀 날짜·필드만 정확히 지정. |
+
+---
+
+## 5. 범용 빠른 스크립트 — `scripts/fitness_quick.py`
+
+Python 3.9+ 표준 라이브러리만 쓴다. 위 안전 규칙(GET → `documents:commit` + `updateMask` + `currentDocument.updateTime` → 재조회 검증)을 그대로 구현했고, 앱과 같은 운동 입력 형식 검증을 한다.
+
+```bash
+# 대상 사용자: --user/-u (또는 환경변수 FITNESS_USER). 서브커맨드 앞뒤 어디에나 가능.
+# 생략하면 FITNESS_USER, 그것도 없으면 '도협'.
+
+# 1) 식단 1건 추가 — 먼저 --dry-run
+python3 scripts/fitness_quick.py --user {닉네임} add-meal \
+  --date 2026-12-23 --meal 점심 --time 12:10 \
+  --name "닭가슴살 도시락" --amount "1개" \
+  --kcal 560 --carbs 62 --protein 42 --fat 14 --sugar 6 --dry-run
+
+# 2) 예정 운동을 완료 처리(또는 완료 운동의 detail·kcal만 갱신)
+python3 scripts/fitness_quick.py --user {닉네임} complete-workout \
+  --date 2026-12-23 --match 유산소 --detail 40분 --kcal 370 --dry-run
+
+# 3) 운동 1건 추가(예정/완료)
+python3 scripts/fitness_quick.py --user {닉네임} add-workout \
+  --date 2026-12-23 --time 21:30~22:10 --focus 유산소 \
+  --title "유산소 40분 (계단 등)" --plan 40분 --status planned --dry-run
+```
+
+- `--dry-run`은 GET 조회만 하고 커밋 요청 본문·변경 결과·그날 요약을 보여 주며 **아무것도 쓰지 않는다**. 먼저 `--dry-run`으로 확인한 뒤 `--dry-run`을 빼고 실행한다.
+- 스크립트가 지원하는 범위: 식단 추가(`add-meal`), 운동 추가(`add-workout`), 운동 완료 처리(`complete-workout`). 인바디·목표·PR 수정은 위 3장의 스키마를 보고 REST 커밋으로 한다(같은 updateMask·선조건 규칙).
+- `--match`는 그날 운동의 `id` 또는 `focus`·`title`·`time` 일부로 찾는다. 여러 건과 일치하면 예정(`planned`) 1건을 고르거나, 더 구체적으로 지정한다.
+- 종료 코드: `0` 성공, `2` 입력·매칭 오류, `3` Firestore/네트워크 오류.
+
+---
+
+## 6. 작업 체크리스트
+
+- [ ] GET으로 최신 문서를 읽고 `updateTime`을 기록했다.
+- [ ] 대상 문서 `fitness_users/{닉네임}`과 날짜 키가 맞다.
+- [ ] 바꿀 날짜·필드만 `updateMask.fieldPaths`에 넣었다(전체 덮어쓰기·`*` 아님).
+- [ ] 배열은 GET에서 읽은 전체를 복사해 대상 항목만 추가·수정·삭제했다.
+- [ ] `currentDocument.updateTime` 선조건을 걸었다.
+- [ ] 커밋 후 다시 GET해서 변경 항목 일치·다른 날짜 유지·다른 배열 유지를 확인했다.
+- [ ] 계정 필드(`pinHash`·`pinSalt`·`userId` 등)와 다른 사용자 문서는 건드리지 않았다.
+- [ ] 운동 `plan`/`detail`이 형식 규칙(근력 `무게kg×횟수회`, 원판 5kg 단위, 유산소 `40분`)을 지킨다.
