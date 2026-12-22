@@ -2095,6 +2095,83 @@
     return { cycle: cycles[idx] || { week: 1, label: '적응', rir: '', note: '', pct: [70, 80], pctLabel: '70~80%' }, weekStart: mon, weekEnd: addDays(mon, 6) };
   }
 
+  // 선택 날짜가 4주 주기화에서 몇 주차(1~4)인지 반환
+  function getCycleWeekForDate(dateStr) {
+    var d = dateStr || selectedDate || todayStr();
+    var cyc = null;
+    try { cyc = cycleFor(d).cycle; } catch (e) { cyc = null; }
+    var w = Math.round(num(cyc && cyc.week));
+    if (!(w >= 1 && w <= 4)) w = (((w || 1) - 1) % 4 + 4) % 4 + 1;
+    return w;
+  }
+
+  // 목표(plan)가 비어 있는 운동은 그 사용자의 program.lifts PR + 이번 주 주기화 주차로 3세트 목표를 자동 계산.
+  // - workout.plan이 이미 있으면 원본 그대로 반환(데이터는 건드리지 않음)
+  // - 제목에 운동명이 겹치면 우선, 없으면 부위(정확→팔↔이두/삼두 유연) 매칭, 유산소·스트레칭 등은 빈 문자열
+  var AUTO_PLAN_RATIOS = {
+    1: [0.70, 0.75, 0.80],   // 적응
+    2: [0.80, 0.85, 0.90],   // 과부하
+    3: [0.875, 0.925, 1.00], // 피크/PR
+    4: [0.60, 0.65, 0.70]    // 디로딩
+  };
+  function autoPlanNorm(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[\s\(\)\[\]\{\}·・,.\.\/_~\-]/g, '');
+  }
+  function autoPlanLooseMuscle(a, b) {
+    a = autoPlanNorm(a); b = autoPlanNorm(b);
+    if (!a || !b) return false;
+    if (a === b) return true;
+    // 팔 ↔ 이두/삼두 계열 유연 매칭
+    var arm = { '팔': 1, '이두': 1, '삼두': 1, '이두근': 1, '삼두근': 1, '이두근육': 1, '삼두근육': 1 };
+    return !!(arm[a] && arm[b]);
+  }
+  function autoPlanForWorkout(workout, dateStr) {
+    if (!workout) return '';
+    var rawPlan = workout.plan == null ? '' : String(workout.plan);
+    if (rawPlan.trim()) return rawPlan;
+    var lifts = (DATA && DATA.program && Array.isArray(DATA.program.lifts)) ? DATA.program.lifts : [];
+    if (!lifts.length) return '';
+    var titleNorm = autoPlanNorm(workout.title);
+    var woMuscle = String(workout.muscle || workout.focus || '').trim();
+    var generic = { '스미스머신': 1, '스미스': 1, '머신': 1, '바벨': 1, '덤벨': 1, '케이블': 1, '바': 1, '웨이트': 1, '어시스트': 1, '싱글': 1, '양손': 1, '한손': 1, '원암': 1 };
+    var bestLift = null, bestScore = 0;
+    lifts.forEach(function (lift) {
+      if (!lift || !lift.name) return;
+      var prw = num(lift.pr && lift.pr.weight);
+      if (!(prw > 0)) return;
+      var nameRaw = String(lift.name).trim();
+      var nameNorm = autoPlanNorm(nameRaw);
+      var score = 0;
+      if (nameNorm && titleNorm && titleNorm.indexOf(nameNorm) >= 0) {
+        score = 1000 + nameNorm.length; // 제목에 운동명 전체가 포함
+      } else {
+        nameRaw.split(/[\s\(\)\/·,]+/).forEach(function (tok) {
+          var tn = autoPlanNorm(tok);
+          if (!tn || tn.length < 2 || generic[tn]) return;
+          if (titleNorm && titleNorm.indexOf(tn) >= 0) score = Math.max(score, 100 + tn.length); // 핵심 단어 매칭
+        });
+        if (!score && woMuscle) {
+          var lm = String(lift.muscle || '').trim();
+          if (lm && lm === woMuscle) score = 50;                          // 부위 정확 매칭
+          else if (lm && autoPlanLooseMuscle(lm, woMuscle)) score = 20;   // 팔↔이두/삼두 유연 매칭
+        }
+      }
+      if (score > bestScore) { bestScore = score; bestLift = lift; }
+    });
+    if (!bestLift) return '';
+    var prw = num(bestLift.pr && bestLift.pr.weight);
+    var prr = num(bestLift.pr && bestLift.pr.reps);
+    var reps = (prr > 0) ? Math.round(prr) : 8;
+    var week = getCycleWeekForDate(dateStr);
+    var ratios = AUTO_PLAN_RATIOS[week] || AUTO_PLAN_RATIOS[1];
+    var sets = ratios.map(function (r) {
+      var w = round25(prw * r);
+      return Math.max(2.5, w); // 최소 2.5kg
+    });
+    var goal = sets.map(function (w) { return fmtNum(w) + 'kg×' + reps; }).join(' · ');
+    return String(bestLift.name).trim() + ' ' + goal;
+  }
+
   function recoFor(lift, cyc) {
     var pct = cyc.pct || [60, 70];
     var bw = num(lift.pr && lift.pr.weight);
@@ -2862,24 +2939,21 @@
   }
 
   // 운동 상세 본문 — 왼쪽 목표 · 오른쪽 실제 2열(50:50) 세로 리스트.
-  // 예정 운동처럼 실제 기록이 없으면 오른쪽 열은 "— 운동 전" 자리 표시.
-  function woBodyHTML(plan, detail, planned) {
+  // 목표가 있으면 예정/완료 구분 없이 항상 2열, 실제 기록이 비어 있으면 오른쪽 열은 "— 운동 전" 자리 표시.
+  function woBodyHTML(plan, detail, planned, autoSets) {
     var goal = woColData('plan', '목표', plan);
     var act = woColData('actual', '실제', detail);
+    if (autoSets && !goal.empty && !goal.summary) goal.summary = '3세트'; // PR 자동 계산 3세트 목표
     var notes = goal.notes.concat(act.notes);
     var noteHTML = notes.length ? '<div class="wo-note">' + esc(notes.join(' · ')) + '</div>' : '';
-    if (!goal.empty && !act.empty) return '<div class="wo-cols">' + woColHTML(goal) + woColHTML(act) + '</div>' + noteHTML;
-    if (!goal.empty) {
-      if (planned) return '<div class="wo-cols">' + woColHTML(goal) + woColHTML(act, true) + '</div>' + noteHTML;
-      return '<div class="wo-cols single">' + woColHTML(goal) + '</div>' + noteHTML;
-    }
+    if (!goal.empty) return '<div class="wo-cols">' + woColHTML(goal) + (act.empty ? woColHTML(act, true) : woColHTML(act)) + '</div>' + noteHTML;
     if (!act.empty) return '<div class="wo-cols single">' + woColHTML(act) + '</div>' + noteHTML;
     return noteHTML;
   }
 
   // 운동 항목: 기본은 시간·운동명·상태·칼로리 한 줄만, 탭하면 상세 펼침. 편집 모드에서는 항상 펼침
   // 운동 상세는 좌우 2열(왼쪽 목표 · 오른쪽 실제) 세로 배치로 표시.
-  function woItemsHTML(list) {
+  function woItemsHTML(list, dateStr) {
     var canEdit = canEditNow();
     return list.map(function (w) {
       var focus = w.focus || '';
@@ -2898,9 +2972,9 @@
         + '<span class="wo-main"><span class="wo-title">' + wname + localTag + '</span>'
         + '<span class="wo-meta">' + (focus ? '<i class="wo-dot ' + (focus === '유산소' ? 'cardio' : 'strength') + '"></i>' : '')
         + metaBits.join(' · ') + '</span></span>';
-      var plan = w.plan ? String(w.plan) : '';
+      var plan = autoPlanForWorkout(w, dateStr || w.date || selectedDate);
       var detail = w.detail ? String(w.detail) : '';
-      var body = woBodyHTML(plan, detail, planned);
+      var body = woBodyHTML(plan, detail, planned, !!(plan && !String(w.plan || '').trim()));
       var detailHTML = (open && body) ? '<div class="wo-detail-wrap">' + body + '</div>' : '';
       if (canEdit) {
         var toggleBtn = w.id
@@ -3021,9 +3095,9 @@
     var wname = esc(w.title || '운동');
     var burn = numOrNull(w.burnedKcal);
     var kcalTxt = burn != null && burn > 0 ? (planned ? '예상 ~' : '약 ') + kcalFmt(burn) + ' kcal' : '';
-    var plan = w.plan ? String(w.plan) : '';
+    var plan = autoPlanForWorkout(w, pickDate);
     var detail = w.detail ? String(w.detail) : '';
-    var heroBody = woBodyHTML(plan, detail, planned);
+    var heroBody = woBodyHTML(plan, detail, planned, !!(plan && !String(w.plan || '').trim()));
     var actions = '';
     if (canEdit && w.id) {
       var toggleBtn = planned
@@ -3167,7 +3241,7 @@
             ? '<div class="wday-head wday-head-edit"><span class="wday-date">' + fmtDateLong(d) + '</span><span class="wday-sum">' + esc(sumTxt) + '</span></div>'
             : '<button type="button" class="wday-head" data-action="toggle-workout-day" data-date="' + d + '" aria-expanded="' + (openDay ? 'true' : 'false') + '" aria-label="' + esc(dlabel) + ' ' + (openDay ? '접기' : '펼치기') + '"><span class="wday-date">' + fmtDateLong(d) + '</span><span class="wday-sum">' + esc(sumTxt) + '</span><span class="wo-chev" aria-hidden="true">▾</span></button>';
           return '<div class="recent-group' + (openDay ? ' open' : '') + '">' + dayHead
-            + (openDay ? '<ul class="wo-list">' + woItemsHTML(wos) + '</ul>' : '') + '</div>';
+            + (openDay ? '<ul class="wo-list">' + woItemsHTML(wos, d) + '</ul>' : '') + '</div>';
         }).join('')
         + '</section>'
       : '';
