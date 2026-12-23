@@ -969,13 +969,6 @@
   .wz-step.skip .wz-dot { background: var(--fill); color: var(--faint); }
   .wz-step.skip .wz-lab { color: var(--faint); }
   .wz-now { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .wz-donechips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .wz-donechip {
-    flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; border: 0;
-    background: var(--good-soft); color: var(--good); font: inherit; font-size: 11px; font-weight: 800; letter-spacing: -0.01em;
-    font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  }
-  .wz-donechip:active { transform: scale(.96); }
   .wz-now-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 13px; border-radius: 16px; background: var(--card2); min-width: 0; }
   .wz-now-card.main { background: var(--accent-soft); }
   .wz-now-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
@@ -999,7 +992,6 @@
   .wz-bi[readonly]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .wz-biu { flex: 0 0 auto; font-size: 14px; font-weight: 800; color: var(--quiet); }
   .wz-bix { flex: 0 0 auto; margin: 0 1px; font-size: 20px; font-weight: 800; color: var(--faint); }
-  .wz-setdone { width: 100%; margin-top: 0; }
   .wz-head-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; min-width: 0; }
   .wz-timer {
     height: 28px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center;
@@ -1079,12 +1071,107 @@
   .wz-page .wz-bi { height: 64px; font-size: 28px !important; border-radius: 16px; }
   .wz-page .wz-bi::placeholder { font-size: 22px; }
   .wz-page .wz-biu { font-size: 15px; }
-  .wz-page .wz-setdone { height: 54px; font-size: 16px; border-radius: 16px; }
   .wz-page .wz-nav { gap: 8px; margin-top: 2px; }
   .wz-page .wz-prev, .wz-page .wz-skip { height: 46px; font-size: 13.5px; }
   .wz-page .wz-now-card.simple { padding: 16px 14px; }
   .wz-page .wz-now-card.simple .wz-now-count { font-size: 16px; }
   .wz-page .wz-now-card.simple .wz-now-count b { font-size: 28px; }
+  /* ---------- 올인원 단일 스크롤 운동 페이지 (웜업 → 메인 3세트 → 보조 1·2·3 → 운동 끝내기) ---------- */
+  .wz-page-scroll.wzs-scroll { gap: 8px; padding: 10px 14px 12px; }
+  .wzs-card {
+    flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px;
+    padding: 11px 13px 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); min-width: 0;
+  }
+  .wzs-card.main { background: var(--accent-soft); border-color: transparent; }
+  .wzs-head { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+  .wzs-role { flex: 0 0 auto; font-size: 15px; font-weight: 900; letter-spacing: -0.03em; color: var(--text); line-height: 1.25; }
+  .wzs-guide-lg {
+    font-size: 16px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); line-height: 1.42;
+    word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+  }
+  .wzs-hl { font-weight: 900; color: var(--volt); }
+  html[data-theme="light"] .wzs-hl { color: #3B8A00; }
+  .wzs-week {
+    flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; background: var(--card); color: var(--volt);
+    font-size: 10.5px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; line-height: 1.5;
+  }
+  html[data-theme="light"] .wzs-week { color: var(--text); background: var(--card); }
+  .wzs-main-sub { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wzs-plate { flex: 0 0 auto; padding: 2px 7px; border-radius: 999px; background: var(--card); color: var(--quiet); font-size: 10px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+  .wzs-rows { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .wzs-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .wzs-row-lab { flex: 0 0 41px; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--quiet); white-space: nowrap; }
+  .wzs-inp {
+    flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 3px;
+    height: 42px; padding: 0 9px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--card);
+  }
+  .wzs-inp:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .wzs-input {
+    flex: 1 1 0; min-width: 0; width: 100%; height: 36px; border: 0; outline: none; background: transparent; color: var(--text);
+    font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 20px !important; font-weight: 800;
+    text-align: right; padding: 0; margin: 0; -webkit-appearance: none; appearance: none;
+  }
+  .wzs-input::placeholder { color: var(--faint); opacity: .75; font-weight: 700; font-size: 16px; }
+  .wzs-input[readonly] { opacity: .72; -webkit-text-fill-color: var(--quiet); color: var(--quiet); caret-color: transparent; cursor: default; }
+  .wzs-input[readonly]:focus { outline: none; }
+  .wzs-unit { flex: 0 0 auto; font-size: 12.5px; font-weight: 800; color: var(--quiet); }
+  .wzs-x { flex: 0 0 auto; font-size: 17px; font-weight: 800; color: var(--faint); }
+  .wzs-foot { flex: 0 0 auto; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--ground); }
+  .wzs-finish { width: 100%; height: 54px; margin: 0; border-radius: 16px; font-size: 16px; display: block; }
+  .wzs-finish[aria-disabled="true"] { opacity: .55; }
+  /* 유산소 전용 풀스크린 타이머 */
+  .wzs-cardio { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .wzc-clock-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 22px 12px 20px; }
+  .wzc-clock {
+    font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 68px; font-weight: 900;
+    letter-spacing: -0.05em; line-height: 1; color: var(--text);
+  }
+  .wzc-clock-sub { font-size: 12px; font-weight: 800; letter-spacing: -0.01em; color: var(--quiet); }
+  .wzc-guide-sub { font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--quiet); line-height: 1.4; word-break: keep-all; }
+  /* 운동 시간 선택 모달 */
+  .wzfin-overlay { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; }
+  .wzfin-back { position: absolute; inset: 0; background: rgba(0, 0, 0, .62); }
+  .wzfin-card {
+    position: relative; width: 100%; max-width: 440px; margin: 0 auto;
+    background: var(--card); color: var(--text); border-radius: 22px 22px 0 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, .4);
+    animation: wzfinIn .2s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  @keyframes wzfinIn { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+  .wzfin-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .wzfin-title { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.3; }
+  .wzfin-sub { margin-top: 3px; font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .wzfin-sub b { font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--text); font-weight: 800; }
+  .wzfin-stepper { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .wzfin-step {
+    flex: 0 0 auto; height: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line-strong);
+    background: var(--fill); color: var(--text); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    -webkit-appearance: none; appearance: none; white-space: nowrap;
+  }
+  .wzfin-step:active { background: var(--fill2); }
+  .wzfin-step:disabled { opacity: .35; cursor: default; }
+  .wzfin-num { flex: 1 1 auto; display: flex; align-items: baseline; justify-content: center; gap: 3px; min-width: 0; }
+  .wzfin-num b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 40px; font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
+  .wzfin-numin {
+    width: 100px; border: 0; border-bottom: 2px solid var(--line-strong); background: transparent; color: var(--text);
+    font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 40px; font-weight: 900;
+    letter-spacing: -0.05em; line-height: 1.15; text-align: center; outline: none; padding: 0; margin: 0;
+    -webkit-appearance: none; appearance: none; border-radius: 0;
+  }
+  .wzfin-numin:focus { border-bottom-color: var(--accent); }
+  .wzfin-num span { font-size: 15px; font-weight: 800; color: var(--quiet); }
+  .wzfin-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .wzfin-chip {
+    height: 38px; border-radius: 11px; border: 0; background: var(--card2); color: var(--quiet);
+    font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; -webkit-appearance: none; appearance: none;
+  }
+  .wzfin-chip:active { transform: scale(.97); }
+  .wzfin-chip.on { background: var(--accent); color: var(--on-accent); font-weight: 900; }
+  .wzfin-kcal { text-align: center; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 900; color: var(--accent); letter-spacing: -0.02em; }
+  .wzfin-meta { text-align: center; font-size: 11px; font-weight: 700; color: var(--faint); margin-top: -6px; }
+  .wzfin-save { width: 100%; height: 52px; margin: 0; border-radius: 15px; font-size: 16px; }
   @media (max-width: 359px) {
     .wz-page-head { padding: 9px 10px; gap: 6px; }
     .wz-page-title { font-size: 15.5px; }
@@ -1642,6 +1729,10 @@
   .field-error { font-size: 11px; font-weight: 800; color: var(--over); line-height: 1.45; letter-spacing: -0.01em; padding-left: 1px; }
   .field-error:empty { display: none; }
   .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wo-dur-row { display: flex; align-items: center; gap: 6px; }
+  .wo-dur-row input { flex: 1 1 0; min-width: 0; text-align: center; }
+  .wo-dur-btn { flex: 0 0 auto; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card2); color: var(--text); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .wo-dur-btn:active { transform: scale(.97); }
   .field-row.name-row { grid-template-columns: 1.55fr 1fr; }
   .btn-primary {
     height: 48px; margin-top: 3px; border: 0; border-radius: 14px;
@@ -3962,7 +4053,10 @@
     else bodyHTML = '<div class="nike-hero-sub">' + esc(goalTxt) + '</div>';
     var btn;
     if (isCardio) {
-      btn = '<button type="button" class="nike-hero-start hero-cardio-done" data-action="hero-cardio-done" data-part-key="유산소" data-workout-id="' + esc(linkedId) + '" aria-label="' + esc(title + ' 유산소 완료 기록') + '">✓ 유산소 완료</button>';
+      // 유산소도 풀스크린 타이머 페이지 → 운동 끝내기(시간 선택 모달 · MET kcal) 흐름으로 통일
+      var resumeC = wzProgressExists(linkedId, HERO_CARDIO);
+      var btnLblC = resumeC ? '유산소 이어하기' : '유산소 시작';
+      btn = '<button type="button" class="nike-hero-start" data-action="open-part-routine" data-part-key="' + HERO_CARDIO + '" data-lift-id="" data-label="' + HERO_CARDIO + '" data-workout-id="' + esc(linkedId) + '" data-workout-title="' + esc(lw ? (lw.title || '') : '') + '" aria-label="' + esc(title + ' ' + btnLblC) + '"><span class="nhs-ico" aria-hidden="true">▶</span>' + btnLblC + '</button>';
     } else {
       var resume = wzProgressExists(linkedId, pick);
       var btnLbl = resume ? '루틴 이어하기' : '루틴 시작';
@@ -4067,7 +4161,11 @@
     var heroBody = woBodyHTML(plan, detail, planned, !!(plan && autoPlanNeeded(w)), workoutPlateGoal(w, plan));
     // 오늘 예정 근력 운동 → 부위 루틴 위저드 바로 시작 (열람 모드에서도 가이드 보기 가능 · 완료 저장은 편집 모드에서만)
     var startBtn = '';
-    if (!isFuturePick && planned && !isCardioWorkout(w)) {
+    if (!isFuturePick && planned && isCardioWorkout(w)) {
+      var cardioResume = wzProgressExists(w.id || '', HERO_CARDIO);
+      var cardioLbl = cardioResume ? '유산소 이어하기' : '유산소 시작';
+      startBtn = '<button type="button" class="nike-hero-start" data-action="open-part-routine" data-part-key="' + HERO_CARDIO + '" data-lift-id="" data-label="' + HERO_CARDIO + '" data-workout-id="' + esc(w.id || '') + '" data-workout-title="' + esc(w.title || '') + '" aria-label="' + esc(workoutDisplayTitle(w) + ' ' + cardioLbl) + '"><span class="nhs-ico" aria-hidden="true">▶</span>' + cardioLbl + '</button>';
+    } else if (!isFuturePick && planned && !isCardioWorkout(w)) {
       var rkHero = partKeyForWorkout(w);
       if (rkHero && PART_ROUTINES[rkHero]) {
         var heroLift = autoPlanBestLift(w);
@@ -4473,16 +4571,16 @@
       + '<div class="rt-guide">' + esc(guide) + '</div></div></div>';
   }
 
-  // ---------- 부위별 루틴 스텝 바이 스텝 위저드 (1세트씩 진행) ----------
-  // 고정 5스텝: 1 웜업(2세트) → 2 메인(5/3/1 3세트 · 유일하게 무게×횟수 입력) → 3·4·5 보조 1/2/3(감량 5·5·4 / 유지·증량 6·6·5세트)
-  // 각 스텝은 현재 세트 1개만 크게 표시 → [✓ 세트 완료 · 다음 세트] 로 넘어가고, 마지막 세트 완료 시 자동으로 다음 스텝으로.
+  // ---------- 부위별 루틴 올인원 단일 스크롤 페이지 (웜업 → 메인 3세트 → 보조 1·2·3 → 운동 끝내기) ----------
+  // 한 화면 세로 스크롤 위에 5개 카드가 순서대로 놓이고, 메인만 세트별 무게×횟수를 입력한다.
+  // 입력값은 실시간으로 localStorage에 임시저장되어 ← 나가기·새로고침 후 ▶ 루틴 이어하기로 그대로 복구된다.
   function wzRepsNum(repsTxt) {
     var n = parseInt(String(repsTxt == null ? '' : repsTxt), 10);
     return (n > 0) ? n : 8;
   }
-  // ---------- 위저드 진행 상태 자동 임시저장(localStorage) · 경과 타이머 ----------
+  // ---------- 진행 상태 자동 임시저장(localStorage) · 경과 타이머 ----------
   // 키: fitness_wz_progress:<user>:<date>:<workoutId || partKey> — 본인 인증(편집 가능) 상태일 때만 저장·복구한다.
-  // 시트를 닫거나 새로고침해도 지우지 않고, 루틴 완료 저장·초기화 버튼 때만 삭제.
+  // 시트를 닫거나 새로고침해도 지우지 않고, 운동 완료 저장·초기화 버튼 때만 삭제.
   var WZ_PROGRESS_PREFIX = 'fitness_wz_progress:';
   var wzTickTimer = null;
   function wzFmtClock(sec) {
@@ -4507,15 +4605,16 @@
       return !!(p && typeof p === 'object');
     } catch (e) { return false; }
   }
+  // 임시저장 — 메인 3세트 입력값(무게·횟수)과 경과 시간(startedAt)만 저장한다
   function wzSaveProgress(st) {
     if (!st || st.type !== 'part' || !canEditNow() || viewingUser) return;
     var key = wzProgressKey(st);
     if (!key) return;
     try {
-      localStorage.setItem(key, JSON.stringify({
-        step: st.step, skips: st.skips, draft: st.draft, mainSets: st.mainSets,
-        startedAt: st.startedAt, savedAt: Date.now()
-      }));
+      var main = (st.sets && Array.isArray(st.sets.main)) ? st.sets.main.map(function (r) {
+        return { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '' };
+      }) : null;
+      localStorage.setItem(key, JSON.stringify({ v: 3, partKey: st.partKey || '', main: main, startedAt: st.startedAt || 0, savedAt: Date.now() }));
     } catch (e) {}
   }
   function wzLoadProgress(st) {
@@ -4527,11 +4626,19 @@
       if (!raw) return false;
       var p = JSON.parse(raw);
       if (!p || typeof p !== 'object') return false;
-      if (p.step != null) st.step = Math.round(num(p.step)) || 1;
-      if (p.skips && typeof p.skips === 'object') st.skips = p.skips;
-      if (p.draft && typeof p.draft === 'object') st.draft = p.draft;
-      if (Array.isArray(p.mainSets)) st.mainSets = p.mainSets;
-      if (p.startedAt != null) st.startedAt = p.startedAt;
+      if (p.partKey && st.partKey && p.partKey !== st.partKey) return false;
+      var src = (p.main && Array.isArray(p.main)) ? p.main
+        : (p.sets && Array.isArray(p.sets.main) ? p.sets.main
+          : (Array.isArray(p.mainSets) ? p.mainSets : null));
+      if (src) {
+        var rows = [];
+        for (var i = 0; i < 3; i++) {
+          var r = src[i];
+          rows.push(r ? { weight: r.weight != null ? String(r.weight) : '', reps: r.reps != null ? String(r.reps) : '' } : null);
+        }
+        st.sets = { main: rows };
+      }
+      if (p.startedAt != null) st.startedAt = num(p.startedAt) || 0;
       return true;
     } catch (e) { return false; }
   }
@@ -4553,154 +4660,169 @@
     var st = sheetState;
     if (!st || st.type !== 'part') { wzStopTick(); return; }
     var now = Date.now();
+    var clock = wzFmtClock((now - (st.startedAt || now)) / 1000);
     var el = document.getElementById('wz-elapsed');
-    if (el) el.textContent = '⏱ ' + wzFmtClock((now - (st.startedAt || now)) / 1000);
+    if (el) el.textContent = '⏱ ' + clock;
+    var em = document.getElementById('wz-elapsed-modal');
+    if (em) em.textContent = clock;
+    var ck = document.getElementById('wz-cardio-clock');
+    if (ck) ck.textContent = clock;
   }
   function wzResetProgress() {
     var st = sheetState;
     if (!st || st.type !== 'part' || !canEditNow()) return;
-    wzClearProgress(st); // 초기화 = 임시저장 키 삭제 후 처음(step 1)부터 새로 시작
-    st.step = 1; st.skips = {};
-    st.draft = null; st.mainSets = null; st.startedAt = Date.now();
+    wzClearProgress(st); // 초기화 = 임시저장 키 삭제 후 기본 목표값으로 새로 시작
+    st.sets = null; st.finishOpen = false; st.finishMin = 0; st.startedAt = Date.now();
     st._skipSaveOnce = true; // 이번 렌더에서는 삭제 상태 유지 (다음 동작부터 새로 저장)
+    st._keepScroll = true;
     renderSheet();
-    toast('루틴 진행을 처음부터 다시 시작할게요');
+    toast('루틴을 처음부터 다시 시작할게요');
   }
-  function wzEnsureDraft(st, key, nSets) {
-    if (!st.draft || st.draft.key !== key || st.draft.n !== nSets || !Array.isArray(st.draft.done)) {
-      var done = new Array(nSets).fill(null), cur = 0;
-      // 메인(Step 2)은 앞서 완료한 세트(st.mainSets)를 되돌아와도 그대로 보이게 씨앗으로 쓰다
-      if (key === (st.partKey || '') + ':메인' && Array.isArray(st.mainSets) && st.mainSets.length === nSets) {
-        for (var si = 0; si < nSets; si++) {
-          var ms = st.mainSets[si];
-          if (ms && ms.weight != null && ms.reps != null) done[si] = { weight: ms.weight, reps: ms.reps };
-        }
-        cur = 0;
-        for (var si2 = 0; si2 < nSets; si2++) if (!done[si2]) { cur = si2; break; }
-      }
-      st.draft = { key: key, n: nSets, done: done, cur: cur };
-    }
-    if (!(st.draft.cur >= 0 && st.draft.cur < nSets)) st.draft.cur = 0;
-    return st.draft;
-  }
-  // 초심플 5단계 세트 트래커 — 메인만 무게×횟수 입력, 웜업·보조 1/2/3은 세트 카운터와 완료 버튼만
-  // 고정 5스텝: 웜업(2세트) → 메인(3세트) → 보조 1/2/3(감량 5·5·4 / 유지·증량 6·6·5)
-  var WZ_STEP_LABS = ['웜업', '메인', '보조 1', '보조 2', '보조 3'];
-  var WZ_GUIDE_META = {
-    3: { reps: '8~10회', cue: '평소보다 무겁게 (여유 1~2개)', slot: 0 },
-    4: { reps: '10~12회', cue: '적당한 무게 (여유 1~2개)', slot: 1 },
-    5: { reps: '12~15회', cue: '평소보다 가볍게 (자극 위주)', slot: 2 }
-  };
-  function wzExForState(st) {
+  // 메인 3세트 — 현재 주차 5/3/1 목표 무게·횟수(한쪽 원판 종목은 한쪽 무게)를 기본값으로 채운다. 사용자가 지운 값('')은 유지.
+  function wzEnsureSets(st) {
+    if (!st || st.type !== 'part') return null;
     var partKey = st.partKey || '';
-    var routine = PART_ROUTINES[partKey];
-    if (!routine) return null;
+    if (!PART_ROUTINES[partKey]) return null;
     var lift = routineLiftFor(partKey, st.liftId || '');
-    var week = getCycleWeekForDate(selectedDate);
-    var gtype = assistGoalType();
-    var loss = !(gtype === 'maintain' || gtype === 'gain');
-    var step = Math.round(num(st.step)) || 1;
-    if (step < 1 || step > 5) step = 1;
-    if (step === 1) {
-      return {
-        step: 1, kind: 'ex', key: partKey + ':웜업', name: '웜업', isMain: false, hasInput: false, nSets: 2,
-        kicker: 'STEP 1 · 웜업', guide: '2세트 × 15회 · 가볍게 몸 풀기'
-      };
+    var tg = wzMainTargets(lift, getCycleWeekForDate(selectedDate));
+    var cur = (st.sets && Array.isArray(st.sets.main)) ? st.sets.main : [];
+    var main = [];
+    for (var i = 0; i < 3; i++) {
+      var t = tg && tg[i] ? tg[i] : null;
+      var dw = (t && t.weight != null) ? String(t.weight) : '';
+      var dr = t ? String(wzRepsNum(t.reps)) : '';
+      var c = cur[i] || null;
+      main.push({
+        weight: (c && c.weight != null) ? String(c.weight) : dw,
+        reps: (c && c.reps != null) ? String(c.reps) : dr
+      });
     }
-    if (step === 2) {
-      var mainName = (lift && lift.name) ? String(lift.name) : ((lift && lift.muscle) || (partKey + ' 메인'));
-      var tg = wzMainTargets(lift, week);
-      var guide2 = tg ? ('목표 ' + tg.map(function (t) { return t.weight + 'kg×' + t.reps; }).join(' · ')) : 'PR 탭에서 등록하면 자동 무게 계산';
-      var d = tg || [{ weight: '', reps: '' }, { weight: '', reps: '' }, { weight: '', reps: '' }];
-      return {
-        step: 2, kind: 'ex', key: partKey + ':메인', name: mainName, isMain: true, hasInput: true, nSets: 3,
-        kicker: 'STEP 2 · 메인 · ' + (programMode() === '531' ? '5/3/1' : '근비대'), guide: guide2,
-        defW: function (i) { return d[i] ? String(d[i].weight || '') : ''; },
-        defR: function (i) { return d[i] ? String(wzRepsNum(d[i].reps)) : '8'; },
-        phW: d.map(function (t) { return t.weight || '—'; }), phR: d.map(function (t) { return String(wzRepsNum(t.reps)); })
-      };
-    }
-    var meta = WZ_GUIDE_META[step];
-    var setsArr = loss ? ROUTINE_ASSIST_SETS.loss : ROUTINE_ASSIST_SETS.full;
-    var nSets = setsArr[meta.slot] || 4;
-    var stepLab = WZ_STEP_LABS[step - 1];
-    return {
-      step: step, kind: 'ex', key: partKey + ':' + stepLab, name: stepLab, isMain: false, hasInput: false, nSets: nSets,
-      kicker: 'STEP ' + step + ' · ' + stepLab,
-      guide: nSets + '세트 × ' + meta.reps + ' · ' + meta.cue
-    };
+    st.sets = { main: main };
+    return st.sets;
   }
-  function wzNowBlockHTML(st, ex, canEdit) {
-    var draft = wzEnsureDraft(st, ex.key, ex.nSets);
-    var cur = draft.cur;
-    var rem = ex.nSets - (cur + 1);
-    var dis = canEdit ? '' : ' readonly data-action="wz-need-edit" aria-readonly="true"';
-    var hasIn = !!ex.hasInput;
+  // ---------- 운동 시간 선택 모달 · MET 기반 소모 칼로리 ----------
+  // 부위별 강도(MET): 하체 5.0 · 등·가슴 4.5 · 어깨 4.0 · 이두·삼두 3.5 (기타 4.0)
+  var WZ_PART_MET = { '하체': 5.0, '가슴': 4.5, '등': 4.5, '어깨': 4.0, '이두': 3.5, '삼두': 3.5, '유산소': 7.0 };
+  function wzMetForPart(partKey) {
+    var v = WZ_PART_MET[partKey];
+    return (typeof v === 'number' && v > 0) ? v : 4.0;
+  }
+  // 체중: 최신 인바디 체중 → profile.weightKg → 기본 80kg
+  function wzCurrentWeightKg() {
+    var last = latestInbodyWeight();
+    var w = last ? numOrNull(last.weightKg) : null;
+    if (!(w > 0)) w = numOrNull(((DATA && DATA.profile) || {}).weightKg);
+    if (!(w > 0)) w = 80;
+    return w;
+  }
+  // 소모 kcal = MET × 3.5 × 체중(kg) ÷ 200 × 분(min) → 5kcal 단위 반올림 (0분 = 0 kcal)
+  function wzBurnKcal(partKey, minutes) {
+    var m = Math.max(0, Math.min(600, num(minutes)));
+    var w = wzCurrentWeightKg();
+    var met = wzMetForPart(partKey);
+    return Math.round(((met * 3.5 * w / 200) * m) / 5) * 5;
+  }
+  // 시간 선택 모달: 0~120분 정수(칩·스텝퍼는 ±15분, 직접 입력은 0~120 숫자)
+  function wzClampMin(v) {
+    var n = Math.round(num(v));
+    if (!(n > 0)) n = 0;
+    if (n > 120) n = 120;
+    return n;
+  }
+  // 초기값 = 실제 측정된 경과 시간(분) — Math.max(1, Math.round(elapsedSec / 60)), 0초대는 1분, 최대 120분
+  function wzFinishInitialMin(st) {
+    var elapsedSec = (st && st.startedAt) ? Math.max(0, (Date.now() - st.startedAt) / 1000) : 0;
+    var m = Math.max(1, Math.round(elapsedSec / 60));
+    if (m > 120) m = 120;
+    return m;
+  }
+  function wzFinishModalHTML(st) {
+    var partKey = st.partKey || '';
+    var mins = wzClampMin(st.finishMin);
+    var weightKg = wzCurrentWeightKg();
+    var met = wzMetForPart(partKey);
+    var kcal = wzBurnKcal(partKey, mins);
+    var elapsedTxt = st.startedAt ? wzFmtClock((Date.now() - st.startedAt) / 1000) : '00:00';
     var chips = '';
-    for (var i = 0; i < ex.nSets; i++) {
-      if (!draft.done[i]) continue;
-      var chipTxt = hasIn
-        ? ((i + 1) + '세트 ' + fmtNum(draft.done[i].weight) + '×' + fmtNum(draft.done[i].reps) + ' ✓')
-        : ((i + 1) + '세트 ✓');
-      var chipAria = hasIn
-        ? ((i + 1) + '세트 수정 (' + fmtNum(draft.done[i].weight) + 'kg × ' + fmtNum(draft.done[i].reps) + '회)')
-        : ((i + 1) + '세트 완료');
-      chips += '<button type="button" class="wz-donechip" data-action="wz-set-edit" data-idx="' + i + '" aria-label="' + chipAria + '">' + chipTxt + '</button>';
+    for (var m = 0; m <= 120; m += 15) {
+      var on = m === mins;
+      chips += '<button type="button" class="wzfin-chip' + (on ? ' on' : '') + '" data-action="wz-finish-chip" data-min="' + m + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + m + '분</button>';
     }
-    var incomplete = 0;
-    for (var j = 0; j < ex.nSets; j++) if (!draft.done[j]) incomplete++;
-    var editing = !!draft.done[cur];
-    var lastOne = (!editing && incomplete === 1);
-    var btnLabel;
-    if (editing) btnLabel = hasIn ? '✓ 세트 수정 완료' : '✓ 세트 완료';
-    else if (!lastOne) btnLabel = '✓ 세트 완료 · 다음 세트';
-    else if (ex.step === 1) btnLabel = '✓ 세트 완료 · 메인으로 →';
-    else if (ex.step === 2) btnLabel = '✓ 세트 완료 · 보조 1로 →';
-    else if (ex.step < 5) btnLabel = '✓ 세트 완료 · 다음 보조 →';
-    else btnLabel = canEdit ? '✓ 루틴 완료 & 저장' : '✓ 완료';
-    var inputsHTML = '';
-    if (hasIn) {
-      var wv = editing ? fmtNum(draft.done[cur].weight) : ex.defW(cur);
-      var rv = editing ? fmtNum(draft.done[cur].reps) : ex.defR(cur);
-      var wPh = Array.isArray(ex.phW) ? ex.phW[cur] : ex.phW;
-      var rPh = Array.isArray(ex.phR) ? ex.phR[cur] : ex.phR;
-      inputsHTML = '<div class="wz-bigin">'
-        + '<input class="wz-bi" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-wz-set="' + cur + '" data-wz-field="weight" value="' + esc(wv) + '" placeholder="' + esc(wPh || '—') + '" aria-label="' + esc(ex.name + ' ' + (cur + 1) + '세트 무게 kg' + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '>'
-        + '<span class="wz-biu">kg</span><span class="wz-bix">×</span>'
-        + '<input class="wz-bi" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" data-wz-set="' + cur + '" data-wz-field="reps" value="' + esc(rv) + '" placeholder="' + esc(rPh || '—') + '" aria-label="' + esc(ex.name + ' ' + (cur + 1) + '세트 횟수 회' + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '>'
-        + '<span class="wz-biu">회</span></div>';
-    }
-    return '<div class="wz-now">'
-      + (chips ? '<div class="wz-donechips">' + chips + '</div>' : '')
-      + '<div class="wz-now-card' + (ex.isMain ? ' main' : '') + (hasIn ? '' : ' simple') + '">'
-      + '<div class="wz-now-top"><span class="wz-now-count"><b>' + (cur + 1) + '</b> / ' + ex.nSets + ' 세트<span class="wz-now-rem"> · ' + (rem > 0 ? ('남은 ' + rem + '세트') : '마지막 세트') + '</span></span>'
-      + (editing ? '<span class="wz-now-edit">세트 수정</span>' : '') + '</div>'
-      + inputsHTML + '</div>'
-      + '<button type="button" class="btn-primary wz-setdone" data-action="wz-set-done"' + (hasIn && !canEdit ? ' data-readonly-input="1"' : '') + '>' + esc(btnLabel) + '</button>'
-      + '</div>';
+    return '<div class="wzfin-overlay" id="wz-time-modal">'
+      + '<div class="wzfin-back" data-action="wz-finish-close" aria-hidden="true"></div>'
+      + '<div class="wzfin-card" role="dialog" aria-modal="true" aria-label="운동 시간 선택">'
+      + '<div class="wzfin-head"><div><h3 class="wzfin-title">⏱ 운동 시간 얼마나 했어?</h3>'
+      + '<div class="wzfin-sub">경과 타이머 <b id="wz-elapsed-modal">' + elapsedTxt + '</b></div></div>'
+      + '<button type="button" class="sheet-close" data-action="wz-finish-close" aria-label="닫기">✕</button></div>'
+      + '<div class="wzfin-stepper">'
+      + '<button type="button" class="wzfin-step" data-action="wz-finish-step" data-delta="-15"' + (mins <= 0 ? ' disabled' : '') + ' aria-label="15분 줄이기">-15분</button>'
+      + '<div class="wzfin-num"><input class="wzfin-numin" id="wz-finish-min-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="' + mins + '" aria-label="운동 시간 (분) 직접 입력 · 0~120"><span>분</span></div>'
+      + '<button type="button" class="wzfin-step" data-action="wz-finish-step" data-delta="15"' + (mins >= 120 ? ' disabled' : '') + ' aria-label="15분 늘리기">+15분</button>'
+      + '</div>'
+      + '<div class="wzfin-chips" role="group" aria-label="운동 시간 빠른 선택 (15분 단위)">' + chips + '</div>'
+      + '<div class="wzfin-kcal" id="wz-finish-kcal" aria-live="polite">예상 소모 ~' + kcalFmt(kcal) + ' kcal</div>'
+      + '<div class="wzfin-meta">' + esc(partKey) + ' · ' + met + ' MET · ' + fmtKg(weightKg) + 'kg 기준</div>'
+      + '<button type="button" class="btn-primary wzfin-save" data-action="wz-finish-save">✓ 완료 및 저장</button>'
+      + '</div></div>';
   }
-  // Step 2 메인에서 입력한 세트는 이전/건너뛰기 시 st.mainSets에 부분 반영한다 (assistLogs 저장 없음)
-  function wzSavePartialDraft(st) {
-    if (!canEditNow()) return;
-    var d = st.draft;
-    if (!d || !d.key || !Array.isArray(d.done)) return;
-    var curEx = wzExForState(st);
-    if (curEx && curEx.step === 2 && curEx.key === d.key) {
-      st.mainSets = d.done.map(function (s) { return s ? { weight: s.weight, reps: s.reps } : null; });
+  // 시간 선택 모달 UI 동기화 — 큰 숫자·예상 소모 kcal·칩 하이라이트·스텝퍼 활성 상태 (재렌더 없이 즉시)
+  function wzFinishSyncUI(mins) {
+    var fst = sheetState;
+    if (!fst) return;
+    var m = wzClampMin(mins);
+    var kEl = document.getElementById('wz-finish-kcal');
+    if (kEl) kEl.textContent = '예상 소모 ~' + kcalFmt(wzBurnKcal(fst.partKey, m)) + ' kcal';
+    var modal = document.getElementById('wz-time-modal');
+    if (!modal) return;
+    var inEl = document.getElementById('wz-finish-min-input');
+    if (inEl && document.activeElement !== inEl) inEl.value = String(m);
+    var mBtn = modal.querySelector('[data-delta="-15"]'), pBtn = modal.querySelector('[data-delta="15"]');
+    if (mBtn) mBtn.disabled = m <= 0;
+    if (pBtn) pBtn.disabled = m >= 120;
+    var chips = modal.querySelectorAll('.wzfin-chip');
+    for (var i = 0; i < chips.length; i++) {
+      var cm = parseInt(chips[i].getAttribute('data-min'), 10);
+      chips[i].classList.toggle('on', cm === m);
+      chips[i].setAttribute('aria-pressed', cm === m ? 'true' : 'false');
     }
   }
-  // 루틴이 끝났을 때 — 연결된 예정 운동이 있으면 해당 운동을 done + detail + durationMin으로 갱신하고,
+  function wzFinishOpen() {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part') return;
+    if (!(PART_ROUTINES[st.partKey || ''] || st.partKey === HERO_CARDIO)) return;
+    st.finishOpen = true;
+    st.finishMin = wzFinishInitialMin(st);
+    st._keepScroll = true;
+    renderSheet();
+  }
+  function wzFinishClose() {
+    var st = sheetState;
+    if (!st || st.type !== 'part' || !st.finishOpen) return;
+    st.finishOpen = false; st.finishMin = 0;
+    st._keepScroll = true;
+    renderSheet();
+  }
+  function wzFinishStep(delta) {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part' || !st.finishOpen) return;
+    st.finishMin = wzClampMin((num(st.finishMin) || 0) + num(delta));
+    st._keepScroll = true;
+    renderSheet();
+  }
+  function wzFinishChip(min) {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part' || !st.finishOpen) return;
+    st.finishMin = wzClampMin(min);
+    st._keepScroll = true;
+    renderSheet();
+  }
+  // 루틴 완료 저장 — 연결된 예정 운동이 있으면 해당 운동을 done + detail + durationMin + burnedKcal로 갱신하고,
   // 연결된 운동 없이 맨 위 부위 칩으로 바로 시작했으면 선택 날짜의 workouts 에 새 운동을 자동 생성해 done 저장한다.
-  //   새 운동: id uid('w') · title '<부위> 운동 (<대표운동명>)' · focus 부위 · time 현재 HH:MM · burnedKcal 부위별 예상 kcal · detail Step 2 실제 세트 · durationMin
-  function wzFinishLinkedWorkout(st) {
+  function wzFinishAndSaveWorkout(st, detailTxt, minutes, kcal) {
     if (!st || !canEditNow()) return null;
-    var mainSets = Array.isArray(st.mainSets) ? st.mainSets : [];
-    var parts = [];
-    mainSets.forEach(function (s) {
-      if (s && s.weight != null && s.reps != null) parts.push(fmtNum(s.weight) + 'kg×' + fmtNum(s.reps));
-    });
-    var detailTxt = parts.join(' · ');
-    var elapsedMin = st.startedAt ? Math.max(1, Math.round((Date.now() - st.startedAt) / 60000)) : 0;
     var w = null;
     if (st.workoutId) {
       if (MODE === 'multi') {
@@ -4714,25 +4836,42 @@
     if (w) {
       if (detailTxt) w.detail = detailTxt;
       w.status = 'done';
-      if (elapsedMin) w.durationMin = elapsedMin;
+      w.durationMin = minutes;
+      w.burnedKcal = kcal;
       w.updatedAt = nowIso();
     } else {
       var partKey = st.partKey || '';
-      if (!PART_ROUTINES[partKey]) return null;
-      var lift = routineLiftFor(partKey, st.liftId || '');
-      var liftNm = lift && lift.name ? String(lift.name) : '';
-      w = {
-        id: uid('w'),
-        title: partKey + ' 운동' + (liftNm ? ' (' + liftNm + ')' : ''),
-        focus: partKey,
-        status: 'done',
-        time: nowHHMM(),
-        burnedKcal: heroPartKcal(partKey),
-        detail: detailTxt,
-        plan: '',
-        durationMin: elapsedMin,
-        updatedAt: nowIso()
-      };
+      if (!PART_ROUTINES[partKey] && partKey !== HERO_CARDIO) return null;
+      if (partKey === HERO_CARDIO) {
+        var cTgt = heroCardioTarget();
+        w = {
+          id: uid('w'),
+          title: cTgt.title,
+          focus: HERO_CARDIO,
+          status: 'done',
+          time: nowHHMM(),
+          burnedKcal: kcal,
+          detail: detailTxt,
+          plan: cTgt.plan,
+          durationMin: minutes,
+          updatedAt: nowIso()
+        };
+      } else {
+        var lift = routineLiftFor(partKey, st.liftId || '');
+        var liftNm = lift && lift.name ? String(lift.name) : '';
+        w = {
+          id: uid('w'),
+          title: partKey + ' 운동' + (liftNm ? ' (' + liftNm + ')' : ''),
+          focus: partKey,
+          status: 'done',
+          time: nowHHMM(),
+          burnedKcal: kcal,
+          detail: detailTxt,
+          plan: '',
+          durationMin: minutes,
+          updatedAt: nowIso()
+        };
+      }
       if (MODE === 'multi') {
         ensureDay(selectedDate).workouts.push(w);
       } else {
@@ -4743,117 +4882,100 @@
     if (MODE === 'multi') persistUser(); else saveLocal();
     return w;
   }
-  function wzSetDone() {
+  // [✓ 완료 및 저장] — 메인 3세트 입력 검증 → 선택한 시간(15분 단위)·MET 소모 kcal 로 운동 완료 저장
+  function wzFinishSave() {
     if (!guardEdit()) return;
     var st = sheetState;
-    if (!st || st.type !== 'part') return;
-    var ex = wzExForState(st);
-    if (!ex || ex.kind !== 'ex' || !ex.key) return;
-    var draft = wzEnsureDraft(st, ex.key, ex.nSets);
-    var hasIn = !!ex.hasInput;
-    if (hasIn) {
-      // Step 2 메인만 무게 × 횟수를 입력받아 workout.detail(실제 기록)로 저장한다
-      var wIn = document.querySelector('#workout-page input[data-wz-field="weight"]');
-      var rIn = document.querySelector('#workout-page input[data-wz-field="reps"]');
-      var wRaw = String(wIn ? wIn.value : '').trim().replace(/,/g, '');
-      var rRaw = String(rIn ? rIn.value : '').trim().replace(/,/g, '');
-      var w = numOrNull(wRaw), r = numOrNull(rRaw);
-      if (wRaw === '' || !(w >= 0 && w <= 500)) { toast('무게는 0~500kg 숫자로 입력해 주세요'); return; }
-      if (rRaw === '' || !(r > 0 && r <= 200)) { toast('횟수는 1~200회 숫자로 입력해 주세요'); return; }
-      draft.done[draft.cur] = { weight: Math.round(w * 10) / 10, reps: Math.round(r) };
+    if (!st || st.type !== 'part' || !st.finishOpen) return;
+    var isCardio = st.partKey === HERO_CARDIO;
+    if (!(PART_ROUTINES[st.partKey || ''] || isCardio)) return;
+    var minutes = wzClampMin(st.finishMin);
+    var detailTxt = '';
+    if (isCardio) {
+      detailTxt = minutes + '분'; // 유산소는 실제 수행 시간만 기록
     } else {
-      // 웜업·보조 1/2/3 — 입력칸·assistLogs 없이 세트 완료 횟수만 센다
-      draft.done[draft.cur] = { done: true };
+      wzEnsureSets(st);
+      var detailParts = [];
+      for (var i = 0; i < 3; i++) {
+        var row = st.sets.main[i] || {};
+        var wRaw = String(row.weight == null ? '' : row.weight).trim().replace(/,/g, '');
+        var rRaw = String(row.reps == null ? '' : row.reps).trim().replace(/,/g, '');
+        if (wRaw === '' && rRaw === '') continue; // 빈 줄은 기록하지 않음
+        var w = numOrNull(wRaw), r = numOrNull(rRaw);
+        if (wRaw === '' || w == null || !(w >= 0 && w <= 500)) { toast((i + 1) + '세트 무게는 0~500kg 숫자로 입력해 주세요'); return; }
+        if (rRaw === '' || r == null || !(r > 0 && r <= 200)) { toast((i + 1) + '세트 횟수는 1~200회 숫자로 입력해 주세요'); return; }
+        var ww = Math.round(w * 10) / 10, rr = Math.round(r);
+        detailParts.push(fmtNum(ww) + 'kg×' + fmtNum(rr));
+      }
+      detailTxt = detailParts.join(' · ');
     }
-    var missing = -1;
-    for (var i = 0; i < ex.nSets; i++) if (!draft.done[i]) { missing = i; break; }
-    if (missing >= 0) {
-      draft.cur = missing;
-      renderSheet();
-      return;
+    var kcal = wzBurnKcal(st.partKey, minutes);
+    var wSaved = wzFinishAndSaveWorkout(st, detailTxt, minutes, kcal);
+    wzClearProgress(st); // 루틴 완료 저장 → 임시저장 키 삭제
+    st.startedAt = 0; st.finishOpen = false; st.finishMin = 0;
+    var doneName = isCardio ? '유산소' : ((PART_ROUTINES[st.partKey] ? st.partKey : (st.label || '')) + ' 루틴');
+    var doneTitle = wSaved ? workoutDisplayTitle(wSaved) : doneName;
+    closeSheet();
+    activeTab = 'workout';
+    render();
+    toast(doneTitle + ' 완료 · ' + minutes + '분 · ~' + kcalFmt(kcal) + ' kcal 저장했어요');
+  }
+
+  // 주차별 가이드 — 1·2주차(5s/3s) · 3주차(5/3/1 PR 도전) · 4주차(디로딩 회복)에 따라 웜업·보조 1·2·3 문구 자동 분기
+  var WZ_WEEK_BADGE = { 1: '1주차 5s', 2: '2주차 3s', 3: '3주차 5/3/1 PR', 4: '4주차 디로딩' };
+  var WZ_WEEK_GUIDES = {
+    1: {
+      warmup: '2세트 × 15회 · 가볍게 몸 풀기',
+      assist: [
+        '5세트(유지·증량 6세트) × 8~10회 · 평소보다 무겁게 (여유 1~2개)',
+        '5세트(유지·증량 6세트) × 10~12회 · 적당한 무게 (여유 1~2개)',
+        '4세트(유지·증량 5세트) × 12~15회 · 평소보다 가볍게 (자극 위주)'
+      ]
+    },
+    2: {
+      warmup: '2세트 × 15회 · 가볍게 몸 풀기',
+      assist: [
+        '5세트(유지·증량 6세트) × 8~10회 · 평소보다 무겁게 (여유 1~2개)',
+        '5세트(유지·증량 6세트) × 10~12회 · 적당한 무게 (여유 1~2개)',
+        '4세트(유지·증량 5세트) × 12~15회 · 평소보다 가볍게 (자극 위주)'
+      ]
+    },
+    3: {
+      warmup: '2~3세트 × 12~15회 · PR 도전 전 관절 충분히 풀기',
+      assist: [
+        '4세트(유지·증량 5세트) × 8~10회 · 메인 PR 집중, 힘 남는 만큼만',
+        '4세트 × 10~12회 · 적당한 무게 (피로 누적 주의)',
+        '3세트(유지·증량 4세트) × 12~15회 · 가볍게 마무리 자극'
+      ]
+    },
+    4: {
+      warmup: '2세트 × 15회 · 아주 가볍게 혈류만 돌리기',
+      assist: [
+        '3세트 × 10~12회 · 가볍게 (고중량 금지 · 여유 4~5개)',
+        '2~3세트 × 12~15회 · 가볍게 자세·자극만 확인',
+        '2세트 × 15회 · 아주 가볍게 회복 마무리'
+      ]
     }
-    // 이 단계의 모든 세트 완료 → 다음 단계
-    if (ex.step === 2) {
-      st.mainSets = draft.done.map(function (s) { return s ? { weight: s.weight, reps: s.reps } : null; });
-    }
-    st.draft = null;
-    if (ex.step >= 5) {
-      var doneName = (PART_ROUTINES[st.partKey] ? st.partKey : (st.label || '')) + ' 루틴';
-      var elapsedMin = st.startedAt ? Math.max(1, Math.round((Date.now() - st.startedAt) / 60000)) : 0;
-      var linkedW = canEditNow() ? wzFinishLinkedWorkout(st) : null;
-      var minTxt = elapsedMin ? (' · ' + elapsedMin + '분') : '';
-      wzClearProgress(st); // 루틴 완료 저장 → 임시저장 키 삭제
-      st.startedAt = 0;
-      closeSheet();
-      if (canEditNow()) toast(linkedW ? (workoutDisplayTitle(linkedW) + ' 완료 · 운동 기록에 저장했어요' + minTxt) : (doneName + ' 완료 · 저장했어요' + minTxt));
-      render();
-      return;
-    }
-    if (ex.step === 1 && st.skips) st.skips[1] = false;
-    st.step = ex.step + 1;
-    renderSheet();
+  };
+  function wzWeekGuides(week) {
+    return WZ_WEEK_GUIDES[week] || WZ_WEEK_GUIDES[1];
   }
-  function wzPrev() {
-    var st = sheetState;
-    if (!st || st.type !== 'part') return;
-    var step = Math.round(num(st.step)) || 1;
-    if (step <= 1) return;
-    wzSavePartialDraft(st);
-    st.draft = null;
-    st.step = step - 1;
-    renderSheet();
+  // 가이드 문구에서 세트·횟수·핵심 강도 키워드를 라임 포인트로 강조한다
+  function wzGuideHTML(txt) {
+    var s = esc(String(txt || ''));
+    return s.replace(/(\d+(?:~\d+)?분|\d+(?:~\d+)?세트(?:\s*\([^)]*\))?|\d+(?:~\d+)?회|평소보다 무겁게|평소보다 가볍게|아주 가볍게|가볍게 마무리 자극|혈류만 돌리기|적당한 무게|자극 위주|디로딩 회복|PR 집중|고중량 금지|힘 남는 만큼만|피로 누적 주의|여유 \d+~\d+개|여유 \d+개|가볍게)/g, '<b class="wzs-hl">$1</b>');
   }
-  function wzSkipMain() {
-    var st = sheetState;
-    if (!st || st.type !== 'part') return;
-    wzSavePartialDraft(st);
-    st.draft = null;
-    if (!st.skips) st.skips = {};
-    st.skips[1] = true;
-    st.step = 2;
-    renderSheet();
-  }
-  function wzSkipEx() {
-    var st = sheetState;
-    if (!st || st.type !== 'part') return;
-    var ex = wzExForState(st);
-    if (!ex || ex.kind !== 'ex') return;
-    wzSavePartialDraft(st);
-    st.draft = null;
-    if (!st.skips) st.skips = {};
-    st.skips[ex.step] = true;
-    if (ex.step >= 5) {
-      var doneName = (PART_ROUTINES[st.partKey] ? st.partKey : (st.label || '')) + ' 루틴';
-      var linkedWS = canEditNow() ? wzFinishLinkedWorkout(st) : null;
-      wzClearProgress(st);
-      st.startedAt = 0;
-      closeSheet();
-      if (canEditNow()) toast(linkedWS ? (workoutDisplayTitle(linkedWS) + ' 완료 · 운동 기록에 저장했어요') : (doneName + ' 종료 · 기록한 세트만 저장했어요'));
-      render();
-      return;
-    }
-    st.step = ex.step + 1;
-    renderSheet();
-  }
-  function wzSetEdit(idx) {
-    var st = sheetState;
-    if (!st || st.type !== 'part') return;
-    var ex = wzExForState(st);
-    if (!ex || ex.kind !== 'ex') return;
-    var draft = wzEnsureDraft(st, ex.key, ex.nSets);
-    if (!(idx >= 0 && idx < ex.nSets) || !draft.done[idx]) return;
-    draft.cur = idx;
-    renderSheet();
-  }
+
+  // 올인원 루틴 페이지 본문 — 상단 고정 헤더 · 단일 스크롤(웜업·메인 3세트·보조 1·2·3) · 하단 [✓ 운동 끝내기]
   function partRoutinePageHTML() {
     var st = sheetState || {};
     var partKey = st.partKey || '';
     var gtype = assistGoalType();
     var loss = !(gtype === 'maintain' || gtype === 'gain');
     var canEdit = canEditNow();
-    var wizOn = partKey !== '유산소' && !!PART_ROUTINES[partKey];
+    var wizOn = !!PART_ROUTINES[partKey] || partKey === HERO_CARDIO;
     var elapsedTxt = st.startedAt ? wzFmtClock((Date.now() - st.startedAt) / 1000) : '00:00';
-    var pageTitle = st.title || (partKey === '유산소' ? '유산소 가이드' : ((PART_ROUTINES[partKey] ? partKey : (st.label || '운동')) + ' 루틴'));
+    var pageTitle = st.title || (partKey === HERO_CARDIO ? '유산소' : ((PART_ROUTINES[partKey] ? partKey : (st.label || '운동')) + ' 루틴'));
     // 전용 풀스크린 운동 페이지 상단 고정 헤더 — ← 나가기 · 제목 · ⏱ 경과 시간 · 초기화
     var head = '<header class="wz-page-head">'
       + '<button type="button" class="wz-exit" data-action="wz-exit" aria-label="운동 나가기">← 나가기</button>'
@@ -4863,16 +4985,27 @@
       + (wizOn && canEdit ? '<button type="button" class="wz-reset" data-action="wz-reset" aria-label="루틴 진행 초기화">초기화</button>' : '')
       + '</div>'
       + '</header>';
-    if (partKey === '유산소') {
+    if (partKey === HERO_CARDIO) {
+      // 유산소 전용 풀스크린 — 큰 실시간 타이머 + 가이드 카드 + [✓ 운동 끝내기] → 시간 선택 모달(MET 7.0)
       var wk = weekExerciseItems(mondayOf(selectedDate));
       var count = 0;
       wk.items.forEach(function (it) { if (it.cardio) count = it.count; });
-      var rowsC = '<div class="rt-list">'
-        + routineRowHTML(1, '존2', '30~40분', '대화 가능한 페이스 · 심박 60~70%', false)
-        + (loss ? routineRowHTML(2, '감량', '주 3~4회', '계단·인클라인 40분', false) : routineRowHTML(2, '유지', '주 2~3회', '가벼운 유산소 30분', false))
-        + routineRowHTML(3, '이번 주', count + '회 완료', loss ? '권장 주 3~4회' : '권장 주 2~3회', false)
+      var cGuide = loss ? '목표 40분 · 계단 / 인클라인 걷기 등' : '목표 30분 · 가벼운 유산소 (대화 가능한 페이스)';
+      var cClock = st.startedAt ? wzFmtClock((Date.now() - st.startedAt) / 1000) : '00:00';
+      var cardioBody = '<div class="wzs-cardio">'
+        + '<div class="wzc-clock-wrap"><div class="wzc-clock" id="wz-cardio-clock" aria-label="유산소 경과 시간">' + cClock + '</div>'
+        + '<div class="wzc-clock-sub">경과 시간</div></div>'
+        + '<section class="wzs-card" data-card="cardio-guide">'
+        + '<div class="wzs-head"><span class="wzs-role">유산소 가이드</span></div>'
+        + '<div class="wzs-guide-lg">' + wzGuideHTML(cGuide) + '</div>'
+        + '<div class="wzc-guide-sub">대화 가능한 페이스 · 심박 60~70% · 이번 주 ' + count + '회 완료' + (loss ? ' (권장 주 3~4회)' : ' (권장 주 2~3회)') + '</div>'
+        + '</section></div>';
+      var cardioFoot = '<div class="wzs-foot">'
+        + '<button type="button" class="btn-primary wzs-finish" data-action="' + (canEdit ? 'wz-finish-open' : 'wz-need-edit') + '"' + (canEdit ? '' : ' aria-disabled="true"') + '>✓ 운동 끝내기</button>'
         + '</div>';
-      return head + '<div class="wz-page-scroll" id="wz-page-scroll">' + rowsC + '</div>';
+      var cardioNote = canEdit ? '' : '<div class="rt-foot">읽기 전용 열람 중 · 유산소 기록은 저장되지 않아요</div>';
+      var cardioModal = st.finishOpen ? wzFinishModalHTML(st) : '';
+      return head + '<div class="wz-page-scroll wzs-scroll" id="wz-page-scroll">' + cardioBody + cardioNote + '</div>' + cardioFoot + cardioModal;
     }
     var routine = PART_ROUTINES[partKey] || null;
     var lift = routineLiftFor(partKey, st.liftId || '');
@@ -4882,43 +5015,65 @@
       var guideF = tgF ? ('목표 ' + tgF.map(function (t) { return t.weight + 'kg×' + t.reps; }).join(' · ')) : 'PR 탭에서 등록하면 자동 무게 계산';
       return head + '<div class="wz-page-scroll" id="wz-page-scroll"><div class="rt-list">' + routineRowHTML(1, '메인', mainNameF, guideF, true) + '</div></div>';
     }
-    var step = Math.round(num(st.step)) || 1;
-    if (step < 1 || step > 5) step = 1;
-    st.step = step;
-    var bar = '<div class="wz-bar" aria-label="루틴 진행 단계">';
-    for (var i = 1; i <= 5; i++) {
-      var cls = '', dot = String(i);
-      if (i < step) {
-        if (st.skips && st.skips[i]) { cls = ' skip'; dot = '–'; }
-        else { cls = ' done'; dot = '✓'; }
-      } else if (i === step) { cls = ' cur'; }
-      bar += '<div class="wz-step' + cls + '"' + (i === step ? ' aria-current="step"' : '') + '>'
-        + '<span class="wz-dot">' + dot + '</span><span class="wz-lab">' + WZ_STEP_LABS[i - 1] + '</span></div>';
+    wzEnsureSets(st);
+    var mainName = (lift && lift.name) ? String(lift.name) : ((lift && lift.muscle) || (partKey + ' 메인'));
+    var modeLbl = programMode() === '531' ? '5/3/1' : '근비대';
+    var plate = !!(lift && isPlateExercise(lift));
+    var tg = wzMainTargets(lift, getCycleWeekForDate(selectedDate));
+    var dis = canEdit ? '' : ' readonly data-action="wz-need-edit" aria-readonly="true"';
+    var mainRows = '';
+    for (var i = 0; i < 3; i++) {
+      var s = st.sets.main[i] || { weight: '', reps: '' };
+      var t = (tg && tg[i]) ? tg[i] : null;
+      var phW = t && t.weight != null ? String(t.weight) : '—';
+      var phR = t ? String(wzRepsNum(t.reps)) : '—';
+      mainRows += '<div class="wzs-row" data-idx="' + i + '">'
+        + '<span class="wzs-row-lab">' + (i + 1) + '세트</span>'
+        + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-wz-set="' + i + '" data-wz-field="weight" value="' + esc(s.weight) + '" placeholder="' + esc(phW) + '" aria-label="' + esc(mainName + ' ' + (i + 1) + '세트 무게 kg' + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '><span class="wzs-unit">kg</span></label>'
+        + '<span class="wzs-x" aria-hidden="true">×</span>'
+        + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="' + (i === 2 ? 'done' : 'next') + '" data-wz-set="' + i + '" data-wz-field="reps" value="' + esc(s.reps) + '" placeholder="' + esc(phR) + '" aria-label="' + esc(mainName + ' ' + (i + 1) + '세트 횟수 회' + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '><span class="wzs-unit">회</span></label>'
+        + '</div>';
     }
-    bar += '</div>';
-
-    var ex = wzExForState(st);
-    var body = '<div class="wz-body">'
-      + '<div class="wz-kicker">' + esc(ex.kicker) + '</div>'
-      + '<div class="wz-ex' + (ex.isMain ? ' main' : '') + '"><div class="wz-name">' + esc(ex.name) + '</div><div class="wz-guide">' + esc(ex.guide) + '</div></div>'
-      + wzNowBlockHTML(st, ex, canEdit)
-      + '</div>';
-    var nav = '<div class="wz-nav">';
-    if (step > 1) nav += '<button type="button" class="btn-secondary wz-prev" data-action="wz-prev">← 이전</button>';
-    if (step > 1) nav += '<button type="button" class="btn-ghost wz-skip" data-action="wz-skip-ex">이 단계 건너뛰기 →</button>';
-    if (step === 1) nav += '<button type="button" class="btn-ghost wz-skip" data-action="wz-skip-main">건너뛰고 메인 바로 가기 →</button>';
-    nav += '</div>';
-    var note = canEdit ? '' : '<div class="rt-foot">읽기 전용 열람 중 · 세트 기록은 저장되지 않아요</div>';
+    var week = getCycleWeekForDate(selectedDate);
+    if (!(week >= 1 && week <= 4)) week = 1;
+    var weekBadge = WZ_WEEK_BADGE[week] || WZ_WEEK_BADGE[1];
+    var wg = wzWeekGuides(week);
+    var assistNames = ['보조 1', '보조 2', '보조 3'];
+    var assistCards = '';
+    for (var a = 0; a < 3; a++) {
+      assistCards += '<section class="wzs-card" data-card="assist' + (a + 1) + '">'
+        + '<div class="wzs-head"><span class="wzs-role">' + assistNames[a] + '</span></div>'
+        + '<div class="wzs-guide-lg">' + wzGuideHTML(wg.assist[a]) + '</div>'
+        + '</section>';
+    }
     var linkNote = '';
     if (st.workoutId) {
       var wl = MODE === 'multi' ? findWorkoutInUser(st.workoutId) : findLocalEntry(st.workoutId);
       var wlItem = wl ? (MODE === 'multi' ? wl.item : (wl.kind === 'workout' ? wl : null)) : null;
       if (wlItem) {
         var wlTitle = workoutDisplayTitle(wlItem);
-        linkNote = '<div class="wz-link-note">' + (canEdit ? ('오늘 예정 ‘' + esc(wlTitle) + '’ 루틴 · 완료하면 이 운동이 완료 처리되고 Step 2 실제 세트가 기록에 들어가요') : ('열람 중 · 오늘 예정 ‘' + esc(wlTitle) + '’ 루틴 가이드')) + '</div>';
+        linkNote = '<div class="wz-link-note">' + (canEdit ? ('예정 ‘' + esc(wlTitle) + '’ 루틴 · 완료하면 이 운동이 완료 처리되고 메인 3세트 기록이 저장돼요') : ('열람 중 · 예정 ‘' + esc(wlTitle) + '’ 루틴 가이드')) + '</div>';
       }
     }
-    return head + '<div class="wz-page-scroll" id="wz-page-scroll">' + bar + linkNote + body + nav + note + '</div>';
+    var cards = '<section class="wzs-card" data-card="warmup">'
+      + '<div class="wzs-head"><span class="wzs-role">웜업</span></div>'
+      + '<div class="wzs-guide-lg">' + wzGuideHTML(wg.warmup) + '</div>'
+      + '</section>'
+      + '<section class="wzs-card main" data-card="main">'
+      + '<div class="wzs-head"><span class="wzs-role">메인</span>'
+      + '<span class="wzs-week">' + esc(weekBadge) + '</span>'
+      + '<span class="wzs-main-sub">' + esc(mainName) + ' · ' + modeLbl + '</span>'
+      + (plate ? '<span class="wzs-plate">한쪽 원판</span>' : '')
+      + '</div>'
+      + '<div class="wzs-rows">' + mainRows + '</div>'
+      + '</section>'
+      + assistCards;
+    var foot = '<div class="wzs-foot">'
+      + '<button type="button" class="btn-primary wzs-finish" data-action="' + (canEdit ? 'wz-finish-open' : 'wz-need-edit') + '"' + (canEdit ? '' : ' aria-disabled="true"') + '>✓ 운동 끝내기</button>'
+      + '</div>';
+    var note = canEdit ? '' : '<div class="rt-foot">읽기 전용 열람 중 · 세트 기록은 저장되지 않아요</div>';
+    var modal = st.finishOpen ? wzFinishModalHTML(st) : '';
+    return head + '<div class="wz-page-scroll wzs-scroll" id="wz-page-scroll">' + linkNote + cards + note + '</div>' + foot + modal;
   }
 
   // 루틴 위저드(type === 'part')는 바텀시트(#sheet-overlay) 대신 전용 풀스크린 운동 페이지(#workout-page)에 그린다.
@@ -6378,7 +6533,13 @@
       + '<label class="field"><span>계획 · 목표 (선택)</span><input name="plan" type="text" placeholder="예: 10kg×5 · 15kg×5 · 20kg×5" value="' + esc(st.plan || '') + '" aria-label="계획 · 목표 (선택)"></label>'
       + '<div class="field-hint" id="wo-plan-hint"></div>'
       + '<div class="field-error" id="wo-plan-error" role="alert"></div>'
-      + '<label class="field"><span>소모 칼로리 (kcal) · 선택</span><input name="burnedKcal" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 370" value="' + numVal(st.burnedKcal) + '" aria-label="소모 칼로리 (kcal)"></label>'
+      + '<div class="field"><span>운동 시간 (분) · 넣으면 소모 칼로리 자동 계산</span>'
+      + '<div class="wo-dur-row">'
+      + '<button type="button" class="wo-dur-btn" data-wo-dur="-15" aria-label="운동 시간 15분 줄이기">-15</button>'
+      + '<input name="durationMin" type="number" inputmode="numeric" min="0" max="600" step="1" placeholder="예: 45" value="' + esc(st.durationMin == null ? '' : String(st.durationMin)) + '" aria-label="운동 시간 (분)">'
+      + '<button type="button" class="wo-dur-btn" data-wo-dur="15" aria-label="운동 시간 15분 늘리기">+15</button>'
+      + '</div></div>'
+      + '<label class="field"><span>소모 칼로리 (kcal) · 선택 (직접 수정 가능)</span><input name="burnedKcal" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 370" value="' + numVal(st.burnedKcal) + '" aria-label="소모 칼로리 (kcal)"></label>'
       + '<button type="submit" class="btn-primary" aria-label="' + (isEdit ? '운동 수정 저장하기' : '운동 저장하기') + '">' + (isEdit ? '수정 저장하기' : '저장하기') + '</button>'
       + '</form>'
       + '</div>';
@@ -7059,7 +7220,7 @@
     if (st.type === 'admin-users') return '전체 사용자 보기';
     if (st.type === 'calendar') return '날짜 선택';
     if (st.type === 'guide') return '4주 주기화 가이드';
-    if (st.type === 'part') return st.partKey === '유산소' ? '유산소 가이드' : ((st.partKey || st.label || '부위') + ' 루틴');
+    if (st.type === 'part') return st.partKey === '유산소' ? '유산소' : ((st.partKey || st.label || '부위') + ' 루틴');
     return '추가';
   }
 
@@ -7111,6 +7272,35 @@
     if (sheetState.meal) openMeals[sheetState.meal] = true;
     renderSheet();
   }
+  // 수정 시트 운동 시간(분) 초기값 — durationMin 우선, 없으면 유산소 detail의 "N분"
+  function workoutDurationPrefill(entry) {
+    if (!entry) return '';
+    var d = numOrNull(entry.durationMin);
+    if (d != null && d >= 0) return String(Math.round(d));
+    if (isCardioWorkout(entry)) {
+      var m = String(entry.detail || '').match(/(\d+)\s*분/);
+      if (m) return m[1];
+    }
+    return '';
+  }
+  // 운동 시간(분) → 동일한 부위 MET × 체중 공식으로 소모 칼로리 자동 재계산 (burnedKcal 칸은 계속 직접 수정 가능)
+  function woRecalcKcalFromDuration(form, writeField) {
+    if (!form || !sheetState || sheetState.type !== 'workout') return;
+    var durEl = form.elements.durationMin;
+    if (!durEl) return;
+    var raw = String(durEl.value || '').trim();
+    sheetState.durationMin = raw;
+    var n = numOrNull(raw);
+    if (raw === '' || n == null || n < 0) return;
+    n = Math.min(600, Math.round(n));
+    var focus = sheetState.focus || '';
+    var title = (form.elements.title && form.elements.title.value) || sheetState.title || '';
+    var partKey = isCardioWorkout({ focus: focus, title: title }) ? HERO_CARDIO
+      : (WZ_PART_MET[focus] ? focus : (partKeyForWorkout({ focus: focus, title: title }) || focus));
+    var kcal = wzBurnKcal(partKey, n);
+    if (writeField && form.elements.burnedKcal) form.elements.burnedKcal.value = String(kcal);
+    sheetState.burnedKcal = kcal;
+  }
   function openWorkoutSheet(entry) {
     if (!guardEdit()) return;
     if (entry) {
@@ -7118,10 +7308,11 @@
         type: 'workout', editId: entry.id, date: entry.date || selectedDate,
         time: entry.time || defaultWorkoutTime(), focus: entry.focus || '',
         status: entry.status === 'planned' ? 'planned' : 'done',
-        title: entry.title || '', detail: entry.detail || '', plan: entry.plan || '', burnedKcal: entry.burnedKcal
+        title: entry.title || '', detail: entry.detail || '', plan: entry.plan || '', burnedKcal: entry.burnedKcal,
+        durationMin: workoutDurationPrefill(entry)
       };
     } else {
-      sheetState = { type: 'workout', date: selectedDate, time: defaultWorkoutTime(), focus: '', status: 'done', title: '', detail: '', plan: '', burnedKcal: null };
+      sheetState = { type: 'workout', date: selectedDate, time: defaultWorkoutTime(), focus: '', status: 'done', title: '', detail: '', plan: '', burnedKcal: null, durationMin: '' };
     }
     renderSheet();
   }
@@ -7426,6 +7617,8 @@
     var plan = String(fd.get('plan') || '').trim();
     var burnRaw = String(fd.get('burnedKcal') || '').trim();
     if (burnRaw !== '' && (!isFinite(Number(burnRaw)) || Number(burnRaw) < 0)) { toast('소모 칼로리를 숫자로 입력해 주세요'); if (form.elements.burnedKcal) form.elements.burnedKcal.focus(); return; }
+    var durRaw = String(fd.get('durationMin') || '').trim();
+    if (durRaw !== '' && (!isFinite(Number(durRaw)) || Number(durRaw) < 0)) { toast('운동 시간을 0분 이상 숫자로 입력해 주세요'); if (form.elements.durationMin) form.elements.durationMin.focus(); return; }
     // 저장 전 형식 검증 — 수정 시 기존 저장값 그대로인 필드(자동 목표·레거시 문구)는 통과시키고,
     // 새로 입력·변경한 값(또는 운동 종류가 바뀐 경우)만 엄격하게 검증한다.
     var editLoc = sheetState.editId ? (MODE === 'multi' ? findWorkoutInUser(sheetState.editId) : findLocalEntry(sheetState.editId)) : null;
@@ -7451,7 +7644,8 @@
     var payload = {
       time: sheetState.time, focus: sheetState.focus || '', title: title, detail: detail, plan: plan,
       status: sheetState.status === 'planned' ? 'planned' : 'done',
-      burnedKcal: burnRaw === '' ? null : Math.round(Number(burnRaw))
+      burnedKcal: burnRaw === '' ? null : Math.round(Number(burnRaw)),
+      durationMin: durRaw === '' ? null : Math.max(0, Math.round(Number(durRaw)))
     };
     var dateStr = sheetState.date || selectedDate;
     if (sheetState.editId) {
@@ -7909,8 +8103,8 @@
       return;
     }
     if (action === 'open-part-routine') {
-      sheetState = { type: 'part', partKey: el.dataset.partKey || '', liftId: el.dataset.liftId || '', label: el.dataset.label || '', step: 1, skips: {}, draft: null, mainSets: null, workoutId: el.dataset.workoutId || null, workoutTitle: el.dataset.workoutTitle || '', startedAt: 0 };
-      var restoredWz = wzLoadProgress(sheetState); // 하던 진행 상태(스텝·세트·경과) 복구
+      sheetState = { type: 'part', partKey: el.dataset.partKey || '', liftId: el.dataset.liftId || '', label: el.dataset.label || '', sets: null, workoutId: el.dataset.workoutId || null, workoutTitle: el.dataset.workoutTitle || '', startedAt: 0, finishOpen: false, finishMin: 0 };
+      var restoredWz = wzLoadProgress(sheetState); // 하던 메인 3세트 입력값·경과 시간 복구
       if (!restoredWz) sheetState.startedAt = Date.now();
       renderSheet();
       if (restoredWz) toast('하던 루틴에서 이어서 시작해요');
@@ -7919,11 +8113,11 @@
     if (action === 'wz-exit') { wzExit(); return; }
     if (action === 'wz-need-edit') { guardEdit(); return; }
     if (action === 'wz-reset') { wzResetProgress(); return; }
-    if (action === 'wz-set-done') { wzSetDone(); return; }
-    if (action === 'wz-set-edit') { wzSetEdit(Number(el.dataset.idx)); return; }
-    if (action === 'wz-prev') { wzPrev(); return; }
-    if (action === 'wz-skip-main') { wzSkipMain(); return; }
-    if (action === 'wz-skip-ex') { wzSkipEx(); return; }
+    if (action === 'wz-finish-open') { wzFinishOpen(); return; }
+    if (action === 'wz-finish-close') { wzFinishClose(); return; }
+    if (action === 'wz-finish-step') { wzFinishStep(Number(el.dataset.delta)); return; }
+    if (action === 'wz-finish-chip') { wzFinishChip(Number(el.dataset.min)); return; }
+    if (action === 'wz-finish-save') { wzFinishSave(); return; }
     if (action === 'open-food') { openFoodSheet(null); return; }
     if (el.dataset.openFood) { openFoodSheet(el.dataset.openFood); return; }
     if (action === 'open-inbody') { openInbodySheet(); return; }
@@ -8079,12 +8273,24 @@
       if (g1) g1.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === el); });
       return;
     }
+    if (el.dataset.woDur) {
+      if (!sheetState || sheetState.type !== 'workout') return;
+      var wDurForm = document.getElementById('workout-form');
+      if (!wDurForm || !wDurForm.elements.durationMin) return;
+      var wDurCur = numOrNull(wDurForm.elements.durationMin.value);
+      var wDurNext = Math.max(0, Math.min(600, Math.round((wDurCur == null ? 0 : wDurCur) + (Number(el.dataset.woDur) || 0))));
+      wDurForm.elements.durationMin.value = String(wDurNext);
+      woRecalcKcalFromDuration(wDurForm, true);
+      return;
+    }
     if (el.dataset.focusPick) {
       if (!sheetState) return;
       sheetState.focus = el.dataset.focusPick;
       var g2 = el.parentElement;
       if (g2) g2.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === el); });
       updateWorkoutHints();
+      var wfFocus = document.getElementById('workout-form');
+      if (wfFocus && wfFocus.elements.durationMin && String(wfFocus.elements.durationMin.value || '').trim() !== '') woRecalcKcalFromDuration(wfFocus, true);
       return;
     }
     if (el.dataset.statusPick) {
@@ -8107,6 +8313,8 @@
         });
       }
       updateWorkoutHints();
+      var wfPre = document.getElementById('workout-form');
+      if (wfPre && wfPre.elements.durationMin && String(wfPre.elements.durationMin.value || '').trim() !== '') woRecalcKcalFromDuration(wfPre, true);
       return;
     }
     if (el.dataset.createLiftName) {
@@ -8317,6 +8525,37 @@
   });
 
   document.addEventListener('input', function (e) {
+    // 운동 시간 모달 — 큰 숫자 직접 입력(0~120분) → 예상 소모 kcal 즉시 재계산
+    if (e.target && e.target.id === 'wz-finish-min-input') {
+      var fst = sheetState;
+      if (fst && fst.type === 'part' && fst.finishOpen) {
+        var fRaw = String(e.target.value || '').replace(/[^\d]/g, '');
+        if (fRaw !== String(e.target.value)) e.target.value = fRaw;
+        var fMin = fRaw === '' ? 0 : Math.min(120, parseInt(fRaw, 10) || 0);
+        fst.finishMin = fMin;
+        wzFinishSyncUI(fMin);
+      }
+      return;
+    }
+    // 운동 추가/수정 시트 — 운동 시간(분) 입력 시 부위 MET × 체중으로 소모 칼로리 자동 재계산 (kcal 칸은 계속 직접 수정 가능)
+    if (e.target && e.target.name === 'durationMin' && e.target.closest && e.target.closest('#workout-form')) {
+      woRecalcKcalFromDuration(e.target.closest('#workout-form'), true);
+      return;
+    }
+    // 올인원 루틴 페이지 메인 3세트 무게·횟수 입력 → 실시간 localStorage 임시저장
+    if (e.target && e.target.closest && e.target.closest('#workout-page') && e.target.getAttribute && e.target.getAttribute('data-wz-field')) {
+      var wst = sheetState;
+      if (wst && wst.type === 'part' && canEditNow()) {
+        wzEnsureSets(wst);
+        var wsi = parseInt(e.target.getAttribute('data-wz-set'), 10);
+        var wsf = e.target.getAttribute('data-wz-field');
+        if (wsi >= 0 && wsi < 3 && wst.sets && wst.sets.main[wsi] && (wsf === 'weight' || wsf === 'reps')) {
+          wst.sets.main[wsi][wsf] = e.target.value;
+          wzSaveProgress(wst);
+        }
+      }
+      return;
+    }
     if (e.target && e.target.name === 'muscle' && e.target.closest && e.target.closest('#lift-form')) {
       var mv = String(e.target.value || '').trim();
       if (sheetState && sheetState.type === 'lift') sheetState.muscle = mv;
@@ -8338,7 +8577,7 @@
       updateLiftPlateUI();
     }
     if (sheetState && sheetState.type === 'workout' && e.target && e.target.closest && e.target.closest('#workout-form')) {
-      if (e.target.name === 'title') updateWorkoutHints();
+      if (e.target.name === 'title') { updateWorkoutHints(); woRecalcKcalFromDuration(e.target.closest('#workout-form'), true); }
       if (e.target.name === 'detail') setFormError('wo-detail-error', '');
       if (e.target.name === 'plan') setFormError('wo-plan-error', '');
     }
@@ -8366,6 +8605,16 @@
     }
   });
   document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'wz-finish-min-input' && sheetState && sheetState.type === 'part' && sheetState.finishOpen) {
+      sheetState.finishMin = wzClampMin(e.target.value);
+      e.target.value = String(sheetState.finishMin);
+      wzFinishSyncUI(sheetState.finishMin);
+      return;
+    }
+    if (e.target && e.target.name === 'durationMin' && e.target.closest && e.target.closest('#workout-form')) {
+      woRecalcKcalFromDuration(e.target.closest('#workout-form'), true);
+      return;
+    }
     if (sheetState && sheetState.type === 'goal' && e.target && e.target.closest && e.target.closest('#goal-form')) {
       if (e.target.name === 'targetDate' || e.target.name === 'currentWeightKg' || e.target.name === 'heightCm' || e.target.name === 'targetWeightKg') {
         updateGoalPreview(true);
