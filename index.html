@@ -851,36 +851,44 @@
   .eb-val { font-size: 24px; font-weight: 900; letter-spacing: -0.05em; line-height: 1.1; white-space: nowrap; }
   .eb-val span { font-size: 9px; font-weight: 700; color: var(--faint); margin-left: 2px; letter-spacing: 0; font-family: var(--font-sans); }
   .eb-val.deficit { color: var(--good); }
-  .eb-val.surplus { color: var(--warn); }
+  .eb-val.surplus { color: var(--signal); }
   .eb-sub { font-size: 9.5px; font-weight: 600; color: var(--faint); line-height: 1.4; }
   .eb-basis { display: inline-block; margin-top: 1px; font-size: 8.5px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.3; word-break: keep-all; }
-  .eb-trend { background: var(--card2); border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 4px; }
-  .eb-trend-main { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.45; letter-spacing: -0.01em; }
-  .eb-trend-main b { font-weight: 900; font-family: var(--font-num); letter-spacing: -0.02em; }
-  .eb-trend.deficit .eb-trend-main b { color: var(--good); }
-  .eb-trend.surplus .eb-trend-main b { color: var(--warn); }
-  .eb-trend-note { font-size: 10px; font-weight: 600; color: var(--faint); line-height: 1.5; }
-  .eb-pace { border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
-  .eb-pace.slow { background: var(--warn-soft); color: var(--warn); }
-  .eb-pace.onpace { background: var(--good-soft); color: var(--good); }
-  .eb-pace-main { font-size: 12px; font-weight: 800; line-height: 1.45; letter-spacing: -0.01em; }
-  .eb-pace-sub { font-size: 10px; font-weight: 600; line-height: 1.45; opacity: .92; }
   .eb-week { background: var(--card2); border-radius: 14px; padding: 11px 12px 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-  .eb-week-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+  .eb-week-head { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 6px; min-width: 0; flex-wrap: wrap; }
   .eb-week-title { font-size: 11.5px; font-weight: 900; color: var(--text); line-height: 1.35; white-space: nowrap; letter-spacing: -0.02em; }
   .eb-week-title small { font-size: 9.5px; font-weight: 700; color: var(--faint); margin-left: 3px; letter-spacing: 0; font-family: var(--font-num); }
   .eb-week-val { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; color: var(--quiet); line-height: 1.35; white-space: nowrap; letter-spacing: -0.03em; font-family: var(--font-num); }
   .eb-week-val b { color: var(--good); font-weight: 900; }
   .eb-week-val.idle b { color: var(--faint); }
-  .eb-week-val.surplus b { color: var(--warn); }
+  .eb-week-val.surplus b { color: var(--signal); }
   .eb-week-val em { font-style: normal; font-size: 9.5px; font-weight: 900; color: var(--quiet); margin-left: 4px; }
   .eb-week-bar { height: 5px; border-radius: 1px; background: var(--fill2); overflow: hidden; }
   .eb-week-fill { height: 100%; border-radius: 1px; background: var(--good); }
-  .eb-week-fill.surplus { background: var(--warn); }
-  .eb-week-sub { font-size: 10px; font-weight: 600; color: var(--quiet); line-height: 1.5; }
-  .eb-week-sub b { color: var(--text); font-weight: 900; font-family: var(--font-num); letter-spacing: -0.02em; }
-  .eb-week-sub b.short { color: var(--warn); }
-  .eb-week-sub b.ahead { color: var(--good); }
+  .eb-week-fill.surplus { background: var(--signal); }
+  /* 일~토 미니 막대그래프 — 적자 그린 · 초과 오렌지(시그널) · 미래/기록 없음 빈 슬롯(—) */
+  .eb-chart { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: var(--eb-val-h) var(--eb-track-h) var(--eb-day-h); column-gap: 4px; --eb-val-h: 15px; --eb-track-h: 62px; --eb-day-h: 18px; margin-top: 2px; }
+  .eb-c-val { display: flex; align-items: flex-end; justify-content: center; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: clamp(7.8px, 2.5vw, 10px); font-weight: 900; letter-spacing: -0.04em; line-height: 1; white-space: nowrap; }
+  .eb-c-val.deficit { color: var(--good); }
+  .eb-c-val.surplus { color: var(--signal); }
+  .eb-c-val.zero { color: var(--quiet); }
+  .eb-c-val.empty { color: var(--faint); font-weight: 800; }
+  .eb-c-track { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
+  .eb-c-bar { display: block; width: min(20px, 66%); border-radius: 5px 5px 3px 3px; }
+  .eb-c-bar.deficit { background: var(--good); }
+  .eb-c-bar.surplus { background: var(--signal); }
+  .eb-c-bar.zero { background: var(--faint); min-height: 2px; }
+  .eb-base { position: absolute; left: 0; right: 0; z-index: 1; bottom: calc(var(--eb-day-h) + var(--eb-track-h) * var(--eb-base, 0)); border-top: 1px dashed var(--line-strong); pointer-events: none; }
+  .eb-base-lbl { position: absolute; right: 0; z-index: 3; bottom: calc(var(--eb-day-h) + var(--eb-track-h) * var(--eb-base, 0) + 2px); padding: 0 3px; border-radius: 3px; background: var(--card2); font-family: var(--font-num); font-size: 8px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; color: var(--faint); white-space: nowrap; pointer-events: none; }
+  .eb-chart.base-high .eb-base-lbl { bottom: calc(var(--eb-day-h) + var(--eb-track-h) * var(--eb-base, 0) - 12px); }
+  .eb-c-day { align-self: center; text-align: center; font-size: 10.5px; font-weight: 800; color: var(--quiet); line-height: 1.1; white-space: nowrap; }
+  .eb-c-day.today { justify-self: center; align-self: center; padding: 2px 6px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 900; line-height: 1; }
+  @media (max-width: 359px) {
+    .eb-chart { column-gap: 2px; }
+    .eb-c-val { letter-spacing: -0.06em; }
+    .eb-week { padding-left: 8px; padding-right: 8px; }
+    .inb-bars { padding-left: 10px; padding-right: 10px; }
+  }
 
   /* ---------- PR 탭 ---------- */
   .pr-growth { gap: 12px; }
@@ -978,63 +986,63 @@
   .r-time { font-size: 13px; font-weight: 900; white-space: nowrap; letter-spacing: -0.03em; font-family: var(--font-num); }
 
   /* ---------- 체성분 탭 ---------- */
-  .inb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .inb-tile {
-    background: var(--card2); border-radius: 14px; padding: 11px 2px 9px;
-    display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center;
+  /* 체성분 요약 헤더 + 인바디 점수·티어 배지 */
+  .inb-head { align-items: flex-start; gap: 8px; }
+  .inb-head-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .inb-head-sub { font-size: 10px; font-weight: 800; color: var(--faint); letter-spacing: .01em; line-height: 1.2; white-space: nowrap; }
+  .inb-head .sec-tools { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .inb-score {
+    --tc: #D5D7DC; --tbg: rgba(199, 199, 204, .15); --tbd: rgba(199, 199, 204, .32);
+    display: inline-flex; align-items: center; gap: 4px; height: 25px; padding: 0 9px;
+    border-radius: 999px; background: var(--tbg); border: 1px solid var(--tbd);
+    color: var(--tc); font-size: 10.5px; font-weight: 900; letter-spacing: -0.02em;
+    white-space: nowrap; line-height: 1;
   }
-  .inb-label { font-size: 10px; font-weight: 900; letter-spacing: .04em; color: var(--quiet); white-space: nowrap; }
-  .inb-val { font-size: 26px; font-weight: 900; letter-spacing: -0.055em; line-height: 1.1; white-space: nowrap; }
-  .inb-unit { font-size: 10px; font-weight: 700; color: var(--faint); margin-left: 2px; letter-spacing: 0; font-family: var(--font-sans); }
-  .inb-sub { font-size: 9.5px; font-weight: 700; color: var(--faint); white-space: nowrap; }
-  .inb-sub.accent { color: var(--good); font-weight: 900; }
-  .inb-sub2 { font-size: 9.5px; font-weight: 600; color: var(--faint); white-space: nowrap; }
-  .inb-delta {
-    margin-top: 3px; display: inline-block; font-size: 9.5px; font-weight: 900; letter-spacing: -0.03em;
-    padding: 2px 5px; border-radius: 4px; white-space: nowrap; line-height: 1.35; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
-    background: var(--fill); color: var(--quiet);
-  }
-  .inb-delta.good { background: var(--good-soft); color: var(--good); }
-  .inb-delta.bad { background: var(--warn-soft); color: var(--warn); }
-  .inb-delta.flat { background: var(--fill); color: var(--quiet); }
-  .inb-since { font-size: 10px; font-weight: 700; color: var(--faint); letter-spacing: -0.005em; line-height: 1.4; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .inb-since b { color: var(--quiet); font-weight: 900; font-family: var(--font-num); letter-spacing: -0.03em; }
-  .inb-goal {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    border-top: 1px solid var(--line); padding-top: 10px;
-    font-size: 11.5px; font-weight: 600; color: var(--quiet); line-height: 1.4;
-  }
-  .inb-goal b { color: var(--text); font-weight: 900; font-family: var(--font-num); letter-spacing: -0.03em; }
-  .inb-goal span { white-space: nowrap; }
-  .inb-goal .inb-rem { color: var(--good); font-weight: 900; }
-  .inb-roadmap {
-    border-top: 1px solid var(--line); padding-top: 10px;
-    display: flex; flex-direction: column; gap: 8px; min-width: 0;
-  }
-  .inb-roadmap-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .inb-roadmap-title { font-size: 11px; font-weight: 900; letter-spacing: .04em; color: var(--quiet); }
-  .inb-roadmap-day {
-    font-size: 11.5px; font-weight: 900; letter-spacing: -0.02em; color: var(--on-accent);
-    background: var(--accent); border-radius: 4px; padding: 2px 7px;
-    line-height: 1.4; white-space: nowrap; font-family: var(--font-num);
-  }
-  .inb-roadmap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .inb-road-tile { background: var(--card2); border-radius: 12px; padding: 9px 10px 8px; min-width: 0; }
-  .inb-road-label { font-size: 10px; font-weight: 800; color: var(--quiet); line-height: 1.25; letter-spacing: -0.01em; }
-  .inb-road-val {
-    margin-top: 3px; font-size: 17px; font-weight: 900; letter-spacing: -0.045em;
-    line-height: 1.15; white-space: nowrap;
-  }
-  .inb-road-sub { margin-top: 2px; font-size: 10px; font-weight: 600; color: var(--quiet); line-height: 1.35; }
-  .inb-road-pace {
-    border-radius: 12px; padding: 9px 11px; min-width: 0;
-    display: flex; flex-direction: column; gap: 2px;
-  }
-  .inb-road-pace.onpace { background: var(--good-soft); color: var(--good); }
-  .inb-road-pace.slow { background: var(--warn-soft); color: var(--warn); }
-  .inb-road-pace.idle { background: var(--fill); color: var(--quiet); }
-  .inb-road-pace-main { font-size: 11.5px; font-weight: 800; line-height: 1.4; letter-spacing: -0.01em; }
-  .inb-road-pace-sub { font-size: 10px; font-weight: 600; line-height: 1.45; opacity: .92; }
+  .inb-score b { font-weight: 900; }
+  .inb-score-sep { opacity: .55; font-weight: 800; }
+  .inb-score-val { font-family: var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+  .inb-score-val small { font-family: var(--font-sans); font-size: 8.5px; font-weight: 800; margin-right: 0; opacity: .8; letter-spacing: 0; }
+  .inb-score.t-bronze { --tc: #E0A070; --tbg: rgba(205, 127, 50, .18); --tbd: rgba(205, 127, 50, .38); }
+  .inb-score.t-silver { --tc: #D5D7DC; --tbg: rgba(199, 199, 204, .15); --tbd: rgba(199, 199, 204, .32); }
+  .inb-score.t-gold { --tc: #FFD60A; --tbg: rgba(255, 214, 10, .14); --tbd: rgba(255, 214, 10, .34); }
+  .inb-score.t-platinum { --tc: #64D2FF; --tbg: rgba(100, 210, 255, .14); --tbd: rgba(100, 210, 255, .34); }
+  .inb-score.t-diamond { --tc: #A78BFA; --tbg: rgba(167, 139, 250, .16); --tbd: rgba(167, 139, 250, .36); }
+  .inb-score.t-challenger { --tc: #A8FF04; --tbg: rgba(168, 255, 4, .14); --tbd: rgba(168, 255, 4, .38); }
+  html[data-theme="light"] .inb-score.t-bronze { --tc: #9A5B22; --tbg: rgba(205, 127, 50, .14); --tbd: rgba(205, 127, 50, .35); }
+  html[data-theme="light"] .inb-score.t-silver { --tc: #5E5E63; --tbg: rgba(120, 120, 128, .12); --tbd: rgba(120, 120, 128, .3); }
+  html[data-theme="light"] .inb-score.t-gold { --tc: #8A6A00; --tbg: rgba(255, 214, 10, .22); --tbd: rgba(200, 160, 0, .38); }
+  html[data-theme="light"] .inb-score.t-platinum { --tc: #0072A8; --tbg: rgba(0, 166, 224, .12); --tbd: rgba(0, 166, 224, .32); }
+  html[data-theme="light"] .inb-score.t-diamond { --tc: #5B45C9; --tbg: rgba(125, 122, 255, .14); --tbd: rgba(125, 122, 255, .34); }
+  html[data-theme="light"] .inb-score.t-challenger { --tc: #3B8A00; --tbg: #E6F9CC; --tbd: #B7E07A; }
+  /* 인바디 결과지 스타일 3줄 가로 막대 (표준 이하 | 표준 | 표준 이상) */
+  .inb-bars { background: var(--card2); border-radius: 14px; padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 11px; min-width: 0; }
+  .inb-br-zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: -5px; font-size: 8.5px; font-weight: 800; color: var(--faint); letter-spacing: -0.01em; line-height: 1.2; }
+  .inb-br-zones span:nth-child(2) { text-align: center; }
+  .inb-br-zones span:nth-child(3) { text-align: right; }
+  .inb-br { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .inb-br-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .inb-br-name { font-size: 11px; font-weight: 900; color: var(--quiet); letter-spacing: -0.01em; white-space: nowrap; }
+  .inb-br-val { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 900; letter-spacing: -0.045em; line-height: 1; color: var(--text); white-space: nowrap; }
+  .inb-br-val small { font-family: var(--font-sans); font-size: 9.5px; font-weight: 700; color: var(--faint); margin-left: 2px; letter-spacing: 0; }
+  .inb-br-delta { font-family: var(--font-num); font-size: 10px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .inb-br-delta.good { color: var(--good); }
+  .inb-br-delta.bad { color: var(--signal); }
+  .inb-br-delta.flat { color: var(--faint); }
+  .inb-br-chip { margin-left: auto; flex: 0 0 auto; padding: 4px 7px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 9.5px; font-weight: 900; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; }
+  .inb-br-chip.std { background: var(--good-soft); color: var(--good); }
+  .inb-br-chip.high, .inb-br-chip.low-warn { background: var(--signal-soft); color: var(--signal); }
+  .inb-br-chip.high-good { background: var(--accent-soft); color: var(--accent); }
+  .inb-br-chip.none { background: var(--fill); color: var(--faint); }
+  .inb-br-track { position: relative; height: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .inb-br-zone { display: block; height: 100%; background: var(--fill); }
+  .inb-br-zone.z1 { border-radius: 999px 0 0 999px; }
+  .inb-br-zone.z2 { background: var(--good-soft); }
+  .inb-br-zone.z3 { border-radius: 0 999px 999px 0; }
+  .inb-br-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--m-color, var(--quiet)); opacity: .9; }
+  .inb-br-knob { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; box-sizing: border-box; background: var(--m-color, var(--text)); border: 2px solid var(--card2); }
+  .inb-goal-line { border-top: 1px solid var(--line); padding-top: 10px; font-size: clamp(9px, 2.8vw, 11px); font-weight: 700; color: var(--quiet); line-height: 1.35; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inb-goal-line b { color: var(--text); font-weight: 900; font-family: var(--font-num); letter-spacing: -0.03em; }
+  .inb-goal-line .sep { color: var(--faint); margin: 0 4px; }
   .inb-chart-wrap { margin: 0 -2px; }
   .inb-chart { width: 100%; height: auto; display: block; }
   .inb-m-weight { --m-color: var(--fit-cyan); }
@@ -3654,29 +3662,35 @@
     var isThisWeek = today >= weekStart && today <= weekEnd;
     var weekNet = 0;
     var weekLogged = 0;
+    var weekDays = []; // 일~토 7일: { ds, day, val(없으면 null), isToday }
     for (var wi = 0; wi < 7; wi++) {
       var wds = addDays(weekStart, wi);
-      if (wds > today) continue; // 미래 날짜 제외
-      var wd = getDay(wds);
-      var wIntake = sumMeals(wd.meals).kcal;
-      var wBurn = 0;
-      wd.workouts.forEach(function (w) {
-        if (w.status === 'planned') return; // 예정 운동은 제외
-        var b = numOrNull(w.burnedKcal);
-        if (b != null && b > 0) wBurn += b;
-      });
-      if (wds === today) {
-        // 오늘(진행 중): 목표 섭취 기준 적자 + 완료 운동 − 목표 초과분
-        var todayIntake = hasGoal ? Math.max(wIntake, goalKcal) : wIntake;
-        if (hasGoal || wIntake > 0 || wBurn > 0) {
-          weekNet = round1(weekNet + round1(todayIntake - (baseTdee + wBurn)));
+      var wVal = null;
+      if (wds <= today) { // 미래 날짜 제외
+        var wd = getDay(wds);
+        var wIntake = sumMeals(wd.meals).kcal;
+        var wBurn = 0;
+        wd.workouts.forEach(function (w) {
+          if (w.status === 'planned') return; // 예정 운동은 제외
+          var b = numOrNull(w.burnedKcal);
+          if (b != null && b > 0) wBurn += b;
+        });
+        if (wds === today) {
+          // 오늘(진행 중): 목표 섭취 기준 적자 + 완료 운동 − 목표 초과분
+          var todayIntake = hasGoal ? Math.max(wIntake, goalKcal) : wIntake;
+          if (hasGoal || wIntake > 0 || wBurn > 0) {
+            wVal = round1(todayIntake - (baseTdee + wBurn));
+            weekNet = round1(weekNet + wVal);
+            weekLogged++;
+          }
+        } else if (wIntake > 0 || wBurn > 0) {
+          // 과거 확정 날짜: 실제 섭취 − (기본 소비 + 완료 운동)
+          wVal = round1(wIntake - (baseTdee + wBurn));
+          weekNet = round1(weekNet + wVal);
           weekLogged++;
         }
-      } else if (wIntake > 0 || wBurn > 0) {
-        // 과거 확정 날짜: 실제 섭취 − (기본 소비 + 완료 운동)
-        weekNet = round1(weekNet + round1(wIntake - (baseTdee + wBurn)));
-        weekLogged++;
       }
+      weekDays.push({ ds: wds, day: WD_KO[wi], val: wVal, isToday: wds === today });
     }
     var weekKg = numOrNull(profile.targetWeeklyKg);
     if (weekKg == null) weekKg = -0.6;
@@ -3712,11 +3726,38 @@
     else if (weekGap > 0) weekPaceTxt = '목표보다 <b class="short">' + kcalFmt(weekGap) + ' kcal 부족</b>';
     else weekPaceTxt = '목표보다 <b class="ahead">' + kcalFmt(-weekGap) + ' kcal 앞서감</b>';
     var weekSubBottom = WD_KO[dow(selectedDate)] + '요일까지 목표 <b>−' + kcalFmt(weekPaceTarget) + ' kcal</b> · ' + weekPaceTxt;
+    // 일~토 미니 막대그래프 — 하루 순 밸런스(적자 그린 · 초과 오렌지 시그널 · 기록/미래 없음 —)
+    // 막대 높이는 그 주 최댓값과 하루 목표 적자 중 큰 값 기준으로 비례 스케일, 목표 적자 기준선은 얇은 점선
+    var baseAbs = Math.abs(dailyTarget);
+    var chartMax = Math.max(1, baseAbs);
+    weekDays.forEach(function (d) { if (d.val != null) chartMax = Math.max(chartMax, Math.abs(d.val)); });
+    var baseRatio = Math.min(1, baseAbs / chartMax);
+    var chartValCells = '', chartTrackCells = '', chartDayCells = '', chartAria = [];
+    weekDays.forEach(function (d) {
+      chartDayCells += '<span class="eb-c-day' + (d.isToday ? ' today' : '') + '">' + d.day + '</span>';
+      if (d.val == null) {
+        chartValCells += '<span class="eb-c-val empty">—</span>';
+        chartTrackCells += '<span class="eb-c-track"></span>';
+        chartAria.push(d.day + ' 기록 없음');
+        return;
+      }
+      var v = d.val;
+      var vCls = v < 0 ? 'deficit' : v > 0 ? 'surplus' : 'zero';
+      var vTxt = v < 0 ? '−' + kcalFmt(Math.abs(v)) : v > 0 ? '+' + kcalFmt(v) : '0';
+      var hPct = Math.abs(v) / chartMax * 100;
+      chartValCells += '<span class="eb-c-val ' + vCls + '">' + vTxt + '</span>';
+      chartTrackCells += '<span class="eb-c-track"><i class="eb-c-bar ' + vCls + '" style="height:' + Math.max(hPct, 2).toFixed(1) + '%"></i></span>';
+      chartAria.push(d.day + ' ' + (v < 0 ? '−' : v > 0 ? '+' : '') + kcalFmt(Math.abs(v)) + ' kcal');
+    });
+    var chartHTML = '<div class="eb-chart' + (baseRatio > 0.92 ? ' base-high' : '') + '" style="--eb-base:' + baseRatio.toFixed(4) + '" role="img" aria-label="요일별 순 밸런스: ' + esc(chartAria.join(', ')) + '">'
+      + chartValCells + chartTrackCells + chartDayCells
+      + (baseAbs > 0 ? '<i class="eb-base" aria-hidden="true"></i><span class="eb-base-lbl" aria-hidden="true">목표 −' + kcalFmt(baseAbs) + '</span>' : '')
+      + '</div>';
     var weekHTML = '<div class="eb-week">'
       + '<div class="eb-week-head"><div class="eb-week-title">' + (isThisWeek ? '이번 주' : '주간') + ' 누적 적자<small>(' + weekRangeTxt + ')</small></div>'
       + '<div class="eb-week-val' + weekCls + '"><b>' + weekCurTxt + '</b> / −' + kcalFmt(weekGoal) + ' kcal<em>' + Math.round(weekPct) + '%</em></div></div>'
       + '<div class="eb-week-bar"><div class="eb-week-fill' + (weekNet > 0 ? ' surplus' : '') + '" style="width:' + weekPct.toFixed(1) + '%"></div></div>'
-      + '<div class="eb-week-sub">' + weekSubTop + '<br>' + weekSubBottom + '</div>'
+      + chartHTML
       + '</div>';
     return {
       baseTdee: baseTdee, intake: intake, burnExercise: burnExercise, burnCount: burnCount,
@@ -3742,8 +3783,6 @@
       + '<div class="eb-tile"><div class="eb-label">총 소비</div><div class="eb-val">' + kcalFmt(s.totalBurn) + '<span>kcal</span></div><div class="eb-sub">기본 ' + kcalFmt(s.baseTdee) + '<br>+ 운동 ' + kcalFmt(s.burnExercise) + '</div></div>'
       + '<div class="eb-tile"><div class="eb-label">순 밸런스</div><div class="eb-val ' + s.netCls + '">' + s.netTxt + '</div><div class="eb-sub">' + s.netSub + (s.netBasis ? '<br><span class="eb-basis">' + s.netBasis + '</span>' : '') + '</div></div>'
       + '</div>'
-      + '<div class="eb-trend ' + s.trendCls + '"><div class="eb-trend-main">' + s.trendMain + '</div><div class="eb-trend-note">' + esc(s.note) + '</div></div>'
-      + s.paceHTML
       + s.weekHTML
       + '</section>';
   }
@@ -4034,6 +4073,7 @@
         skeletalMuscleKg: numOrNull(r.skeletalMuscleKg),
         bodyFatPct: numOrNull(r.bodyFatPct),
         fitScore: numOrNull(r.fitScore),
+        score: numOrNull(r.inbodyScore != null ? r.inbodyScore : r.score),
         _local: !!r._local
       };
     }).filter(function (r) { return /^\d{4}-\d{2}-\d{2}$/.test(r.date); })
@@ -4457,14 +4497,11 @@
         + '</section>'
         + energyBalanceHTML();
     }
-    var latestIb = ib.latest || {};
-
     var lastW = null, lastFull = null;
     list.forEach(function (r) {
       if (r.weightKg != null) lastW = r;
       if (r.skeletalMuscleKg != null && r.bodyFatPct != null) lastFull = r;
     });
-    var pct = lastFull && latestIb.date === lastFull.date ? numOrNull(latestIb.musclePercentile) : null;
 
     function metricFirstLast(key) {
       var first = null, last = null;
@@ -4475,148 +4512,149 @@
       });
       return { first: first, last: last };
     }
-    // 시작(첫 기록) 대비 변화량 배지 — 체중·체지방률은 감소가, 골격근량은 증가가 긍정 방향
-    function deltaBadgeHTML(key, unit, digits, goodDown) {
-      var fl = metricFirstLast(key);
-      if (!fl.first || !fl.last) return '<div class="inb-sub2">&nbsp;</div>';
-      var d = fl.last[key] - fl.first[key];
-      var eps = Math.pow(10, -digits) / 2;
-      var flat = Math.abs(d) < eps;
-      var cls = flat ? 'flat' : ((d < 0) === goodDown ? 'good' : 'bad');
-      var txt = flat ? ('시작 대비 0' + unit)
-        : '시작 대비 ' + (d > 0 ? '+' : '−') + Math.abs(d).toFixed(digits) + unit;
-      return '<div class="inb-delta ' + cls + '" title="첫 기록 ' + fmtDotDate(fl.first.date) + ' ' + fl.first[key]
-        + ' → 최신 ' + fmtDotDate(fl.last.date) + ' ' + fl.last[key] + '">' + txt + '</div>';
-    }
 
-    var weightTile = '<div class="inb-tile">'
-      + '<div class="inb-label">체중</div>'
-      + '<div class="inb-val">' + (lastW ? fmtKg(lastW.weightKg) : '—') + '<span class="inb-unit">kg</span></div>'
-      + '<div class="inb-sub">' + (lastW ? '최근 ' + fmtMD(lastW.date) : '기록 없음') + '</div>'
-      + deltaBadgeHTML('weightKg', 'kg', 1, true)
-      + '</div>';
-    var muscleTile = '<div class="inb-tile">'
-      + '<div class="inb-label">골격근량</div>'
-      + '<div class="inb-val">' + (lastFull ? fmtKg(lastFull.skeletalMuscleKg) : '—') + '<span class="inb-unit">kg</span></div>'
-      + (pct != null
-        ? '<div class="inb-sub accent">상위 ' + (100 - pct) + '%</div>'
-        : '<div class="inb-sub">' + (lastFull ? fmtMD(lastFull.date) + ' 측정' : '기록 없음') + '</div>')
-      + deltaBadgeHTML('skeletalMuscleKg', 'kg', 1, false)
-      + '</div>';
-    var fatTile = '<div class="inb-tile">'
-      + '<div class="inb-label">체지방률</div>'
-      + '<div class="inb-val">' + (lastFull ? fmtKg(lastFull.bodyFatPct) : '—') + '<span class="inb-unit">%</span></div>'
-      + '<div class="inb-sub">' + (lastFull ? fmtMD(lastFull.date) + ' 측정' : '기록 없음') + '</div>'
-      + deltaBadgeHTML('bodyFatPct', '%p', 1, true)
-      + '</div>';
-    var sinceDays = daysBetween(list[0].date, list[list.length - 1].date);
-    var sinceHTML = '<div class="inb-since"><span>첫 기록 <b>' + fmtDotDate(list[0].date) + '</b></span>'
-      + '<span>최신 <b>' + fmtDotDate(list[list.length - 1].date) + '</b> · ' + sinceDays + '일</span></div>';
-    var headSub = '인바디 ' + fmtDotDate(list[list.length - 1].date);
-    var targetW = numOrNull((DATA.profile || {}).targetWeightKg);
+    var profile = DATA.profile || {};
+    var targetW = numOrNull(profile.targetWeightKg);
     if (targetW == null) targetW = numOrNull(ib.standardWeightKg);
     var curW = lastW ? lastW.weightKg : null;
     var remain = (curW != null && targetW != null) ? round1(curW - targetW) : null;
-    var profile = DATA.profile || {};
-    var goalHTML = targetW != null
-      ? '<div class="inb-goal"><span>목표 체중 <b>' + fmtKg(targetW) + 'kg</b> (표준)</span>'
-        + (remain != null
-          ? '<span>현재 ' + fmtKg(curW) + 'kg · ' + (Math.abs(remain) < 0.05 ? '<b class="inb-rem">목표 도달</b>'
-            : remain > 0 ? '남은 <b class="inb-rem">−' + remain.toFixed(1) + 'kg</b>'
-            : '목표까지 <b class="inb-rem">+' + Math.abs(remain).toFixed(1) + 'kg</b>') + '</span>'
-          : '') + '</div>'
-      : '';
+    var targetDate = String(profile.targetDate || '');
+    var lastRec = list[list.length - 1];
+    var headSub = '인바디 ' + fmtMD(lastRec.date) + ' 측정';
 
-    function signedKg(v, digits) {
-      if (Math.abs(v) < Math.pow(10, -digits) / 2) return (0).toFixed(digits) + ' kg';
-      return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(digits) + ' kg';
+    // 인바디 남성 기준: 표준체중 = 키(m)² × 22(남)/21(여) · 표준 골격근량 = 표준체중 × 0.45(남)/0.40(여)
+    // 표준 체지방률 10~20%(남)/18~28%(여) · 표준 체지방량 = 표준체중 × 15%(남)/23%(여)
+    var heightCm = numOrNull(profile.heightCm);
+    if (heightCm == null) heightCm = 175;
+    var hm = heightCm / 100;
+    var sexTxt = String(profile.sex || ((DATA && DATA.goals) ? DATA.goals.sex : '') || 'male').toLowerCase();
+    var isFemale = sexTxt === 'f' || sexTxt === 'female' || sexTxt === '여' || sexTxt === '여성';
+    var stdWeight = hm * hm * (isFemale ? 21 : 22);
+    var stdMuscle = stdWeight * (isFemale ? 0.40 : 0.45);
+    var fatLo = isFemale ? 18 : 10;
+    var fatHi = isFemale ? 28 : 20;
+    var stdFatMass = stdWeight * (isFemale ? 0.23 : 0.15);
+    var fatMass = (lastFull && lastFull.weightKg != null && lastFull.bodyFatPct != null)
+      ? lastFull.weightKg * lastFull.bodyFatPct / 100 : null;
+
+    // 3구간(표준 이하 | 표준 | 표준 이상) 공통 스케일: 경계 lo·hi가 트랙 1/3·2/3 지점
+    function rangeCfg(key, name, unit, cls, digits, goodDown) {
+      var lo, hi;
+      if (key === 'weightKg') { lo = stdWeight * 0.9; hi = stdWeight * 1.1; }
+      else if (key === 'skeletalMuscleKg') { lo = stdMuscle * 0.9; hi = stdMuscle * 1.1; }
+      else { lo = fatLo; hi = fatHi; }
+      var zone = hi - lo;
+      return { key: key, name: name, unit: unit, cls: cls, digits: digits, goodDown: goodDown, lo: lo, hi: hi, min: lo - zone, max: hi + zone };
     }
+    var barCfgs = [
+      rangeCfg('weightKg', '체중', 'kg', 'inb-m-weight', 1, true),
+      rangeCfg('skeletalMuscleKg', '골격근량', 'kg', 'inb-m-muscle', 1, false),
+      rangeCfg('bodyFatPct', '체지방률', '%', 'inb-m-fat', 1, true)
+    ];
+    var metricVal = {
+      weightKg: lastW ? lastW.weightKg : null,
+      skeletalMuscleKg: lastFull ? lastFull.skeletalMuscleKg : null,
+      bodyFatPct: lastFull ? lastFull.bodyFatPct : null
+    };
+    var barsHTML = barCfgs.map(function (c) {
+      var v = metricVal[c.key];
+      var fl = metricFirstLast(c.key);
+      var deltaHTML = '';
+      if (fl.first && fl.last) {
+        var d = fl.last[c.key] - fl.first[c.key];
+        var eps = Math.pow(10, -c.digits) / 2;
+        var flat = Math.abs(d) < eps;
+        var dcls = flat ? 'flat' : (((d < 0) === c.goodDown) ? 'good' : 'bad');
+        deltaHTML = '<span class="inb-br-delta ' + dcls + '" title="첫 기록 ' + fmtDotDate(fl.first.date) + ' ' + fl.first[c.key] + c.unit
+          + ' → 최신 ' + fmtDotDate(fl.last.date) + ' ' + fl.last[c.key] + c.unit + '">'
+          + (flat ? '0' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(c.digits)) + '</span>';
+      }
+      var pctPos = v != null ? Math.max(0, Math.min(100, (v - c.min) / (c.max - c.min) * 100)) : 0;
+      var chipTxt = '기록 없음', chipCls = 'none';
+      if (v != null) {
+        if (v < c.lo) { chipTxt = '표준 이하'; chipCls = c.key === 'skeletalMuscleKg' ? 'low-warn' : 'low'; }
+        else if (v > c.hi) { chipTxt = '표준 이상'; chipCls = c.key === 'skeletalMuscleKg' ? 'high-good' : 'high'; }
+        else { chipTxt = '표준'; chipCls = 'std'; }
+      }
+      var rangeTxt = c.name + ' 표준 ' + fmtKg(c.lo) + '~' + fmtKg(c.hi) + c.unit;
+      return '<div class="inb-br ' + c.cls + '">'
+        + '<div class="inb-br-head">'
+        + '<span class="inb-br-name">' + c.name + '</span>'
+        + '<span class="inb-br-val">' + (v != null ? fmtKg(v) : '—') + '<small>' + c.unit + '</small></span>'
+        + deltaHTML
+        + '<span class="inb-br-chip ' + chipCls + '">' + chipTxt + '</span>'
+        + '</div>'
+        + '<div class="inb-br-track" role="img" aria-label="' + esc((v != null ? c.name + ' ' + fmtKg(v) + c.unit + ' · ' : '') + chipTxt + ' · ' + rangeTxt) + '">'
+        + '<i class="inb-br-zone z1"></i><i class="inb-br-zone z2"></i><i class="inb-br-zone z3"></i>'
+        + (v != null ? '<i class="inb-br-fill" style="width:' + pctPos.toFixed(1) + '%"></i><i class="inb-br-knob" style="left:' + pctPos.toFixed(1) + '%"></i>' : '')
+        + '</div>'
+        + '</div>';
+    }).join('');
+
+    // 인바디 점수 — 측정 기록에 실제 score/inbodyScore가 있으면 그 값, 없으면 추정(80점 기준 근육 초과 가산 · 체지방 초과 감산)
+    var scoreVal = lastRec.score != null ? Math.round(lastRec.score) : null;
+    var scoreEst = false, scoreNote = '';
+    if (scoreVal == null && lastFull && fatMass != null && lastFull.skeletalMuscleKg != null) {
+      scoreEst = true;
+      var muscleDiff = lastFull.skeletalMuscleKg - stdMuscle;
+      var fatDiff = fatMass - stdFatMass;
+      scoreVal = Math.round(Math.max(0, Math.min(100, 80 + muscleDiff - fatDiff)));
+      scoreNote = '추정: 80 + 근육 초과 ' + (muscleDiff >= 0 ? '+' : '−') + Math.abs(muscleDiff).toFixed(1)
+        + ' − 체지방 초과 ' + (fatDiff >= 0 ? '+' : '−') + Math.abs(fatDiff).toFixed(1) + ' = ' + scoreVal + '점';
+    }
+    var scoreBadgeHTML = '';
+    if (scoreVal != null) {
+      var tierName, tierCls;
+      if (scoreVal >= 90) { tierName = '챌린저'; tierCls = 'challenger'; }
+      else if (scoreVal >= 85) { tierName = '다이아'; tierCls = 'diamond'; }
+      else if (scoreVal >= 80) { tierName = '플래티넘'; tierCls = 'platinum'; }
+      else if (scoreVal >= 75) { tierName = '골드'; tierCls = 'gold'; }
+      else if (scoreVal >= 70) { tierName = '실버'; tierCls = 'silver'; }
+      else { tierName = '브론즈'; tierCls = 'bronze'; }
+      scoreBadgeHTML = '<span class="inb-score t-' + tierCls + '" title="' + esc('인바디 점수 ' + scoreVal + '점 (' + (scoreEst ? scoreNote : '측정값') + ')') + '">'
+        + '<span class="inb-score-tier">🏆 ' + tierName + '</span>'
+        + '<span class="inb-score-sep">·</span>'
+        + '<span class="inb-score-val">' + (scoreEst ? '<small>추정</small> ' : '') + scoreVal + '점</span>'
+        + '</span>';
+    }
+
+    // 목표 요약 1줄 — 목표 체중 · 남은 감량 · D-day · 하루 필요 적자
     function signedKcal(v) {
       if (Math.abs(v) < 0.5) return '0';
       return (v < 0 ? '−' : '+') + kcalFmt(Math.abs(v));
     }
-    var targetDate = String(profile.targetDate || '');
-    var roadmapHTML = '';
+    var goalBits = [];
+    if (targetW != null) goalBits.push('목표 <b>' + fmtKg(targetW) + 'kg</b>');
+    if (remain != null) {
+      if (Math.abs(remain) < 0.05) goalBits.push('<b>목표 도달</b>');
+      else if (remain > 0) goalBits.push('남은 <b>−' + remain.toFixed(1) + 'kg</b>');
+      else goalBits.push('목표까지 <b>+' + Math.abs(remain).toFixed(1) + 'kg</b>');
+    }
     if (/^\d{4}-\d{2}-\d{2}$/.test(targetDate) && targetW != null && curW != null) {
       var daysLeft = daysBetween(todayStr(), targetDate);
       var ddayTxt = daysLeft > 0 ? 'D-' + daysLeft : daysLeft === 0 ? 'D-DAY' : 'D+' + Math.abs(daysLeft);
-      var daysSub = daysLeft > 0 ? '약 ' + (daysLeft / 7).toFixed(1) + '주 남음'
-        : daysLeft === 0 ? '오늘이 목표일' : Math.abs(daysLeft) + '일 지남';
-      var weeksLeft = daysLeft > 0 ? daysLeft / 7 : null;
-      var reqWeekly = weeksLeft != null && remain != null ? -remain / weeksLeft : null;
-      var dailyNeed = reqWeekly != null ? Math.round(reqWeekly * 7700 / 7) : null;
-
-      var reqVal, reqSub;
-      if (remain != null && Math.abs(remain) < 0.05) {
-        reqVal = '목표 도달';
-        reqSub = '감량 필요 없음';
-      } else if (reqWeekly == null) {
-        reqVal = '기간 종료';
-        reqSub = '새 목표일이 필요해요';
-      } else {
-        reqVal = '주 ' + signedKg(reqWeekly, 2);
-        reqSub = dailyNeed < 0 ? '하루 적자 ' + signedKcal(dailyNeed) + ' kcal'
-          : dailyNeed > 0 ? '하루 흑자 ' + signedKcal(dailyNeed) + ' kcal' : '체중 유지';
+      goalBits.push('<b>' + ddayTxt + '</b>');
+      if (daysLeft > 0 && remain != null && Math.abs(remain) >= 0.05) {
+        var reqWeekly = -remain / (daysLeft / 7);
+        var dailyNeed = Math.round(reqWeekly * 7700 / 7);
+        goalBits.push(dailyNeed < 0 ? '하루 적자 <b>' + signedKcal(dailyNeed) + ' kcal</b>'
+          : dailyNeed > 0 ? '하루 흑자 <b>' + signedKcal(dailyNeed) + ' kcal</b>' : '체중 유지');
       }
-
-      var paceCls = 'idle', paceMain, paceSub;
-      var targetDay = getDay(selectedDate);
-      var selIntake = sumMeals(targetDay.meals).kcal;
-      var selBurn = 0;
-      targetDay.workouts.forEach(function (w) {
-        if (w.status === 'planned') return;
-        var b = numOrNull(w.burnedKcal);
-        if (b != null && b > 0) selBurn += b;
-      });
-      var baseTdee = numOrNull(profile.baseTdee);
-      if (baseTdee == null) baseTdee = 2400;
-      var selHasIntake = selIntake > 0;
-      // 오늘(진행 중)은 ebStats()와 같은 규칙 — 유효 섭취 max(실제, 목표) · 과거 날짜는 실제 섭취
-      var selGoalKcal = num((DATA && DATA.goals) ? DATA.goals.calories : 0);
-      var selIsToday = selectedDate === todayStr();
-      var selEffective = (selIsToday && selGoalKcal > 0) ? Math.max(selIntake, selGoalKcal) : selIntake;
-      var selHasBalance = selHasIntake || (selIsToday && selGoalKcal > 0);
-      var selNet = round1(selEffective - (baseTdee + selBurn));
-      var selWeekly = selNet * 7 / 7700;
-      var selDateTxt = fmtDateLong(selectedDate);
-
-      if (remain != null && Math.abs(remain) < 0.05) {
-        paceCls = 'onpace';
-        paceMain = '목표 체중 도달';
-        paceSub = selHasBalance ? selDateTxt + ' · ' + signedKcal(selNet) + ' kcal/일 → 주 ' + signedKg(selWeekly, 2) : '현재 체중이 목표 체중이에요';
-      } else if (reqWeekly == null) {
-        paceMain = '목표일이 지났어요';
-        paceSub = '새 목표일을 정하면 필요 속도를 다시 계산해요';
-      } else if (!selHasBalance) {
-        paceMain = '선택일 페이스 비교 대기 중';
-        paceSub = selDateTxt + ' · 식단 기록이 없어 현재 페이스를 계산할 수 없어요';
-      } else {
-        var targetNet = dailyNeed;
-        var onPace = reqWeekly < 0 ? selNet <= targetNet + 0.5 : selNet >= targetNet - 0.5;
-        paceCls = onPace ? 'onpace' : 'slow';
-        paceMain = onPace ? '목표 속도 이상 순항 중' : '필요 속도보다 느려요 (유산소·식단 조절 추천)';
-        paceSub = selDateTxt + ' · ' + signedKcal(selNet) + ' kcal/일 → 주 ' + signedKg(selWeekly, 2)
-          + ' · 필요 주 ' + signedKg(reqWeekly, 2);
-      }
-
-      roadmapHTML = '<div class="inb-roadmap">'
-        + '<div class="inb-roadmap-head"><span class="inb-roadmap-title">목표 로드맵</span><span class="inb-roadmap-day">' + ddayTxt + '</span></div>'
-        + '<div class="inb-roadmap-grid">'
-        + '<div class="inb-road-tile"><div class="inb-road-label">목표 일자</div><div class="inb-road-val">' + fmtDotDate(targetDate) + '</div><div class="inb-road-sub">' + daysSub + '</div></div>'
-        + '<div class="inb-road-tile"><div class="inb-road-label">필요 감량 속도</div><div class="inb-road-val">' + reqVal + '</div><div class="inb-road-sub">' + reqSub + '</div></div>'
-        + '</div>'
-        + '<div class="inb-road-pace ' + paceCls + '"><div class="inb-road-pace-main">' + paceMain + '</div><div class="inb-road-pace-sub">' + paceSub + '</div></div>'
-        + '</div>';
     }
+    var goalLineHTML = goalBits.length
+      ? '<div class="inb-goal-line">' + goalBits.join('<span class="sep">·</span>') + '</div>' : '';
+
     var summaryHTML = '<section class="card">'
-      + '<div class="sec-head"><h2 class="sec-title">체성분 요약</h2>'
-      + '<div class="sec-tools"><span class="sec-sub">' + esc(headSub) + '</span>'
+      + '<div class="sec-head inb-head">'
+      + '<div class="inb-head-l"><h2 class="sec-title">체성분 요약</h2><span class="inb-head-sub">' + esc(headSub) + '</span></div>'
+      + '<div class="sec-tools">' + scoreBadgeHTML
       + (canEditNow() ? '<button type="button" class="goal-btn" data-action="open-goal" aria-label="목표 설정">목표 설정</button>' : '')
       + '</div></div>'
-      + '<div class="inb-grid">' + weightTile + muscleTile + fatTile + '</div>'
-      + sinceHTML
-      + goalHTML
-      + roadmapHTML
+      + '<div class="inb-bars">'
+      + '<div class="inb-br-zones" aria-hidden="true"><span>표준 이하</span><span>표준</span><span>표준 이상</span></div>'
+      + barsHTML
+      + '</div>'
+      + goalLineHTML
       + '</section>';
 
     var metric = INBODY_METRICS[inbodyMetric] ? inbodyMetric : 'weight';

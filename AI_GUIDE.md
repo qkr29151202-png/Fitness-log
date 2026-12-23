@@ -323,7 +323,7 @@ fitness_users/{닉네임}
 
 | 필드 | 설명 |
 |---|---|
-| `history[]` | `{ id, date, weightKg, skeletalMuscleKg, bodyFatPct, fitScore, note, updatedAt? }` — **날짜당 1건**이다. `id`는 `ib-YYYYMMDD`. `weightKg`는 필수, 골격근량·체지방률·FitScore는 미측정이면 `null` 또는 생략. `fitScore`는 0~1000 정수. `note` 자유. 앱은 새 기록을 날짜로 찾아 같은 날짜가 있으면 그 항목을 갱신하고, 없으면 추가한다. |
+| `history[]` | `{ id, date, weightKg, skeletalMuscleKg, bodyFatPct, fitScore, score?, inbodyScore?, note, updatedAt? }` — **날짜당 1건**이다. `id`는 `ib-YYYYMMDD`. `weightKg`는 필수, 골격근량·체지방률·FitScore는 미측정이면 `null` 또는 생략. `fitScore`는 0~1000 정수. `score`(또는 `inbodyScore`)는 인바디 점수 0~100 정수(선택) — 있으면 체성분 요약 배지에 그대로 쓰고, 없으면 표준 골격근량·체지방량 대비로 추정한다(80점 기준, `추정 N점`). `note` 자유. 앱은 새 기록을 날짜로 찾아 같은 날짜가 있으면 그 항목을 갱신하고, 없으면 추가한다. |
 | `latest` | 가장 최근 기록과 같은 값(표시용 미러). `history`에서 날짜가 가장 늦은 항목을 쓴다. |
 | `standardWeightKg` | 체중 차트 기준선 fallback(kg). `profile.targetWeightKg`가 있으면 그 값이 우선. |
 | `source` | 표시용 출처 문구(선택). |
