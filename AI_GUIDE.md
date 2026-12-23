@@ -1,6 +1,6 @@
 # 득근득근 — AI 어시스턴트용 퀵 스타트 & 스키마 규격
 
-**Guide Version: v3 (2026-12-24)**
+**Guide Version: v4 (2026-12-24)**
 
 > 다른 AI는 이 버전을 기억해 두었다가 `index.html`의 `ai-guide-version`이 바뀔 때만 이 문서를 다시 읽으면 됨.
 
@@ -324,7 +324,7 @@ fitness_users/{닉네임}
 
 | 필드 | 설명 |
 |---|---|
-| `history[]` | `{ id, date, time?, weightKg, skeletalMuscleKg, bodyFatPct, fitScore, score?, inbodyScore?, note, updatedAt? }` — **날짜당 1건**이다. `id`는 `ib-YYYYMMDD`. `weightKg`는 필수, 골격근량·체지방률·FitScore는 미측정이면 `null` 또는 생략. `fitScore`는 0~1000 정수. `score`(또는 `inbodyScore`)는 인바디 점수 0~100 정수(선택) — 있으면 체성분 요약 배지에 그대로 쓰고, 없으면 표준 골격근량·체지방량 대비로 추정한다(80점 기준, `추정 N점`). `note` 자유. 앱은 새 기록을 날짜로 찾아 같은 날짜가 있으면 그 항목을 갱신하고, 없으면 추가한다. 기록을 고칠 때 기존 항목의 `time`·`note`·`score`·`inbodyScore`는 지우지 말고 그대로 둔다. |
+| `history[]` | `{ id, date, time?, weightKg, skeletalMuscleKg, bodyFatPct, fitScore, score?, inbodyScore?, note, updatedAt? }` — **날짜당 1건**이다. `id`는 `ib-YYYYMMDD`. `weightKg`는 필수, 골격근량·체지방률·FitScore는 미측정이면 `null` 또는 생략. `fitScore`는 0~1000 정수. `score`(또는 `inbodyScore`)는 인바디 점수 0~100 정수(선택, 저장·보존만 하고 요약 배지에는 쓰지 않는다). 체성분 요약 헤더 배지는 점수·티어 대신 3구간 막대(체중·골격근량·체지방률)의 구간과 막대 위치(%)로 판별한 7가지 대표 체형(`💪 D자 강인형`·`🔥 D자 벌크형`·`✨ I자 탄탄형`·`⚖️ I자 표준형`·`📉 C자 마른비만형`·`🎯 C자 감량형`·`🪶 저체중 슬림형`) 중 하나를 표시하고, 배지를 탭하거나 `title`로 체중·골격근량·체지방률 구간과 판별 기준을 보여준다. `note` 자유. 앱은 새 기록을 날짜로 찾아 같은 날짜가 있으면 그 항목을 갱신하고, 없으면 추가한다. 기록을 고칠 때 기존 항목의 `time`·`note`·`score`·`inbodyScore`는 지우지 말고 그대로 둔다. |
 | `time` | 측정 시각 24시간 `HH:MM` (예 `"07:09"`, `"19:46"`). 체성분 탭의 시간대 필터(`전체 / 아침 / 저녁`)가 이 값으로 분류한다: `04:00~11:59` 아침(공복), `12:00~23:59` 및 `00:00~03:59` 저녁(밤). 값이 없으면 `note` 앞부분의 `HH:MM`(예 `"19:46 인바디 실측..."`)을 대신 읽는다. 둘 다 없으면 `전체`에만 나오고 아침/저녁 필터에서는 빠진다. |
 | `latest` | 가장 최근 기록과 같은 값(표시용 미러). `history`에서 날짜가 가장 늦은 항목을 쓴다. |
 | `standardWeightKg` | 체중 차트 기준선 fallback(kg). `profile.targetWeightKg`가 있으면 그 값이 우선. |

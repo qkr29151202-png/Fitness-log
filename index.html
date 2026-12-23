@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
-<!-- AI Assistant Guide (v3): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v3이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
+<!-- AI Assistant Guide (v4): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v4이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
-<meta name="ai-guide-version" content="v3">
+<meta name="ai-guide-version" content="v4">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -1446,34 +1446,35 @@
   .r-time { font-size: 13px; font-weight: 900; white-space: nowrap; letter-spacing: -0.03em; font-family: var(--font-num); }
 
   /* ---------- 체성분 탭 ---------- */
-  /* 체성분 요약 헤더 + 인바디 점수·티어 배지 */
+  /* 체성분 요약 헤더 + 7가지 대표 체형 배지 (3구간 막대 기준) */
   .inb-head { align-items: flex-start; gap: 8px; }
   .inb-head-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .inb-head-sub { font-size: 10px; font-weight: 800; color: var(--faint); letter-spacing: .01em; line-height: 1.2; white-space: nowrap; }
   .inb-head .sec-tools { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-  .inb-score {
+  .inb-shape {
     --tc: #D5D7DC; --tbg: rgba(199, 199, 204, .15); --tbd: rgba(199, 199, 204, .32);
     display: inline-flex; align-items: center; gap: 4px; height: 25px; padding: 0 9px;
     border-radius: 999px; background: var(--tbg); border: 1px solid var(--tbd);
     color: var(--tc); font-size: 10.5px; font-weight: 900; letter-spacing: -0.02em;
-    white-space: nowrap; line-height: 1;
+    white-space: nowrap; line-height: 1; cursor: pointer; -webkit-appearance: none; appearance: none;
   }
-  .inb-score b { font-weight: 900; }
-  .inb-score-sep { opacity: .55; font-weight: 800; }
-  .inb-score-val { font-family: var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
-  .inb-score-val small { font-family: var(--font-sans); font-size: 8.5px; font-weight: 800; margin-right: 0; opacity: .8; letter-spacing: 0; }
-  .inb-score.t-bronze { --tc: #E0A070; --tbg: rgba(205, 127, 50, .18); --tbd: rgba(205, 127, 50, .38); }
-  .inb-score.t-silver { --tc: #D5D7DC; --tbg: rgba(199, 199, 204, .15); --tbd: rgba(199, 199, 204, .32); }
-  .inb-score.t-gold { --tc: #FFD60A; --tbg: rgba(255, 214, 10, .14); --tbd: rgba(255, 214, 10, .34); }
-  .inb-score.t-platinum { --tc: #64D2FF; --tbg: rgba(100, 210, 255, .14); --tbd: rgba(100, 210, 255, .34); }
-  .inb-score.t-diamond { --tc: #A78BFA; --tbg: rgba(167, 139, 250, .16); --tbd: rgba(167, 139, 250, .36); }
-  .inb-score.t-challenger { --tc: #A8FF04; --tbg: rgba(168, 255, 4, .14); --tbd: rgba(168, 255, 4, .38); }
-  html[data-theme="light"] .inb-score.t-bronze { --tc: #9A5B22; --tbg: rgba(205, 127, 50, .14); --tbd: rgba(205, 127, 50, .35); }
-  html[data-theme="light"] .inb-score.t-silver { --tc: #5E5E63; --tbg: rgba(120, 120, 128, .12); --tbd: rgba(120, 120, 128, .3); }
-  html[data-theme="light"] .inb-score.t-gold { --tc: #8A6A00; --tbg: rgba(255, 214, 10, .22); --tbd: rgba(200, 160, 0, .38); }
-  html[data-theme="light"] .inb-score.t-platinum { --tc: #0072A8; --tbg: rgba(0, 166, 224, .12); --tbd: rgba(0, 166, 224, .32); }
-  html[data-theme="light"] .inb-score.t-diamond { --tc: #5B45C9; --tbg: rgba(125, 122, 255, .14); --tbd: rgba(125, 122, 255, .34); }
-  html[data-theme="light"] .inb-score.t-challenger { --tc: #3B8A00; --tbg: #E6F9CC; --tbd: #B7E07A; }
+  .inb-shape:active { transform: scale(.97); }
+  .inb-shape:focus-visible { outline: 2px solid var(--tc); outline-offset: 2px; }
+  .inb-shape-ico { font-size: 11.5px; line-height: 1; }
+  .inb-shape.t-dstrong { --tc: #A8FF04; --tbg: rgba(168, 255, 4, .14); --tbd: rgba(168, 255, 4, .38); }
+  .inb-shape.t-dbulk { --tc: #FF9F0A; --tbg: rgba(255, 159, 10, .15); --tbd: rgba(255, 159, 10, .38); }
+  .inb-shape.t-itan { --tc: #64D2FF; --tbg: rgba(100, 210, 255, .14); --tbd: rgba(100, 210, 255, .36); }
+  .inb-shape.t-istd { --tc: #D5D7DC; --tbg: rgba(199, 199, 204, .15); --tbd: rgba(199, 199, 204, .32); }
+  .inb-shape.t-cskinny { --tc: #FFD60A; --tbg: rgba(255, 214, 10, .14); --tbd: rgba(255, 214, 10, .34); }
+  .inb-shape.t-cdiet { --tc: #BF5AF2; --tbg: rgba(191, 90, 242, .16); --tbd: rgba(191, 90, 242, .36); }
+  .inb-shape.t-slim { --tc: #A9B8FF; --tbg: rgba(120, 140, 255, .16); --tbd: rgba(120, 140, 255, .36); }
+  html[data-theme="light"] .inb-shape.t-dstrong { --tc: #3B8A00; --tbg: #E6F9CC; --tbd: #B7E07A; }
+  html[data-theme="light"] .inb-shape.t-dbulk { --tc: #B45309; --tbg: rgba(217, 119, 6, .12); --tbd: rgba(217, 119, 6, .34); }
+  html[data-theme="light"] .inb-shape.t-itan { --tc: #0072A8; --tbg: rgba(0, 166, 224, .12); --tbd: rgba(0, 166, 224, .32); }
+  html[data-theme="light"] .inb-shape.t-istd { --tc: #5E5E63; --tbg: rgba(120, 120, 128, .12); --tbd: rgba(120, 120, 128, .3); }
+  html[data-theme="light"] .inb-shape.t-cskinny { --tc: #8A6A00; --tbg: rgba(255, 214, 10, .22); --tbd: rgba(200, 160, 0, .38); }
+  html[data-theme="light"] .inb-shape.t-cdiet { --tc: #6E2BC2; --tbg: rgba(155, 81, 224, .12); --tbd: rgba(155, 81, 224, .32); }
+  html[data-theme="light"] .inb-shape.t-slim { --tc: #4338CA; --tbg: rgba(79, 70, 229, .10); --tbd: rgba(79, 70, 229, .30); }
   /* 인바디 결과지 스타일 3줄 가로 막대 (표준 이하 | 표준 | 표준 이상) */
   .inb-bars { background: var(--card2); border-radius: 14px; padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 11px; min-width: 0; }
   .inb-br-zones { display: grid; grid-template-columns: 2fr 2fr 6fr; margin-bottom: -5px; font-size: 8.5px; font-weight: 800; color: var(--faint); letter-spacing: -0.01em; line-height: 1.2; }
@@ -6432,9 +6433,6 @@
     var stdMuscle = stdWeight * (isFemale ? 0.40 : 0.45);
     var fatLo = isFemale ? 18 : 10;
     var fatHi = isFemale ? 28 : 20;
-    var stdFatMass = stdWeight * (isFemale ? 0.23 : 0.15);
-    var fatMass = (lastFull && lastFull.weightKg != null && lastFull.bodyFatPct != null)
-      ? lastFull.weightKg * lastFull.bodyFatPct / 100 : null;
 
     // 3구간(표준 이하 | 표준 | 표준 이상) 실제 인바디 결과지 눈금 비율 2:2:6 (20% : 20% : 60%)
     // 체중 55~205% · 골격근량 70~170% · 체지방률 남 0~50% / 여 8~58% (표준 구간 lo~hi)
@@ -6491,31 +6489,42 @@
         + '</div>';
     }).join('');
 
-    // 인바디 점수 — 측정 기록에 실제 score/inbodyScore가 있으면 그 값, 없으면 추정(80점 기준 근육 초과 가산 · 체지방 초과 감산)
-    var scoreVal = lastRec.score != null ? Math.round(lastRec.score) : null;
-    var scoreEst = false, scoreNote = '';
-    if (scoreVal == null && lastFull && fatMass != null && lastFull.skeletalMuscleKg != null) {
-      scoreEst = true;
-      var muscleDiff = lastFull.skeletalMuscleKg - stdMuscle;
-      var fatDiff = fatMass - stdFatMass;
-      scoreVal = Math.round(Math.max(0, Math.min(100, 80 + muscleDiff - fatDiff)));
-      scoreNote = '추정: 80 + 근육 초과 ' + (muscleDiff >= 0 ? '+' : '−') + Math.abs(muscleDiff).toFixed(1)
-        + ' − 체지방 초과 ' + (fatDiff >= 0 ? '+' : '−') + Math.abs(fatDiff).toFixed(1) + ' = ' + scoreVal + '점';
-    }
-    var scoreBadgeHTML = '';
-    if (scoreVal != null) {
-      var tierName, tierCls;
-      if (scoreVal >= 90) { tierName = '챌린저'; tierCls = 'challenger'; }
-      else if (scoreVal >= 85) { tierName = '다이아'; tierCls = 'diamond'; }
-      else if (scoreVal >= 80) { tierName = '플래티넘'; tierCls = 'platinum'; }
-      else if (scoreVal >= 75) { tierName = '골드'; tierCls = 'gold'; }
-      else if (scoreVal >= 70) { tierName = '실버'; tierCls = 'silver'; }
-      else { tierName = '브론즈'; tierCls = 'bronze'; }
-      scoreBadgeHTML = '<span class="inb-score t-' + tierCls + '" title="' + esc('인바디 점수 ' + scoreVal + '점 (' + (scoreEst ? scoreNote : '측정값') + ')') + '">'
-        + '<span class="inb-score-tier">🏆 ' + tierName + '</span>'
-        + '<span class="inb-score-sep">·</span>'
-        + '<span class="inb-score-val">' + (scoreEst ? '<small>추정</small> ' : '') + scoreVal + '점</span>'
-        + '</span>';
+    // 7가지 대표 체형 배지 — 체성분 3구간 막대의 구간(표준 이하/표준/표준 이상)과 막대 위치(%)로 판별
+    // 구간 경계는 위 3구간 막대(rangeCfg)의 lo/hi를 그대로 쓴다: low(<lo) · norm(lo~hi) · high(>hi)
+    // 막대 위치(%)는 표준 구간 20~40%, 표준 이상 40~100% 지점 (2:2:6 눈금)
+    var SHAPE_DEFS = {
+      dstrong: { ico: '💪', name: 'D자 강인형', cls: 't-dstrong', rule: '골격근량이 높고 체지방률이 낮거나 표준이며 골격근 막대가 체중·체지방보다 앞섬' },
+      dbulk: { ico: '🔥', name: 'D자 벌크형', cls: 't-dbulk', rule: '체중·골격근량·체지방률 모두 표준 이상' },
+      itan: { ico: '✨', name: 'I자 탄탄형', cls: 't-itan', rule: '체중 표준·골격근량 높음·체지방률 낮음' },
+      istd: { ico: '⚖️', name: 'I자 표준형', cls: 't-istd', rule: '세 지표 모두 표준이거나 편차가 작은 균형' },
+      cskinny: { ico: '📉', name: 'C자 마른비만형', cls: 't-cskinny', rule: '골격근량이 낮고 체지방률이 높으며 체중은 표준 이하' },
+      cdiet: { ico: '🎯', name: 'C자 감량형', cls: 't-cdiet', rule: '체지방률이 높고 골격근량은 낮거나 표준이며 체중은 표준 이상' },
+      slim: { ico: '🪶', name: '저체중 슬림형', cls: 't-slim', rule: '체중·골격근량·체지방률 모두 표준 이하' }
+    };
+    var shapeBadgeHTML = '';
+    if (metricVal.weightKg != null && metricVal.skeletalMuscleKg != null && metricVal.bodyFatPct != null) {
+      var wCfg = barCfgs[0], mCfg = barCfgs[1], fCfg = barCfgs[2];
+      function zoneOf(c, v) { return v < c.lo ? 'low' : (v > c.hi ? 'high' : 'norm'); }
+      function posOf(c, v) { return Math.max(0, Math.min(100, (v - c.min) / (c.max - c.min) * 100)); }
+      var wZ = zoneOf(wCfg, metricVal.weightKg), mZ = zoneOf(mCfg, metricVal.skeletalMuscleKg), fZ = zoneOf(fCfg, metricVal.bodyFatPct);
+      var wP = posOf(wCfg, metricVal.weightKg), mP = posOf(mCfg, metricVal.skeletalMuscleKg), fP = posOf(fCfg, metricVal.bodyFatPct);
+      var shapeKey;
+      if (wZ === 'low' && mZ === 'low' && (fZ === 'low' || fZ === 'norm')) shapeKey = 'slim';
+      else if ((wZ === 'low' || wZ === 'norm') && mZ === 'low' && fZ === 'high') shapeKey = 'cskinny';
+      else if (wZ === 'low' && fZ === 'high' && fP - mP >= 10) shapeKey = 'cskinny';
+      else if (wZ === 'high' && mZ === 'high' && fZ === 'high') shapeKey = 'dbulk';
+      else if (wZ === 'norm' && (mZ === 'high' || (mZ === 'norm' && mP > fP)) && fZ === 'low') shapeKey = 'itan';
+      else if ((mZ === 'high' || (mZ === 'norm' && mP >= 32 && mP - fP >= 8)) && (fZ === 'low' || fZ === 'norm') && mP > wP && mP > fP) shapeKey = 'dstrong';
+      else if (fZ === 'high' && (mZ === 'low' || mZ === 'norm' || fP > mP) && (wZ === 'norm' || wZ === 'high')) shapeKey = 'cdiet';
+      else shapeKey = 'istd';
+      var sdef = SHAPE_DEFS[shapeKey];
+      var zLab = { low: '표준이하', norm: '표준', high: '표준이상' };
+      var criteriaTxt = '체중 ' + zLab[wZ] + ' · 골격근량 ' + zLab[mZ] + ' · 체지방률 ' + zLab[fZ];
+      var shapeTip = criteriaTxt + ' — ' + sdef.rule;
+      shapeBadgeHTML = '<button type="button" class="inb-shape ' + sdef.cls + '" data-action="shape-info" data-shape="' + shapeKey + '" data-tip="' + esc(shapeTip) + '" title="' + esc(shapeTip) + '" aria-label="' + esc('체형 배지 ' + sdef.name + '. ' + criteriaTxt + '. 탭하면 판별 기준을 보여줘요') + '">'
+        + '<span class="inb-shape-ico" aria-hidden="true">' + sdef.ico + '</span>'
+        + '<span class="inb-shape-name">' + sdef.name + '</span>'
+        + '</button>';
     }
 
     // 목표 요약 1줄 — 목표 체중 · 남은 감량 · D-day · 하루 필요 적자
@@ -6547,7 +6556,7 @@
     var summaryHTML = '<section class="card">'
       + '<div class="sec-head inb-head">'
       + '<div class="inb-head-l"><h2 class="sec-title">체성분 요약</h2><span class="inb-head-sub">' + esc(headSub) + '</span></div>'
-      + '<div class="sec-tools">' + scoreBadgeHTML
+      + '<div class="sec-tools">' + shapeBadgeHTML
       + (canEditNow() ? '<button type="button" class="goal-btn" data-action="open-goal" aria-label="목표 설정">목표 설정</button>' : '')
       + '</div></div>'
       + '<div class="inb-bars">'
@@ -8538,6 +8547,7 @@
     if (action === 'wz-finish-chip') { wzFinishChip(Number(el.dataset.min)); return; }
     if (action === 'wz-finish-save') { wzFinishSave(); return; }
     if (action === 'open-inbody') { openInbodySheet(); return; }
+    if (action === 'shape-info') { if (el.dataset.tip) toast(el.dataset.tip); return; }
     if (action === 'open-goal') { openGoalSheet(); return; }
     if (action === 'goal-due-next') { openGoalSheet({ fromDue: true }); return; }
     if (action === 'goal-due-dismiss') {
