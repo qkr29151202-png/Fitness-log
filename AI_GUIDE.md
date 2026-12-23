@@ -413,11 +413,20 @@ python3 scripts/fitness_quick.py --user {닉네임} complete-workout \
 python3 scripts/fitness_quick.py --user {닉네임} add-workout \
   --date 2026-12-23 --time 21:30~22:10 --focus 유산소 \
   --title "유산소 40분 (계단 등)" --plan 40분 --status planned --dry-run
+
+# 4) 식단 1건 삭제 — id 완전 일치 또는 name/meal/time 부분일치가 정확히 1건일 때만
+python3 scripts/fitness_quick.py --user {닉네임} delete-meal \
+  --date 2026-12-23 --match 아메리카노 --dry-run
+
+# 5) 운동 1건 삭제 — id 완전 일치 또는 focus/title/time 부분일치가 정확히 1건일 때만
+python3 scripts/fitness_quick.py --user {닉네임} delete-workout \
+  --date 2026-12-23 --match 유산소 --dry-run
 ```
 
 - `--dry-run`은 GET 조회만 하고 커밋 요청 본문·변경 결과·그날 요약을 보여 주며 **아무것도 쓰지 않는다**. 먼저 `--dry-run`으로 확인한 뒤 `--dry-run`을 빼고 실행한다.
-- 스크립트가 지원하는 범위: 식단 추가(`add-meal`), 운동 추가(`add-workout`), 운동 완료 처리(`complete-workout`). 인바디·목표·PR 수정은 위 3장의 스키마를 보고 REST 커밋으로 한다(같은 updateMask·선조건 규칙).
+- 스크립트가 지원하는 범위: 식단 추가(`add-meal`)·식단 삭제(`delete-meal`), 운동 추가(`add-workout`)·운동 완료 처리(`complete-workout`)·운동 삭제(`delete-workout`). 인바디·목표·PR 수정은 위 3장의 스키마를 보고 REST 커밋으로 한다(같은 updateMask·선조건 규칙).
 - `--match`는 그날 운동의 `id` 또는 `focus`·`title`·`time` 일부로 찾는다. 여러 건과 일치하면 예정(`planned`) 1건을 고르거나, 더 구체적으로 지정한다.
+- `delete-meal`·`delete-workout`의 `--match`는 `id` 완전 일치를 우선하고, 없으면 식단은 `name`·`meal`·`time`, 운동은 `focus`·`title`·`time` 부분일치로 후보를 찾는다. **후보가 정확히 1건일 때만 삭제**하고, 0건이거나 2건 이상이면 후보 목록을 보여 주고 종료 코드 `2`로 끝난다(예정 1건 고르기 같은 추측 삭제는 하지 않는다). 삭제 후 재조회로 배열 `-1건`·대상 `id` 없음·나머지 항목 유지·같은 날 다른 배열과 다른 날짜 유지를 검증한다.
 - 종료 코드: `0` 성공, `2` 입력·매칭 오류, `3` Firestore/네트워크 오류.
 
 ---

@@ -64,9 +64,18 @@ python3 scripts/fitness_quick.py --user {닉네임} complete-workout \
 python3 scripts/fitness_quick.py --user {닉네임} add-workout \
   --date 2026-12-23 --time 21:30~22:10 --focus 유산소 \
   --title "유산소 40분 (계단 등)" --plan 40분 --status planned --dry-run
+
+# 식단 삭제 (id 완전 일치 또는 name/meal/time 부분일치가 정확히 1건일 때만)
+python3 scripts/fitness_quick.py --user {닉네임} delete-meal \
+  --date 2026-12-23 --match 아메리카노 --dry-run
+
+# 운동 삭제 (id 완전 일치 또는 focus/title/time 부분일치가 정확히 1건일 때만)
+python3 scripts/fitness_quick.py --user {닉네임} delete-workout \
+  --date 2026-12-23 --match 유산소 --dry-run
 ```
 
 - `--dry-run`은 조회만 하고 커밋 본문·변경 결과·그날 요약을 보여 주며 **아무것도 쓰지 않는다**. 항상 `--dry-run`으로 먼저 확인한다.
+- `delete-meal`·`delete-workout`은 후보가 정확히 1건일 때만 삭제하고, 0건이거나 2건 이상이면 후보 목록을 출력하고 종료 코드 `2`로 끝난다(추측 삭제 없음).
 - `--user`는 서브커맨드 앞뒤 어디에나 둘 수 있다.
 - 인바디·목표·PR 등 스크립트가 다루지 않는 필드는 [AI_GUIDE.md](AI_GUIDE.md)의 스키마와 같은 `updateMask` + `updateTime` 규칙으로 REST 커밋한다.
 
@@ -91,7 +100,7 @@ python3 scripts/fitness_quick.py --user {닉네임} add-workout \
 |---|---|
 | `index.html` | 앱 본체 (HTML/CSS/JS 단일 파일) |
 | `AI_GUIDE.md` | AI 어시스턴트용 퀵 스타트 · Firestore REST 규격 · 스키마 상세 |
-| `scripts/fitness_quick.py` | 범용 빠른 입력 스크립트 (`add-meal` / `complete-workout` / `add-workout`, `--user`, `--dry-run`) |
+| `scripts/fitness_quick.py` | 범용 빠른 입력 스크립트 (`add-meal` / `complete-workout` / `add-workout` / `delete-meal` / `delete-workout`, `--user`, `--dry-run`) |
 | `data.json` | 빈 예시 템플릿 |
 | `manifest.json`, `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | PWA·홈 화면 아이콘 |
 

@@ -21,6 +21,10 @@ Firestore 프로젝트 `fitness-log-bf1c3` · 문서 `fitness_users/<닉네임>`
   complete-workout  --date YYYY-MM-DD --match <id 또는 focus/title 일부> [--detail ...] [--kcal ...] [--dry-run]
   add-workout       --date YYYY-MM-DD --time ... --focus ... --title ... [--plan ...] [--detail ...]
                     [--kcal ...] [--status planned|done] [--dry-run]
+  delete-meal       --date YYYY-MM-DD --match <id 또는 name/meal/time 일부> [--dry-run]
+  delete-workout    --date YYYY-MM-DD --match <id 또는 focus/title/time 일부> [--dry-run]
+                    (id 완전 일치를 우선하고, 없으면 id/지정 필드 부분일치. 후보가 정확히 1건일 때만
+                     삭제하고 0건이거나 2건 이상이면 후보 목록을 보여 주고 exit 2 — 추측 삭제하지 않는다.)
 
 공통 옵션(--user 는 서브커맨드 앞뒤 어디에나 둘 수 있다)
   --user, -u        대상 닉네임 (기본: $FITNESS_USER, 없으면 도협)
@@ -32,6 +36,8 @@ Firestore 프로젝트 `fitness-log-bf1c3` · 문서 `fitness_users/<닉네임>`
   python3 scripts/fitness_quick.py complete-workout --date 2026-12-23 --match 유산소 --detail 40분 --kcal 370 --dry-run
   python3 scripts/fitness_quick.py add-workout --date 2026-12-23 --time 21:30~22:10 --focus 유산소 \
       --title "유산소 40분 (계단 등)" --plan 40분 --status planned --dry-run
+  python3 scripts/fitness_quick.py delete-meal --date 2026-12-23 --match 아메리카노 --dry-run
+  python3 scripts/fitness_quick.py delete-workout --date 2026-12-23 --match 유산소 --dry-run
 
   # 다른 사용자 계정 (예: 성학)
   python3 scripts/fitness_quick.py --user 성학 add-meal --date 2026-12-23 --meal 점심 --time 12:10 \
@@ -437,6 +443,19 @@ def workout_label(w):
     )
 
 
+def meal_label(m):
+    kcal = f"{fmt_n(m.get('kcal'))} kcal" if m.get("kcal") is not None else "-"
+    return " · ".join(
+        [
+            str(m.get("id") or "(id 없음)"),
+            str(m.get("meal") or "-"),
+            str(m.get("time") or "-"),
+            str(m.get("name") or "-"),
+            kcal,
+        ]
+    )
+
+
 def print_doc_context(doc, dt, field):
     mask = [f"data.days.`{dt}`.{field}", "data.updatedAt", "updatedAt"]
     print(f"문서   {DOC_NAME}")
@@ -752,6 +771,153 @@ def cmd_add_workout(a):
 
 
 # ---------------------------------------------------------------------------
+# delete-meal / delete-workout
+# ---------------------------------------------------------------------------
+MEAL_MATCH_FIELDS = ("id", "name", "meal", "time")
+WORKOUT_MATCH_FIELDS = ("id", "focus", "title", "time")
+
+
+def match_one_strict(items, q, dt, kind, fields, label_fn):
+    """삭제용 엄격 매칭.
+
+    id 완전 일치가 정확히 1건이면 그것, 아니면 id/지정 필드 부분일치. 정확히 1건일 때만
+    인덱스를 반환하고, 0건이거나 2건 이상이면 후보 목록을 담아 UserError(exit 2)를 낸다.
+    (complete-workout 처럼 '예정 1건'을 골라 추측하지 않는다.)
+    """
+    qs = q.strip()
+    exact = [i for i, it in enumerate(items) if str(it.get("id") or "") == qs]
+    if len(exact) == 1:
+        return exact[0]
+    if exact:
+        cands = exact
+    else:
+        ql = qs.lower()
+        cands = [
+            i
+            for i, it in enumerate(items)
+            if ql in " ".join(str(it.get(k) or "") for k in fields).lower()
+        ]
+    if not cands:
+        lines = [f"'{q}' 와 일치하는 {kind} 기록이 {dt} 에 없습니다. 삭제하지 않았습니다. 이 날 {kind} 목록:"]
+        lines += [f"  - {label_fn(it)}" for it in items] or ["  (없음)"]
+        raise UserError("\n".join(lines))
+    if len(cands) == 1:
+        return cands[0]
+    lines = [
+        f"'{q}' 가 {kind} {len(cands)}건과 일치해 하나로 정할 수 없습니다. 삭제하지 않았습니다. "
+        "더 구체적으로 쓰거나 id를 주세요:"
+    ]
+    lines += [f"  - {label_fn(items[i])}" for i in cands]
+    raise UserError("\n".join(lines))
+
+
+def verify_delete(after_days, dt, field, target, new_items, other_before, other_field):
+    """삭제 커밋 후 재조회 검증: 배열 -1건 · 대상 id 미존재 · 나머지 유지 · 같은 날 다른 배열 유지."""
+    msgs = []
+    ok = True
+    meals, workouts = day_lists(after_days, dt)
+    items = meals if field == "meals" else workouts
+    other = workouts if field == "meals" else meals
+
+    if len(items) != len(new_items):
+        ok = False
+        msgs.append(f"✗ 재조회 {field} 건수가 {len(items)}건 (기대 {len(new_items)}건)")
+    else:
+        msgs.append(f"✓ {field} 건수 {len(new_items) + 1} → {len(items)} (-1건)")
+
+    tid = str(target.get("id") or "")
+    if tid:
+        same_id = [it for it in items if str(it.get("id") or "") == tid]
+        if same_id:
+            ok = False
+            msgs.append(f"✗ 삭제 대상 id {tid} 가 재조회에 {len(same_id)}건 남아 있습니다")
+        else:
+            msgs.append(f"✓ 삭제 대상 id {tid} 미존재 확인")
+    elif target in items:
+        ok = False
+        msgs.append("✗ 삭제 대상 항목이 내용 기준으로 아직 남아 있습니다")
+    else:
+        msgs.append("✓ 삭제 대상 항목(내용 기준) 미존재 확인")
+
+    if items == new_items:
+        msgs.append("✓ 나머지 항목 그대로 유지")
+    else:
+        ok = False
+        msgs.append("✗ 나머지 항목이 기대와 다릅니다")
+
+    if other == other_before:
+        msgs.append(f"✓ 같은 날 {other_field} 유지")
+    else:
+        ok = False
+        msgs.append(f"✗ 같은 날 {other_field} 가 변했습니다")
+    return ok, msgs, meals, workouts
+
+
+def run_delete(a, dt, field, kind, q, fields, label_fn):
+    now = now_kst()
+    doc = fetch_doc()
+    before_data, days = decode_doc(doc)
+    meals, workouts = day_lists(days, dt)
+    items = meals if field == "meals" else workouts
+    other_before = workouts if field == "meals" else meals
+    other_field = "workouts" if field == "meals" else "meals"
+
+    if not items:
+        raise UserError(f"{dt} 에는 {kind} 기록이 없습니다. (매칭 후보 0건)")
+
+    idx = match_one_strict(items, q, dt, kind, fields, label_fn)
+    target = items[idx]
+    new_items = [it for i, it in enumerate(items) if i != idx]
+    body = build_commit_body(doc["updateTime"], dt, field, new_items, now)
+
+    if field == "meals":
+        after_meals, after_workouts = new_items, workouts
+    else:
+        after_meals, after_workouts = meals, new_items
+
+    print(f"{'[DRY RUN] ' if a.dry_run else ''}{a.cmd} · {dt} · match {q!r}")
+    print(f"대상   {label_fn(target)}")
+    print_doc_context(doc, dt, field)
+    print_entry("삭제할 항목", target)
+    print(f"일치   {kind} {len(items)}건 중 1건 (배열 {len(items)} → {len(new_items)}건)")
+    print(f"요약(전)       {summarize_day(dt, meals, workouts)}")
+    print(f"요약(후, 예상) {summarize_day(dt, after_meals, after_workouts)}")
+
+    if a.dry_run:
+        print("[DRY RUN] Firestore에 쓰지 않았습니다. 실제로 삭제하려면 --dry-run 없이 다시 실행하세요.")
+        return 0
+
+    res = commit(body)
+    wr = (res.get("writeResults") or [{}])[0]
+    print(f"커밋 완료 · updateTime {wr.get('updateTime')} · commitTime {res.get('commitTime')}")
+
+    after_doc = fetch_doc()
+    after_data, after_days = decode_doc(after_doc)
+    ok, msgs, meals2, workouts2 = verify_delete(
+        after_days, dt, field, target, new_items, other_before, other_field
+    )
+    other_ok, other_msg = check_other_days(before_data, after_data, dt, field)
+    for m in msgs:
+        print(f"검증   {m}")
+    print(f"검증   {other_msg}")
+    print(f"요약(재조회)   {summarize_day(dt, meals2, workouts2)}")
+    print(f"문서 updateTime {after_doc.get('updateTime')}")
+    return 0 if (ok and other_ok) else 1
+
+
+def cmd_delete_meal(a):
+    dt = validate_date(a.date)
+    q = require_text(a.match, "--match")
+    return run_delete(a, dt, "meals", "식단", q, MEAL_MATCH_FIELDS, meal_label)
+
+
+def cmd_delete_workout(a):
+    dt = validate_date(a.date)
+    q = require_text(a.match, "--match")
+    return run_delete(a, dt, "workouts", "운동", q, WORKOUT_MATCH_FIELDS, workout_label)
+
+
+# ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
 def add_user_arg(parser, is_root=False):
@@ -768,7 +934,7 @@ def add_user_arg(parser, is_root=False):
 def build_parser():
     p = argparse.ArgumentParser(
         prog="fitness_quick.py",
-        description="득근득근(Firestore fitness_users/<닉네임>) 빠른 입력 — add-meal / complete-workout / add-workout",
+        description="득근득근(Firestore fitness_users/<닉네임>) 빠른 입력 — add-meal / complete-workout / add-workout / delete-meal / delete-workout",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "--user/-u 는 서브커맨드 앞뒤 어디에나 둘 수 있습니다.\n"
@@ -816,6 +982,20 @@ def build_parser():
     w.add_argument("--dry-run", action="store_true", help="조회만 하고 쓰지 않음")
     add_user_arg(w)
     w.set_defaults(func=cmd_add_workout)
+
+    dm = sub.add_parser("delete-meal", help="그날 식단 1건 삭제 (id 완전 일치 또는 name/meal/time 부분일치가 정확히 1건일 때만)")
+    dm.add_argument("--date", required=True, help="YYYY-MM-DD")
+    dm.add_argument("--match", required=True, help="식단 id 또는 name/meal/time 일부 (정확히 1건 일치해야 삭제)")
+    dm.add_argument("--dry-run", action="store_true", help="조회만 하고 쓰지 않음")
+    add_user_arg(dm)
+    dm.set_defaults(func=cmd_delete_meal)
+
+    dw = sub.add_parser("delete-workout", help="그날 운동 1건 삭제 (id 완전 일치 또는 focus/title/time 부분일치가 정확히 1건일 때만)")
+    dw.add_argument("--date", required=True, help="YYYY-MM-DD")
+    dw.add_argument("--match", required=True, help="운동 id 또는 focus/title/time 일부 (정확히 1건 일치해야 삭제)")
+    dw.add_argument("--dry-run", action="store_true", help="조회만 하고 쓰지 않음")
+    add_user_arg(dw)
+    dw.set_defaults(func=cmd_delete_workout)
 
     return p
 
