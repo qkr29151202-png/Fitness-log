@@ -913,11 +913,8 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
     padding: 5px 2px 4px; border-radius: 12px;
     background: var(--fill); border: 1px solid transparent; color: var(--wc-zero);
-    font: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
-    transition: background .2s ease, color .2s ease, transform .12s ease;
+    font: inherit; -webkit-user-select: none; user-select: none;
   }
-  .wc-tile:active { transform: scale(.96); }
-  .wc-go { position: absolute; top: 3px; right: 5px; font-size: 11px; font-weight: 800; line-height: 1; color: inherit; opacity: .5; pointer-events: none; }
 
   /* ---------- 부위별 5종 루틴 시트 ---------- */
   .rt-list { display: flex; flex-direction: column; gap: 6px; }
@@ -953,8 +950,24 @@
   .wz-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .wz-kicker { font-size: 10.5px; font-weight: 900; letter-spacing: .02em; color: var(--accent); line-height: 1.3; }
   .wz-hint { margin: 0; font-size: 11.5px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
-  .wz-ex { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px; border-radius: 14px; background: var(--card2); min-width: 0; }
+  .wz-ex { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--card2); min-width: 0; }
   .wz-ex.main { background: var(--accent-soft); }
+  .wz-ex-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .wz-desc { font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--quiet); line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+  .wz-ex.main .wz-desc { color: var(--text); opacity: .78; }
+  /* ---------- 종목별 미니 동작·기구 SVG (currentColor + accent 포인트) ---------- */
+  .ex-ico {
+    flex: 0 0 40px; width: 40px; height: 40px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent-soft); color: var(--text); overflow: hidden;
+  }
+  .ex-ico svg { width: 34px; height: 34px; display: block; }
+  .ex-ico .ico-acc { stroke: var(--accent); }
+  .ex-ico .ico-acc-f { fill: var(--accent); stroke: none; }
+  .ex-ico-sm { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 10px; }
+  .ex-ico-sm svg { width: 30px; height: 30px; }
+  .wz-ex.main .ex-ico, .wz-pick .ex-ico { background: var(--card); }
+  html[data-theme="light"] .wz-pick .ex-ico { background: var(--card); }
   .wz-name { font-size: 16px; font-weight: 900; letter-spacing: -0.03em; color: var(--text); line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
   .wz-guide { font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--quiet); line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
   .wz-ex.main .wz-guide { color: var(--text); font-weight: 800; }
@@ -1046,6 +1059,16 @@
   .wz-role-tag.rear { background: var(--carb-soft); color: var(--carb-text); }
   .wz-ext-name { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; color: var(--text); word-break: keep-all; overflow-wrap: anywhere; }
   .wz-ext-meta { font-size: 11px; font-weight: 700; letter-spacing: -0.01em; color: var(--quiet); line-height: 1.35; font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
+  /* 종목 카드 레이아웃 (기존 .wz-pick/.wz-ext-item 뒤에서 덮어쓰기) */
+  .wz-pick { justify-content: flex-start; gap: 9px; padding: 10px 12px; }
+  .wz-pick-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .wz-pick-name { display: block; flex: none; max-width: 100%; }
+  .wz-pick-desc { flex: none; font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--quiet); line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+  .wz-pick-meta { flex: none; max-width: 100%; white-space: nowrap; }
+  .wz-ext-item { flex-direction: row; align-items: center; gap: 9px; }
+  .wz-ext-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .wz-ext-desc { flex: none; font-size: 11px; font-weight: 600; letter-spacing: -0.01em; color: var(--quiet); line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+  .wz-ext-main .wz-ext-top { flex: none; width: 100%; }
   .wz-ext-custom { display: flex; gap: 6px; min-width: 0; }
   .wz-ext-input {
     flex: 1 1 auto; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid var(--line-strong);
@@ -3872,16 +3895,13 @@
       for (var t = 0; t < n && pos < items.length; t++, pos++) {
         var it = items[pos];
         var cls = it.count >= 2 ? 'many' : it.count === 1 ? 'one' : 'zero';
-        var pk = it.cardio ? '유산소' : (it.partKey || '');
-        var guideLabel = it.cardio ? '유산소 가이드' : ((pk || it.label) + ' 루틴');
-        tiles += '<button type="button" class="wc-tile ' + cls + '" data-action="open-part-routine" data-part-key="' + esc(pk) + '" data-lift-id="' + esc(it.cardio ? '' : it.liftId) + '" data-label="' + esc(it.label) + '" data-count="' + it.count + '" aria-label="' + esc(it.label + ' ' + it.count + '회 · ' + guideLabel + ' 보기') + '">'
-          + '<span class="wc-go" aria-hidden="true">›</span>'
+        tiles += '<div class="wc-tile ' + cls + '" data-label="' + esc(it.label) + '" data-count="' + it.count + '" aria-label="' + esc(it.label + ' ' + it.count + '회') + '">'
           + '<span class="wc-label">' + esc(it.label) + '</span>'
-          + '<span class="wc-count"><b>' + it.count + '</b><small>회</small></span></button>';
+          + '<span class="wc-count"><b>' + it.count + '</b><small>회</small></span></div>';
       }
       rowsHTML += '<div class="wc-row">' + tiles + '</div>';
     }
-    var title = isCur ? '이번 주 운동 & 루틴' : '주간 운동';
+    var title = isCur ? '이번 주 운동' : '주간 운동';
     return '<section class="card week-count-card" aria-label="' + esc(title) + ' 운동별 수행 횟수">'
       + '<div class="sec-head"><h2 class="sec-title wc-title"><span>' + title + '</span><span class="wc-dot">·</span><span class="wc-total' + (total ? '' : ' zero') + '">' + total + '회</span></h2>'
       + '<span class="sec-sub">' + weekRangeLabel(ws, we) + ' 월~일</span></div>'
@@ -4161,6 +4181,123 @@
     return ratios.map(function (r) {
       return { weight: plate ? fmtPlate(platePlanSide(prw, r)) : fmtNum(Math.max(2.5, round25(prw * r))), reps: String(reps) };
     });
+  }
+  // ---------- 종목별 미니 동작·기구 라인 SVG + 한 줄 쉬운 설명 ----------
+  // 외부 링크 없이 앱 안에서만 그리는 도해. currentColor(라인) + var(--accent)(포인트)로 다크·라이트 모두 선명.
+  function exSvg(inner) {
+    return '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + inner + '</svg>';
+  }
+  var EX_ICONS = {
+    bench: '<path d="M5 31h30"/><path d="M9 31v4M31 31v4"/><circle cx="10" cy="25" r="2.6"/><path d="M13 27h13l4 4"/><path d="M17 27V14M23 27V14"/><path class="ico-acc" d="M11 14h18"/><path class="ico-acc" d="M11 10v8M29 10v8"/>',
+    dbpress: '<path d="M4 33h32"/><path d="M8 33v4M32 33v4"/><circle cx="9" cy="27" r="2.6"/><path d="M12 29h14l4 4"/><path d="M16 29l-2-14M24 29l2-14"/><path class="ico-acc" d="M7 13h9M24 13h9"/><path class="ico-acc" d="M7 10v6M16 10v6M24 10v6M33 10v6"/>',
+    fly: '<circle cx="20" cy="10" r="2.6"/><path d="M20 13v12M13 17h14"/><path d="M13 17C7 19 6 24 7 28M27 17C33 19 34 24 33 28"/><circle class="ico-acc-f" cx="7" cy="28" r="2.2"/><circle class="ico-acc-f" cx="33" cy="28" r="2.2"/><path d="M20 25v7M13 32h14"/>',
+    pushup: '<path d="M4 34h32"/><circle cx="10" cy="18" r="2.6"/><path class="ico-acc" d="M13 21l21 9"/><path d="M16 23v11"/><path d="M16 23l-1 11"/><path d="M34 30v4"/>',
+    dip: '<path class="ico-acc" d="M6 12h9M25 12h9"/><path d="M10 12v22M30 12v22"/><circle cx="20" cy="14" r="2.6"/><path d="M20 17v9"/><path d="M18 19l-4-6M22 19l4-6"/><path d="M20 26l-3 7M20 26l3 7"/>',
+    row: '<circle cx="8" cy="14" r="2.5"/><path d="M11 16l13 7"/><path d="M24 23v11"/><path d="M20 34h8"/><path d="M14 19l3 9"/><path class="ico-acc" d="M10 29h15"/><circle class="ico-acc" cx="10" cy="29" r="2.5"/><circle class="ico-acc" cx="25" cy="29" r="2.5"/>',
+    lat: '<path class="ico-acc" d="M6 7h28"/><circle class="ico-acc" cx="20" cy="7" r="2.2"/><path d="M20 9v6"/><path class="ico-acc" d="M11 15v-3h18v3"/><circle cx="20" cy="19" r="2.4"/><path d="M20 22v7"/><path d="M17 25l-5-8M23 25l5-8"/><path d="M13 32h14M20 29v8"/>',
+    pullup: '<path class="ico-acc" d="M5 8h30"/><circle cx="20" cy="13" r="2.5"/><path d="M17 17l-5-9M23 17l5-9"/><path d="M20 15v10"/><path d="M20 25l-4 7M20 25l4 7"/>',
+    cablerow: '<rect class="ico-acc-f" x="4" y="15" width="6" height="14" rx="1.5"/><path d="M10 22h9"/><circle cx="31" cy="13" r="2.5"/><path d="M28 15l-3 12"/><path d="M25 19l-6 4"/><path d="M28 27H14"/><path d="M22 31h14M29 31v4"/><path class="ico-acc" d="M13 22v10"/>',
+    onearmrow: '<path d="M23 25h15"/><path d="M26 25v9M36 25v9"/><circle cx="11" cy="12" r="2.5"/><path d="M14 14l10 6"/><path d="M24 20l3 5"/><path d="M15 16l-1 11"/><path class="ico-acc" d="M9 28h11"/><circle class="ico-acc" cx="9" cy="28" r="2.4"/><circle class="ico-acc" cx="20" cy="28" r="2.4"/>',
+    ohp: '<circle cx="20" cy="16" r="2.6"/><path d="M20 19v11"/><path d="M20 30l-4 6M20 30l4 6"/><path d="M15 21l-4-13M25 21l4-13"/><path class="ico-acc" d="M7 8h26"/><path class="ico-acc" d="M7 5v6M33 5v6"/>',
+    lateral: '<circle cx="20" cy="11" r="2.5"/><path d="M20 14v14"/><path d="M20 28l-4 7M20 28l4 7"/><path d="M16 17l-9-3M24 17l9-3"/><path class="ico-acc" d="M5 10v8M35 10v8"/>',
+    reardelt: '<circle cx="7" cy="15" r="2.5"/><path d="M10 17l18 7"/><path d="M28 24l2 11"/><path d="M25 35h9"/><path d="M16 20l-9 5M17 21l8 8"/><path class="ico-acc" d="M5 22l-1 7M25 27l1 6"/>',
+    squat: '<circle cx="16" cy="10" r="2.5"/><path d="M18 13l4 10"/><path d="M22 23l-11 1"/><path d="M11 24l2 10"/><path d="M8 35h8"/><path class="ico-acc" d="M9 15h18"/><path class="ico-acc" d="M9 12v6M27 12v6"/>',
+    legpress: '<path d="M5 9l9 20"/><path d="M14 29h10"/><path d="M9 13l7 15"/><path d="M16 28l7-11"/><path d="M23 17l6-4"/><path class="ico-acc" d="M30 7v26"/><circle class="ico-acc" cx="35" cy="20" r="2.4"/>',
+    rdl: '<circle cx="10" cy="14" r="2.5"/><path d="M13 16l12 7"/><path d="M25 23v12"/><path d="M22 35h7"/><path d="M15 18l2 12"/><path class="ico-acc" d="M8 31h22"/><circle class="ico-acc" cx="8" cy="31" r="2.5"/><circle class="ico-acc" cx="30" cy="31" r="2.5"/>',
+    legext: '<path d="M7 12v15"/><path d="M7 27h14"/><path d="M10 27v7"/><circle cx="11" cy="15" r="2.4"/><path d="M13 18l2 9"/><path d="M16 27h8"/><path d="M24 27l6-12"/><circle class="ico-acc" cx="31" cy="14" r="2.6"/><path class="ico-acc" d="M28 31l5-3"/>',
+    legcurl: '<path d="M5 27h24"/><path d="M9 27v7"/><circle cx="8" cy="22" r="2.4"/><path d="M11 24l13 1"/><path d="M24 25h6"/><path d="M30 25l4-9"/><circle class="ico-acc" cx="35" cy="14" r="2.2"/>',
+    calf: '<circle cx="18" cy="8" r="2.4"/><path d="M18 11l2 12"/><path d="M20 23l-2 8"/><path d="M18 31l-1 5"/><path d="M17 36h9"/><path class="ico-acc" d="M27 35l2-4"/><path class="ico-acc" d="M12 34V26M9 29l3-3 3 3"/>',
+    curl: '<circle cx="10" cy="9" r="2.4"/><path d="M10 12v20"/><path d="M7 36h6"/><path d="M10 16v10l9-10"/><path class="ico-acc" d="M19 16h8"/><path class="ico-acc" d="M19 12v8M27 12v8"/>',
+    pushdown: '<path d="M34 5v31"/><circle class="ico-acc" cx="31" cy="8" r="1.8"/><path class="ico-acc" d="M31 8l-7 1v7"/><path class="ico-acc" d="M18 16h12"/><circle cx="12" cy="10" r="2.4"/><path d="M12 13v15"/><path d="M12 28l-3 7M12 28l3 7"/><path d="M12 16l6 4 4-4"/>',
+    tricepext: '<circle cx="20" cy="20" r="2.5"/><path d="M20 23v10"/><path d="M20 33l-4 5M20 33l4 5"/><path d="M16 25l-5-12M24 25l5-12"/><path d="M11 13l9-5 9 5"/><path class="ico-acc" d="M15 5h10"/>',
+    kickback: '<circle cx="9" cy="14" r="2.4"/><path d="M12 16l14 6"/><path d="M26 22v12"/><path d="M23 34h7"/><path d="M15 18l6 3 8-4"/><path class="ico-acc" d="M31 12v9"/>',
+    band: '<circle cx="7" cy="20" r="2.4"/><circle cx="33" cy="20" r="2.4"/><path class="ico-acc" d="M9 20c3-6 6-6 8 0s5 6 8 0 4-6 6 0"/>',
+    generic: '<path class="ico-acc" d="M12 20h16"/><rect class="ico-acc-f" x="6" y="13" width="4" height="14" rx="1.5"/><rect class="ico-acc-f" x="30" y="13" width="4" height="14" rx="1.5"/><rect x="11" y="16" width="3" height="8" rx="1"/><rect x="26" y="16" width="3" height="8" rx="1"/>'
+  };
+  var EX_ICON_RULES = [
+    [/벤치\s*딥스/, 'dip'],
+    [/푸시업|빈\s*봉/, 'pushup'],
+    [/리버스\s*펙덱|리어\s*델트|벤트오버|페이스\s*풀/, 'reardelt'],
+    [/밴드/, 'band'],
+    [/펙덱|플라이/, 'fly'],
+    [/벤치프레스|벤치\s*프레스|스미스\s*벤치|인클라인\s*스미스|클로즈그립/, 'bench'],
+    [/덤벨\s*프레스|체스트\s*프레스/, 'dbpress'],
+    [/딥스/, 'dip'],
+    [/랫풀다운|스트레이트\s*암/, 'lat'],
+    [/풀업|턱걸이/, 'pullup'],
+    [/원암.*로우/, 'onearmrow'],
+    [/케이블\s*로우|로우\s*머신/, 'cablerow'],
+    [/로우/, 'row'],
+    [/밀리터리|숄더/, 'ohp'],
+    [/사레레|레터럴\s*레이즈/, 'lateral'],
+    [/레그\s*프레스/, 'legpress'],
+    [/레그\s*익스텐션/, 'legext'],
+    [/레그\s*컬/, 'legcurl'],
+    [/카프/, 'calf'],
+    [/루마니안|데드리프트/, 'rdl'],
+    [/스쿼트|스플릿|런지/, 'squat'],
+    [/푸쉬다운|푸시다운/, 'pushdown'],
+    [/킥백/, 'kickback'],
+    [/트라이셉스|익스텐션|스컬/, 'tricepext'],
+    [/컬/, 'curl']
+  ];
+  var EX_DESCS = {
+    bench: '벤치에 누워 바를 가슴 위로 올렸다 내리기',
+    dbpress: '벤치에 누워 덤벨을 위로 밀어 올리기',
+    fly: '팔을 살짝 굽히고 가슴 앞으로 모았다 펴기',
+    pushup: '엎드려 손으로 바닥을 밀며 몸을 올렸다 내리기',
+    dip: '평행봉을 잡고 팔꿈치를 굽혀 몸을 내렸다 올리기',
+    row: '허리를 숙이고 바를 배꼽 쪽으로 당겼다 내리기',
+    lat: '바를 머리 위에서 가슴 쪽으로 당겼다 펴기',
+    pullup: '봉을 잡고 턱이 봉 위로 오게 몸을 당기기',
+    cablerow: '앉아서 손잡이를 배 쪽으로 당겼다 천천히 놓기',
+    onearmrow: '한 손으로 지지하고 덤벨을 허리 쪽으로 당기기',
+    ohp: '바를 어깨 위에서 머리 위로 밀어 올리기',
+    lateral: '팔을 옆으로 어깨 높이까지 올렸다 내리기',
+    reardelt: '상체를 숙이고 팔을 뒤·바깥쪽으로 펼치기',
+    squat: '엉덩이를 뒤로 빼며 앉았다가 일어나기',
+    legpress: '발판을 밀어 다리를 폈다가 천천히 굽히기',
+    rdl: '엉덩이를 뒤로 빼며 바를 허벅지 앞으로 내렸다 올리기',
+    legext: '앉아서 발목을 앞으로 차올렸다 천천히 내리기',
+    legcurl: '엎드려 발뒤꿈치를 엉덩이 쪽으로 당기기',
+    calf: '발끝으로 까치발을 올렸다 천천히 내리기',
+    curl: '팔꿈치를 고정하고 손잡이를 어깨 쪽으로 올리기',
+    pushdown: '팔꿈치를 옆에 붙이고 바를 아래로 누르기',
+    tricepext: '팔꿈치를 고정하고 무게를 머리 뒤로 내렸다 펴기',
+    kickback: '상체를 숙여 팔을 뒤로 쭉 폈다 되돌리기',
+    band: '밴드를 팽팽하게 잡고 어깨·등을 크게 벌려 풀기',
+    generic: '자세를 잡고 천천히 반복하기'
+  };
+  var EX_DESC_RULES = [
+    [/벤치\s*딥스/, '벤치에 손을 짚고 팔꿈치를 굽혔다 펴기'],
+    [/체스트\s*프레스/, '앉아서 손잡이를 앞으로 밀었다 천천히 되돌리기'],
+    [/덤벨\s*숄더\s*프레스/, '덤벨을 어깨 위에서 머리 위로 밀어 올리기'],
+    [/원암\s*케이블\s*로우/, '한 손으로 손잡이를 허리 쪽으로 당기기'],
+    [/페이스\s*풀/, '로프를 얼굴 쪽으로 당겨 후면 어깨 쓰기'],
+    [/해머\s*컬/, '손바닥을 마주 보고 덤벨을 어깨 쪽으로 올리기'],
+    [/인클라인\s*덤벨\s*컬/, '기대어 앉아 덤벨을 어깨 쪽으로 올리기'],
+    [/인클라인/, '벤치에 기대어 위쪽으로 밀어 올리기'],
+    [/클로즈그립/, '좁게 잡은 바를 가슴 중앙으로 내렸다 밀기'],
+    [/스컬|라잉.*익스텐션/, '벤치에 누워 무게를 이마 쪽으로 내렸다 펴기'],
+    [/오버헤드.*익스텐션/, '팔꿈치를 세우고 무게를 머리 뒤로 내렸다 펴기'],
+    [/스트레이트\s*암/, '팔을 편 채로 바를 허벅지 쪽으로 내리기'],
+    [/하이로우/, '높은 손잡이를 가슴·얼굴 쪽으로 당기기'],
+    [/불가리안/, '한 발을 뒤에 올리고 앉았다 일어나기'],
+    [/싱글\s*레그/, '한쪽씩 발판을 밀어 다리를 펴기']
+  ];
+  function exIconKey(name) {
+    var n = String(name || '');
+    for (var i = 0; i < EX_ICON_RULES.length; i++) if (EX_ICON_RULES[i][0].test(n)) return EX_ICON_RULES[i][1];
+    return 'generic';
+  }
+  function exIconSVG(name) {
+    var k = exIconKey(name);
+    return exSvg(EX_ICONS[k] || EX_ICONS.generic);
+  }
+  function exDesc(name) {
+    var n = String(name || '');
+    for (var i = 0; i < EX_DESC_RULES.length; i++) if (EX_DESC_RULES[i][0].test(n)) return EX_DESC_RULES[i][1];
+    return EX_DESCS[exIconKey(n)] || EX_DESCS.generic;
   }
   function routineRowHTML(num, role, name, guide, isMain) {
     return '<div class="rt-item' + (isMain ? ' main' : '') + '">'
@@ -4584,8 +4721,12 @@
         var roleClsC = a.role === '전면' ? 'front' : a.role === '측면' ? 'side' : a.role === '후면' ? 'rear' : '';
         var roleTagC = a.role ? '<span class="wz-role-tag ' + roleClsC + '">' + esc(a.role) + '</span>' : '';
         cards += '<button type="button" class="wz-pick" data-action="wz-pick" data-idx="' + idx + '" aria-label="' + esc(a.name + (a.role ? ' · ' + a.role : '') + ' 선택 · ' + nSets + '세트 · ' + wTxtC) + '">'
+          + '<span class="ex-ico" aria-hidden="true">' + exIconSVG(a.name) + '</span>'
+          + '<span class="wz-pick-main">'
           + '<span class="wz-pick-name">' + roleTagC + esc(a.name) + '</span>'
-          + '<span class="wz-pick-meta">' + nSets + '세트 · ' + esc(wTxtC) + ' × ' + esc(rpTxtC) + '</span></button>';
+          + '<span class="wz-pick-desc">' + esc(exDesc(a.name)) + '</span>'
+          + '<span class="wz-pick-meta">' + nSets + '세트 · ' + esc(wTxtC) + ' × ' + esc(rpTxtC) + '</span>'
+          + '</span></button>';
       });
       // 기본 3종 아래 — 부위별 확장 후보(역할 태그: 고중량·보조·고립) + 직접 입력 (기본 3종·앞 단계에서 고른 종목 제외)
       var extras = Array.isArray(routine.extra) ? routine.extra : [];
@@ -4599,8 +4740,12 @@
         var wTxtE = routineWeightText(rwE, a.unit) || (a.cue || tierE.cue);
         var rpTxtE = a.reps || tierE.reps;
         extItems += '<button type="button" class="wz-ext-item" data-action="wz-pick-extra" data-idx="' + idx + '" aria-label="' + esc(a.name + ' 선택 · ' + roleE + ' · ' + nSets + '세트 · ' + wTxtE) + '">'
+          + '<span class="ex-ico ex-ico-sm" aria-hidden="true">' + exIconSVG(a.name) + '</span>'
+          + '<span class="wz-ext-main">'
           + '<span class="wz-ext-top"><span class="wz-ext-role ' + esc(rcE) + '">' + esc(roleE) + '</span><span class="wz-ext-name">' + esc(a.name) + '</span></span>'
-          + '<span class="wz-ext-meta">' + nSets + '세트 · ' + esc(wTxtE) + ' × ' + esc(rpTxtE) + '</span></button>';
+          + '<span class="wz-ext-desc">' + esc(exDesc(a.name)) + '</span>'
+          + '<span class="wz-ext-meta">' + nSets + '세트 · ' + esc(wTxtE) + ' × ' + esc(rpTxtE) + '</span>'
+          + '</span></button>';
       });
       var extHTML = '<div class="wz-ext">'
         + '<button type="button" class="wz-ext-toggle" data-action="wz-toggle-pool" aria-expanded="' + (st.poolOpen ? 'true' : 'false') + '" aria-controls="wz-ext-body">'
@@ -4630,7 +4775,12 @@
       body = '<div class="wz-body">'
         + '<div class="wz-kicker">' + esc(ex.kicker) + '</div>'
         + chipsRow
-        + '<div class="wz-ex' + (ex.isMain ? ' main' : '') + '"><div class="wz-name">' + (ex.role ? '<span class="wz-role-tag ' + (ex.role === '전면' ? 'front' : ex.role === '측면' ? 'side' : 'rear') + '">' + esc(ex.role) + '</span>' : '') + esc(ex.name) + '</div><div class="wz-guide">' + esc(ex.guide) + '</div></div>'
+        + '<div class="wz-ex' + (ex.isMain ? ' main' : '') + '">'
+        + '<span class="ex-ico" aria-hidden="true">' + exIconSVG(ex.name) + '</span>'
+        + '<div class="wz-ex-info">'
+        + '<div class="wz-name">' + (ex.role ? '<span class="wz-role-tag ' + (ex.role === '전면' ? 'front' : ex.role === '측면' ? 'side' : 'rear') + '">' + esc(ex.role) + '</span>' : '') + esc(ex.name) + '</div>'
+        + '<div class="wz-desc">' + esc(exDesc(ex.name)) + '</div>'
+        + '<div class="wz-guide">' + esc(ex.guide) + '</div></div></div>'
         + wzNowBlockHTML(st, ex, canEdit)
         + '</div>';
     }
