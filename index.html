@@ -893,6 +893,18 @@
   }
   .nike-hero-start:active { transform: scale(.985); opacity: .9; }
   .nhs-ico { font-size: 11px; line-height: 1; }
+  /* 맨 위 히어로 부위 선택 칩 — 오늘 할 부위를 1탭으로 고르면 대표운동·5/3/1 목표·예상 kcal 자동 세팅 */
+  .hero-part-chips { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .hero-part-chip {
+    display: flex; align-items: center; justify-content: center;
+    height: 38px; padding: 0 1px; border-radius: 11px; border: 1px solid var(--line);
+    background: var(--fill); color: var(--quiet);
+    font: inherit; font-size: 13px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap;
+    cursor: pointer; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
+    transition: transform .1s ease, background .15s ease, color .15s ease;
+  }
+  .hero-part-chip:active { transform: scale(.96); }
+  .hero-part-chip.on { background: var(--volt); color: var(--volt-ink); border-color: transparent; font-weight: 900; }
 
   /* ---------- 운동: 예정 운동 없음(빈 상태) ---------- */
   .plan-empty-card { align-items: center; justify-content: center; gap: 2px; padding: 16px 14px; text-align: center; }
@@ -1904,6 +1916,7 @@
   var openWorkoutDays = {}; // 운동 기록 날짜 접힘 상태 (기본: 선택 날짜만 펼침)
   var assistGuideOpen = false; // 운동 탭 보조 운동 가이드 펼침 상태 (기본 1줄 접힘 · 탭 전환에도 유지)
   var openWorkoutItems = {}; // 운동 항목 상세 펼침 상태 (기본 접힘)
+  var heroPickPart = ''; // 오늘의 운동 히어로에서 직전에 고른 부위 칩 (가슴·하체·어깨·등·삼두·이두·유산소)
   var prSelectedLiftId = ''; // PR 탭 중량 성장 그래프에서 보고 있는 대표운동
   var calYM = '';
   var ringAnimKey = '';   // 탭·날짜가 바뀔 때만 활동 링 차오름 애니메이션 재생
@@ -3162,6 +3175,7 @@
     }
     activeTab = 'summary';
     selectedDate = todayStr();
+    heroPickPart = '';
     render();
     maybeShowGoalDue(); // 목표일이 도래했으면 진입 시 결과 요약 + 다음 목표 안내 시트를 자동으로
   }
@@ -3196,6 +3210,7 @@
       inbodySelected = null;
       activeTab = 'summary';
       selectedDate = todayStr();
+      heroPickPart = '';
       render();
       window.scrollTo(0, 0);
       toast(viewingUser.nickname + '님 기록 · 읽기 전용 열람 중');
@@ -3805,12 +3820,206 @@
     return false;
   }
 
+  // ---------- 맨 위 히어로: 부위 1탭 선택 · 자동 세팅 · 바로 루틴 시작 ----------
+  // 칩 순서 고정: 가슴 · 하체 · 어깨 · 등 · 삼두 · 이두 · 유산소
+  var HERO_PARTS = ['가슴', '하체', '어깨', '등', '삼두', '이두'];
+  var HERO_CARDIO = '유산소';
+  // 부위별 예상 소모 kcal — 최근 실측 기록 기준(가슴 180·하체 200~250·어깨 200~240·등 220~260·삼두 120~130). 이두는 삼두와 같은 팔 고립 기준.
+  var PART_KCAL = { '가슴': 200, '하체': 250, '어깨': 200, '등': 220, '삼두': 130, '이두': 130, '유산소': 370 };
+  function heroPartKcal(partKey) { return PART_KCAL[partKey] || 200; }
+  function nowHHMM() { var d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  // 유산소 기본 목표 — 감량기 40분 · ~370 kcal / 유지·증량 30분 · ~250 kcal
+  function heroCardioTarget() {
+    var gtype = assistGoalType();
+    var loss = !(gtype === 'maintain' || gtype === 'gain');
+    if (loss) return { minutes: 40, kcal: 370, title: '유산소 40분 (계단 등)', plan: '40분' };
+    return { minutes: 30, kcal: 250, title: '유산소 30분', plan: '30분' };
+  }
+  // 선택일의 예정 운동을 시간순으로 — 근력(부위 루틴 있음)과 유산소를 나눠 돌려준다 (idx 는 getDay(selectedDate).workouts 안의 위치)
+  function heroPlannedList() {
+    var list = getDay(selectedDate).workouts || [];
+    var out = { strength: [], cardio: [] };
+    list.forEach(function (w, i) {
+      if (!w || w.status !== 'planned') return;
+      var ti = planTimeInfo(w);
+      if (isCardioWorkout(w)) { out.cardio.push({ w: w, i: i, ti: ti }); return; }
+      var pk = partKeyForWorkout(w);
+      if (pk && PART_ROUTINES[pk]) out.strength.push({ w: w, i: i, partKey: pk, ti: ti });
+    });
+    var byTime = function (a, b) { return a.ti.start - b.ti.start || a.i - b.i; };
+    out.strength.sort(byTime); out.cardio.sort(byTime);
+    return out;
+  }
+  // 한 부위(칩)에 연결할 예정 운동 1개 — 오늘이면 지금 시간창(start-30 ~ start+120) 안을 우선, 없으면 시간순 첫 예정
+  function heroPickPlanned(arr, nowMin) {
+    if (!arr || !arr.length) return null;
+    if (selectedDate === todayStr()) {
+      for (var i = 0; i < arr.length; i++) if (nowMin <= arr[i].ti.start + 120) return arr[i];
+    }
+    return arr[0];
+  }
+  // 부위 목표 세트 문자열 — 현재 주차 5/3/1 목표(원판 종목은 한쪽 원판 무게). 예정 운동에 사용자가 직접 적은 목표는 그대로 보존한다.
+  function heroPlanText(partKey, lift, linkedW, idx) {
+    if (linkedW && String(linkedW.plan || '').trim() && parseWorkoutLines(linkedW.plan, 'plan').lines.length > 0) {
+      return autoPlanForWorkout(linkedW, selectedDate, idx);
+    }
+    var week = getCycleWeekForDate(selectedDate);
+    var tg = wzMainTargets(lift, week);
+    if (!tg) return '';
+    var txt = tg.map(function (t) { return t.weight + 'kg×' + t.reps; }).join(' · ');
+    if (programMode() === '531') {
+      var info = MODE_531_WEEKS[week] || MODE_531_WEEKS[1];
+      if (info && info.planNote) txt += ' · ' + info.planNote;
+    }
+    return txt;
+  }
+  // 편집 모드 맨 위 히어로 — 오늘/선택일(미래 제외)·편집 모드이면 예정 운동이 있든 없든(완료 운동만 있어도)
+  // 항상 7개 칩(가슴·하체·어깨·등·삼두·이두·유산소)을 띄운다. 칩을 고르면 대표운동·현재 주차 5/3/1 목표·예상 kcal 가 바로 세팅된다.
+  function heroPickerHTML() {
+    var todayKey = todayStr();
+    var now = new Date();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var planned = heroPlannedList();
+    var cardioTgt = heroCardioTarget();
+    var pick = (heroPickPart === HERO_CARDIO || PART_ROUTINES[heroPickPart]) ? heroPickPart : '';
+    var linked = null;
+    if (pick) {
+      // 칩으로 고른 부위 — 같은 부위(유산소면 유산소)의 예정 운동이 있으면 연결(workoutId 유지), 없으면 예정 없이 바로 시작
+      linked = pick === HERO_CARDIO ? heroPickPlanned(planned.cardio, nowMin)
+        : heroPickPlanned(planned.strength.filter(function (o) { return o.partKey === pick; }), nowMin);
+    } else if (planned.strength.length) {
+      // 기본 선택: 오늘 예정 근력 운동의 부위 (지금 시간창 안이면 그 운동, 아니면 시간순 첫 예정) — 연결된 workoutId 유지
+      linked = heroPickPlanned(planned.strength, nowMin);
+      pick = linked.partKey;
+    } else {
+      pick = HERO_PARTS[0]; // 예정 근력 운동이 없으면 첫 번째 부위(가슴)
+    }
+    var isCardio = pick === HERO_CARDIO;
+    var lw = linked ? linked.w : null;
+    var linkedId = lw && lw.id ? String(lw.id) : '';
+    var lift = null, liftId = '', title = '', plan = '', kcal = 0, plateGoal = false, goalTxt = '';
+    if (isCardio) {
+      if (lw) {
+        title = workoutDisplayTitle(lw);
+        plan = autoPlanForWorkout(lw, selectedDate, linked.i);
+        if (!String(plan || '').trim()) plan = String(lw.detail || '').trim() || cardioTgt.plan;
+        var cb = numOrNull(lw.burnedKcal);
+        kcal = cb != null && cb > 0 ? cb : cardioTgt.kcal;
+      } else {
+        title = cardioTgt.title;
+        plan = cardioTgt.plan;
+        kcal = cardioTgt.kcal;
+      }
+    } else {
+      if (lw) {
+        var bl = autoPlanBestLift(lw);
+        liftId = bl ? String(bl.id || bl.name || '') : '';
+        lift = routineLiftFor(pick, liftId) || routineLiftFor(pick, '');
+        if (lift) liftId = String(lift.id || lift.name || '');
+        title = workoutDisplayTitle(lw);
+        plan = heroPlanText(pick, lift, lw, linked.i);
+        var lb = numOrNull(lw.burnedKcal);
+        kcal = lb != null && lb > 0 ? lb : heroPartKcal(pick);
+      } else {
+        lift = routineLiftFor(pick, '');
+        liftId = lift ? String(lift.id || lift.name || '') : '';
+        var liftNameU = lift && lift.name ? String(lift.name) : '';
+        title = workoutDisplayTitle({ title: pick + ' 운동' + (liftNameU ? ' (' + liftNameU + ')' : ''), focus: pick });
+        plan = heroPlanText(pick, lift, null, -1);
+        kcal = heroPartKcal(pick);
+      }
+      plateGoal = lw ? workoutPlateGoal(lw, plan) : !!(lift && isPlateExercise(lift));
+      if (!plan) goalTxt = 'PR 탭에서 ‘' + ((lift && lift.name) || pick) + '’ PR을 등록하면 5/3/1 목표 무게가 자동으로 계산돼요';
+    }
+    var chips = '<div class="hero-part-chips" role="group" aria-label="오늘 할 부위 선택">';
+    HERO_PARTS.concat([HERO_CARDIO]).forEach(function (pk) {
+      var on = pk === pick;
+      chips += '<button type="button" class="hero-part-chip' + (on ? ' on' : '') + '" data-action="hero-pick-part" data-part-key="' + esc(pk) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(pk + ' 루틴 선택') + '">' + esc(pk) + '</button>';
+    });
+    chips += '</div>';
+    var statusTag = '', actions = '', nowTag = '';
+    if (lw) {
+      var tMatch = String(lw.time || '').match(/(\d{1,2}):(\d{2})/);
+      var startTxt = tMatch ? (pad2(+tMatch[1]) + ':' + tMatch[2]) : linked.ti.slot;
+      var isNow = selectedDate === todayKey && nowMin >= linked.ti.start - 30 && nowMin <= linked.ti.start + 120;
+      var badgePrefix = selectedDate === todayKey ? (isNow ? '지금 예정' : '다음 예정') : '예정';
+      nowTag = badgePrefix + ' · ' + startTxt + ' ' + (isCardio ? HERO_CARDIO : pick);
+      statusTag = '<span class="nike-hero-status planned">예정</span>';
+      if (lw.id) {
+        var wname = esc(lw.title || '운동');
+        actions = '<span class="nike-hero-actions">'
+          + '<button type="button" class="wo-toggle" data-action="toggle-workout" data-id="' + esc(lw.id) + '" aria-label="' + wname + ' 완료 처리">✓ 완료</button>'
+          + '<button type="button" class="edit-btn" data-action="edit-workout" data-id="' + esc(lw.id) + '" aria-label="' + wname + ' 수정">✎</button>'
+          + '<button type="button" class="del-btn" data-action="del-entry" data-id="' + esc(lw.id) + '" aria-label="' + wname + ' 삭제">✕</button></span>';
+      }
+    } else {
+      nowTag = selectedDate === todayKey ? '오늘 루틴' : (fmtDateShort(selectedDate) + ' 루틴');
+    }
+    var kcalTxt = '예상 ~' + kcalFmt(kcal) + ' kcal';
+    var bodyHTML;
+    if (isCardio) bodyHTML = woBodyHTML(plan, '', true, false, false);
+    else if (plan) bodyHTML = woBodyHTML(plan, '', true, true, plateGoal);
+    else bodyHTML = '<div class="nike-hero-sub">' + esc(goalTxt) + '</div>';
+    var btn;
+    if (isCardio) {
+      btn = '<button type="button" class="nike-hero-start hero-cardio-done" data-action="hero-cardio-done" data-part-key="유산소" data-workout-id="' + esc(linkedId) + '" aria-label="' + esc(title + ' 유산소 완료 기록') + '">✓ 유산소 완료</button>';
+    } else {
+      var resume = wzProgressExists(linkedId, pick);
+      var btnLbl = resume ? '루틴 이어하기' : '루틴 시작';
+      btn = '<button type="button" class="nike-hero-start" data-action="open-part-routine" data-part-key="' + esc(pick) + '" data-lift-id="' + esc(liftId) + '" data-label="' + esc(pick) + '" data-workout-id="' + esc(linkedId) + '" data-workout-title="' + esc(lw ? (lw.title || '') : '') + '" aria-label="' + esc(title + ' ' + btnLbl) + '"><span class="nhs-ico" aria-hidden="true">▶</span>' + btnLbl + '</button>';
+    }
+    return '<section class="nike-hero hero-pick" aria-label="' + esc('오늘의 운동 ' + title) + '">'
+      + '<div class="nike-hero-top"><span class="nike-hero-now">' + esc(nowTag) + '</span>' + statusTag
+      + '<span class="nike-hero-kcal">' + esc(kcalTxt) + '</span>' + actions + '</div>'
+      + chips
+      + '<div class="nike-hero-title">' + esc(title) + '</div>'
+      + '<div class="nike-hero-main">' + bodyHTML + '</div>'
+      + btn
+      + '</section>';
+  }
+  // 히어로 [✓ 유산소 완료] — 예정 유산소가 있으면 그 운동을 완료 처리(분 기록), 없으면 지금 시각으로 오늘 유산소 운동을 새로 만들어 done 저장
+  function heroCardioDone(workoutId) {
+    if (!guardEdit()) return null;
+    var w = null;
+    if (workoutId) {
+      if (MODE === 'multi') { var loc = findWorkoutInUser(workoutId); if (loc) w = loc.item; }
+      else { var le = findLocalEntry(workoutId); if (le && le.kind === 'workout') w = le; }
+    }
+    if (w) {
+      if (!String(w.detail || '').trim()) {
+        var planTxt = String(w.plan || '').trim();
+        w.detail = planTxt || (heroCardioTarget().minutes + '분');
+      }
+      w.status = 'done';
+      w.updatedAt = nowIso();
+      if (MODE === 'multi') persistUser(); else saveLocal();
+      return w;
+    }
+    var tgt = heroCardioTarget();
+    w = {
+      id: uid('w'), title: tgt.title, focus: HERO_CARDIO, status: 'done', time: nowHHMM(),
+      burnedKcal: tgt.kcal, detail: tgt.plan, plan: tgt.plan, durationMin: tgt.minutes, updatedAt: nowIso()
+    };
+    if (MODE === 'multi') {
+      ensureDay(selectedDate).workouts.push(w);
+    } else {
+      w.kind = 'workout'; w.date = selectedDate;
+      localEntries.push(w);
+    }
+    if (MODE === 'multi') persistUser(); else saveLocal();
+    return w;
+  }
+
   // 오늘의 예정 운동 히어로 — 오늘 날짜(selectedDate === 오늘)에 planned 운동 중
   // 아직 시간창(startMin + 120)이 지나지 않은 시간순 첫 예정 운동 1개를 목표(세트·중량)와 함께 크게 표시.
   // 현재 시각이 startMin - 30 ~ startMin + 120 안이면 '지금 예정', 그 전이면 '다음 예정 · HH:MM' 배지.
   // 오늘 남은 예정 운동이 0건일 때만 빈 상태, 과거·미래 날짜는 히어로 숨김.
   function todayPlanHTML() {
-    if (selectedDate !== todayStr()) return '';
+    var todayHead = todayStr();
+    if (selectedDate > todayHead) return ''; // 미래 날짜는 히어로 숨김
+    // 편집 모드(본인 공간 PIN 해제) — 예정 운동이 있든 없든, 완료 운동만 있어도 항상 7개 부위 칩 선택 히어로를 맨 위에 띄운다.
+    if (canEditNow()) return heroPickerHTML();
+    if (selectedDate !== todayHead) return ''; // 읽기 전용 열람은 오늘만 기존 예정 히어로 표시
     var day = getDay(selectedDate);
     var canEdit = canEditNow();
     var todayKey = todayStr();
@@ -4200,6 +4409,7 @@
   // 운동(workout) → 부위 루틴 키(가슴·등·어깨·하체·이두·삼두). focus 우선 → 대표운동 매칭 → 제목 단어 순.
   function partKeyForWorkout(w) {
     if (!w) return '';
+    if (isCardioWorkout(w)) return ''; // 유산소 제목의 '계단 등'이 부위 '등'으로 오인되지 않게
     var f = String(w.focus || w.muscle || '').trim();
     if (PART_ROUTINES[f]) return f;
     var bl = autoPlanBestLift(w);
@@ -4479,28 +4689,57 @@
       st.mainSets = d.done.map(function (s) { return s ? { weight: s.weight, reps: s.reps } : null; });
     }
   }
-  // 오늘 예정 히어로에서 연 루틴이 끝났을 때 — 연결된 운동을 done 처리하고 Step 2 실측 세트를 workout.detail에 반영
+  // 루틴이 끝났을 때 — 연결된 예정 운동이 있으면 해당 운동을 done + detail + durationMin으로 갱신하고,
+  // 연결된 운동 없이 맨 위 부위 칩으로 바로 시작했으면 선택 날짜의 workouts 에 새 운동을 자동 생성해 done 저장한다.
+  //   새 운동: id uid('w') · title '<부위> 운동 (<대표운동명>)' · focus 부위 · time 현재 HH:MM · burnedKcal 부위별 예상 kcal · detail Step 2 실제 세트 · durationMin
   function wzFinishLinkedWorkout(st) {
-    if (!st || !st.workoutId || !canEditNow()) return null;
-    var w = null;
-    if (MODE === 'multi') {
-      var loc = findWorkoutInUser(st.workoutId);
-      if (loc) w = loc.item;
-    } else {
-      var le = findLocalEntry(st.workoutId);
-      if (le && le.kind === 'workout') w = le;
-    }
-    if (!w) return null;
+    if (!st || !canEditNow()) return null;
     var mainSets = Array.isArray(st.mainSets) ? st.mainSets : [];
     var parts = [];
     mainSets.forEach(function (s) {
       if (s && s.weight != null && s.reps != null) parts.push(fmtNum(s.weight) + 'kg×' + fmtNum(s.reps));
     });
-    if (parts.length) w.detail = parts.join(' · ');
-    w.status = 'done';
+    var detailTxt = parts.join(' · ');
     var elapsedMin = st.startedAt ? Math.max(1, Math.round((Date.now() - st.startedAt) / 60000)) : 0;
-    if (elapsedMin) w.durationMin = elapsedMin;
-    w.updatedAt = nowIso();
+    var w = null;
+    if (st.workoutId) {
+      if (MODE === 'multi') {
+        var loc = findWorkoutInUser(st.workoutId);
+        if (loc) w = loc.item;
+      } else {
+        var le = findLocalEntry(st.workoutId);
+        if (le && le.kind === 'workout') w = le;
+      }
+    }
+    if (w) {
+      if (detailTxt) w.detail = detailTxt;
+      w.status = 'done';
+      if (elapsedMin) w.durationMin = elapsedMin;
+      w.updatedAt = nowIso();
+    } else {
+      var partKey = st.partKey || '';
+      if (!PART_ROUTINES[partKey]) return null;
+      var lift = routineLiftFor(partKey, st.liftId || '');
+      var liftNm = lift && lift.name ? String(lift.name) : '';
+      w = {
+        id: uid('w'),
+        title: partKey + ' 운동' + (liftNm ? ' (' + liftNm + ')' : ''),
+        focus: partKey,
+        status: 'done',
+        time: nowHHMM(),
+        burnedKcal: heroPartKcal(partKey),
+        detail: detailTxt,
+        plan: '',
+        durationMin: elapsedMin,
+        updatedAt: nowIso()
+      };
+      if (MODE === 'multi') {
+        ensureDay(selectedDate).workouts.push(w);
+      } else {
+        w.kind = 'workout'; w.date = selectedDate;
+        localEntries.push(w);
+      }
+    }
     if (MODE === 'multi') persistUser(); else saveLocal();
     return w;
   }
@@ -7653,6 +7892,22 @@
     if (action === 'cal-next') { shiftCalMonth(1); return; }
     if (action === 'cal-today') { selectedDate = todayStr(); closeSheet(); render(); return; }
     if (action === 'open-cycle-guide') { sheetState = { type: 'guide' }; renderSheet(); return; }
+    if (action === 'hero-pick-part') {
+      // 맨 위 히어로 부위 칩 — 고른 부위로 즉시 전환(대표운동·5/3/1 목표·예상 kcal 자동 세팅)
+      var hp = el.dataset.partKey || '';
+      if (hp === HERO_CARDIO || PART_ROUTINES[hp]) { heroPickPart = hp; render(); }
+      return;
+    }
+    if (action === 'hero-cardio-done') {
+      // 히어로 [✓ 유산소 완료] — 예정 유산소 완료 갱신 또는 새 유산소 done 생성
+      var hcw = heroCardioDone(el.dataset.workoutId || '');
+      if (hcw) {
+        var cdTxt = workoutDisplayTitle(hcw);
+        render();
+        toast(cdTxt + ' 완료 · 운동 기록에 저장했어요');
+      }
+      return;
+    }
     if (action === 'open-part-routine') {
       sheetState = { type: 'part', partKey: el.dataset.partKey || '', liftId: el.dataset.liftId || '', label: el.dataset.label || '', step: 1, skips: {}, draft: null, mainSets: null, workoutId: el.dataset.workoutId || null, workoutTitle: el.dataset.workoutTitle || '', startedAt: 0 };
       var restoredWz = wzLoadProgress(sheetState); // 하던 진행 상태(스텝·세트·경과) 복구
