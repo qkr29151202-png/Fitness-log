@@ -580,6 +580,46 @@
   html[data-theme="light"] .goal-risk.r-mid { --gr-fg: #855B00; --gr-bg: #FFF3D1; --gr-bd: #F1D68A; }
   html[data-theme="light"] .goal-risk.r-warn { --gr-fg: #B8450C; --gr-bg: #FFE9D9; --gr-bd: #F6C4A4; }
   html[data-theme="light"] .goal-risk.r-high { --gr-fg: #C4112E; --gr-bg: #FDE1E7; --gr-bd: #F3B0BF; }
+  /* 탄단지 비율 프리셋 · 직접 입력 % */
+  .goal-macro {
+    display: flex; flex-direction: column; gap: 8px; padding: 10px 11px;
+    background: var(--card2); border: 1px solid var(--line); border-radius: 16px;
+  }
+  .gm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+  .gm-live { font-size: 11px; font-weight: 700; color: var(--quiet); white-space: nowrap; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; }
+  .gm-live b { font-family: var(--font-num); font-size: 12.5px; font-weight: 900; color: var(--text); letter-spacing: -0.03em; }
+  .gm-live .gs-sep { color: var(--faint); margin: 0 3px; }
+  .gm-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .gmp {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    min-width: 0; height: 44px; padding: 0 3px; border: 1px solid var(--line); border-radius: 11px;
+    background: var(--card); color: var(--text); cursor: pointer;
+    transition: background .14s ease, box-shadow .14s ease, transform .1s ease;
+  }
+  .gmp b { font-family: var(--font-num); font-size: 13.5px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+  .gmp.wide b { font-size: 12px; letter-spacing: -0.04em; }
+  .gmp span { max-width: 100%; font-size: 9px; font-weight: 800; color: var(--quiet); letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gmp:active { transform: scale(.97); }
+  .gmp.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .gmp.on span { color: var(--text); }
+  .gm-custom { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .gm-custom[hidden] { display: none; }
+  .gm-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .gm-cell {
+    display: flex; align-items: center; gap: 3px; min-width: 0; padding: 3px 8px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--card);
+  }
+  .gm-cell span { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+  .gm-cell input {
+    flex: 1 1 0; width: 0; min-width: 0; height: 30px; padding: 0; border: 0; background: transparent; outline: none;
+    color: var(--text); font-family: var(--font-num); font-size: 16px; font-weight: 900; letter-spacing: -0.02em; text-align: right;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .gm-cell input::-webkit-outer-spin-button, .gm-cell input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .gm-cell:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .gm-cell i { flex: 0 0 auto; font-style: normal; font-size: 10px; font-weight: 800; color: var(--faint); }
+  .gm-sum { font-size: 10px; font-weight: 700; color: var(--faint); line-height: 1.4; letter-spacing: -0.01em; word-break: keep-all; }
+  .gm-sum.warn { color: var(--warn); font-weight: 800; }
 
   /* ---------- 목표일 도래 결과 시트 ---------- */
   .due-card { display: flex; flex-direction: column; gap: 10px; background: var(--card2); border-radius: 16px; padding: 14px; }
@@ -656,6 +696,15 @@
     width: 18px; height: 18px; border-radius: 4px; background: var(--on-accent); color: var(--accent);
     display: grid; place-items: center; font-size: 12px; line-height: 1; font-weight: 900; padding-bottom: 1px;
   }
+  /* 식단 탭 피클 채팅 안내 배너 카드 */
+  .diet-guide {
+    display: flex; align-items: center; gap: 10px; padding: 14px 15px; min-width: 0;
+    background: var(--accent-soft); border: 1px solid rgba(168, 255, 4, .42); border-radius: 14px;
+  }
+  html[data-theme="light"] .diet-guide { background: var(--card2); border-color: var(--line-strong); }
+  .diet-guide-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .diet-guide-title { font-size: 14px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.4; color: var(--text); word-break: keep-all; }
+  .diet-guide-sub { font-size: 11px; font-weight: 700; color: var(--quiet); line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; }
 
   /* ---------- 운동 탭 ---------- */
   .cycle-card {
@@ -3543,9 +3592,7 @@
       }).join('');
       var body = !mealOpen ? '' : (items.length
         ? '<ul class="food-list">' + rows + '</ul>'
-        : '<div class="empty"><span>기록 없음</span>'
-          + (canEdit ? '<button type="button" class="mini-add" data-open-food="' + meal + '" aria-label="' + meal + ' 식단 추가">＋ 추가</button>' : '')
-          + '</div>');
+        : '<div class="empty"><span>기록 없음</span></div>');
       var headLabel = meal + ' · ' + kcalFmt(sub.kcal) + ' kcal'
         + (items.length ? ' · 탄수화물 ' + fmtNum(sub.carbs) + 'g 단백질 ' + fmtNum(sub.protein) + 'g 지방 ' + fmtNum(sub.fat) + 'g' : '')
         + (collapsible ? (mealOpen ? ' · 접기' : ' · 펼치기') : '');
@@ -3561,8 +3608,17 @@
     }).join('');
 
     return summaryHTML
-      + (canEditNow() ? '<button type="button" class="add-btn" data-action="open-food" aria-label="식단 추가"><span class="plus">＋</span>식단 추가</button>' : '')
+      + (canEditNow() ? dietGuideHTML() : '')
       + mealBlocks;
+  }
+
+  // 식단 탭 안내 배너 — 식단은 피클 채팅으로 보내면 자동 등록되고, 앱에서는 수정·삭제만 한다
+  function dietGuideHTML() {
+    return '<div class="diet-guide" id="diet-guide" role="note" aria-label="식단은 피클 채팅에 보내면 자동 등록돼요">'
+      + '<div class="diet-guide-body">'
+      + '<div class="diet-guide-title">💬 식단은 피클 채팅에 보내면 자동 등록돼요</div>'
+      + '<div class="diet-guide-sub">말이나 사진으로 편하게 보내 주세요 · 수정·삭제는 여기서 할 수 있어요</div>'
+      + '</div></div>';
   }
 
   // ---------- 요약 탭 (Apple Fitness 요약 대시보드) ----------
@@ -6656,6 +6712,26 @@
     if (exKcal >= 180) return '근력 30분 + 유산소 20분 · 하루 약 +' + exKcal + ' kcal 소모 권장';
     return '근력 30분 · 하루 약 +' + exKcal + ' kcal 소모 권장';
   }
+  // ---------- 탄단지 비율 프리셋 (기본 5:2:3 = 탄 50% · 단 20% · 지 30%) ----------
+  var GOAL_MACRO_PRESETS = [
+    { key: '5:2:3', label: '5:2:3', sub: '기본', mode: 'pct', c: 50, p: 20, f: 30 },
+    { key: '5:2.5:2.5', label: '5:2.5:2.5', sub: '고단백', mode: 'pct', c: 50, p: 25, f: 25 },
+    { key: '5:3:2', label: '5:3:2', sub: '단백질↑', mode: 'pct', c: 50, p: 30, f: 20 },
+    { key: '4:3:3', label: '4:3:3', sub: '저탄수', mode: 'pct', c: 40, p: 30, f: 30 },
+    { key: 'weight', label: '체중 기준', sub: '단1.8·지0.8g/kg', mode: 'weight' },
+    { key: 'custom', label: '직접 입력 %', sub: '탄·단·지 %', mode: 'pct' }
+  ];
+  var GOAL_MACRO_DEFAULT = '5:2:3';
+  function goalMacroPreset(key) {
+    for (var i = 0; i < GOAL_MACRO_PRESETS.length; i++) if (GOAL_MACRO_PRESETS[i].key === key) return GOAL_MACRO_PRESETS[i];
+    return null;
+  }
+  function goalMacroFmtPct(v) {
+    return String(Math.round(num(v) * 10) / 10);
+  }
+  function goalMacroRatioTxt(c, p, f) {
+    return [c, p, f].map(function (x) { return goalMacroFmtPct(num(x) / 10); }).join(':');
+  }
   function computeGoalPlan(inp) {
     var curW = numOrNull(inp.currentWeightKg);
     var h = numOrNull(inp.heightCm);
@@ -6708,10 +6784,33 @@
       exKcal = needEx <= 600 ? Math.max(exKcal, Math.round(needEx / 50) * 50) : 600;
     }
     if (type === 'maintain') kcal = Math.round(tdee + exKcal);
-    var protein = Math.round(curW * (type === 'gain' ? 2.0 : 1.8));
-    var fat = Math.max(45, Math.round(curW * 0.8));
-    if (protein * 4 + fat * 9 > kcal * 0.85) fat = Math.max(35, Math.round((kcal * 0.85 - protein * 4) / 9));
-    var carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
+    // 탄단지: 기본 5:2:3 (탄 50% : 단 20% : 지 30%) · 비율 선택/직접 % · 체중 기준(단 1.8g/kg · 지 0.8g/kg)
+    var macroMode = inp.macroMode === 'weight' ? 'weight' : 'pct';
+    var protein, fat, carbs;
+    if (macroMode === 'pct') {
+      var cp = numOrNull(inp.carbsPct), pp = numOrNull(inp.proteinPct), fp = numOrNull(inp.fatPct);
+      if (cp == null) cp = 50;
+      if (pp == null) pp = 20;
+      if (fp == null) fp = 30;
+      cp = Math.max(0, cp); pp = Math.max(0, pp); fp = Math.max(0, fp);
+      var msum = cp + pp + fp;
+      if (!(msum > 0)) { cp = 50; pp = 20; fp = 30; msum = 100; }
+      var cn = cp / msum * 100, pn = pp / msum * 100, fn = fp / msum * 100;
+      carbs = Math.round(kcal * (cn / 100) / 4);
+      protein = Math.round(kcal * (pn / 100) / 4);
+      fat = Math.round(kcal * (fn / 100) / 9);
+      out.carbsPct = Math.round(cn * 10) / 10; out.proteinPct = Math.round(pn * 10) / 10; out.fatPct = Math.round(fn * 10) / 10;
+    } else {
+      protein = Math.round(curW * (type === 'gain' ? 2.0 : 1.8));
+      fat = Math.max(45, Math.round(curW * 0.8));
+      if (protein * 4 + fat * 9 > kcal * 0.85) fat = Math.max(35, Math.round((kcal * 0.85 - protein * 4) / 9));
+      carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
+      out.carbsPct = Math.round(carbs * 4 / kcal * 1000) / 10;
+      out.proteinPct = Math.round(protein * 4 / kcal * 1000) / 10;
+      out.fatPct = Math.round(fat * 9 / kcal * 1000) / 10;
+    }
+    out.macroMode = macroMode;
+    out.macroRatio = macroMode === 'weight' ? 'weight' : goalMacroRatioTxt(out.carbsPct, out.proteinPct, out.fatPct);
     out.ok = true;
     out.curW = curW; out.tw = round1(tw); out.heightCm = h; out.sex = sex; out.activityLevel = act;
     out.bmr = Math.round(bmr); out.tdee = Math.round(tdee);
@@ -6742,7 +6841,8 @@
       out.notes.push({ t: '요청한 속도(주 ' + reqWkTxt + ')는 안전 범위(주 ' + (type === 'loss' ? '-' : '+') + Math.abs(safeWeekly).toFixed(2) + 'kg)보다 \uBE68라요. 추천 섭취·운동량은 안전 범위 기준이에요.', warn: true });
     }
     if (floorHit) out.notes.push({ t: '하루 최소 ' + kcalFmt(floorKcal) + ' kcal 가드 적용 — 운동 소모로 부족분을 채웠어요.', warn: false });
-    out.notes.push({ t: '단백질 체중 × ' + (type === 'gain' ? '2.0' : '1.8') + 'g · 지방 체중 × 0.8g · BMR은 30세 남/여 기준', warn: false });
+    if (macroMode === 'weight') out.notes.push({ t: '단백질 체중 × ' + (type === 'gain' ? '2.0' : '1.8') + 'g · 지방 체중 × 0.8g · BMR은 30세 남/여 기준', warn: false });
+    else out.notes.push({ t: '탄단지 비율 ' + out.macroRatio + ' (탄 ' + fmtNum(out.carbsPct) + '% · 단 ' + fmtNum(out.proteinPct) + '% · 지 ' + fmtNum(out.fatPct) + '%) · BMR은 30세 남/여 기준', warn: false });
     return out;
   }
 
@@ -6769,11 +6869,52 @@
       } else act = 'medium';
     }
     if (type === 'maintain' && curW != null) targetW = curW;
+    // 저장된 탄단지 비율 복원 (없거나 예전 기록이면 기본 5:2:3)
+    var macroKey = GOAL_MACRO_DEFAULT;
+    var savedKey = p.macroPreset || g.macroPreset || '';
+    if (savedKey === 'weight' || savedKey === 'custom' || goalMacroPreset(savedKey)) macroKey = savedKey;
+    else if (p.macroMode === 'weight' || g.macroMode === 'weight' || p.macroRatio === 'weight' || g.macroRatio === 'weight') macroKey = 'weight';
+    else if (goalMacroPreset(p.macroRatio)) macroKey = p.macroRatio;
+    else if (goalMacroPreset(g.macroRatio)) macroKey = g.macroRatio;
+    else if (p.macroRatio === 'custom' || g.macroRatio === 'custom') macroKey = 'custom';
+    var cPct = numOrNull(p.carbsPct) != null ? numOrNull(p.carbsPct) : numOrNull(g.carbsPct);
+    var pPct = numOrNull(p.proteinPct) != null ? numOrNull(p.proteinPct) : numOrNull(g.proteinPct);
+    var fPct = numOrNull(p.fatPct) != null ? numOrNull(p.fatPct) : numOrNull(g.fatPct);
+    if (cPct == null) cPct = 50;
+    if (pPct == null) pPct = 20;
+    if (fPct == null) fPct = 30;
     return {
       type: 'goal', onboarding: false,
       goalType: type, goalSex: sex, goalActivity: act, goalManual: false,
+      goalMacro: macroKey, goalCustomPct: { c: cPct, p: pPct, f: fPct },
       curW: curW, heightCm: height, targetWeightKg: targetW, targetDate: targetDate
     };
+  }
+
+  // 탄단지 비율 프리셋 칩 + 직접 입력 % 박스 (기본 5:2:3)
+  function goalMacroHTML() {
+    var st = sheetState || {};
+    var active = st.goalMacro || GOAL_MACRO_DEFAULT;
+    if (active !== 'weight' && active !== 'custom' && !goalMacroPreset(active)) active = GOAL_MACRO_DEFAULT;
+    var cp = (st.goalCustomPct && numOrNull(st.goalCustomPct.c) != null) ? st.goalCustomPct.c : 50;
+    var pp = (st.goalCustomPct && numOrNull(st.goalCustomPct.p) != null) ? st.goalCustomPct.p : 20;
+    var fp = (st.goalCustomPct && numOrNull(st.goalCustomPct.f) != null) ? st.goalCustomPct.f : 30;
+    var chips = GOAL_MACRO_PRESETS.map(function (m) {
+      var on = m.key === active;
+      var wide = (m.key === 'weight' || m.key === 'custom') ? ' wide' : '';
+      return '<button type="button" class="gmp' + wide + (on ? ' on' : '') + '" data-goal-macro="' + esc(m.key) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><b>' + esc(m.label) + '</b><span>' + esc(m.sub) + '</span></button>';
+    }).join('');
+    return '<div class="goal-macro" id="goal-macro">'
+      + '<div class="gm-head"><span class="goal-seg-label">탄단지 비율</span><span class="gm-live" id="gm-live" aria-live="polite"></span></div>'
+      + '<div class="gm-chips" id="gm-chips" role="group" aria-label="탄단지 비율 프리셋">' + chips + '</div>'
+      + '<div class="gm-custom" id="gm-custom"' + (active === 'custom' ? '' : ' hidden') + '>'
+      + '<div class="gm-cells">'
+      + '<label class="gm-cell"><span>탄</span><input id="gm-carbs-pct" name="macroCarbsPct" type="number" inputmode="decimal" min="0" max="100" step="1" value="' + esc(goalMacroFmtPct(cp)) + '" aria-label="탄수화물 비율 (퍼센트)"><i>%</i></label>'
+      + '<label class="gm-cell"><span>단</span><input id="gm-protein-pct" name="macroProteinPct" type="number" inputmode="decimal" min="0" max="100" step="1" value="' + esc(goalMacroFmtPct(pp)) + '" aria-label="단백질 비율 (퍼센트)"><i>%</i></label>'
+      + '<label class="gm-cell"><span>지</span><input id="gm-fat-pct" name="macroFatPct" type="number" inputmode="decimal" min="0" max="100" step="1" value="' + esc(goalMacroFmtPct(fp)) + '" aria-label="지방 비율 (퍼센트)"><i>%</i></label>'
+      + '</div>'
+      + '<div class="gm-sum" id="gm-sum" aria-live="polite">합계 100%</div>'
+      + '</div></div>';
   }
 
   function goalSheetHTML() {
@@ -6829,6 +6970,7 @@
       + '</div>'
       + '</div>'
       + '<div class="goal-risk" id="goal-risk" aria-live="polite" hidden></div>'
+      + goalMacroHTML()
       + '<div class="goal-prev" id="goal-preview" aria-live="polite"></div>'
       + '<details class="goal-adv" id="goal-adv"><summary>칼로리·탄단지 직접 조정</summary>'
       + '<div class="field-row">'
@@ -6854,13 +6996,28 @@
     var st = sheetState || {};
     var curW = numOrNull(formValue(form, 'currentWeightKg'));
     var tw = st.goalType === 'maintain' ? curW : numOrNull(formValue(form, 'targetWeightKg'));
+    // 탄단지 비율(기본 5:2:3) · 체중 기준 · 직접 입력 %
+    var macroKey = st.goalMacro || GOAL_MACRO_DEFAULT;
+    var macroMode = 'pct', carbsPct = null, proteinPct = null, fatPct = null;
+    var mp = goalMacroPreset(macroKey);
+    if (macroKey === 'weight') macroMode = 'weight';
+    else if (macroKey === 'custom') {
+      carbsPct = numOrNull(formValue(form, 'macroCarbsPct'));
+      proteinPct = numOrNull(formValue(form, 'macroProteinPct'));
+      fatPct = numOrNull(formValue(form, 'macroFatPct'));
+      if (carbsPct == null) carbsPct = 0;
+      if (proteinPct == null) proteinPct = 0;
+      if (fatPct == null) fatPct = 0;
+    } else if (mp) { carbsPct = mp.c; proteinPct = mp.p; fatPct = mp.f; }
+    else { macroKey = GOAL_MACRO_DEFAULT; carbsPct = 50; proteinPct = 20; fatPct = 30; }
     return {
       currentWeightKg: curW, heightCm: numOrNull(formValue(form, 'heightCm')),
       sex: st.goalSex || 'male', activityLevel: st.goalActivity || 'medium', goalType: st.goalType || 'loss',
       targetWeightKg: tw, targetDate: formValue(form, 'targetDate').trim(),
       calories: numOrNull(formValue(form, 'calories')), carbs: numOrNull(formValue(form, 'carbs')),
       protein: numOrNull(formValue(form, 'protein')), fat: numOrNull(formValue(form, 'fat')),
-      sugarLimit: numOrNull(formValue(form, 'sugarLimit'))
+      sugarLimit: numOrNull(formValue(form, 'sugarLimit')),
+      macroKey: macroKey, macroMode: macroMode, carbsPct: carbsPct, proteinPct: proteinPct, fatPct: fatPct
     };
   }
 
@@ -6956,11 +7113,58 @@
         + '<div class="goal-prev-ex" id="gp-ex"><span>운동 권장</span>' + esc(plan.exerciseText) + '</div>'
         + '<div class="goal-prev-notes" id="gp-notes">' + plan.notes.map(function (n) { return '<div class="goal-prev-note' + (n.warn ? ' warn' : '') + '">' + (n.warn ? '⚠ ' : '· ') + esc(n.t) + '</div>'; }).join('') + '</div>';
       updateGoalSpeedUI(v, plan);
+      updateGoalMacroUI(v, plan);
     } else {
       box.innerHTML = ''
         + '<div class="goal-prev-sum">목표 추천 미리보기</div>'
         + '<div class="goal-prev-notes">' + plan.notes.map(function (n) { return '<div class="goal-prev-note' + (n.warn ? ' warn' : '') + '">' + (n.warn ? '⚠ ' : '· ') + esc(n.t) + '</div>'; }).join('') + '</div>';
       updateGoalSpeedUI(v, plan);
+      updateGoalMacroUI(v, plan);
+    }
+  }
+
+  // 탄단지 비율 칩 활성 표시 · 직접 입력 % 박스 · 합계 100% 안내/비례 보정 문구
+  function updateGoalMacroUI(v, plan) {
+    var st = sheetState || {};
+    var chips = document.getElementById('gm-chips');
+    var custom = document.getElementById('gm-custom');
+    var live = document.getElementById('gm-live');
+    var sumEl = document.getElementById('gm-sum');
+    if (!chips || !custom || !live) return;
+    var active = st.goalMacro || GOAL_MACRO_DEFAULT;
+    if (active !== 'weight' && active !== 'custom' && !goalMacroPreset(active)) { active = GOAL_MACRO_DEFAULT; st.goalMacro = active; }
+    chips.querySelectorAll('.gmp').forEach(function (b) {
+      var on = b.dataset.goalMacro === active;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    custom.hidden = active !== 'custom';
+    if (active === 'weight') {
+      live.innerHTML = (plan && plan.ok)
+        ? '단 <b>' + fmtNum(plan.protein) + 'g</b><span class="gs-sep">·</span>지 <b>' + fmtNum(plan.fat) + 'g</b><span class="gs-sep">·</span>체중 기준'
+        : '체중 기준 · 단 1.8g/kg · 지 0.8g/kg';
+      if (sumEl) { sumEl.textContent = ''; sumEl.classList.remove('warn'); }
+      return;
+    }
+    var cp = numOrNull(v.carbsPct), pp = numOrNull(v.proteinPct), fp = numOrNull(v.fatPct);
+    if (cp == null) cp = 50;
+    if (pp == null) pp = 20;
+    if (fp == null) fp = 30;
+    cp = Math.max(0, cp); pp = Math.max(0, pp); fp = Math.max(0, fp);
+    var rawSum = cp + pp + fp;
+    var cn = rawSum > 0 ? cp / rawSum * 100 : 50, pn = rawSum > 0 ? pp / rawSum * 100 : 20, fn = rawSum > 0 ? fp / rawSum * 100 : 30;
+    live.innerHTML = '탄 <b>' + goalMacroFmtPct(cn) + '%</b><span class="gs-sep">·</span>단 <b>' + goalMacroFmtPct(pn) + '%</b><span class="gs-sep">·</span>지 <b>' + goalMacroFmtPct(fn) + '%</b>';
+    if (sumEl) {
+      if (!(rawSum > 0)) {
+        sumEl.textContent = '탄·단·지 %를 입력하면 비율로 계산해요';
+        sumEl.classList.add('warn');
+      } else if (Math.abs(rawSum - 100) > 0.05) {
+        sumEl.textContent = '합계 ' + goalMacroFmtPct(rawSum) + '% → 100% 기준으로 비례 보정해요 (탄 ' + goalMacroFmtPct(cn) + ' · 단 ' + goalMacroFmtPct(pn) + ' · 지 ' + goalMacroFmtPct(fn) + ')';
+        sumEl.classList.add('warn');
+      } else {
+        sumEl.textContent = '합계 100%';
+        sumEl.classList.remove('warn');
+      }
     }
   }
 
@@ -7784,6 +7988,10 @@
     if (!DATA.profile) DATA.profile = {};
     if (!DATA.goals) DATA.goals = {};
     var weekly = Math.round(plan.weekly * 100) / 100;
+    // 탄단지 비율 저장 — profile.macroRatio + macroMode + carbsPct/proteinPct/fatPct
+    var macroKey = v.macroKey || GOAL_MACRO_DEFAULT;
+    var macroMode = plan.macroMode === 'weight' ? 'weight' : 'pct';
+    var macroRatio = macroMode === 'weight' ? 'weight' : (plan.macroRatio || '5:2:3');
     // 기존 렌더러 호환 필드 + 스마트 목표 설정 필드 함께 저장
     DATA.profile.targetWeightKg = round1(tw);
     DATA.profile.targetDate = v.targetDate;
@@ -7792,6 +8000,12 @@
     DATA.profile.heightCm = v.heightCm;
     DATA.profile.sex = v.sex;
     DATA.profile.activityLevel = v.activityLevel;
+    DATA.profile.macroMode = macroMode;
+    DATA.profile.macroPreset = macroKey;
+    DATA.profile.macroRatio = macroRatio;
+    DATA.profile.carbsPct = plan.carbsPct;
+    DATA.profile.proteinPct = plan.proteinPct;
+    DATA.profile.fatPct = plan.fatPct;
     DATA.goals.calories = cal;
     DATA.goals.carbs = carbs;
     DATA.goals.protein = protein;
@@ -7808,6 +8022,12 @@
     DATA.goals.heightCm = v.heightCm;
     DATA.goals.sex = v.sex;
     DATA.goals.activityLevel = v.activityLevel;
+    DATA.goals.macroMode = macroMode;
+    DATA.goals.macroPreset = macroKey;
+    DATA.goals.macroRatio = macroRatio;
+    DATA.goals.carbsPct = plan.carbsPct;
+    DATA.goals.proteinPct = plan.proteinPct;
+    DATA.goals.fatPct = plan.fatPct;
     DATA.goals.goalType = v.goalType;
     DATA.goals.goalConfigured = true;
     DATA.goals.goalUpdatedAt = nowIso();
@@ -8033,6 +8253,28 @@
       updateGoalPreview(true);
       return;
     }
+    if (el.dataset.goalMacro) {
+      // 탄단지 비율 프리셋 칩 / 체중 기준 / 직접 입력 %
+      if (!sheetState || sheetState.type !== 'goal') return;
+      var mk = el.dataset.goalMacro;
+      if (mk !== 'weight' && mk !== 'custom' && !goalMacroPreset(mk)) return;
+      var prevMk = sheetState.goalMacro || GOAL_MACRO_DEFAULT;
+      if (mk === 'custom' && prevMk !== 'custom') {
+        // 프리셋에서 직접 입력으로 넘어갈 때는 그 비율 숫자로 % 칸을 채워 시작한다
+        var pre = goalMacroPreset(prevMk);
+        var cc = pre ? pre.c : ((sheetState.goalCustomPct && sheetState.goalCustomPct.c != null) ? sheetState.goalCustomPct.c : 50);
+        var cpv = pre ? pre.p : ((sheetState.goalCustomPct && sheetState.goalCustomPct.p != null) ? sheetState.goalCustomPct.p : 20);
+        var cfv = pre ? pre.f : ((sheetState.goalCustomPct && sheetState.goalCustomPct.f != null) ? sheetState.goalCustomPct.f : 30);
+        sheetState.goalCustomPct = { c: cc, p: cpv, f: cfv };
+        var cIn = document.getElementById('gm-carbs-pct'), pIn = document.getElementById('gm-protein-pct'), fIn = document.getElementById('gm-fat-pct');
+        if (cIn) cIn.value = goalMacroFmtPct(cc);
+        if (pIn) pIn.value = goalMacroFmtPct(cpv);
+        if (fIn) fIn.value = goalMacroFmtPct(cfv);
+      }
+      sheetState.goalMacro = mk;
+      updateGoalPreview(true);
+      return;
+    }
     if (el.dataset.goalType) {
       if (!sheetState || sheetState.type !== 'goal') return;
       sheetState.goalType = el.dataset.goalType;
@@ -8118,8 +8360,6 @@
     if (action === 'wz-finish-step') { wzFinishStep(Number(el.dataset.delta)); return; }
     if (action === 'wz-finish-chip') { wzFinishChip(Number(el.dataset.min)); return; }
     if (action === 'wz-finish-save') { wzFinishSave(); return; }
-    if (action === 'open-food') { openFoodSheet(null); return; }
-    if (el.dataset.openFood) { openFoodSheet(el.dataset.openFood); return; }
     if (action === 'open-inbody') { openInbodySheet(); return; }
     if (action === 'open-goal') { openGoalSheet(); return; }
     if (action === 'goal-due-next') { openGoalSheet({ fromDue: true }); return; }
@@ -8594,6 +8834,17 @@
           if (spForm.elements.targetDate) spForm.elements.targetDate.value = addDays(todayStr(), spDays);
           updateGoalPreview(true);
         }
+        return;
+      }
+      if (gnm === 'macroCarbsPct' || gnm === 'macroProteinPct' || gnm === 'macroFatPct') {
+        // 직접 입력 % 는 탄·단·지 합계를 100% 기준으로 비례 보정해 실시간 재계산한다
+        var gmForm = document.getElementById('goal-form');
+        sheetState.goalCustomPct = {
+          c: numOrNull(formValue(gmForm, 'macroCarbsPct')),
+          p: numOrNull(formValue(gmForm, 'macroProteinPct')),
+          f: numOrNull(formValue(gmForm, 'macroFatPct'))
+        };
+        updateGoalPreview(true);
         return;
       }
       if (gnm === 'calories' || gnm === 'carbs' || gnm === 'protein' || gnm === 'fat' || gnm === 'sugarLimit') {
