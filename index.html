@@ -80,6 +80,10 @@
     --fit-purple: #BF5AF2;
     --tile-ink: #FFFFFF;
     --lime-accent: #A8FF04;
+    --tm-c-bronze: #D9945E; --tm-c-silver: #C6CCD6; --tm-c-gold: #F2C33C; --tm-c-platinum: #58C8EA; --tm-c-diamond: #A48BF7; --tm-c-challenger: #A8FF04;
+    --tm-floor: rgba(255, 255, 255, .045); --tm-floor-line: rgba(255, 255, 255, .09);
+    --tm-aura: rgba(140, 180, 255, .55);
+    --tm-route: #FFFFFF; --tm-route-glow: rgba(255, 255, 255, .34);
     --tab-bg: rgba(28, 28, 30, .82);
     --tab-active-bg: rgba(255, 255, 255, .10);
     --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
@@ -140,6 +144,10 @@
     --fit-purple: #7B32D9;
     --tile-ink: #111111;
     --lime-accent: #5CE600;
+    --tm-c-bronze: #B56B2F; --tm-c-silver: #7D8494; --tm-c-gold: #B98A00; --tm-c-platinum: #0E86B0; --tm-c-diamond: #5B45C9; --tm-c-challenger: #4E9A00;
+    --tm-floor: rgba(60, 60, 67, .045); --tm-floor-line: rgba(60, 60, 67, .10);
+    --tm-aura: rgba(150, 175, 255, .30);
+    --tm-route: #FFFFFF; --tm-route-glow: rgba(30, 30, 40, .28);
     --tab-bg: rgba(255, 255, 255, .84);
     --tab-active-bg: rgba(60, 60, 67, .08);
   }
@@ -1095,6 +1103,95 @@
   .inb-acc-chevron { font-size: 12px; color: var(--quiet); font-weight: 800; transition: transform .18s ease; }
   .inb-acc-btn[aria-expanded="true"] .inb-acc-chevron { transform: rotate(180deg); }
   .inb-acc-hint { margin-left: 6px; font-size: 10px; color: var(--faint); font-weight: 700; letter-spacing: 0; }
+
+  /* ---------- 체성분: 체형 티어 지도 (골격근량 × 체지방률 6×6 3D 등고선) ---------- */
+  .tm-card { gap: 8px; padding: 13px 12px 11px; overflow: hidden; }
+  .tm-head { align-items: center; gap: 6px; padding: 0 2px; }
+  .tm-head-l { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .tm-head-l .sec-title { white-space: nowrap; }
+  .tm-head-l .sec-sub { font-size: 9.5px; font-weight: 800; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-reset {
+    flex: 0 0 auto; height: 26px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: transparent; color: var(--quiet);
+    font-size: 10.5px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer; white-space: nowrap;
+  }
+  .tm-reset:active { background: var(--fill); }
+  .tm-stage {
+    position: relative; width: 100%; touch-action: none; cursor: grab;
+    -webkit-user-select: none; user-select: none;
+  }
+  .tm-stage.dragging { cursor: grabbing; }
+  .tm-tilt { width: 100%; }
+  .tm-svg { display: block; width: 100%; height: auto; overflow: hidden; }
+  .tm-svg text { font-family: var(--font-sans); }
+  .tm-legend {
+    position: absolute; left: 0; right: 0; top: 0; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    pointer-events: none;
+  }
+  .tm-chip {
+    display: inline-flex; align-items: center; gap: 4px; min-width: 0;
+    height: 23px; padding: 0 8px 0 5px; border-radius: 999px;
+    background: var(--card2); border: 1px solid var(--line);
+    font-size: 10px; font-weight: 800; color: var(--text); white-space: nowrap; line-height: 1;
+    pointer-events: auto;
+  }
+  .tm-chip.goal { padding-left: 7px; }
+  .tm-chip-av {
+    width: 15px; height: 15px; flex: 0 0 15px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--accent); color: var(--on-accent);
+    font-size: 8.5px; font-weight: 900; line-height: 1;
+  }
+  .tm-chip-goal-dot {
+    width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; margin: 0 2px 0 1px;
+    background: var(--tm-c, var(--good)); box-shadow: 0 0 0 1.6px var(--card2), 0 0 0 2.6px var(--tm-c, var(--good));
+  }
+  .tm-chip-name { font-weight: 900; letter-spacing: -0.02em; }
+  .tm-chip-meta { font-weight: 700; color: var(--quiet); font-size: 9.5px; letter-spacing: -0.02em; }
+  .tm-step { cursor: pointer; outline: none; }
+  .tm-step:focus-visible .tm-top { stroke: var(--accent); stroke-width: 1.8; }
+  .tm-route-line { animation: tmFlow 1.4s linear infinite; }
+  @keyframes tmFlow { to { stroke-dashoffset: -10.4; } }
+  @media (prefers-reduced-motion: reduce) { .tm-route-line { animation: none; } }
+  .tm-info {
+    background: var(--card2); border-radius: 14px; padding: 8px 11px 9px;
+    display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  }
+  .tm-info-r1 { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; row-gap: 3px; }
+  .tm-info-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; background: var(--tm-c, var(--accent)); }
+  .tm-info-name { font-size: 13px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.25; white-space: nowrap; }
+  .tm-badge {
+    display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px;
+    font-size: 9.5px; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; line-height: 1;
+    background: var(--tbg); color: var(--tc); border: 1px solid var(--tbd);
+  }
+  .tm-badge.t-bronze { --tc:#E0A070; --tbg:rgba(205,127,50,.18); --tbd:rgba(205,127,50,.38); }
+  .tm-badge.t-silver { --tc:#D5D7DC; --tbg:rgba(199,199,204,.15); --tbd:rgba(199,199,204,.32); }
+  .tm-badge.t-gold { --tc:#FFD60A; --tbg:rgba(255,214,10,.14); --tbd:rgba(255,214,10,.34); }
+  .tm-badge.t-platinum { --tc:#64D2FF; --tbg:rgba(100,210,255,.14); --tbd:rgba(100,210,255,.34); }
+  .tm-badge.t-diamond { --tc:#A78BFA; --tbg:rgba(167,139,250,.16); --tbd:rgba(167,139,250,.36); }
+  .tm-badge.t-challenger { --tc:#A8FF04; --tbg:rgba(168,255,4,.14); --tbd:rgba(168,255,4,.38); }
+  html[data-theme="light"] .tm-badge.t-bronze { --tc:#9A5B22; --tbg:rgba(205,127,50,.14); --tbd:rgba(205,127,50,.35); }
+  html[data-theme="light"] .tm-badge.t-silver { --tc:#5E5E63; --tbg:rgba(120,120,128,.12); --tbd:rgba(120,120,128,.3); }
+  html[data-theme="light"] .tm-badge.t-gold { --tc:#8A6A00; --tbg:rgba(255,214,10,.22); --tbd:rgba(200,160,0,.38); }
+  html[data-theme="light"] .tm-badge.t-platinum { --tc:#0072A8; --tbg:rgba(0,166,224,.12); --tbd:rgba(0,166,224,.32); }
+  html[data-theme="light"] .tm-badge.t-diamond { --tc:#5B45C9; --tbg:rgba(125,122,255,.14); --tbd:rgba(125,122,255,.34); }
+  html[data-theme="light"] .tm-badge.t-challenger { --tc:#3B8A00; --tbg:#E6F9CC; --tbd:#B7E07A; }
+  .tm-flag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; font-size: 8.5px; font-weight: 900; letter-spacing: .01em; line-height: 1; white-space: nowrap; }
+  .tm-flag.me { background: var(--accent); color: var(--on-accent); }
+  .tm-flag.goal { background: var(--fill); color: var(--text); border: 1px solid var(--line-strong); }
+  .tm-info-r2 { font-size: clamp(9.5px, 2.7vw, 10.5px); font-weight: 700; color: var(--quiet); line-height: 1.35; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+  .tm-info-r3 { font-size: clamp(9.5px, 2.7vw, 10.5px); font-weight: 800; color: var(--text); line-height: 1.35; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+  .tm-info-r3.up { color: var(--accent); }
+  .tm-info-r3.down, .tm-info-r3.dim { color: var(--quiet); font-weight: 700; }
+  html[data-theme="light"] .tm-info-r3.up { color: #3B8A00; }
+  @media (max-width: 350px) {
+    .tm-head-l .sec-sub { display: none; }
+    .tm-card { padding-left: 9px; padding-right: 9px; }
+    .tm-chip { font-size: 9.5px; padding: 0 6px 0 4px; height: 22px; }
+    .tm-chip-meta { font-size: 9px; }
+    .tm-info { padding-left: 9px; padding-right: 9px; }
+  }
 
   /* ---------- 날짜 선택 달력 ---------- */
   .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -2573,6 +2670,7 @@
       }
     }
     lastRenderedTab = activeTab;
+    if (activeTab === 'inbody') tmapApplyView();
     var tabIdx = 0;
     document.querySelectorAll('.tab').forEach(function (b, i) {
       var on = b.dataset.tab === activeTab;
@@ -4485,6 +4583,669 @@
     return '<div class="inb-chart-wrap">' + viewTgl + svg + legendHTML + '</div>';
   }
 
+  // ============================================================
+  // 체형 티어 지도 — 골격근량(6단계) × 체지방률(6단계) 6×6 3D 등고선
+  // 현재 열람 중인 사용자 본인의 데이터(DATA)만으로 그린다 — 다른 사용자·랭킹 없음.
+  // ============================================================
+  var TM_FAT_SHORT = ['과체지방', '높음', '표준 상', '표준 하', '낮음', '선명'];
+  var TM_MUSCLE_REP = [0.75, 0.85, 0.95, 1.05, 1.175, 1.32];
+  var TM_MUSCLE_LO = [0, 0.80, 0.90, 1.00, 1.10, 1.25];
+  var TM_MUSCLE_HI = [0.80, 0.90, 1.00, 1.10, 1.25, 99];
+  var TM_TIERS = [
+    { name: '브론즈', cls: 'bronze', min: 0, max: 69, range: '69점 이하' },
+    { name: '실버', cls: 'silver', min: 70, max: 74, range: '70~74점' },
+    { name: '골드', cls: 'gold', min: 75, max: 79, range: '75~79점' },
+    { name: '플래티넘', cls: 'platinum', min: 80, max: 84, range: '80~84점' },
+    { name: '다이아', cls: 'diamond', min: 85, max: 89, range: '85~89점' },
+    { name: '챌린저', cls: 'challenger', min: 90, max: 100, range: '90점 이상' }
+  ];
+  // 담백한 체형 이름 — [골격근 0~5][체지방 0~5] (신화·판타지식 작명 금지)
+  var TM_BODY_NAMES = [
+    ['마른비만', '마른비만', '저근육형', '저근육형', '마른형', '마른형'],
+    ['마른비만', '마른비만', '저근육형', '저근육형', '마른형', '마른형'],
+    ['마른비만', '마른비만', '표준 균형', '표준 균형', '슬림핏', '마른형'],
+    ['통통형', '통통형', '표준 균형', '표준 균형', '슬림핏', '슬림핏'],
+    ['벌크형', '벌크형', '근육형', '근육형', '린매스', '린매스'],
+    ['벌크형', '벌크형', '근육형', '근육형', '린매스', '린매스']
+  ];
+  var TM_G = 36, TM_CX = 180, TM_VBW = 360, TM_VBH = 180;
+  var TM_VIEW_HOME = { yaw: 45, elev: 18 };
+  var tmapView = { yaw: 45, elev: 18 };
+  var tmapSelKey = null;            // 선택한 구간 'a,b' (null이면 내 현재 구간)
+  var tmapScene = null;             // { cur:{a,b}|null, tgt:{a,b}|null }
+  var tmapSuppressClickUntil = 0;   // 드래그 직후 블록 클릭 무시
+  var tmapAnimRaf = null;
+  var tmScale = 1, tmOffY = 110;
+
+  function tmTierIdx(score) {
+    if (score >= 90) return 5;
+    if (score >= 85) return 4;
+    if (score >= 80) return 3;
+    if (score >= 75) return 2;
+    if (score >= 70) return 1;
+    return 0;
+  }
+  // 체지방률 6구간 경계 — [0 과체지방, 1 높음, 2 표준 상, 3 표준 하, 4 낮음, 5 최저/선명]
+  function tmFatBands(fatLo, fatHi) {
+    var w = fatHi - fatLo, per = w / 2;
+    return [
+      { lo: fatHi + per, hi: 999, rep: fatHi + per + w * 0.3 },
+      { lo: fatHi, hi: fatHi + per, rep: fatHi + per / 2 },
+      { lo: fatLo + per, hi: fatHi, rep: fatLo + per * 1.5 },
+      { lo: fatLo, hi: fatLo + per, rep: fatLo + per / 2 },
+      { lo: Math.max(0, fatLo - 2), hi: fatLo, rep: Math.max(1, fatLo - 1) },
+      { lo: 0, hi: Math.max(0, fatLo - 2), rep: Math.max(3, fatLo * 0.55) }
+    ];
+  }
+  function tmFatBandOf(pct, bands) {
+    for (var i = 0; i < 6; i++) if (pct >= bands[i].lo && pct < bands[i].hi) return i;
+    return pct >= bands[0].lo ? 0 : 5;
+  }
+  function tmMuscleBandOf(kg, stdMuscle) {
+    var r = kg / stdMuscle;
+    if (r < 0.80) return 0;
+    if (r < 0.90) return 1;
+    if (r < 1.00) return 2;
+    if (r < 1.10) return 3;
+    if (r < 1.25) return 4;
+    return 5;
+  }
+  function tmMuscleRangeTxt(b, stdMuscle) {
+    if (b === 0) return fmtKg(stdMuscle * 0.80) + 'kg 미만';
+    if (b === 5) return fmtKg(stdMuscle * 1.25) + 'kg 이상';
+    return fmtKg(stdMuscle * TM_MUSCLE_LO[b]) + '~' + fmtKg(stdMuscle * TM_MUSCLE_HI[b]) + 'kg';
+  }
+  function tmFatRangeTxt(a, bands) {
+    if (a === 0) return fmtNum(bands[0].lo) + '% 이상';
+    if (a === 5) return fmtNum(bands[5].hi) + '% 미만';
+    return fmtNum(bands[a].lo) + '~' + fmtNum(bands[a].hi) + '%';
+  }
+  function tmTextW(txt, fs) {
+    var w = textWidthEst(txt, fs, 800);
+    return w > 0 ? w : String(txt).length * fs * 0.62;
+  }
+  // 위험 없이 체지방만 +dz(kg) 변화시켰을 때의 체지방률 변화(%p). dz<0 이면 감량.
+  function tmFatDelta(bf, w, dz) {
+    if (!(w > 0)) return null;
+    var fm = w * bf / 100;
+    if (dz > 0) {
+      if (fm - dz < 0.5) return null;
+      var nw = w - dz;
+      return bf - (fm - dz) / nw * 100;
+    }
+    if (dz < 0) {
+      var k = -dz, nw2 = w + k;
+      return (fm + k) / nw2 * 100 - bf;
+    }
+    return 0;
+  }
+
+  // ---------- 3D 기하 (아이소메트릭 · 자유 회전) ----------
+  function tmRawProj(a, b, z, yawDeg, elevDeg) {
+    var yr = yawDeg * Math.PI / 180, er = elevDeg * Math.PI / 180;
+    var x = (a - 3) * TM_G, y = (b - 3) * TM_G;
+    var cs = Math.cos(yr), sn = Math.sin(yr);
+    var x1 = x * cs - y * sn;
+    var y1 = x * sn + y * cs;
+    return [x1, -(y1 * Math.sin(er) + z * Math.cos(er)), y1];
+  }
+  // 회전 각도에 맞춰 씬 전체를 viewBox 안(위 8 ~ 아래 168)에 꽉 차게 맞춘다
+  function tmUpdateFit(yawDeg, elevDeg) {
+    var pts = [[0, 0, 0], [6, 0, 0], [0, 6, 0], [6, 6, 0], [5.95, 5.95, 72], [0.05, 0.05, 6]];
+    var maxX = 1, minY = 1e9, maxY = -1e9;
+    for (var i = 0; i < pts.length; i++) {
+      var p = tmRawProj(pts[i][0], pts[i][1], pts[i][2], yawDeg, elevDeg);
+      if (Math.abs(p[0]) > maxX) maxX = Math.abs(p[0]);
+      if (p[1] < minY) minY = p[1];
+      if (p[1] > maxY) maxY = p[1];
+    }
+    var w = maxX * 2 + 8;
+    var span = (maxY - minY) + 6;
+    var sc = Math.min(1, 334 / w, 152 / span);
+    tmScale = sc;
+    tmOffY = 82 - ((minY + maxY) / 2) * sc;
+  }
+  function tmProj(a, b, z, yawDeg, elevDeg) {
+    var p = tmRawProj(a, b, z, yawDeg, elevDeg);
+    return [TM_CX + p[0] * tmScale, tmOffY + p[1] * tmScale, p[2]];
+  }
+  function tmRoundPoly(pts, r) {
+    var n = pts.length;
+    if (n < 3) return '';
+    var d = '';
+    for (var i = 0; i < n; i++) {
+      var p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+      var v1x = p0[0] - p1[0], v1y = p0[1] - p1[1];
+      var v2x = p2[0] - p1[0], v2y = p2[1] - p1[1];
+      var l1 = Math.sqrt(v1x * v1x + v1y * v1y) || 1, l2 = Math.sqrt(v2x * v2x + v2y * v2y) || 1;
+      var rr = Math.min(r, l1 * 0.42, l2 * 0.42);
+      var sx = p1[0] + v1x / l1 * rr, sy = p1[1] + v1y / l1 * rr;
+      var ex = p1[0] + v2x / l2 * rr, ey = p1[1] + v2y / l2 * rr;
+      d += (i === 0 ? 'M' : 'L') + sx.toFixed(2) + ' ' + sy.toFixed(2)
+        + 'Q' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) + ' ' + ex.toFixed(2) + ' ' + ey.toFixed(2);
+    }
+    return d + 'Z';
+  }
+  function tmHull(pts) {
+    var a = pts.slice().sort(function (p, q) { return p[0] - q[0] || p[1] - q[1]; });
+    var lo = [], up = [];
+    function cross(o, p, q) { return (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]); }
+    for (var i = 0; i < a.length; i++) {
+      while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], a[i]) <= 0) lo.pop();
+      lo.push(a[i]);
+    }
+    for (var j = a.length - 1; j >= 0; j--) {
+      while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], a[j]) <= 0) up.pop();
+      up.push(a[j]);
+    }
+    lo.pop(); up.pop();
+    return lo.concat(up);
+  }
+  // 블록(i=a 체지방, j=b 골격근) 하나의 화면 기하 — 회전 각도에 따라 매 프레임 갱신
+  function tmBlockGeom(a, b, h, yawDeg, elevDeg) {
+    var g = 0.06;
+    var a0 = a + g, a1 = a + 1 - g, b0 = b + g, b1 = b + 1 - g;
+    var t00 = tmProj(a0, b0, h, yawDeg, elevDeg), t10 = tmProj(a1, b0, h, yawDeg, elevDeg);
+    var t11 = tmProj(a1, b1, h, yawDeg, elevDeg), t01 = tmProj(a0, b1, h, yawDeg, elevDeg);
+    var d00 = tmProj(a0, b0, 0, yawDeg, elevDeg), d10 = tmProj(a1, b0, 0, yawDeg, elevDeg);
+    var d11 = tmProj(a1, b1, 0, yawDeg, elevDeg), d01 = tmProj(a0, b1, 0, yawDeg, elevDeg);
+    var topPts = [t00, t10, t11, t01];
+    var center = tmProj(a + 0.5, b + 0.5, h, yawDeg, elevDeg);
+    var hull = tmHull(topPts.concat([d00, d10, d11, d01]));
+    var yr = yawDeg * Math.PI / 180, sn = Math.sin(yr), cs = Math.cos(yr);
+    var faces = [];
+    // 카메라 쪽을 향하는 옆면 두 개만 그린다
+    if (sn > 0.0001) faces.push([t00, t01, d01, d00]);
+    else if (sn < -0.0001) faces.push([t10, t11, d11, d10]);
+    if (cs > 0.0001) faces.push([t00, t10, d10, d00]);
+    else if (cs < -0.0001) faces.push([t01, t11, d11, d01]);
+    var topW = Math.abs(t10[0] - t01[0]), topH = Math.abs(t00[1] - t11[1]);
+    if (topW < 8) topW = 8;
+    if (topH < 4) topH = 4;
+    var depth = ((a + 0.5 - 3) * TM_G) * sn + ((b + 0.5 - 3) * TM_G) * cs;
+    return {
+      hull: tmRoundPoly(hull, 2.4),
+      faceA: faces[0] ? tmRoundPoly(faces[0], 2) : '',
+      faceB: faces[1] ? tmRoundPoly(faces[1], 2) : '',
+      top: tmRoundPoly(topPts, 2.6),
+      cx: center[0], cy: center[1], depth: depth,
+      topW: topW, topH: topH
+    };
+  }
+  function tmFloorPath(yawDeg, elevDeg) {
+    var pts = [tmProj(0, 0, 0, yawDeg, elevDeg), tmProj(6, 0, 0, yawDeg, elevDeg),
+      tmProj(6, 6, 0, yawDeg, elevDeg), tmProj(0, 6, 0, yawDeg, elevDeg)];
+    return tmRoundPoly(pts, 11);
+  }
+
+  // ---------- 파스텔/네온 색 필드 ----------
+  function tmMix(c1, c2, t) {
+    return [c1[0] + (c2[0] - c1[0]) * t, c1[1] + (c2[1] - c1[1]) * t, c1[2] + (c2[2] - c1[2]) * t];
+  }
+  function tmRgb(c) { return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')'; }
+  function tmColorAt(u, v) {
+    // u: 체지방 0(과체지방)~1(선명), v: 골격근 0(매우 부족)~1(고근육)
+    // 저근육·고지방 = 코랄/오렌지/핑크 · 표준 = 민트/그린 · 고근육·저지방 = 라벤더/스카이블루
+    var A = [
+      [[255, 140, 110], [255, 186, 88], [255, 134, 172]],
+      [[232, 140, 220], [118, 226, 176], [124, 226, 168]],
+      [[186, 144, 255], [130, 180, 255], [106, 206, 255]]
+    ];
+    var vv = v * 2, uu = u * 2;
+    var vi = Math.min(1, Math.floor(vv)), vf = vv - vi;
+    var ui = Math.min(1, Math.floor(uu)), uf = uu - ui;
+    var top = tmMix(A[vi][ui], A[vi][ui + 1], uf);
+    var bot = tmMix(A[vi + 1][ui], A[vi + 1][ui + 1], uf);
+    return tmMix(top, bot, vf);
+  }
+
+  function tierMapHTML(o) {
+    var stdMuscle = o.stdMuscle, curW = o.curWeight != null ? o.curWeight : o.stdWeight;
+    var bands = tmFatBands(o.fatLo, o.fatHi);
+    var hasBody = !!o.hasBody;
+    var myScore = hasBody ? o.scoreVal : null;
+    var myTier = hasBody ? tmTierIdx(myScore) : -1;
+    var curB = hasBody ? tmMuscleBandOf(o.curMuscle, stdMuscle) : -1;
+    var curA = hasBody ? tmFatBandOf(o.curFatPct, bands) : -1;
+
+    // 36구간 대표 점수 — 내 측정값을 구간 경계로 투영(내 구간 대표 = 실제 내 점수)
+    var zones = [];
+    for (var zb = 0; zb < 6; zb++) {
+      zones.push([]);
+      for (var za = 0; za < 6; za++) {
+        var mKg, fMass;
+        if (hasBody) {
+          var mLo = TM_MUSCLE_LO[zb] * stdMuscle, mHi = TM_MUSCLE_HI[zb] * stdMuscle;
+          mKg = Math.max(mLo, Math.min(mHi, o.curMuscle));
+          var fp = Math.max(bands[za].lo, Math.min(bands[za].hi, o.curFatPct));
+          fMass = curW * fp / 100;
+        } else {
+          mKg = TM_MUSCLE_REP[zb] * stdMuscle;
+          fMass = curW * bands[za].rep / 100;
+        }
+        var sc = Math.round(Math.max(0, Math.min(100, 80 + (mKg - stdMuscle) - (fMass - o.stdFatMass))));
+        zones[zb].push(sc);
+      }
+    }
+
+    // 목표 예상 위치 — 목표 체중에서 제지방량 유지 가정
+    var tgt = null;
+    if (hasBody && o.targetW != null && curW > 0) {
+      var lbm = curW * (1 - o.curFatPct / 100);
+      var tFatMass = Math.max(o.targetW * 0.03, o.targetW - lbm);
+      var tFatPct = tFatMass / o.targetW * 100;
+      var tScore = Math.round(Math.max(0, Math.min(100, 80 + (o.curMuscle - stdMuscle) - (tFatMass - o.stdFatMass))));
+      tgt = {
+        score: tScore, tier: tmTierIdx(tScore),
+        a: tmFatBandOf(tFatPct, bands), b: tmMuscleBandOf(o.curMuscle, stdMuscle),
+        fatPct: tFatPct
+      };
+    }
+
+    // 선택 구간 (초기 = 내 현재 구간)
+    var selA, selB;
+    if (tmapSelKey) {
+      var sp = tmapSelKey.split(',');
+      selA = Math.max(0, Math.min(5, parseInt(sp[0], 10) || 0));
+      selB = Math.max(0, Math.min(5, parseInt(sp[1], 10) || 0));
+    } else if (hasBody) { selA = curA; selB = curB; }
+    else { selA = 2; selB = 3; }
+
+    var yaw = tmapView.yaw, elev = tmapView.elev;
+    tmUpdateFit(yaw, elev);
+
+    // 색 팔레트(연속 색 필드를 채널 12단위로 묶어 등고선 그룹처럼)
+    var colorDefs = {}, defsList = [];
+    function colorIdx(base) {
+      var q = [Math.round(base[0] / 12) * 12, Math.round(base[1] / 12) * 12, Math.round(base[2] / 12) * 12].map(function (v) {
+        return Math.max(0, Math.min(255, v));
+      });
+      var key = q.join(',');
+      if (colorDefs[key] != null) return colorDefs[key];
+      var idx = defsList.length;
+      colorDefs[key] = idx;
+      var topL = tmMix(q, [255, 255, 255], 0.60);
+      var topM = tmMix(q, [255, 255, 255], 0.28);
+      var mid = tmMix(q, [255, 255, 255], 0.06);
+      var dark = tmMix(q, [34, 34, 52], 0.16);
+      defsList.push(
+        '<linearGradient id="tmT' + idx + '" x1="0" y1="0" x2="0.85" y2="1">'
+          + '<stop offset="0" stop-color="' + tmRgb(topL) + '"/>'
+          + '<stop offset="0.55" stop-color="' + tmRgb(topM) + '"/>'
+          + '<stop offset="1" stop-color="' + tmRgb(mid) + '"/></linearGradient>'
+        + '<linearGradient id="tmL' + idx + '" x1="0" y1="0" x2="0" y2="1">'
+          + '<stop offset="0" stop-color="' + tmRgb(q) + '" stop-opacity="0.98"/>'
+          + '<stop offset="0.62" stop-color="' + tmRgb(tmMix(q, topM, 0.35)) + '" stop-opacity="0.90"/>'
+          + '<stop offset="1" stop-color="' + tmRgb(topM) + '" stop-opacity="0.10"/></linearGradient>'
+        + '<linearGradient id="tmD' + idx + '" x1="0" y1="0" x2="0" y2="1">'
+          + '<stop offset="0" stop-color="' + tmRgb(dark) + '" stop-opacity="0.98"/>'
+          + '<stop offset="0.62" stop-color="' + tmRgb(tmMix(dark, topM, 0.32)) + '" stop-opacity="0.86"/>'
+          + '<stop offset="1" stop-color="' + tmRgb(topM) + '" stop-opacity="0.10"/></linearGradient>'
+      );
+      return idx;
+    }
+
+    // 36칸: 높이(Z)는 체형 달성 난이도(고근육·저체지방 꼭지점으로 갈수록↑)에 비례
+    var hMap = [], blocks = [];
+    for (var b = 0; b < 6; b++) {
+      hMap.push([]);
+      for (var a = 0; a < 6; a++) {
+        var u = a / 5, v = b / 5;
+        var diff = 0.47 * u + 0.53 * v;
+        diff += 0.06 * Math.sin(a * 1.9 + b * 2.6) + 0.045 * Math.cos(a * 2.7 - b * 1.3) + 0.03 * Math.sin(a * 3.3 + b * 0.9);
+        var t = Math.max(0, Math.min(1, (diff - 0.32) / 0.68));
+        // 크고 작은 기둥이 어우러지도록 결정적 요철 — 꼭대기(5,5)는 가장 높게 유지
+        var rnd = Math.abs(Math.sin(a * 12.9898 + b * 78.233)) % 1;
+        var jag = (a === 5 && b === 5) ? 1.08 : (0.74 + 0.44 * rnd);
+        var h = 9 + (56 * Math.pow(t, 2.1)) * jag;
+        hMap[b].push(h);
+        var ci = colorIdx(tmColorAt(u, v));
+        blocks.push({ a: a, b: b, h: h, ci: ci, score: zones[b][a] });
+      }
+    }
+    blocks.forEach(function (bl) { bl.geom = tmBlockGeom(bl.a, bl.b, bl.h, yaw, elev); });
+    blocks.sort(function (p, q) { return q.geom.depth - p.geom.depth; });
+
+    function blockHTML(bl) {
+      var g = bl.geom;
+      var isSel = (bl.a === selA && bl.b === selB);
+      var isCur = hasBody && bl.a === curA && bl.b === curB;
+      var isTgt = tgt && bl.a === tgt.a && bl.b === tgt.b;
+      var tier = TM_TIERS[tmTierIdx(bl.score)];
+      var name = TM_BODY_NAMES[bl.b][bl.a] + ' · ' + TM_FAT_SHORT[bl.a];
+      var aria = name + ' · ' + tier.name + ' (' + tmMuscleRangeTxt(bl.b, stdMuscle) + ' · ' + tmFatRangeTxt(bl.a, bands) + ')' + (isCur ? ' · 내 위치' : '') + (isTgt ? ' · 목표 예상' : '');
+      var gx = g.cx - g.topW * 0.08, gy = g.cy - g.topH * 0.12;
+      return '<g class="tm-step' + (isSel ? ' sel' : '') + (isCur ? ' cur' : '') + (isTgt ? ' tgt' : '') + '" role="button" tabindex="0" data-a="' + bl.a + '" data-b="' + bl.b + '" data-h="' + bl.h.toFixed(2) + '" aria-pressed="' + (isSel ? 'true' : 'false') + '" aria-label="' + esc(aria) + '">'
+        + '<path class="tm-hull" data-role="hull" d="' + g.hull + '" fill="url(#tmD' + bl.ci + ')" stroke="url(#tmD' + bl.ci + ')" stroke-width="1.1" stroke-linejoin="round"/>'
+        + '<path class="tm-face" data-role="fa" d="' + g.faceA + '" fill="url(#tmL' + bl.ci + ')" stroke="url(#tmL' + bl.ci + ')" stroke-width="0.7" stroke-linejoin="round"/>'
+        + '<path class="tm-face" data-role="fb" d="' + g.faceB + '" fill="url(#tmD' + bl.ci + ')" stroke="url(#tmD' + bl.ci + ')" stroke-width="0.7" stroke-linejoin="round"/>'
+        + '<path class="tm-top" data-role="top" d="' + g.top + '" fill="url(#tmT' + bl.ci + ')" stroke="rgba(255,255,255,0.55)" stroke-width="0.65" stroke-linejoin="round"/>'
+        + '<ellipse class="tm-gloss" data-role="gloss" cx="' + gx.toFixed(1) + '" cy="' + gy.toFixed(1) + '" rx="' + Math.max(4, g.topW * 0.3).toFixed(1) + '" ry="' + Math.max(2, g.topH * 0.3).toFixed(1) + '" fill="url(#tmGloss)" pointer-events="none"/>'
+        + (isSel ? '<path class="tm-sel" data-role="sel" d="' + g.hull + '" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linejoin="round" pointer-events="none"/>' : '')
+        + '<path class="tm-hit" data-role="hit" d="' + g.hull + '" fill="rgba(0,0,0,0)" stroke="rgba(0,0,0,0)" stroke-width="7" pointer-events="all"/>'
+        + '</g>';
+    }
+    var blocksHTML = blocks.map(blockHTML).join('');
+
+    // 현재/목표 핀 위치
+    var curPos = null, tgtPos = null;
+    if (hasBody) {
+      var cp0 = tmProj(curA + 0.5, curB + 0.5, hMap[curB][curA] + 2, yaw, elev);
+      curPos = [cp0[0], cp0[1]];
+    }
+    if (tgt) {
+      var tp0 = tmProj(tgt.a + 0.5, tgt.b + 0.5, hMap[tgt.b][tgt.a] + 2, yaw, elev);
+      tgtPos = [tp0[0], tp0[1]];
+    }
+    if (curPos && tgtPos && curA === tgt.a && curB === tgt.b) {
+      curPos[0] -= 6; curPos[1] += 1.5; tgtPos[0] += 6; tgtPos[1] -= 1.5;
+    }
+    tmapScene = { cur: hasBody ? { a: curA, b: curB } : null, tgt: tgt ? { a: tgt.a, b: tgt.b } : null };
+
+    // 오버레이: 경로 + 핀 + 태그
+    var overlay = '';
+    if (curPos && tgtPos) {
+      var dzv = tgt.score - myScore;
+      var sameCell = (curA === tgt.a && curB === tgt.b);
+      var s0x = curPos[0], s0y = curPos[1] - 8, e0x = tgtPos[0], e0y = tgtPos[1] - 8;
+      var dist0 = Math.sqrt((e0x - s0x) * (e0x - s0x) + (e0y - s0y) * (e0y - s0y));
+      var lift0 = Math.max(12, Math.min(34, dist0 * 0.5));
+      var q0x = (s0x + e0x) / 2, q0y = Math.min(s0y, e0y) - lift0;
+      var pathD0 = sameCell ? '' : ('M' + s0x.toFixed(1) + ' ' + s0y.toFixed(1) + ' Q' + q0x.toFixed(1) + ' ' + q0y.toFixed(1) + ' ' + e0x.toFixed(1) + ' ' + e0y.toFixed(1));
+      var l0x = 0.25 * s0x + 0.5 * q0x + 0.25 * e0x, l0y = 0.25 * s0y + 0.5 * q0y + 0.25 * e0y;
+      var dzTxt = dzv > 0 ? '+' + dzv + '점' : dzv < 0 ? '−' + Math.abs(dzv) + '점' : '±0점';
+      overlay += '<g id="tm-route" pointer-events="none">'
+        + '<path id="tm-route-glow" d="' + pathD0 + '" fill="none" stroke="var(--tm-route-glow)" stroke-width="5.5" stroke-linecap="round"/>'
+        + '<path id="tm-route-line" class="tm-route-line" d="' + pathD0 + '" fill="none" stroke="var(--tm-route)" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="0.6 4.6"/>'
+        + '<g id="tm-route-tag" transform="translate(' + l0x.toFixed(1) + ' ' + l0y.toFixed(1) + ')">'
+        + '<rect x="-16" y="-8" width="32" height="15" rx="7.5" fill="var(--card)" stroke="var(--line-strong)" stroke-width="0.8"/>'
+        + '<text y="2.8" text-anchor="middle" font-size="8.6" font-weight="900" fill="var(--text)">' + esc(dzTxt) + '</text></g>'
+        + '</g>';
+    }
+    if (curPos) {
+      overlay += '<g id="tm-pin-me" transform="translate(' + curPos[0].toFixed(1) + ' ' + curPos[1].toFixed(1) + ')" pointer-events="none">'
+        + '<circle r="11" fill="url(#tmGlowMe)"/>'
+        + '<circle r="6.2" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>'
+        + '<text y="2.4" text-anchor="middle" font-size="7" font-weight="900" fill="var(--text)">' + esc(o.userInitial || '·') + '</text>'
+        + '<text y="15" text-anchor="middle" font-size="7.8" font-weight="900" fill="var(--accent)" stroke="var(--card)" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke">내 위치</text>'
+        + '</g>';
+    }
+    if (tgtPos && tgt) {
+      var tCls = TM_TIERS[tgt.tier].cls;
+      overlay += '<g id="tm-pin-goal" transform="translate(' + tgtPos[0].toFixed(1) + ' ' + tgtPos[1].toFixed(1) + ')" style="color:var(--tm-c-' + tCls + ')" pointer-events="none">'
+        + '<circle r="11" fill="url(#tmGlowGoal)"/>'
+        + '<circle r="6.2" fill="var(--card)" stroke="currentColor" stroke-width="2"/>'
+        + '<circle r="2.3" fill="currentColor"/>'
+        + '<text y="15" text-anchor="middle" font-size="7.8" font-weight="900" fill="currentColor" stroke="var(--card)" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke">목표</text>'
+        + '</g>';
+    }
+
+    // 범례 칩(HTML 오버레이 — 작은 화면에서도 또렷)
+    var legend = '<div class="tm-legend" aria-hidden="true">';
+    if (hasBody) {
+      legend += '<span class="tm-chip me"><span class="tm-chip-av">' + esc(o.userInitial || '·') + '</span>'
+        + '<span class="tm-chip-name">' + esc(o.userName || '나') + '</span>'
+        + '<span class="tm-chip-meta">' + myScore + '점 · ' + TM_TIERS[myTier].name + '</span></span>';
+    } else {
+      legend += '<span class="tm-chip me"><span class="tm-chip-av">·</span><span class="tm-chip-meta">체성분 기록 없음</span></span>';
+    }
+    if (tgt) {
+      var tT = TM_TIERS[tgt.tier];
+      legend += '<span class="tm-chip goal" style="--tm-c:var(--tm-c-' + tT.cls + ')"><i class="tm-chip-goal-dot"></i>'
+        + '<span class="tm-chip-name">목표</span><span class="tm-chip-meta">' + fmtKg(o.targetW) + 'kg · ' + tT.name + '</span></span>';
+    }
+    legend += '</div>';
+
+    // 하단 요약 바 — 선택 구간 정보
+    var zScore = zones[selB][selA];
+    var zTier = TM_TIERS[tmTierIdx(zScore)];
+    var bodyName = TM_BODY_NAMES[selB][selA] + ' · ' + TM_FAT_SHORT[selA];
+    var isCurSel = hasBody && selA === curA && selB === curB;
+    var isTgtSel = tgt && selA === tgt.a && selB === tgt.b;
+    var flags = (isCurSel ? '<span class="tm-flag me">내 위치</span>' : '') + (isTgtSel ? '<span class="tm-flag goal">목표</span>' : '');
+    var line2 = '골격근 ' + tmMuscleRangeTxt(selB, stdMuscle) + ' · 체지방률 ' + tmFatRangeTxt(selA, bands);
+    var line3 = '', l3cls = '';
+    if (!hasBody) {
+      line3 = '골격근량·체지방률 기록을 추가하면 내 위치가 표시돼요';
+      l3cls = 'dim';
+    } else if (isCurSel) {
+      if (myTier < 5) {
+        var nt = TM_TIERS[myTier + 1];
+        var dzN = Math.max(1, nt.min - myScore);
+        var fdN = tmFatDelta(o.curFatPct, curW, dzN);
+        line3 = '다음 단계(' + nt.name + ')까지 체지방 ' + (fdN == null ? '—' : '−' + fdN.toFixed(1) + '%p') + ' 또는 골격근 +' + round1(dzN).toFixed(1) + 'kg';
+        l3cls = 'up';
+      } else {
+        line3 = '최고 티어 유지 중 · 현재 ' + myScore + '점';
+        l3cls = 'up';
+      }
+    } else {
+      var dz = zScore - myScore;
+      if (dz > 0) {
+        var fdU = tmFatDelta(o.curFatPct, curW, dz);
+        line3 = '내 위치(' + myScore + '점)보다 +' + dz + '점 · 체지방 ' + (fdU == null ? '—' : '−' + fdU.toFixed(1) + '%p') + ' 또는 골격근 +' + round1(dz).toFixed(1) + 'kg 필요';
+        l3cls = 'up';
+      } else if (dz < 0) {
+        var fdD = tmFatDelta(o.curFatPct, curW, dz);
+        line3 = '내 위치(' + myScore + '점)보다 ' + dz + '점 낮은 구간 · 체지방 ' + (fdD == null ? '—' : '+' + fdD.toFixed(1) + '%p') + ' 또는 골격근 ' + round1(dz).toFixed(1) + 'kg 수준';
+        l3cls = 'down';
+      } else {
+        line3 = '내 위치와 같은 점수 구간 (' + myScore + '점)';
+        l3cls = 'down';
+      }
+    }
+
+    var svg = '<svg class="tm-svg" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc('체형 티어 지도 — 골격근량 × 체지방률 6×6' + (hasBody ? ' · 내 위치 ' + (o.userName || '') + ' ' + myScore + '점 ' + TM_TIERS[myTier].name : '')) + '">'
+      + '<defs>'
+      + defsList.join('')
+      + '<radialGradient id="tmGloss" cx="0.35" cy="0.28" r="0.8">'
+      + '<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.72"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>'
+      + '<radialGradient id="tmAura"><stop offset="0" stop-color="var(--tm-aura)"/><stop offset="1" stop-color="var(--tm-aura)" stop-opacity="0"/></radialGradient>'
+      + '<radialGradient id="tmGlowMe"><stop offset="0" stop-color="var(--accent)" stop-opacity="0.75"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient>'
+      + '<radialGradient id="tmGlowGoal"><stop offset="0" stop-color="currentColor" stop-opacity="0.75"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>'
+      + '</defs>'
+      + '<ellipse cx="180" cy="112" rx="160" ry="62" fill="url(#tmAura)" pointer-events="none"/>'
+      + '<path id="tm-floor" d="' + tmFloorPath(yaw, elev) + '" fill="var(--tm-floor)" stroke="var(--tm-floor-line)" stroke-width="0.8" pointer-events="none"/>'
+      + '<g id="tm-blocks">' + blocksHTML + '</g>'
+      + '<g id="tm-overlay">' + overlay + '</g>'
+      + '<g class="tm-axis" pointer-events="none">'
+      + '<text x="10" y="166" font-size="9.6" font-weight="900" fill="var(--text)">골격근량</text>'
+      + '<text x="10" y="176" font-size="8.2" font-weight="700" fill="var(--faint)">매우 부족 → 고근육</text>'
+      + '<text x="350" y="166" text-anchor="end" font-size="9.6" font-weight="900" fill="var(--text)">체지방률</text>'
+      + '<text x="350" y="176" text-anchor="end" font-size="8.2" font-weight="700" fill="var(--faint)">과체지방 → 선명</text>'
+      + '<text x="180" y="176" text-anchor="middle" font-size="8" font-weight="700" fill="var(--faint)">드래그 회전 · 블록 탭</text>'
+      + '</g>'
+      + '</svg>';
+
+    return '<section class="card tm-card" aria-label="체형 티어 지도">'
+      + '<div class="sec-head tm-head">'
+      + '<div class="tm-head-l"><h2 class="sec-title">체형 티어 지도</h2><span class="sec-sub">골격근 × 체지방 36구간</span></div>'
+      + '<button type="button" class="tm-reset" data-action="tmap-reset" aria-label="지도 각도 초기화">초기화</button>'
+      + '</div>'
+      + '<div class="tm-stage" id="tmap-stage" role="group" aria-label="체형 티어 지도 — 좌우로 드래그해 돌려보고 블록을 눌러 구간을 확인하세요">'
+      + legend
+      + '<div class="tm-tilt" id="tmap-tilt">' + svg + '</div>'
+      + '</div>'
+      + '<div class="tm-info" id="tmap-info" aria-live="polite">'
+      + '<div class="tm-info-r1"><span class="tm-info-dot" style="--tm-c:var(--tm-c-' + zTier.cls + ')"></span>'
+      + '<span class="tm-info-name">' + esc(bodyName) + '</span>'
+      + '<span class="tm-badge t-' + zTier.cls + '">' + zTier.name + ' (' + zTier.range + ')</span>' + flags + '</div>'
+      + '<div class="tm-info-r2">' + esc(line2) + '</div>'
+      + '<div class="tm-info-r3 ' + l3cls + '">' + esc(line3) + '</div>'
+      + '</div>'
+      + '</section>';
+  }
+
+  // 회전/틸트 반영 — 블록 36개 기하·핀·경로를 현재 각도로 다시 계산한다
+  function tmapApplyView() {
+    var panel = document.getElementById('panel-inbody');
+    if (!panel) return;
+    var svg = panel.querySelector('.tm-svg');
+    if (!svg) return;
+    var yaw = tmapView.yaw, elev = tmapView.elev;
+    tmUpdateFit(yaw, elev);
+    var floorEl = svg.querySelector('#tm-floor');
+    if (floorEl) floorEl.setAttribute('d', tmFloorPath(yaw, elev));
+    var wrap = svg.querySelector('#tm-blocks');
+    if (!wrap) return;
+    var steps = Array.prototype.slice.call(wrap.querySelectorAll('.tm-step'));
+    if (!steps.length) return;
+    var info = [];
+    for (var i = 0; i < steps.length; i++) {
+      var el = steps[i];
+      var a = parseInt(el.getAttribute('data-a'), 10), b = parseInt(el.getAttribute('data-b'), 10);
+      var h = parseFloat(el.getAttribute('data-h')) || 8;
+      var g = tmBlockGeom(a, b, h, yaw, elev);
+      info.push({ el: el, a: a, b: b, h: h, g: g });
+      var hullEl = el.querySelector('[data-role="hull"]'); if (hullEl) hullEl.setAttribute('d', g.hull);
+      var fa = el.querySelector('[data-role="fa"]'); if (fa) fa.setAttribute('d', g.faceA);
+      var fb = el.querySelector('[data-role="fb"]'); if (fb) fb.setAttribute('d', g.faceB);
+      var tp = el.querySelector('[data-role="top"]'); if (tp) tp.setAttribute('d', g.top);
+      var gl = el.querySelector('[data-role="gloss"]');
+      if (gl) {
+        gl.setAttribute('cx', (g.cx - g.topW * 0.08).toFixed(1));
+        gl.setAttribute('cy', (g.cy - g.topH * 0.12).toFixed(1));
+        gl.setAttribute('rx', Math.max(4, g.topW * 0.3).toFixed(1));
+        gl.setAttribute('ry', Math.max(2, g.topH * 0.3).toFixed(1));
+      }
+      var sel = el.querySelector('[data-role="sel"]'); if (sel) sel.setAttribute('d', g.hull);
+      var hit = el.querySelector('[data-role="hit"]'); if (hit) hit.setAttribute('d', g.hull);
+    }
+    // 먼 블록부터 다시 그려 앞 블록이 뒤 블록을 가리게(painter's order)
+    info.sort(function (p, q) { return q.g.depth - p.g.depth; });
+    for (var j = 0; j < info.length; j++) wrap.appendChild(info[j].el);
+
+    var scene = tmapScene;
+    if (!scene) return;
+    function blockAt(a, b) {
+      for (var k = 0; k < info.length; k++) if (info[k].a === a && info[k].b === b) return info[k];
+      return null;
+    }
+    var curInfo = scene.cur ? blockAt(scene.cur.a, scene.cur.b) : null;
+    var tgtInfo = scene.tgt ? blockAt(scene.tgt.a, scene.tgt.b) : null;
+    var curPos = null, tgtPos = null;
+    if (curInfo) { var cp = tmProj(curInfo.a + 0.5, curInfo.b + 0.5, curInfo.h + 2, yaw, elev); curPos = [cp[0], cp[1]]; }
+    if (tgtInfo) { var tp2 = tmProj(tgtInfo.a + 0.5, tgtInfo.b + 0.5, tgtInfo.h + 2, yaw, elev); tgtPos = [tp2[0], tp2[1]]; }
+    var sameCell = curPos && tgtPos && scene.cur.a === scene.tgt.a && scene.cur.b === scene.tgt.b;
+    if (sameCell) { curPos[0] -= 6; curPos[1] += 1.5; tgtPos[0] += 6; tgtPos[1] -= 1.5; }
+    var pinMe = svg.querySelector('#tm-pin-me'), pinGoal = svg.querySelector('#tm-pin-goal');
+    if (pinMe && curPos) pinMe.setAttribute('transform', 'translate(' + curPos[0].toFixed(1) + ' ' + curPos[1].toFixed(1) + ')');
+    if (pinGoal && tgtPos) pinGoal.setAttribute('transform', 'translate(' + tgtPos[0].toFixed(1) + ' ' + tgtPos[1].toFixed(1) + ')');
+    var rl = svg.querySelector('#tm-route-line'), rg = svg.querySelector('#tm-route-glow'), rt = svg.querySelector('#tm-route-tag');
+    if (rl && rg && curPos && tgtPos) {
+      var s0x = curPos[0], s0y = curPos[1] - 8, e0x = tgtPos[0], e0y = tgtPos[1] - 8;
+      var dist = Math.sqrt((e0x - s0x) * (e0x - s0x) + (e0y - s0y) * (e0y - s0y));
+      var lift = Math.max(12, Math.min(34, dist * 0.5));
+      var qx = (s0x + e0x) / 2, qy = Math.min(s0y, e0y) - lift;
+      var d = sameCell ? '' : ('M' + s0x.toFixed(1) + ' ' + s0y.toFixed(1) + ' Q' + qx.toFixed(1) + ' ' + qy.toFixed(1) + ' ' + e0x.toFixed(1) + ' ' + e0y.toFixed(1));
+      rl.setAttribute('d', d);
+      rg.setAttribute('d', d);
+      if (rt) {
+        var lx = 0.25 * s0x + 0.5 * qx + 0.25 * e0x, ly = 0.25 * s0y + 0.5 * qy + 0.25 * e0y;
+        rt.setAttribute('transform', 'translate(' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')');
+      }
+    }
+  }
+
+  function tmapResetView() {
+    var y0 = tmapView.yaw, e0 = tmapView.elev;
+    var dy = TM_VIEW_HOME.yaw - y0;
+    dy = ((dy + 180) % 360 + 360) % 360 - 180;
+    var de = TM_VIEW_HOME.elev - e0;
+    if (Math.abs(dy) < 0.01 && Math.abs(de) < 0.01) return;
+    if (tmapAnimRaf) cancelAnimationFrame(tmapAnimRaf);
+    var t0 = performance.now(), dur = 380;
+    function step(now) {
+      var t = Math.min(1, (now - t0) / dur);
+      var k = 1 - Math.pow(1 - t, 3);
+      tmapView.yaw = y0 + dy * k;
+      tmapView.elev = e0 + de * k;
+      tmapApplyView();
+      if (t < 1) tmapAnimRaf = requestAnimationFrame(step);
+      else { tmapAnimRaf = null; tmapView.yaw = TM_VIEW_HOME.yaw; tmapView.elev = TM_VIEW_HOME.elev; tmapApplyView(); }
+    }
+    tmapAnimRaf = requestAnimationFrame(step);
+  }
+
+  // 드래그 회전(좌우 360° 자유) · 상하 틸트 · 관성
+  (function initTmapDrag() {
+    var st = null, raf = null, inertia = null;
+    function schedule() {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = null; tmapApplyView(); });
+    }
+    document.addEventListener('pointerdown', function (e) {
+      if (!e.target || !e.target.closest) return;
+      var stage = e.target.closest('#tmap-stage');
+      if (!stage) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (tmapAnimRaf) { cancelAnimationFrame(tmapAnimRaf); tmapAnimRaf = null; }
+      if (inertia) { cancelAnimationFrame(inertia); inertia = null; }
+      // setPointerCapture를 쓰면 click 대상이 스테이지로 바뀌어 블록 탭이 죽는다 — 문서 위임 pointermove/up으로만 추적
+      st = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(), vx: 0, moved: false, stage: stage };
+    }, { passive: true });
+    document.addEventListener('pointermove', function (e) {
+      if (!st || e.pointerId !== st.id) return;
+      var now = performance.now();
+      var dx = e.clientX - st.x, dy = e.clientY - st.y;
+      if (!st.moved) {
+        if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+        st.moved = true;
+        st.stage.classList.add('dragging');
+      }
+      if (e.cancelable) e.preventDefault();
+      var dt = Math.max(1, now - st.lt);
+      var instX = (e.clientX - st.lx) / dt;
+      st.vx = st.vx * 0.6 + instX * 0.4;
+      tmapView.yaw -= (e.clientX - st.lx) * 0.42;
+      tmapView.elev = Math.max(12, Math.min(42, tmapView.elev - (e.clientY - st.ly) * 0.20));
+      st.lx = e.clientX; st.ly = e.clientY; st.lt = now;
+      schedule();
+    }, { passive: false });
+    function end(e) {
+      if (!st || (e && e.pointerId !== st.id)) return;
+      var s = st; st = null;
+      s.stage.classList.remove('dragging');
+      if (!s.moved) return;
+      tmapSuppressClickUntil = performance.now() + 320;
+      var v = -s.vx * 0.42;
+      if (Math.abs(v) > 0.02) {
+        var lt = performance.now(), cur = v;
+        (function spin(now) {
+          var dt = Math.min(32, now - lt); lt = now;
+          tmapView.yaw += cur * dt;
+          cur *= Math.exp(-dt / 150);
+          tmapApplyView();
+          if (Math.abs(cur) > 0.015) inertia = requestAnimationFrame(spin);
+          else inertia = null;
+        })(lt);
+      }
+    }
+    document.addEventListener('pointerup', function (e) { end(e); });
+    document.addEventListener('pointercancel', function (e) { end(e); });
+    // 블록 탭/키보드 선택 — SVG는 버튼이 아니라 별도 위임으로 처리
+    document.addEventListener('click', function (e) {
+      if (!e.target || !e.target.closest) return;
+      var step = e.target.closest('#panel-inbody .tm-step');
+      if (!step) return;
+      if (performance.now() < tmapSuppressClickUntil) return;
+      var a = parseInt(step.getAttribute('data-a'), 10), b = parseInt(step.getAttribute('data-b'), 10);
+      if (isNaN(a) || isNaN(b)) return;
+      tmapSelKey = a + ',' + b;
+      render();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var t = e.target;
+      if (!t || !t.classList || !t.classList.contains('tm-step')) return;
+      e.preventDefault();
+      var a = parseInt(t.getAttribute('data-a'), 10), b = parseInt(t.getAttribute('data-b'), 10);
+      if (isNaN(a) || isNaN(b)) return;
+      tmapSelKey = a + ',' + b;
+      render();
+    });
+  })();
+
   function inbodyHTML() {
     var ib = (DATA && DATA.inbody) || {};
     var list = inbodyRecords();
@@ -4657,6 +5418,20 @@
       + goalLineHTML
       + '</section>';
 
+    var tmapUser = String(profile.name || (currentUser && currentUser.nickname) || (viewingUser && viewingUser.nickname) || '').trim() || '나';
+    var tmapHasBody = !!(lastFull && lastFull.skeletalMuscleKg != null && lastFull.bodyFatPct != null && lastFull.weightKg != null && scoreVal != null);
+    var tmapHTML = tierMapHTML({
+      hasBody: tmapHasBody,
+      scoreVal: scoreVal,
+      curMuscle: tmapHasBody ? lastFull.skeletalMuscleKg : null,
+      curFatPct: tmapHasBody ? lastFull.bodyFatPct : null,
+      curWeight: tmapHasBody ? lastFull.weightKg : (lastW && lastW.weightKg != null ? lastW.weightKg : stdWeight),
+      stdWeight: stdWeight, stdMuscle: stdMuscle, stdFatMass: stdFatMass,
+      fatLo: fatLo, fatHi: fatHi,
+      targetW: targetW,
+      userName: tmapUser, userInitial: tmapUser.slice(0, 1)
+    });
+
     var metric = INBODY_METRICS[inbodyMetric] ? inbodyMetric : 'weight';
     var mcfg = INBODY_METRICS[metric];
     var metricBtns = Object.keys(INBODY_METRICS).map(function (k) {
@@ -4740,8 +5515,9 @@
       + (inbodyListOpen ? '<ul class="inb-list">' + rowsHTML + '</ul>' : '')
       + '</section>';
 
-    // 순서: 최신 인바디 요약 → 오늘 에너지 밸런스 → 측정 기록 아코디언 → (기록 추가) → 맨 밑 체중 추이 그래프
+    // 순서: 최신 인바디 요약 → 체형 티어 지도 → 오늘 에너지 밸런스 → 측정 기록 아코디언 → (기록 추가) → 맨 밑 체중 추이 그래프
     return summaryHTML
+      + tmapHTML
       + energyBalanceHTML()
       + listHTML
       + (canEditNow() ? '<button type="button" class="add-btn" data-action="open-inbody" aria-label="인바디 기록 추가"><span class="plus">＋</span>인바디 기록</button>' : '')
@@ -5572,6 +6348,7 @@
     localEntries = [];
     inbodyListOpen = false;
     inbodySelected = null;
+    tmapSelKey = null;
     selectedDate = todayStr();
     render();
     window.scrollTo(0, 0);
@@ -5586,6 +6363,7 @@
     localEntries = [];
     inbodyListOpen = false;
     inbodySelected = null;
+    tmapSelKey = null;
     selectedDate = todayStr();
     activeTab = 'summary';
     render();
@@ -6221,6 +6999,7 @@
       return;
     }
     if (action === 'toggle-inbody-list') { inbodyListOpen = !inbodyListOpen; render(); return; }
+    if (action === 'tmap-reset') { tmapResetView(); return; }
     if (action === 'cal-prev') { shiftCalMonth(-1); return; }
     if (action === 'cal-next') { shiftCalMonth(1); return; }
     if (action === 'cal-today') { selectedDate = todayStr(); closeSheet(); render(); return; }
