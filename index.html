@@ -490,11 +490,12 @@
     padding: 4px 8px; border-radius: 999px; background: var(--accent-soft); white-space: nowrap; line-height: 1.2;
   }
   html[data-theme="light"] .goal-bar-edit { color: var(--text); }
-  .goal-journey-card { padding: 14px 14px 12px; gap: 8px; }
+  .goal-journey-card { position: relative; padding: 14px 14px 12px; gap: 8px; }
   .goal-journey-main {
     display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 0; border: 0;
     background: transparent; color: inherit; text-align: left; cursor: pointer; font-family: inherit;
     transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+    touch-action: pan-y; -webkit-user-select: none; user-select: none;
   }
   .goal-journey-main .inb-chart { pointer-events: none; }
   .goal-journey-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -513,6 +514,14 @@
     transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), background .16s ease;
   }
   .goal-edit-btn:active { transform: scale(.975); background: var(--accent-soft); }
+  .goal-lens-reset {
+    position: absolute; right: 14px; top: 54px; z-index: 3;
+    height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--accent-soft); color: var(--accent); font-size: 10px; font-weight: 800;
+    letter-spacing: -0.01em; cursor: pointer; font-family: inherit; line-height: 22px;
+  }
+  html[data-theme="light"] .goal-lens-reset { color: var(--text); }
+  .inb-jhint { margin: 3px 4px 0; font-size: 9.5px; font-weight: 600; color: var(--faint); line-height: 1.35; text-align: right; }
 
   /* ---------- 스마트 목표 설정 시트 ---------- */
   .goal-seg-row { display: flex; flex-direction: column; gap: 4px; }
@@ -2152,6 +2161,7 @@
   var inbodyMetric = 'weight';
   var inbodySelected = null;
   var inbodyWeightView = 'journey';
+  var journeyLensFocus = null; // 목표 체중 여정 돋보기 초점(시작일 기준 일 오프셋). null이면 최신 2주 기본 위치
   var inbodyTimeFilter = 'all'; // 측정 시간대 필터: 'all' | 'morning' | 'evening'
   var inbodyFitAll = false;      // 통합 차트 '한눈에' 압축 보기 토글
   var inbScrollToEnd = true;     // 다음 인바디 렌더에서 차트를 가장 최신(오른쪽 끝)으로 스크롤
@@ -3216,6 +3226,7 @@
       panels.workout.innerHTML = workoutHTML();
       panels.pr.innerHTML = prHTML();
       panels.inbody.innerHTML = inbodyHTML();
+      journeyLensBind(panels.summary);
     }
     ['summary', 'diet', 'workout', 'pr', 'inbody'].forEach(function (k) { panels[k].hidden = (k !== activeTab); });
     if (DATA && activeTab === 'inbody') {
@@ -3864,6 +3875,7 @@
       + '<span class="goal-journey-go" aria-hidden="true">›</span></span>'
       + chart
       + '</button>'
+      + '<button type="button" class="goal-lens-reset" data-action="journey-reset" aria-label="최신 구간으로 돌아가기" hidden>최신으로</button>'
       + (viewingUser ? '' : '<button type="button" class="goal-edit-btn" data-action="open-goal" aria-label="목표 수정">목표 수정</button>')
       + '</section>';
   }
@@ -6145,6 +6157,467 @@
     };
   }
 
+  // ---------- 목표 체중 여정 — 돋보기(어안 렌즈) 타임라인 차트 (요약 탭 카드 전용) ----------
+  // X축만 초점 주변 ±h일을 넓게 펴고 먼 구간은 압축하는 연속 밀도(코사인 bump) 적분으로 매핑한다.
+  // Y축은 목표(78.0kg)~여정 최고/시작(+여유) 범위로 고정 — "목표까지 얼마나 남았나"를 보는 그래프.
+  // 시작일~목표일 전체 구간이 항상 한 화면(L~W-R)에 끊김 없이 들어오고, 좌우 드래그로 초점만 옮긴다.
+  function jlBump(t) { return (t <= -1 || t >= 1) ? 0 : 0.5 * (1 + Math.cos(Math.PI * t)); }
+  function jlAntideriv(t) {
+    if (t <= -1) return 0;
+    if (t >= 1) return 1;
+    return 0.5 * (t + 1) + Math.sin(Math.PI * t) / (2 * Math.PI);
+  }
+  function jlIntegral(d, focus, h, K) {
+    return d + (K - 1) * h * (jlAntideriv((d - focus) / h) - jlAntideriv((-focus) / h));
+  }
+  function jlLensParams(totalDays, elapsed) {
+    // 돋보기 반폭 h일: 최근 1~2주(최대 14일)를 확대하되, 여정 초반에는 기록 간격이 벌어지도록 폭을 줄인다.
+    var h = Math.max(1.5, Math.min(7, (Math.min(14, elapsed) + 2) / 2));
+    var defaultFocus = elapsed >= h ? (elapsed - h) : elapsed; // 기본 초점 = 최신 2주 구간의 가운데
+    defaultFocus = Math.max(0, Math.min(totalDays, defaultFocus));
+    function frac(K) {
+      var lo = Math.max(0, defaultFocus - h), hi = Math.min(totalDays, defaultFocus + h);
+      var tot = jlIntegral(totalDays, defaultFocus, h, K) - jlIntegral(0, defaultFocus, h, K);
+      return tot > 0 ? (jlIntegral(hi, defaultFocus, h, K) - jlIntegral(lo, defaultFocus, h, K)) / tot : 1;
+    }
+    var K = 1;
+    if (frac(1) < 0.58) {
+      var a = 1, b = 80;
+      for (var i = 0; i < 26; i++) { var mid = (a + b) / 2; if (frac(mid) < 0.58) a = mid; else b = mid; }
+      K = (a + b) / 2;
+    }
+    return { h: h, K: K, defaultFocus: defaultFocus };
+  }
+  function jlGeom(cfg, focus) {
+    focus = Math.max(0, Math.min(cfg.totalDays, focus));
+    var I0 = jlIntegral(0, focus, cfg.h, cfg.K), I1 = jlIntegral(cfg.totalDays, focus, cfg.h, cfg.K);
+    var tot = Math.max(1e-9, I1 - I0);
+    function xOf(d) {
+      var c = d < 0 ? 0 : d > cfg.totalDays ? cfg.totalDays : d;
+      return cfg.L + (jlIntegral(c, focus, cfg.h, cfg.K) - I0) / tot * cfg.plotW;
+    }
+    function yOf(v) { return cfg.T + (cfg.dMax - v) / (cfg.dMax - cfg.dMin) * cfg.plotH; }
+    var pts = cfg.pts.map(function (p, i) {
+      return { i: i, d: p.d, date: p.date, w: p.w, x: xOf(p.d), y: yOf(p.w), inLens: Math.abs(p.d - focus) <= cfg.h + 1e-6 };
+    });
+    return { xOf: xOf, yOf: yOf, pts: pts, focus: focus };
+  }
+  function jlPaceW(cfg, d) { return cfg.p0w + (cfg.p1w - cfg.p0w) * d / cfg.totalDays; }
+  function jlPacePath(cfg, g) {
+    var n = Math.max(24, Math.min(140, Math.round(cfg.totalDays * 3)));
+    var out = '';
+    for (var i = 0; i <= n; i++) {
+      var d = cfg.totalDays * i / n;
+      out += (i ? ' L' : 'M') + g.xOf(d).toFixed(1) + ' ' + g.yOf(jlPaceW(cfg, d)).toFixed(1);
+    }
+    return out;
+  }
+  function journeyLensChartHTML(jPts, pace, std, wkTxt) {
+    var W = 340, H = 252, L = 40, R = 14, T = 50, B = 34;
+    var plotW = W - L - R, plotH = H - T - B, baseY = T + plotH;
+    var startDate = pace.startDate, endDate = pace.endDate;
+    var lastDate = jPts[jPts.length - 1].date;
+    var totalDays = Math.max(1, daysBetween(startDate, endDate));
+    var elapsed = Math.max(0, daysBetween(startDate, lastDate));
+    // Y축 고정: 목표 ~ 여정 최고/시작(+여유). 드래그해도 변하지 않는다.
+    var values = jPts.map(function (p) { return p.weightKg; });
+    var lo = Math.min.apply(null, values), hi = Math.max.apply(null, values);
+    if (std != null) { lo = Math.min(lo, std); hi = Math.max(hi, std); }
+    lo = Math.min(lo, pace.startW, pace.endW); hi = Math.max(hi, pace.startW, pace.endW);
+    var pad = Math.max((hi - lo) * 0.18, 1);
+    var dMin = lo - pad, dMax = hi + pad;
+    var lp = jlLensParams(totalDays, elapsed);
+    var cfg = {
+      W: W, H: H, L: L, R: R, T: T, plotW: plotW, plotH: plotH, baseY: baseY, dMin: dMin, dMax: dMax,
+      startDate: startDate, endDate: endDate, lastDate: lastDate, totalDays: totalDays,
+      h: lp.h, K: lp.K, defaultFocus: lp.defaultFocus,
+      std: std == null ? null : std, p0w: pace.startW, p1w: pace.endW, weekly: pace.weekly, wk: wkTxt,
+      pts: jPts.map(function (p) { return { d: daysBetween(startDate, p.date), date: p.date, w: p.weightKg }; })
+    };
+    var focus0 = lp.defaultFocus;
+    if (journeyLensFocus != null && isFinite(journeyLensFocus)) focus0 = Math.max(0, Math.min(totalDays, journeyLensFocus));
+    var g = jlGeom(cfg, focus0);
+
+    // Y 눈금·그리드 (고정)
+    var grid = '';
+    var step = niceStep((dMax - dMin) / 4);
+    for (var tv = Math.ceil(dMin / step) * step; tv <= dMax + 1e-9; tv += step) {
+      var gy = g.yOf(tv);
+      if (gy < T - 0.5 || gy > T + plotH + 0.5) continue;
+      grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '" stroke="var(--fill2)" stroke-width="1"/>'
+        + '<text x="' + (L - 6) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--faint)">' + fmtTick(tv) + '</text>';
+    }
+    // 목표 가로 점선
+    var stdHTML = '';
+    if (std != null) {
+      var sy = g.yOf(std);
+      stdHTML = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + sy.toFixed(1) + '" y2="' + sy.toFixed(1) + '" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="4 4"/>'
+        + '<text x="' + (L + 2).toFixed(1) + '" y="' + (sy + 17).toFixed(1) + '" text-anchor="start" font-size="10.5" font-weight="700" fill="var(--quiet)" class="inb-halo">목표 ' + fmtKg(std) + 'kg</text>';
+    }
+    // 목표 페이스 점선 (시작~목표 전체를 돋보기 매핑 그대로 따라간다)
+    var paceHTML = '<path class="inb-jpace" d="' + jlPacePath(cfg, g) + '" fill="none" stroke="var(--pace)" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>';
+    // 목표 앵커(2/8 · 78.0kg)
+    var tx = W - R, ty = g.yOf(pace.endW);
+    var goalHTML = '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="9" fill="var(--pace)" opacity="0.16"/>'
+      + '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="4.6" fill="var(--card)" stroke="var(--pace)" stroke-width="2.8"/>'
+      + '<text class="inb-halo" x="' + tx.toFixed(1) + '" y="' + (ty + 19).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--pace)">' + fmtDateShort(endDate) + ' · ' + fmtKg(pace.endW) + 'kg</text>';
+    // 돋보기 밴드
+    var bx0 = g.xOf(Math.max(0, focus0 - lp.h)), bx1 = g.xOf(Math.min(totalDays, focus0 + lp.h));
+    var bandHTML = '<rect class="inb-jband" x="' + bx0.toFixed(1) + '" y="' + (T - 6) + '" width="' + Math.max(0, bx1 - bx0).toFixed(1) + '" height="' + (plotH + 12) + '" rx="10" fill="var(--m-color)" opacity="0.055"' + (lp.K <= 1.02 ? ' display="none"' : '') + '/>';
+    // 실제 체중선(전체 얇게 + 돋보기 안 굵게) + 돋보기 영역 아래 면
+    var allPts = g.pts.map(function (p) { return { x: p.x, y: p.y }; });
+    var allD = allPts.length > 1 ? smoothLineD(allPts, T, baseY) : '';
+    var fi0 = -1, fi1 = -1;
+    for (var ii = 0; ii < g.pts.length; ii++) if (g.pts[ii].inLens) { if (fi0 < 0) fi0 = ii; fi1 = ii; }
+    var fpts = [];
+    if (fi0 >= 0) for (var jj = Math.max(0, fi0 - 1); jj <= Math.min(g.pts.length - 1, fi1 + 1); jj++) fpts.push({ x: g.pts[jj].x, y: g.pts[jj].y });
+    var focusD = fpts.length > 1 ? smoothLineD(fpts, T, baseY) : '';
+    var areaD = fpts.length > 1 ? focusD + ' L' + fpts[fpts.length - 1].x.toFixed(1) + ' ' + baseY + ' L' + fpts[0].x.toFixed(1) + ' ' + baseY + ' Z' : '';
+    var lineHTML = (areaD ? '<path class="inb-jarea" d="' + areaD + '" fill="var(--m-color)" opacity="0.10"/>' : '')
+      + (allD ? '<path class="inb-jline-all" d="' + allD + '" fill="none" stroke="var(--m-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>' : '')
+      + (focusD ? '<path class="inb-jline-focus" d="' + focusD + '" fill="none" stroke="var(--m-color)" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>' : '');
+    // 점 마커 (표시 여부·반지름은 journeyLensApply 가 갱신)
+    var dotsHTML = g.pts.map(function (p, idx) {
+      var anchor = (idx === 0 || idx === g.pts.length - 1);
+      var show = p.inLens || anchor;
+      return '<circle class="inb-jdot" data-i="' + idx + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (anchor ? 4.6 : 3.2) + '" fill="var(--m-color)" stroke="var(--card)" stroke-width="' + (anchor ? 2 : 1.6) + '"' + (show ? '' : ' display="none"') + '/>';
+    }).join('');
+    // 초점 하이라이트 링 + 라벨 슬롯 + 축 눈금 + 페이스 라벨
+    var ringHTML = '<circle class="inb-jring" cx="' + g.pts[0].x.toFixed(1) + '" cy="' + g.pts[0].y.toFixed(1) + '" r="9" fill="none" stroke="var(--m-color)" stroke-width="1.8" opacity="0.75" display="none"/>';
+    var labelsHTML = '<g class="inb-jlabels">'
+      + ['start', 'latest', 'focus', 'min', 'max'].map(function (slot) {
+        return '<text class="inb-halo inb-jlbl" data-slot="' + slot + '" font-size="11.5" font-weight="800" fill="var(--text)" display="none"></text>';
+      }).join('')
+      + '</g>';
+    var ticksHTML = '<text class="inb-jtick" x="' + L + '" y="' + (H - 8) + '" text-anchor="start" font-size="10.5" font-weight="600" fill="var(--faint)">' + fmtDateShort(startDate) + '</text>'
+      + '<text class="inb-jtick" data-tick="focus" x="' + L + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--quiet)" display="none"></text>'
+      + '<text class="inb-jtick" x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--faint)">' + fmtDateShort(endDate) + '</text>';
+    var paceLblHTML = '<text class="inb-halo inb-jpaclbl" data-jpace="1" x="0" y="0" font-size="10.5" font-weight="800" fill="var(--pace)" display="none">목표 페이스</text>'
+      + '<text class="inb-halo inb-jpaclbl" data-jpace="2" x="0" y="0" font-size="10.5" font-weight="700" fill="var(--pace)" display="none">(주 ' + wkTxt + ')</text>';
+    var svg = '<svg class="inb-chart inb-m-weight inb-journey-lens" data-jl="' + esc(JSON.stringify(cfg)) + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="목표 체중 여정 추이 차트 · 좌우로 밀면 그 구간이 돋보기처럼 확대돼요">'
+      + bandHTML + grid + stdHTML + paceHTML + lineHTML + dotsHTML + ringHTML + labelsHTML + paceLblHTML + goalHTML + ticksHTML + '</svg>';
+    var legendHTML = '<div class="inb-legend inb-jlegend">'
+      + '<span class="inb-lg"><i class="inb-lg-sw"></i>실제 체중</span>'
+      + (std != null ? '<span class="inb-lg"><i class="inb-lg-sw sw-goal"></i>목표 ' + fmtKg(std) + 'kg</span>' : '')
+      + '<span class="inb-lg pace"><i class="inb-lg-sw sw-pace"></i>목표 페이스 (주 ' + wkTxt + ')</span>'
+      + '</div>';
+    return '<div class="inb-chart-wrap inb-m-weight inb-jwrap">' + svg + legendHTML
+      + '<div class="inb-jhint"><span>← 좌우로 밀면 그 구간이 확대돼요</span></div>'
+      + '</div>';
+  }
+  // 라벨 충돌 검사용 박스: SVG 텍스트는 body 의 tabular-nums 를 물려받아 숫자가 캔버스 추정보다 넓게 나온다 → 18% 여유
+  function jlBox(lx, ly, anchor, txt, fs, weight) {
+    var b = textBox(lx, ly, anchor, txt, fs, weight);
+    var extra = b.w * 0.18;
+    if (anchor === 'start') b.w += extra;
+    else if (anchor === 'end') { b.x -= extra; b.w += extra; }
+    else { b.x -= extra / 2; b.w += extra; }
+    b.y -= 1; b.h += 2;
+    return b;
+  }
+  // 돋보기 초점(focus, 시작일 기준 일 오프셋)을 옮겨 SVG 좌표·경로·라벨만 즉시 패치한다 (DOM 전체 재렌더 없음).
+  function journeyLensApply(svg, focus) {
+    var cfg = svg && svg._jl;
+    if (!cfg) return;
+    focus = Math.max(0, Math.min(cfg.totalDays, focus));
+    svg._jlFocus = focus;
+    var g = jlGeom(cfg, focus);
+    var n = g.pts.length;
+    var minIdx = 0, maxIdx = 0, nearIdx = 0, nearDist = Infinity;
+    for (var i = 0; i < n; i++) {
+      if (g.pts[i].w < g.pts[minIdx].w) minIdx = i;
+      if (g.pts[i].w > g.pts[maxIdx].w) maxIdx = i;
+      var dd = Math.abs(g.pts[i].d - focus);
+      if (dd < nearDist - 1e-9) { nearDist = dd; nearIdx = i; }
+    }
+    // 돋보기 밴드
+    var band = svg.querySelector('.inb-jband');
+    if (band) {
+      if (cfg.K <= 1.02) band.setAttribute('display', 'none');
+      else {
+        band.removeAttribute('display');
+        var bx0 = g.xOf(Math.max(0, focus - cfg.h)), bx1 = g.xOf(Math.min(cfg.totalDays, focus + cfg.h));
+        band.setAttribute('x', bx0.toFixed(1));
+        band.setAttribute('width', Math.max(0, bx1 - bx0).toFixed(1));
+      }
+    }
+    // 실제 체중선 — 전체(얇게) / 돋보기 안(굵게)
+    var allPts = g.pts.map(function (p) { return { x: p.x, y: p.y }; });
+    var pAll = svg.querySelector('.inb-jline-all');
+    if (pAll) pAll.setAttribute('d', allPts.length > 1 ? smoothLineD(allPts, cfg.T, cfg.baseY) : '');
+    var fi0 = -1, fi1 = -1;
+    for (var ii = 0; ii < n; ii++) if (g.pts[ii].inLens) { if (fi0 < 0) fi0 = ii; fi1 = ii; }
+    var fpts = [];
+    if (fi0 >= 0) for (var jj = Math.max(0, fi0 - 1); jj <= Math.min(n - 1, fi1 + 1); jj++) fpts.push({ x: g.pts[jj].x, y: g.pts[jj].y });
+    var pFocus = svg.querySelector('.inb-jline-focus'), pArea = svg.querySelector('.inb-jarea');
+    if (fpts.length > 1) {
+      var fd = smoothLineD(fpts, cfg.T, cfg.baseY);
+      if (pFocus) pFocus.setAttribute('d', fd);
+      if (pArea) pArea.setAttribute('d', fd + ' L' + fpts[fpts.length - 1].x.toFixed(1) + ' ' + cfg.baseY + ' L' + fpts[0].x.toFixed(1) + ' ' + cfg.baseY + ' Z');
+    } else {
+      if (pFocus) pFocus.setAttribute('d', '');
+      if (pArea) pArea.setAttribute('d', '');
+    }
+    // 목표 페이스선
+    var pPace = svg.querySelector('.inb-jpace');
+    if (pPace) pPace.setAttribute('d', jlPacePath(cfg, g));
+    // 점 마커
+    var dots = svg.querySelectorAll('.inb-jdot');
+    for (var di = 0; di < dots.length; di++) {
+      var p = g.pts[di];
+      if (!p) continue;
+      var dot = dots[di];
+      var isAnchor = (di === 0 || di === n - 1);
+      if (!p.inLens && !isAnchor) { dot.setAttribute('display', 'none'); continue; }
+      dot.removeAttribute('display');
+      dot.setAttribute('cx', p.x.toFixed(1));
+      dot.setAttribute('cy', p.y.toFixed(1));
+      var em = isAnchor || di === nearIdx || di === minIdx || di === maxIdx;
+      dot.setAttribute('r', em ? '4.6' : (n > 10 ? '2.4' : '3.8'));
+      dot.setAttribute('stroke-width', em ? '2' : '1.6');
+    }
+    // 초점 하이라이트 링
+    var ring = svg.querySelector('.inb-jring');
+    if (ring) {
+      var np = g.pts[nearIdx];
+      ring.setAttribute('cx', np.x.toFixed(1));
+      ring.setAttribute('cy', np.y.toFixed(1));
+      if (nearDist <= cfg.h + 1e-6) ring.removeAttribute('display');
+      else ring.setAttribute('display', 'none');
+    }
+    // ---- 라벨 충돌 검사 준비 ----
+    var occupied = [];
+    var step = niceStep((cfg.dMax - cfg.dMin) / 4);
+    for (var tv = Math.ceil(cfg.dMin / step) * step; tv <= cfg.dMax + 1e-9; tv += step) {
+      var gy = g.yOf(tv);
+      if (gy < cfg.T - 0.5 || gy > cfg.T + cfg.plotH + 0.5) continue;
+      occupied.push(jlBox(cfg.L - 6, gy + 3.5, 'end', fmtTick(tv), 10.5, 600));
+    }
+    if (cfg.std != null) occupied.push(jlBox(cfg.L + 2, g.yOf(cfg.std) + 17, 'start', '목표 ' + fmtKg(cfg.std) + 'kg', 10.5, 700));
+    var tx = cfg.W - cfg.R, ty = g.yOf(cfg.p1w);
+    occupied.push(jlBox(tx, ty + 19, 'end', fmtDateShort(cfg.endDate) + ' · ' + fmtKg(cfg.p1w) + 'kg', 10.5, 800));
+    occupied.push({ x: tx - 8, y: ty - 8, w: 16, h: 16 });
+    var tStart = jlBox(cfg.L, cfg.H - 8, 'start', fmtDateShort(cfg.startDate), 10.5, 600);
+    var tEnd = jlBox(cfg.W - cfg.R, cfg.H - 8, 'end', fmtDateShort(cfg.endDate), 10.5, 600);
+    occupied.push(tStart); occupied.push(tEnd);
+    for (var k = 0; k < n; k++) {
+      var pp = g.pts[k];
+      if (pp.inLens || k === 0 || k === n - 1) occupied.push({ x: pp.x - 6, y: pp.y - 6, w: 12, h: 12 });
+    }
+    // 페이스 선 충돌 검사용 세그먼트
+    var paceSegs = [];
+    var nseg = 48;
+    for (var s = 0; s < nseg; s++) {
+      var d1 = cfg.totalDays * s / nseg, d2 = cfg.totalDays * (s + 1) / nseg;
+      paceSegs.push([g.xOf(d1), g.yOf(jlPaceW(cfg, d1)), g.xOf(d2), g.yOf(jlPaceW(cfg, d2))]);
+    }
+    function paceHits(box) {
+      for (var si = 0; si < paceSegs.length; si++) {
+        var sg = paceSegs[si];
+        if (box.x + box.w < Math.min(sg[0], sg[2]) - 2 || box.x > Math.max(sg[0], sg[2]) + 2) continue;
+        if (segHitsBox(sg[0], sg[1], sg[2], sg[3], box)) return true;
+      }
+      return false;
+    }
+    // X축 초점 날짜 눈금
+    var ft = svg.querySelector('[data-tick="focus"]');
+    var focusDayR = Math.max(0, Math.min(cfg.totalDays, Math.round(focus)));
+    var fTxt = fmtDateShort(addDays(cfg.startDate, focusDayR));
+    var fx = g.xOf(focusDayR);
+    var fBox = jlBox(fx, cfg.H - 8, 'middle', fTxt, 10.5, 600);
+    var tickClash = boxesHit(fBox, tStart, 4) || boxesHit(fBox, tEnd, 4) || fTxt === fmtDateShort(cfg.startDate) || fTxt === fmtDateShort(cfg.endDate);
+    if (ft) {
+      if (tickClash) ft.setAttribute('display', 'none');
+      else {
+        ft.removeAttribute('display');
+        ft.setAttribute('x', fx.toFixed(1));
+        ft.textContent = fTxt;
+      }
+    }
+    if (!tickClash) occupied.push(fBox);
+    // 점 라벨 슬롯
+    var startP = g.pts[0], lastP = g.pts[n - 1], minP = g.pts[minIdx], maxP = g.pts[maxIdx], nearP = g.pts[nearIdx];
+    var entries = [];
+    if (n === 1) {
+      entries.push({ slot: 'start', idx: 0, txt: fmtDateShort(startP.date) + ' · ' + fmtKg(startP.w) + 'kg · 최신', prio: 10 });
+    } else {
+      entries.push({ slot: 'start', idx: 0, txt: fmtDateShort(startP.date) + ' · ' + fmtKg(startP.w) + 'kg', prio: 10 });
+      var ltags = [];
+      if (minIdx === n - 1 && minIdx !== 0) ltags.push('여정 최저');
+      if (maxIdx === n - 1 && maxIdx !== 0) ltags.push('여정 최고');
+      ltags.push('최신');
+      entries.push({ slot: 'latest', idx: n - 1, txt: ltags.join('·') + ' ' + fmtKg(lastP.w) + 'kg', prio: 9 });
+      if (nearIdx !== 0 && nearIdx !== n - 1) entries.push({ slot: 'focus', idx: nearIdx, txt: fmtDateShort(nearP.date) + ' · ' + fmtKg(nearP.w) + 'kg', prio: 8 });
+      if (minIdx !== 0 && minIdx !== n - 1 && minIdx !== nearIdx && minP.inLens) entries.push({ slot: 'min', idx: minIdx, txt: '여정 최저 ' + fmtKg(minP.w) + 'kg', prio: 4 });
+      if (maxIdx !== 0 && maxIdx !== n - 1 && maxIdx !== nearIdx && maxIdx !== minIdx && maxP.inLens) entries.push({ slot: 'max', idx: maxIdx, txt: '여정 최고 ' + fmtKg(maxP.w) + 'kg', prio: 3 });
+    }
+    entries.sort(function (a, b) { return b.prio - a.prio; });
+    var slots = ['start', 'latest', 'focus', 'min', 'max'];
+    var slotEls = {}, placed = [], shown = {};
+    slots.forEach(function (sl) { slotEls[sl] = svg.querySelector('[data-slot="' + sl + '"]'); });
+    entries.forEach(function (en) {
+      var ep = g.pts[en.idx];
+      var fs = 11.5;
+      var cands = [
+        ['middle', ep.x, ep.y - 11], ['end', ep.x - 7, ep.y - 11], ['start', ep.x + 7, ep.y - 11],
+        ['middle', ep.x, ep.y + 19], ['end', ep.x - 7, ep.y + 19], ['start', ep.x + 7, ep.y + 19],
+        ['end', ep.x - 9, ep.y + 3.5], ['start', ep.x + 9, ep.y + 3.5],
+        ['middle', ep.x, ep.y - 23], ['middle', ep.x, ep.y + 31],
+        ['start', ep.x + 10, ep.y + 4], ['end', ep.x - 10, ep.y + 4],
+        ['middle', ep.x, ep.y - 35], ['middle', ep.x, ep.y + 43]
+      ];
+      var best = null, bestHits = 1e9;
+      for (var ci = 0; ci < cands.length; ci++) {
+        var cd = cands[ci];
+        var bx = jlBox(cd[1], cd[2], cd[0], en.txt, fs, 800);
+        if (bx.x < cfg.L + 1 || bx.x + bx.w > cfg.W - 2 || bx.y < 2 || bx.y + bx.h > cfg.H - 4) continue;
+        var hits = 0;
+        for (var oi2 = 0; oi2 < occupied.length; oi2++) if (boxesHit(bx, occupied[oi2], 4)) hits++;
+        for (var li = 0; li < placed.length; li++) if (boxesHit(bx, placed[li], 4)) hits++;
+        if (paceHits(bx)) hits++;
+        if (hits === 0) { best = { anchor: cd[0], lx: cd[1], ly: cd[2], box: bx, hits: 0 }; break; }
+        if (hits < bestHits) { bestHits = hits; best = { anchor: cd[0], lx: cd[1], ly: cd[2], box: bx, hits: hits }; }
+      }
+      if (!best) return;
+      if (en.prio < 8 && best.hits > 0) return;
+      placed.push(best.box);
+      shown[en.slot] = { txt: en.txt, pick: best };
+    });
+    // 목표 페이스 라벨 — 점 라벨(시작·최신·초점)을 먼저 배치한 뒤 남는 자리 중 초점에 가장 가까운 곳에 둔다
+    for (var pbi = 0; pbi < placed.length; pbi++) occupied.push(placed[pbi]);
+    // 목표 페이스 라벨
+    var pl1 = svg.querySelector('[data-jpace="1"]'), pl2 = svg.querySelector('[data-jpace="2"]');
+    var pTxt1 = '목표 페이스', pTxt2 = '(주 ' + cfg.wk + ')';
+    // 페이스 라벨 후보: 초점 근처부터 양옆·전체 구간 순으로 (빈 자리를 찾아 이동)
+    var pacePool = [];
+    for (var pdd = 0; pdd <= cfg.totalDays + 1e-6; pdd += 1.5) pacePool.push(Math.min(cfg.totalDays, pdd));
+    pacePool.sort(function (a, b) { return Math.abs(a - focus) - Math.abs(b - focus); });
+    var paceCands = pacePool.slice(0, 18);
+    var paceBest = null;
+    for (var pc = 0; pc < paceCands.length; pc++) {
+      var pd = paceCands[pc], px = g.xOf(pd), ply = g.yOf(jlPaceW(cfg, pd));
+      if (px < cfg.L + 30 || px > cfg.W - cfg.R - 30) continue;
+      var shifts = [-30, 28, -40, 38];
+      for (var sh = 0; sh < shifts.length; sh++) {
+        var ly1 = ply + shifts[sh], ly2 = ly1 + 12;
+        var b1 = jlBox(px, ly1, 'middle', pTxt1, 10.5, 800), b2 = jlBox(px, ly2, 'middle', pTxt2, 10.5, 700);
+        var bxc = { x: Math.min(b1.x, b2.x), y: b1.y, w: Math.max(b1.x + b1.w, b2.x + b2.w) - Math.min(b1.x, b2.x), h: (b2.y + b2.h) - b1.y };
+        if (bxc.x < 2 || bxc.x + bxc.w > cfg.W - 2 || bxc.y < 2 || bxc.y + bxc.h > cfg.H - 4) continue;
+        var hc = 0;
+        for (var oi = 0; oi < occupied.length; oi++) if (boxesHit(bxc, occupied[oi], 4)) hc++;
+        if (paceHits(bxc)) hc++;
+        if (!paceBest || hc < paceBest.hits) paceBest = { hits: hc, x: px, ly1: ly1, box: bxc };
+        if (hc === 0) break;
+      }
+      if (paceBest && paceBest.hits === 0) break;
+    }
+    if (paceBest && paceBest.hits > 0) paceBest = null; // 겹치는 자리밖에 없으면 라벨 생략(범례에 표시됨)
+    if (paceBest) {
+      if (pl1) { pl1.removeAttribute('display'); pl1.setAttribute('x', paceBest.x.toFixed(1)); pl1.setAttribute('y', paceBest.ly1.toFixed(1)); pl1.setAttribute('text-anchor', 'middle'); }
+      if (pl2) { pl2.removeAttribute('display'); pl2.setAttribute('x', paceBest.x.toFixed(1)); pl2.setAttribute('y', (paceBest.ly1 + 12).toFixed(1)); pl2.setAttribute('text-anchor', 'middle'); }
+      occupied.push(paceBest.box);
+    }
+    slots.forEach(function (sl) {
+      var el = slotEls[sl];
+      if (!el) return;
+      var s = shown[sl];
+      if (!s) { el.setAttribute('display', 'none'); return; }
+      el.removeAttribute('display');
+      el.textContent = s.txt;
+      el.setAttribute('x', s.pick.lx.toFixed(1));
+      el.setAttribute('y', s.pick.ly.toFixed(1));
+      el.setAttribute('text-anchor', s.pick.anchor);
+      el.setAttribute('font-weight', sl === 'focus' ? '900' : '800');
+      el.setAttribute('font-size', '11.5');
+    });
+  }
+  function journeyLensBind(scope) {
+    var svg = scope && scope.querySelector('svg.inb-journey-lens');
+    if (!svg) return;
+    var cfg = null;
+    try { cfg = JSON.parse(svg.getAttribute('data-jl') || 'null'); } catch (e) { cfg = null; }
+    if (!cfg) return;
+    svg._jl = cfg;
+    var focus = (journeyLensFocus != null && isFinite(journeyLensFocus)) ? Math.max(0, Math.min(cfg.totalDays, journeyLensFocus)) : cfg.defaultFocus;
+    journeyLensApply(svg, focus);
+    var card = svg.closest('.goal-journey-card');
+    var rb = card && card.querySelector('.goal-lens-reset');
+    if (rb) rb.hidden = !(journeyLensFocus != null && Math.abs(focus - cfg.defaultFocus) > 0.05);
+  }
+  var journeyRaf = null, journeyRafSvg = null, journeyRafFocus = 0;
+  function journeyLensSchedule(svg, focus) {
+    journeyRafSvg = svg; journeyRafFocus = focus;
+    if (journeyRaf != null) return;
+    journeyRaf = requestAnimationFrame(function () {
+      journeyRaf = null;
+      var s = journeyRafSvg, f = journeyRafFocus;
+      journeyRafSvg = null;
+      if (s && s.isConnected) journeyLensApply(s, f);
+    });
+  }
+  function journeyLensReset(svg) {
+    if (!svg || !svg._jl) return;
+    journeyLensFocus = null;
+    journeyLensApply(svg, svg._jl.defaultFocus);
+    var card = svg.closest ? svg.closest('.goal-journey-card') : null;
+    var rb = card && card.querySelector('.goal-lens-reset');
+    if (rb) rb.hidden = true;
+  }
+  // 목표 여정 돋보기 — 좌우 드래그로 초점 이동(터치·마우스 공통). 세로 스크롤은 브라우저 pan-y 에 맡긴다.
+  var journeyPtr = null;
+  var journeyScrubSuppressUntil = 0;
+  document.addEventListener('pointerdown', function (e) {
+    var main = e.target && e.target.closest ? e.target.closest('.goal-journey-main') : null;
+    if (!main) return;
+    var svg = main.querySelector('svg.inb-journey-lens');
+    if (!svg || !svg._jl) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var f0 = (svg._jlFocus != null) ? svg._jlFocus : (svg._jl.defaultFocus || 0);
+    journeyPtr = { svg: svg, id: e.pointerId, startX: e.clientX, startY: e.clientY, lastX: e.clientX, moved: false, focus: f0 };
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!journeyPtr || e.pointerId !== journeyPtr.id) return;
+    var p = journeyPtr;
+    if (!p.svg || !p.svg.isConnected) { journeyPtr = null; return; }
+    var dx = e.clientX - p.startX, dy = e.clientY - p.startY;
+    if (!p.moved) {
+      if (Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy)) { p.moved = true; journeyScrubSuppressUntil = performance.now() + 700; }
+      else if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { journeyPtr = null; return; } // 세로 스크롤에 양보
+      else return;
+    }
+    var cfg = p.svg._jl;
+    var cur = p.focus; // rAF 패치를 기다리지 않고 마지막 목표 초점에서 이어 계산(한 프레임에 여러 move 가 와도 유실 없음)
+    var stepDx = e.clientX - p.lastX;
+    p.lastX = e.clientX;
+    if (!stepDx) return;
+    // 돋보기 중심의 px/day 밀도로 손가락 이동만큼 초점을 반대로 이동(콘텐츠가 손가락을 따라온다)
+    var I0 = jlIntegral(0, cur, cfg.h, cfg.K), I1 = jlIntegral(cfg.totalDays, cur, cfg.h, cfg.K);
+    var tot = Math.max(1e-9, I1 - I0);
+    var svgRect = p.svg.getBoundingClientRect();
+    var scrScale = svgRect.width > 0 ? (svgRect.width / cfg.W) : 1; // 화면 px → SVG 단위
+    var pxPerDay = Math.max(0.5, cfg.plotW * cfg.K / tot);
+    cur = Math.max(0, Math.min(cfg.totalDays, cur - (stepDx / scrScale) / pxPerDay));
+    p.focus = cur;
+    journeyLensFocus = cur;
+    journeyLensSchedule(p.svg, cur);
+  });
+  function journeyEndPointer(e, cancelled) {
+    if (!journeyPtr || (e && e.pointerId != null && e.pointerId !== journeyPtr.id)) return;
+    var p = journeyPtr;
+    journeyPtr = null;
+    if (cancelled) return;
+    var dx = e ? (e.clientX - p.startX) : 0;
+    if (p.moved || Math.abs(dx) >= 6) {
+      journeyScrubSuppressUntil = performance.now() + 700; // 드래그 직후 탭 이동(체성분 탭) 차단
+      journeyLensFocus = p.focus;
+      if (journeyRaf == null && p.svg && p.svg.isConnected) journeyLensApply(p.svg, p.focus);
+      var card = p.svg && p.svg.closest ? p.svg.closest('.goal-journey-card') : null;
+      var rb = card && card.querySelector('.goal-lens-reset');
+      if (rb && journeyLensFocus != null && p.svg && p.svg._jl && Math.abs(journeyLensFocus - p.svg._jl.defaultFocus) > 0.05) rb.hidden = false;
+    }
+  }
+  document.addEventListener('pointerup', function (e) { journeyEndPointer(e, false); });
+  document.addEventListener('pointercancel', function (e) { journeyEndPointer(e, true); });
   function inbodyChartHTML(list, metricKey, opts) {
     opts = opts || {};
     var compact = !!opts.compact;          // 요약 탭 목표 여정 카드 — 포인트 선택·기간 토글 없이 깔끔한 그래프만
@@ -6178,6 +6651,8 @@
       }
     }
 
+    // 요약 탭 '목표 체중 여정' 카드 — 돋보기(어안 렌즈) 타임라인 차트로 렌더
+    if (journey && compact && pace) return journeyLensChartHTML(pts, pace, std, wkTxt);
     var lastDataDate = pts[pts.length - 1].date;
     var t0 = parseYMD(pts[0].date).getTime();
     var t1 = parseYMD(lastDataDate).getTime();
@@ -8984,6 +9459,7 @@
 
     if (el.dataset.tab) {
       if (performance.now() < tabScrubSuppressUntil) return; // 탭바 드래그 직후 클릭 무시
+      if (performance.now() < journeyScrubSuppressUntil) return; // 여정 돋보기 드래그 직후 카드 탭 이동 차단
       switchTab(el.dataset.tab);
       return;
     }
@@ -9092,6 +9568,12 @@
       return;
     }
     var action = el.dataset.action;
+    if (action === 'journey-reset') {
+      var jcard = el.closest('.goal-journey-card');
+      var jsvg = jcard && jcard.querySelector('svg.inb-journey-lens');
+      if (jsvg) journeyLensReset(jsvg);
+      return;
+    }
     if (action === 'toggle-meal') {
       var mm = el.dataset.meal;
       if (!mm) return;
