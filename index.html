@@ -925,10 +925,16 @@
     text-align: left; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent;
   }
   .assist-head:active { background: var(--fill); }
-  .assist-head-txt { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px; overflow: hidden; white-space: nowrap; }
+  .assist-head-txt { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 4px; overflow: hidden; white-space: nowrap; }
   .assist-ico { flex: 0 0 auto; font-size: 14px; line-height: 1.2; }
-  .assist-title { flex: 0 0 auto; font-size: 13.5px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.3; color: var(--text); }
-  .assist-sub { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; color: var(--faint); }
+  .assist-title { flex: 0 0 auto; font-size: 13px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.3; color: var(--text); }
+  .assist-mode {
+    flex: 0 0 auto; align-self: center; font-size: 9px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.3;
+    padding: 2px 4px; border-radius: 5px; white-space: nowrap;
+  }
+  .assist-mode.loss { color: var(--good); background: var(--good-soft); }
+  .assist-mode.maintain { color: var(--signal); background: var(--signal-soft); }
+  .assist-sub { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 10px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; color: var(--faint); }
   .assist-chev { flex: 0 0 auto; font-size: 11px; line-height: 1; color: var(--faint); transition: transform .22s cubic-bezier(.22, 1, .36, 1); }
   .assist-card.open .assist-chev { transform: rotate(180deg); }
   .assist-body {
@@ -3767,25 +3773,46 @@
     return planCard + weekExerciseCountsHTML() + assistGuideHTML() + banner + addWorkoutBtn + weekRecCard;
   }
 
-  // 보조 운동 가이드 — 감량기 5/3/1 기준, 기본 1줄 접힘 · 탭하면 펼침 (열림 상태는 탭 전환·재렌더에도 유지)
+  // 보조 운동 가이드 — 저장된 목표 유형(DATA.goals.goalType)에 따라 감량기 / 유지·증량기 기준을 자동 분기
+  // 기본 1줄 접힘 · 탭하면 펼침 (열림 상태는 탭 전환·재렌더에도 유지)
+  function assistGoalType() {
+    var p = (DATA && DATA.profile) || {};
+    var g = (DATA && DATA.goals) || {};
+    var lastW = latestInbodyWeight();
+    var curW = lastW ? lastW.weightKg : numOrNull(p.currentWeightKg);
+    return inferGoalType(curW, numOrNull(p.targetWeightKg), g.goalType);
+  }
+
   function assistGuideHTML() {
     var open = !!assistGuideOpen;
-    var rows = [
-      { lab: '총 볼륨', val: '<div class="assist-line">메인(3~5세트) 포함 <b>총 ~20세트</b></div>'
-        + '<div class="assist-line">대근육 보조 <b>3~4종목 × 4~5세트</b></div>'
-        + '<div class="assist-line">소근육 보조 <b>2~3종목 × 3~4세트</b></div>' },
-      { lab: '무게', val: '목표 횟수를 채웠을 때 <b>1~2개만</b> 더 들 힘 남는 무게<small>실패지점 직전</small>' },
+    var gtype = assistGoalType();
+    var isLoss = !(gtype === 'maintain' || gtype === 'gain'); // 기본은 감량(loss)
+    var modeLabel = isLoss ? '감량기' : '유지·증량기';
+    var rows = isLoss ? [
+      { lab: '총 볼륨', val: '<div class="assist-line"><b>감량기 기준</b> · 메인 포함 <b>총 ~16~20세트</b></div>'
+        + '<div class="assist-line">대근육 보조 <b>3종목 × 4~5세트</b></div>'
+        + '<div class="assist-line">소근육 보조 <b>2종목 × 3~4세트</b></div>' },
+      { lab: '무게', val: '목표 횟수를 채웠을 때 <b>1~2개만</b> 더 들 힘 남는 무게<small>실패지점 1~2개 남김</small>' },
       { lab: '횟수', val: '<b>8~12회</b><small>팔·측면어깨 등 소근육 12~15회</small>' },
       { lab: '증량', val: '전 세트 상한(12/15회) 깔끔히 채우면 다음 주 <b>+2.5~5kg</b>' },
       { lab: '주 2회차', val: '이미 1회차 한 부위는 절반 볼륨(<b>8~10세트</b>)으로 줄여 펌핑 위주' }
-    ].map(function (r) {
+    ] : [
+      { lab: '총 볼륨', val: '<div class="assist-line"><b>유지·증량기 기준</b> · 메인 포함 <b>총 20~25세트</b></div>'
+        + '<div class="assist-line">대근육 보조 <b>3~4종목 × 4~5세트</b></div>'
+        + '<div class="assist-line">소근육 보조 <b>2~3종목 × 4세트</b></div>' },
+      { lab: '무게', val: '목표 횟수를 채웠을 때 <b>1~2개만</b> 더 들 힘 남는 무게<small>여유 있을 땐 마지막 세트 한계지점까지</small>' },
+      { lab: '횟수', val: '<b>8~12회</b><small>팔·측면어깨 등 소근육 12~15회</small>' },
+      { lab: '증량', val: '전 세트 상한(12/15회) 깔끔히 채우면 다음 주 <b>+2.5~5kg</b>' },
+      { lab: '주 2회차', val: '주 2회차도 <b>12~15세트</b>까지 OK' }
+    ];
+    var rowsHTML = rows.map(function (r) {
       return '<div class="assist-row"><span class="assist-lab">' + esc(r.lab) + '</span><div class="assist-val">' + r.val + '</div></div>';
     }).join('');
-    return '<section class="card assist-card' + (open ? ' open' : '') + '" id="assist-guide-card" aria-label="보조 운동 가이드">'
+    return '<section class="card assist-card' + (open ? ' open' : '') + '" id="assist-guide-card" data-assist-mode="' + (isLoss ? 'loss' : 'maintain-gain') + '" aria-label="보조 운동 가이드 ' + modeLabel + ' 기준">'
       + '<button type="button" class="assist-head" data-action="toggle-assist-guide" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="assist-guide-body" aria-label="보조 운동 가이드 ' + (open ? '접기' : '펼치기') + '">'
-      + '<span class="assist-head-txt"><span class="assist-ico" aria-hidden="true">💡</span><span class="assist-title">보조 운동 가이드</span><span class="assist-sub">· 메인 외 종목 · 무게 · 횟수</span></span>'
+      + '<span class="assist-head-txt"><span class="assist-ico" aria-hidden="true">💡</span><span class="assist-title">보조 운동 가이드</span><span class="assist-mode ' + (isLoss ? 'loss' : 'maintain') + '">' + modeLabel + '</span><span class="assist-sub">· 메인 외 종목 · 무게 · 횟수</span></span>'
       + '<span class="assist-chev" aria-hidden="true">▾</span></button>'
-      + '<div class="assist-body" id="assist-guide-body" aria-hidden="' + (open ? 'false' : 'true') + '"><div class="assist-body-in"><div class="assist-pad">' + rows + '</div></div></div>'
+      + '<div class="assist-body" id="assist-guide-body" aria-hidden="' + (open ? 'false' : 'true') + '"><div class="assist-body-in"><div class="assist-pad">' + rowsHTML + '</div></div></div>'
       + '</section>';
   }
 
