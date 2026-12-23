@@ -356,7 +356,11 @@ fitness_users/{닉네임}
 - 기본값(아직 아무것도 없을 때): `calories 2000`, `carbs 250`, `protein 120`, `fat 60`, `sugarLimit 50`.
 - 앱의 스마트 목표 계산: Mifflin-St Jeor BMR × 활동계수(`low` 1.2 · `medium` 1.45 · `high` 1.7) → TDEE(`baseTdee`) → 목표 속도에 맞춘 하루 kcal·탄단지·운동 권장량. `baseTdee`는 "운동 별도" 일상 소비로 쓴다.
 - `goals.goalConfigured`가 없어도 `profile.targetWeightKg`와 `profile.targetDate`가 있으면 설정된 것으로 본다.
-- 에너지 밸런스(앱 표시): **총 소비 = `profile.baseTdee` + 그날 `status: "done"` 운동의 `burnedKcal` 합** (`planned` 제외) · **순 밸런스 = 그날 식단 `kcal` 합 − 총 소비** · 예상 주간 변화 = 순 밸런스 × 7 ÷ 7,700. 식단 탭 목표·남은 섭취량에는 운동 소모를 더하지 않는다(`goals.calories` 기준).
+- 에너지 밸런스(앱 표시): **총 소비 = `profile.baseTdee` + 그날 `status: "done"` 운동의 `burnedKcal` 합** (`planned` 제외).
+  - **오늘(진행 중)**: 유효 섭취 = `max(그날 식단 kcal 합, goals.calories)` · **순 밸런스 = 유효 섭취 − 총 소비** (목표 이하로 먹는 동안은 목표 kcal 기준, 목표 초과 시 실제 섭취 반영). 카드에 `목표 섭취 기준 · 운동 반영` / `목표 초과 반영` 서브 문구.
+  - **과거 확정 날짜**: 실제 식단 kcal 합 − 총 소비(기록 있는 날만).
+  - **이번 주(일~토) 누적 적자**: 과거 확정 날짜 + 오늘 유효 섭취 기준 합산(미래 날짜·예정 운동 제외).
+  - 예상 주간 변화 = 순 밸런스 × 7 ÷ 7,700. 식단 탭 목표·남은 섭취량에는 운동 소모를 더하지 않는다(`goals.calories` 기준).
 - updateMask 예: `data.goals.calories`, `data.goals.dailyKcal`, … (바꾼 필드만 나열)
 
 `profile` 예:

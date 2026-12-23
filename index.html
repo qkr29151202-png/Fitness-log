@@ -419,6 +419,7 @@
   .net-main.deficit b { color: var(--good); }
   .net-main.surplus b { color: var(--signal); }
   .net-main .u { margin-left: 2px; font-size: 12px; font-weight: 800; color: var(--faint); letter-spacing: 0; }
+  .net-basis { margin-top: -4px; font-size: 11px; font-weight: 700; color: var(--faint); letter-spacing: -0.01em; line-height: 1.3; }
   .net-week { display: flex; flex-direction: column; gap: 6px; margin-top: 3px; padding-top: 10px; border-top: 1px solid var(--line); min-width: 0; }
   .net-week-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
   .net-week-title { font-size: 12px; font-weight: 800; color: var(--quiet); letter-spacing: -0.01em; line-height: 1.3; white-space: nowrap; }
@@ -852,6 +853,7 @@
   .eb-val.deficit { color: var(--good); }
   .eb-val.surplus { color: var(--warn); }
   .eb-sub { font-size: 9.5px; font-weight: 600; color: var(--faint); line-height: 1.4; }
+  .eb-basis { display: inline-block; margin-top: 1px; font-size: 8.5px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.3; word-break: keep-all; }
   .eb-trend { background: var(--card2); border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 4px; }
   .eb-trend-main { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.45; letter-spacing: -0.01em; }
   .eb-trend-main b { font-weight: 900; font-family: var(--font-num); letter-spacing: -0.02em; }
@@ -3579,7 +3581,9 @@
   }
 
   // 오늘 에너지 밸런스 — 계산은 ebStats() 한 곳에서 하고 체성분 탭 카드와 요약 탭 요약 카드가 같은 값을 공유한다.
-  // 식단 탭의 일일 목표(2,600 kcal)·남은 섭취량에는 합산하지 않음
+  // 식단 탭의 일일 목표·남은 섭취량에는 합산하지 않음
+  // 오늘(진행 중)은 식단이 아직 확정 전이라 유효 섭취 = max(실제 섭취, 목표 kcal).
+  // 목표 이하로 먹는 동안은 목표 kcal 기준 적자, 목표를 넘으면 실제 섭취로 즉시 반영된다.
   function ebStats() {
     var profile = (DATA && DATA.profile) || {};
     var baseTdee = numOrNull(profile.baseTdee);
@@ -3597,7 +3601,11 @@
     burnExercise = round1(burnExercise);
     var totalBurn = round1(baseTdee + burnExercise);
     var hasIntake = intake > 0;
-    var net = round1(intake - totalBurn);
+    var goalKcal = num((DATA && DATA.goals) ? DATA.goals.calories : 0);
+    var hasGoal = goalKcal > 0;
+    var effectiveIntake = hasGoal ? Math.max(intake, goalKcal) : intake;
+    var hasBalance = hasGoal || hasIntake || burnExercise > 0;
+    var net = round1(effectiveIntake - totalBurn);
     var weekly = net * 7 / 7700;
     var monthly = net * 30 / 7700;
     function signed(v) {
@@ -3605,17 +3613,19 @@
       if (Math.abs(r) < 0.005) return '0.00 kg';
       return (r < 0 ? '−' : '+') + Math.abs(r).toFixed(2) + ' kg';
     }
-    var netCls = !hasIntake ? '' : net < 0 ? 'deficit' : net > 0 ? 'surplus' : '';
-    var netTxt = hasIntake
+    var netCls = !hasBalance ? '' : net < 0 ? 'deficit' : net > 0 ? 'surplus' : '';
+    var netTxt = hasBalance
       ? (net < 0 ? '−' : net > 0 ? '+' : '') + kcalFmt(Math.abs(net)) + '<span>kcal</span>'
       : '—';
-    var netSub = hasIntake ? (net < 0 ? '적자' : net > 0 ? '흑자' : '균형') : '식단 기록 없음';
+    var netSub = hasBalance ? (net < 0 ? '적자' : net > 0 ? '흑자' : '균형') : '식단 기록 없음';
+    // 왜 이 숫자인지 짧게: 목표 섭취 기준(목표 이하) / 목표 초과 반영(목표 이상)
+    var netBasis = !hasGoal ? '' : (intake > goalKcal ? '목표 초과 반영' : '목표 섭취 기준 · 운동 반영');
     var weeklyGoal = numOrNull(profile.targetWeeklyKg);
     if (weeklyGoal == null) weeklyGoal = -0.4;
     var dailyTarget = round1(weeklyGoal * 7700 / 7);
     var goalTxt = (weeklyGoal < 0 ? '−' : '+') + Math.abs(weeklyGoal).toFixed(1) + 'kg';
     var trendCls = '', trendMain;
-    if (hasIntake) {
+    if (hasBalance) {
       trendCls = weekly < -0.005 ? 'deficit' : weekly > 0.005 ? 'surplus' : '';
       trendMain = '이대로 가면 <b>주간 ' + signed(weekly) + '</b> · <b>월간 ' + signed(monthly) + '</b>';
     } else {
@@ -3625,7 +3635,7 @@
       + (burnCount ? ' (' + burnCount + '건)' : '')
       + ' · 예정 운동 제외 · 7,700 kcal = 1 kg 기준 · 식단 목표에는 미합산';
     var paceHTML = '';
-    if (hasIntake) {
+    if (hasBalance) {
       if (net > dailyTarget + 0.5) {
         var shortfall = round1(net - dailyTarget);
         var mins = Math.max(1, Math.ceil(shortfall / 9));
@@ -3636,7 +3646,8 @@
           + '<div class="eb-pace-sub">오늘 적자 ' + kcalFmt(Math.abs(net)) + ' kcal · 목표 적자 ' + kcalFmt(Math.abs(dailyTarget)) + ' kcal/일</div></div>';
       }
     }
-    // 주간(일~토) 누적 적자 — 선택한 날짜가 속한 주. 식단·완료 운동이 기록된 날만 합산(예정 운동 제외)
+    // 주간(일~토) 누적 적자 — 선택한 날짜가 속한 주. 과거 날짜는 확정된 실제 섭취, 오늘은 유효 섭취(max(실제, 목표)) 기준
+    // 미래 날짜 제외 · 예정 운동 제외 · 과거 날짜는 기록 있는 날만 합산
     var weekStart = addDays(selectedDate, -dow(selectedDate)); // 일요일 시작
     var weekEnd = addDays(weekStart, 6);
     var weekRangeTxt = weekRangeLabel(weekStart, weekEnd);
@@ -3645,7 +3656,7 @@
     var weekLogged = 0;
     for (var wi = 0; wi < 7; wi++) {
       var wds = addDays(weekStart, wi);
-      if (wds > today) continue; // 오늘까지 기록만 집계
+      if (wds > today) continue; // 미래 날짜 제외
       var wd = getDay(wds);
       var wIntake = sumMeals(wd.meals).kcal;
       var wBurn = 0;
@@ -3654,7 +3665,15 @@
         var b = numOrNull(w.burnedKcal);
         if (b != null && b > 0) wBurn += b;
       });
-      if (wIntake > 0 || wBurn > 0) {
+      if (wds === today) {
+        // 오늘(진행 중): 목표 섭취 기준 적자 + 완료 운동 − 목표 초과분
+        var todayIntake = hasGoal ? Math.max(wIntake, goalKcal) : wIntake;
+        if (hasGoal || wIntake > 0 || wBurn > 0) {
+          weekNet = round1(weekNet + round1(todayIntake - (baseTdee + wBurn)));
+          weekLogged++;
+        }
+      } else if (wIntake > 0 || wBurn > 0) {
+        // 과거 확정 날짜: 실제 섭취 − (기본 소비 + 완료 운동)
         weekNet = round1(weekNet + round1(wIntake - (baseTdee + wBurn)));
         weekLogged++;
       }
@@ -3701,7 +3720,8 @@
       + '</div>';
     return {
       baseTdee: baseTdee, intake: intake, burnExercise: burnExercise, burnCount: burnCount,
-      totalBurn: totalBurn, hasIntake: hasIntake, net: net, netCls: netCls, netTxt: netTxt, netSub: netSub,
+      totalBurn: totalBurn, hasIntake: hasIntake, hasBalance: hasBalance, goalKcal: goalKcal, effectiveIntake: effectiveIntake,
+      net: net, netCls: netCls, netTxt: netTxt, netSub: netSub, netBasis: netBasis,
       weekly: weekly, monthly: monthly, trendCls: trendCls, trendMain: trendMain, note: note, paceHTML: paceHTML,
       weeklyGoal: weeklyGoal, dailyTarget: dailyTarget, goalTxt: goalTxt,
       weekNet: weekNet, weekLogged: weekLogged, weekGoal: weekGoal, weekDeficit: weekDeficit,
@@ -3720,7 +3740,7 @@
       + '<div class="eb-grid">'
       + '<div class="eb-tile"><div class="eb-label">섭취</div><div class="eb-val">' + kcalFmt(s.intake) + '<span>kcal</span></div><div class="eb-sub">오늘 식단</div></div>'
       + '<div class="eb-tile"><div class="eb-label">총 소비</div><div class="eb-val">' + kcalFmt(s.totalBurn) + '<span>kcal</span></div><div class="eb-sub">기본 ' + kcalFmt(s.baseTdee) + '<br>+ 운동 ' + kcalFmt(s.burnExercise) + '</div></div>'
-      + '<div class="eb-tile"><div class="eb-label">순 밸런스</div><div class="eb-val ' + s.netCls + '">' + s.netTxt + '</div><div class="eb-sub">' + s.netSub + '</div></div>'
+      + '<div class="eb-tile"><div class="eb-label">순 밸런스</div><div class="eb-val ' + s.netCls + '">' + s.netTxt + '</div><div class="eb-sub">' + s.netSub + (s.netBasis ? '<br><span class="eb-basis">' + s.netBasis + '</span>' : '') + '</div></div>'
       + '</div>'
       + '<div class="eb-trend ' + s.trendCls + '"><div class="eb-trend-main">' + s.trendMain + '</div><div class="eb-trend-note">' + esc(s.note) + '</div></div>'
       + s.paceHTML
@@ -3733,23 +3753,24 @@
   function netBalanceCardHTML() {
     var s = ebStats();
     var badgeTxt, badgeCls, stateCls;
-    if (!s.hasIntake) { badgeTxt = '기록 없음'; badgeCls = 'idle'; stateCls = 'idle'; }
+    if (!s.hasBalance) { badgeTxt = '기록 없음'; badgeCls = 'idle'; stateCls = 'idle'; }
     else if (s.net > 0) { badgeTxt = '초과'; badgeCls = 'surplus'; stateCls = 'surplus'; }
     else if (s.net < 0) {
       stateCls = 'deficit'; badgeCls = 'deficit';
       badgeTxt = s.net <= s.dailyTarget + 0.5 ? '목표 순항' : '적자 진행 중';
     } else { badgeTxt = '균형'; badgeCls = 'idle'; stateCls = 'idle'; }
-    var netVal = s.hasIntake ? (s.net < 0 ? '−' : s.net > 0 ? '+' : '') + kcalFmt(Math.abs(s.net)) : '—';
-    var netUnit = s.hasIntake ? '<span class="u">kcal</span>' : '';
+    var netVal = s.hasBalance ? (s.net < 0 ? '−' : s.net > 0 ? '+' : '') + kcalFmt(Math.abs(s.net)) : '—';
+    var netUnit = s.hasBalance ? '<span class="u">kcal</span>' : '';
     var weekLabel = (s.isThisWeek ? '이번 주' : '주간') + ' 누적 적자';
     var weekValHTML = '<b>' + s.weekCurTxt + '</b> / −' + kcalFmt(s.weekGoal) + ' kcal<em>' + Math.round(s.weekPct) + '%</em>';
-    var aria = '오늘 순 밸런스 ' + (s.hasIntake ? (s.net < 0 ? '−' : s.net > 0 ? '+' : '') + kcalFmt(Math.abs(s.net)) + ' kcal ' + badgeTxt : '기록 없음')
+    var aria = '오늘 순 밸런스 ' + (s.hasBalance ? (s.net < 0 ? '−' : s.net > 0 ? '+' : '') + kcalFmt(Math.abs(s.net)) + ' kcal ' + badgeTxt + (s.netBasis ? ' · ' + s.netBasis : '') : '기록 없음')
       + ' · ' + weekLabel + ' ' + (s.weekLogged === 0 ? '기록 없음' : s.weekCurTxt + ' / −' + kcalFmt(s.weekGoal) + ' kcal ' + Math.round(s.weekPct) + '%')
       + ' · 체성분 탭 보기';
     return '<button type="button" class="card net-card" data-tab="inbody" aria-label="' + esc(aria) + '">'
       + '<span class="net-head"><span class="net-title">오늘 순 밸런스</span><span class="net-badge ' + badgeCls + '">' + badgeTxt + '</span>'
       + '<span class="sum-tile-chev net-chev" aria-hidden="true">›</span></span>'
       + '<span class="net-main ' + stateCls + '"><b>' + netVal + '</b>' + netUnit + '</span>'
+      + (s.netBasis ? '<span class="net-basis">' + s.netBasis + '</span>' : '')
       + '<span class="net-week">'
       + '<span class="net-week-head"><span class="net-week-title">' + weekLabel + '</span>'
       + '<span class="net-week-val' + (s.weekCls ? ' ' + s.weekCls : '') + '">' + weekValHTML + '</span></span>'
@@ -4550,18 +4571,23 @@
       var baseTdee = numOrNull(profile.baseTdee);
       if (baseTdee == null) baseTdee = 2400;
       var selHasIntake = selIntake > 0;
-      var selNet = round1(selIntake - (baseTdee + selBurn));
+      // 오늘(진행 중)은 ebStats()와 같은 규칙 — 유효 섭취 max(실제, 목표) · 과거 날짜는 실제 섭취
+      var selGoalKcal = num((DATA && DATA.goals) ? DATA.goals.calories : 0);
+      var selIsToday = selectedDate === todayStr();
+      var selEffective = (selIsToday && selGoalKcal > 0) ? Math.max(selIntake, selGoalKcal) : selIntake;
+      var selHasBalance = selHasIntake || (selIsToday && selGoalKcal > 0);
+      var selNet = round1(selEffective - (baseTdee + selBurn));
       var selWeekly = selNet * 7 / 7700;
       var selDateTxt = fmtDateLong(selectedDate);
 
       if (remain != null && Math.abs(remain) < 0.05) {
         paceCls = 'onpace';
         paceMain = '목표 체중 도달';
-        paceSub = selHasIntake ? selDateTxt + ' · ' + signedKcal(selNet) + ' kcal/일 → 주 ' + signedKg(selWeekly, 2) : '현재 체중이 목표 체중이에요';
+        paceSub = selHasBalance ? selDateTxt + ' · ' + signedKcal(selNet) + ' kcal/일 → 주 ' + signedKg(selWeekly, 2) : '현재 체중이 목표 체중이에요';
       } else if (reqWeekly == null) {
         paceMain = '목표일이 지났어요';
         paceSub = '새 목표일을 정하면 필요 속도를 다시 계산해요';
-      } else if (!selHasIntake) {
+      } else if (!selHasBalance) {
         paceMain = '선택일 페이스 비교 대기 중';
         paceSub = selDateTxt + ' · 식단 기록이 없어 현재 페이스를 계산할 수 없어요';
       } else {
