@@ -917,6 +917,47 @@
     .wc-tile.many { border-color: var(--signal); }
   }
 
+  /* ---------- 운동: 보조 운동 가이드 (기본 1줄 접힘 · 탭하면 펼침) ---------- */
+  .assist-card { padding: 0; gap: 0; overflow: hidden; }
+  .assist-head {
+    display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0;
+    padding: 12px 14px; background: transparent; border: 0; color: inherit;
+    text-align: left; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent;
+  }
+  .assist-head:active { background: var(--fill); }
+  .assist-head-txt { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px; overflow: hidden; white-space: nowrap; }
+  .assist-ico { flex: 0 0 auto; font-size: 14px; line-height: 1.2; }
+  .assist-title { flex: 0 0 auto; font-size: 13.5px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.3; color: var(--text); }
+  .assist-sub { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; color: var(--faint); }
+  .assist-chev { flex: 0 0 auto; font-size: 11px; line-height: 1; color: var(--faint); transition: transform .22s cubic-bezier(.22, 1, .36, 1); }
+  .assist-card.open .assist-chev { transform: rotate(180deg); }
+  .assist-body {
+    display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+    transition: grid-template-rows .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, visibility 0s linear .28s;
+  }
+  .assist-card.open .assist-body {
+    grid-template-rows: 1fr; opacity: 1; visibility: visible;
+    transition: grid-template-rows .28s cubic-bezier(.22, 1, .36, 1), opacity .22s ease, visibility 0s;
+  }
+  .assist-body-in { min-height: 0; overflow: hidden; }
+  .assist-pad { padding: 0 14px 13px; display: flex; flex-direction: column; gap: 5px; }
+  .assist-row { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--card2); min-width: 0; }
+  .assist-lab {
+    flex: 0 0 58px; padding-top: 1px; font-size: 10.5px; font-weight: 900; letter-spacing: -0.02em;
+    line-height: 1.45; color: var(--quiet); white-space: nowrap;
+  }
+  .assist-val { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.5; color: var(--text); word-break: keep-all; overflow-wrap: anywhere; }
+  .assist-val b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 900; letter-spacing: -0.02em; color: var(--text); white-space: nowrap; }
+  .assist-val small { display: block; margin-top: 1px; font-size: 10.5px; font-weight: 600; color: var(--faint); letter-spacing: -0.01em; }
+  .assist-line + .assist-line { margin-top: 3px; }
+  @media (max-width: 359px) {
+    .assist-head { padding: 11px 12px; }
+    .assist-pad { padding: 0 12px 12px; }
+    .assist-row { padding: 7px 8px; gap: 6px; }
+    .assist-lab { flex-basis: 52px; font-size: 10px; }
+    .assist-val { font-size: 11.5px; }
+  }
+
   /* ---------- 운동: 오늘 에너지 밸런스 ---------- */
   .eb-card { gap: 11px; }
   .eb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -1615,6 +1656,7 @@
   var inbodyListOpen = false;
   var openMeals = {}; // 식단 끼니 카드 펼침 상태 (기본 접힘 · 편집 모드에서는 항상 펼침)
   var openWorkoutDays = {}; // 운동 기록 날짜 접힘 상태 (기본: 선택 날짜만 펼침)
+  var assistGuideOpen = false; // 운동 탭 보조 운동 가이드 펼침 상태 (기본 1줄 접힘 · 탭 전환에도 유지)
   var openWorkoutItems = {}; // 운동 항목 상세 펼침 상태 (기본 접힘)
   var prSelectedLiftId = ''; // PR 탭 중량 성장 그래프에서 보고 있는 대표운동
   var calYM = '';
@@ -3720,9 +3762,31 @@
         + '</section>'
       : '';
 
-    // 운동 탭은 4개 섹션만: 오늘 예정 운동(히어로) → 이번 주 운동별 수행 횟수 → 주기화 주차 배너 → 맨 밑 이번 주 운동 기록
+    // 운동 탭: 오늘 예정 운동(히어로) → 이번 주 운동별 수행 횟수 → 보조 운동 가이드(접힘 토글) → 주기화 주차 배너 → 맨 밑 이번 주 운동 기록
     // (대표운동 PR 타일은 PR 탭으로 일원화)
-    return planCard + weekExerciseCountsHTML() + banner + addWorkoutBtn + weekRecCard;
+    return planCard + weekExerciseCountsHTML() + assistGuideHTML() + banner + addWorkoutBtn + weekRecCard;
+  }
+
+  // 보조 운동 가이드 — 감량기 5/3/1 기준, 기본 1줄 접힘 · 탭하면 펼침 (열림 상태는 탭 전환·재렌더에도 유지)
+  function assistGuideHTML() {
+    var open = !!assistGuideOpen;
+    var rows = [
+      { lab: '총 볼륨', val: '<div class="assist-line">메인(3~5세트) 포함 <b>총 ~20세트</b></div>'
+        + '<div class="assist-line">대근육 보조 <b>3~4종목 × 4~5세트</b></div>'
+        + '<div class="assist-line">소근육 보조 <b>2~3종목 × 3~4세트</b></div>' },
+      { lab: '무게', val: '목표 횟수를 채웠을 때 <b>1~2개만</b> 더 들 힘 남는 무게<small>실패지점 직전</small>' },
+      { lab: '횟수', val: '<b>8~12회</b><small>팔·측면어깨 등 소근육 12~15회</small>' },
+      { lab: '증량', val: '전 세트 상한(12/15회) 깔끔히 채우면 다음 주 <b>+2.5~5kg</b>' },
+      { lab: '주 2회차', val: '이미 1회차 한 부위는 절반 볼륨(<b>8~10세트</b>)으로 줄여 펌핑 위주' }
+    ].map(function (r) {
+      return '<div class="assist-row"><span class="assist-lab">' + esc(r.lab) + '</span><div class="assist-val">' + r.val + '</div></div>';
+    }).join('');
+    return '<section class="card assist-card' + (open ? ' open' : '') + '" id="assist-guide-card" aria-label="보조 운동 가이드">'
+      + '<button type="button" class="assist-head" data-action="toggle-assist-guide" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="assist-guide-body" aria-label="보조 운동 가이드 ' + (open ? '접기' : '펼치기') + '">'
+      + '<span class="assist-head-txt"><span class="assist-ico" aria-hidden="true">💡</span><span class="assist-title">보조 운동 가이드</span><span class="assist-sub">· 메인 외 종목 · 무게 · 횟수</span></span>'
+      + '<span class="assist-chev" aria-hidden="true">▾</span></button>'
+      + '<div class="assist-body" id="assist-guide-body" aria-hidden="' + (open ? 'false' : 'true') + '"><div class="assist-body-in"><div class="assist-pad">' + rows + '</div></div></div>'
+      + '</section>';
   }
 
   // 오늘 에너지 밸런스 — 계산은 ebStats() 한 곳에서 하고 체성분 탭 카드와 요약 탭 요약 카드가 같은 값을 공유한다.
@@ -6532,6 +6596,21 @@
     if (action === 'close-sheet') { closeSheet(); return; }
     if (action === 'del-entry') { deleteEntry(el.dataset.id); return; }
     if (action === 'undo') { doUndo(); return; }
+    if (action === 'toggle-assist-guide') {
+      assistGuideOpen = !assistGuideOpen;
+      var acard = document.getElementById('assist-guide-card');
+      if (acard) {
+        acard.classList.toggle('open', assistGuideOpen);
+        var ahead = acard.querySelector('.assist-head');
+        if (ahead) {
+          ahead.setAttribute('aria-expanded', assistGuideOpen ? 'true' : 'false');
+          ahead.setAttribute('aria-label', '보조 운동 가이드 ' + (assistGuideOpen ? '접기' : '펼치기'));
+        }
+        var abody = acard.querySelector('.assist-body');
+        if (abody) abody.setAttribute('aria-hidden', assistGuideOpen ? 'false' : 'true');
+      }
+      return;
+    }
     if (action === 'toggle-workout-day') {
       var wd = el.dataset.date;
       if (wd) { openWorkoutDays[wd] = el.getAttribute('aria-expanded') !== 'true'; render(); }
