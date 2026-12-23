@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
-<!-- AI Assistant Guide (v4): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v4이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
+<!-- AI Assistant Guide (v5): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v5이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
-<meta name="ai-guide-version" content="v4">
+<meta name="ai-guide-version" content="v5">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -79,6 +79,22 @@
     --fit-cyan: #32ADE6;
     --fit-purple: #BF5AF2;
     --fit-orange: #FF9F0A;
+    /* 인바디 측정 시간대 — ☀️ 아침(해/주황·골드) · 🌙 저녁(달/블루·인디고) */
+    --inb-am: #FFB340;
+    --inb-am-strong: #F59E0B;
+    --inb-am-soft: rgba(245, 158, 11, .18);
+    --inb-am-line: rgba(251, 191, 36, .55);
+    --inb-am-on: #1A1205;
+    --inb-pm: #7AA2FF;
+    --inb-pm-strong: #60A5FA;
+    --inb-pm-soft: rgba(96, 165, 250, .18);
+    --inb-pm-line: rgba(96, 165, 250, .55);
+    --inb-pm-on: #081326;
+    /* 인바디 4단 통합 차트 레인 색 (FitScore · 체중 · 골격근 · 체지방률) */
+    --lane-fit: #FF375F;
+    --lane-weight: #32ADE6;
+    --lane-muscle: #A8FF04;
+    --lane-fat: #BF5AF2;
     --tile-ink: #FFFFFF;
     --lime-accent: #A8FF04;
     --tab-bg: rgba(28, 28, 30, .82);
@@ -141,6 +157,20 @@
     --fit-cyan: #008FCC;
     --fit-purple: #7B32D9;
     --fit-orange: #C2410C;
+    --inb-am: #D97706;
+    --inb-am-strong: #B45309;
+    --inb-am-soft: rgba(245, 158, 11, .16);
+    --inb-am-line: rgba(217, 119, 6, .5);
+    --inb-am-on: #FFFFFF;
+    --inb-pm: #2563EB;
+    --inb-pm-strong: #1D4ED8;
+    --inb-pm-soft: rgba(37, 99, 235, .12);
+    --inb-pm-line: rgba(37, 99, 235, .5);
+    --inb-pm-on: #FFFFFF;
+    --lane-fit: #E5114A;
+    --lane-weight: #008FCC;
+    --lane-muscle: #3CA300;
+    --lane-fat: #7B32D9;
     --tile-ink: #111111;
     --lime-accent: #5CE600;
     --tab-bg: rgba(255, 255, 255, .84);
@@ -1518,25 +1548,85 @@
     cursor: pointer; white-space: nowrap; letter-spacing: -0.01em;
   }
   .inb-viewrow button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 900; }
-  /* 측정 시간대 필터 칩 (전체 · 아침 · 저녁) */
-  .inb-tfilter { display: flex; gap: 6px; margin: 2px 0 9px; }
-  .inb-tfilter button {
-    flex: 1; min-width: 0; height: 32px; border: 1px solid var(--line-strong); border-radius: 999px;
-    background: transparent; color: var(--quiet); font-size: 12px; font-weight: 800;
-    cursor: pointer; white-space: nowrap; letter-spacing: -0.01em;
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  /* 측정 시간대 순환 토글 (전체 → ☀️ 아침만 → 🌙 저녁만 → 전체) */
+  .inb-tcycle {
+    display: flex; width: 100%; height: 36px; margin: 2px 0 9px; padding: 0 12px;
+    align-items: center; justify-content: center; gap: 5px;
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    background: var(--fill); color: var(--text);
+    font-size: 12.5px; font-weight: 900; letter-spacing: -0.01em; cursor: pointer; white-space: nowrap;
+    transition: background .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
   }
-  .inb-tfilter button .n { font-family: var(--font-num); font-size: 10.5px; font-weight: 800; opacity: .72; }
-  .inb-tfilter button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 900; }
+  .inb-tcycle .n { font-family: var(--font-num); font-size: 11px; font-weight: 800; opacity: .82; }
+  .inb-tcycle .inb-tc-cyc { font-size: 11px; opacity: .55; margin-left: 1px; }
+  .inb-tcycle[data-state="morning"] {
+    background: var(--inb-am); border-color: var(--inb-am); color: var(--inb-am-on);
+    box-shadow: 0 0 0 3px var(--inb-am-soft);
+  }
+  .inb-tcycle[data-state="evening"] {
+    background: var(--inb-pm); border-color: var(--inb-pm); color: var(--inb-pm-on);
+    box-shadow: 0 0 0 3px var(--inb-pm-soft);
+  }
   .inb-time-badge {
-    display: inline-block; font-size: 9.5px; font-weight: 900; letter-spacing: .01em; border-radius: 4px;
-    padding: 1px 5px; line-height: 1.45; background: var(--fill); color: var(--quiet); white-space: nowrap;
-    font-family: var(--font-num); letter-spacing: -0.01em;
+    display: inline-block; font-size: 10px; font-weight: 900; border-radius: 999px;
+    padding: 2px 7px; line-height: 1.3; background: var(--fill); color: var(--quiet); white-space: nowrap;
+    font-family: var(--font-num); letter-spacing: -0.01em; border: 1px solid transparent;
   }
-  .inb-time-badge.morning { background: rgba(255, 159, 10, .16); color: #FFB340; }
-  .inb-time-badge.evening { background: rgba(120, 140, 255, .18); color: #A9B8FF; }
-  html[data-theme="light"] .inb-time-badge.morning { background: rgba(217, 119, 6, .12); color: #B45309; }
-  html[data-theme="light"] .inb-time-badge.evening { background: rgba(79, 70, 229, .10); color: #4338CA; }
+  .inb-time-badge.morning { background: var(--inb-am-soft); color: var(--inb-am); border-color: var(--inb-am-line); }
+  .inb-time-badge.evening { background: var(--inb-pm-soft); color: var(--inb-pm); border-color: var(--inb-pm-line); }
+  /* 시간대 톤 통일: 아침 필터 = 주황, 저녁 필터 = 파랑 (선·점·범례 공통) */
+  .inb-tone-morning { --m-color: var(--inb-am); }
+  .inb-tone-evening { --m-color: var(--inb-pm); }
+  .inb-delta-tag.inb-tone-morning { background: var(--inb-am-soft); color: var(--inb-am); }
+  .inb-delta-tag.inb-tone-evening { background: var(--inb-pm-soft); color: var(--inb-pm); }
+  .inb-lg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--m-color, var(--fit-cyan)); }
+  .inb-lg.inb-lg-am { color: var(--inb-am); }
+  .inb-lg.inb-lg-pm { color: var(--inb-pm); }
+  .inb-lg-am .inb-lg-dot { background: var(--inb-am); }
+  .inb-lg-pm .inb-lg-dot { background: var(--inb-pm); }
+  .inb-lg-none .inb-lg-dot { background: var(--text); }
+  .inb-lg.inb-lg-none { color: var(--quiet); }
+  .inb-combo-tip { margin-left: auto; color: var(--faint); font-weight: 600; }
+  .inb-chart .inb-guide, .inb-chart .inb-callout { pointer-events: none; }
+  .inb-chart .inb-callout text { font-family: var(--font-num); }
+  /* 인바디 4단 통합 차트 (FitScore · 체중 · 골격근 · 체지방률) */
+  .inb-chart-tools { display: flex; gap: 6px; margin: 2px 0 9px; align-items: stretch; }
+  .inb-chart-tools .inb-tcycle { flex: 1 1 auto; width: auto; margin: 0; }
+  .inb-fitall { flex: 0 0 auto; height: 36px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--quiet); font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; letter-spacing: -0.01em; }
+  .inb-fitall.on { background: var(--text); border-color: var(--text); color: var(--card); font-weight: 900; }
+  .inb-selbar { border-radius: 14px; padding: 9px 11px 10px; margin: 0 0 8px; background: var(--card2); border: 1px solid var(--line); }
+  .inb-selbar.morning { background: var(--inb-am-soft); border-color: var(--inb-am-line); }
+  .inb-selbar.evening { background: var(--inb-pm-soft); border-color: var(--inb-pm-line); }
+  .inb-selbar-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 11.5px; font-weight: 800; color: var(--text); line-height: 1.3; }
+  .inb-selbar-head b { font-family: var(--font-num); font-size: 13px; font-weight: 900; letter-spacing: -0.02em; }
+  .inb-selbar-vals { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin-top: 7px; }
+  .inb-sb-val { display: flex; align-items: baseline; gap: 4px; min-width: 0; font-size: 10px; font-weight: 700; color: var(--quiet); white-space: nowrap; letter-spacing: -0.01em; }
+  .inb-sb-val i { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--text); align-self: center; }
+  .inb-sb-val.fit i { background: var(--lane-fit); }
+  .inb-sb-val.weight i { background: var(--lane-weight); }
+  .inb-sb-val.muscle i { background: var(--lane-muscle); }
+  .inb-sb-val.fat i { background: var(--lane-fat); }
+  .inb-sb-val b { margin-left: auto; font-family: var(--font-num); font-size: 13.5px; font-weight: 900; color: var(--text); letter-spacing: -0.02em; }
+  .inb-sb-val .u { font-size: 9.5px; font-weight: 700; color: var(--faint); margin-left: -3px; }
+  .inb-sb-val.none b { color: var(--faint); }
+  .inb-flag.sel { background: var(--accent-soft); color: var(--fit-lime); }
+  .inb-multi-body { display: flex; align-items: flex-start; margin: 0 -2px; }
+  .inb-lane-labels { flex: 0 0 56px; display: block; }
+  .inb-chart-scroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .inb-chart-scroll::-webkit-scrollbar { display: none; }
+  .inb-chart.inb-combo { width: auto; height: auto; max-width: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; }
+  .inb-lane-pill rect { fill: var(--fill); }
+  .inb-lane-pill text { font-size: 9.5px; font-weight: 900; letter-spacing: -0.02em; font-family: var(--font-sans); }
+  .inb-lane-pill.fit text { fill: var(--lane-fit); }
+  .inb-lane-pill.weight text { fill: var(--lane-weight); }
+  .inb-lane-pill.muscle text { fill: var(--lane-muscle); }
+  .inb-lane-pill.fat text { fill: var(--lane-fat); }
+  .inb-lane-pill.dim { opacity: .42; }
+  .inb-lg-line { display: inline-block; width: 14px; height: 0; border-top: 2.4px solid var(--text); border-radius: 2px; }
+  .inb-lg-line.fit { border-top-color: var(--lane-fit); }
+  .inb-lg-line.weight { border-top-color: var(--lane-weight); }
+  .inb-lg-line.muscle { border-top-color: var(--lane-muscle); }
+  .inb-lg-line.fat { border-top-color: var(--lane-fat); }
   .inb-delta {
     display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; margin-bottom: 6px;
     font-size: 11px; font-weight: 700; color: var(--quiet); line-height: 1.4;
@@ -1556,7 +1646,7 @@
     margin: 4px 4px 0; font-size: 10px; font-weight: 700; color: var(--quiet); line-height: 1.4;
   }
   .inb-lg { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-  .inb-lg-sw { display: inline-block; width: 15px; height: 0; border-top: 2.4px solid var(--fit-cyan); border-radius: 2px; }
+  .inb-lg-sw { display: inline-block; width: 15px; height: 0; border-top: 2.4px solid var(--m-color, var(--fit-cyan)); border-radius: 2px; }
   .inb-lg-sw.sw-goal { border-top: 1.5px dashed var(--faint); }
   .inb-lg-sw.sw-pace { border-top: 2px dashed var(--pace); }
   .inb-lg.pace { color: var(--pace); }
@@ -2067,6 +2157,8 @@
   var inbodySelected = null;
   var inbodyWeightView = 'journey';
   var inbodyTimeFilter = 'all'; // 측정 시간대 필터: 'all' | 'morning' | 'evening'
+  var inbodyFitAll = false;      // 통합 차트 '한눈에' 압축 보기 토글
+  var inbScrollToEnd = true;     // 다음 인바디 렌더에서 차트를 가장 최신(오른쪽 끝)으로 스크롤
   var showRecovery = true;
   var dataSource = 'data.json';
   var dataError = '';
@@ -3118,6 +3210,11 @@
       panels.pr.innerHTML = '';
       panels.inbody.innerHTML = '';
     } else {
+      var prevInbScroll = null;
+      if (lastRenderedTab === 'inbody' && activeTab === 'inbody') {
+        var prevSc = panels.inbody.querySelector('.inb-chart-scroll');
+        if (prevSc) prevInbScroll = prevSc.scrollLeft;
+      }
       panels.summary.innerHTML = summaryHTML();
       panels.diet.innerHTML = dietHTML();
       panels.workout.innerHTML = workoutHTML();
@@ -3125,6 +3222,14 @@
       panels.inbody.innerHTML = inbodyHTML();
     }
     ['summary', 'diet', 'workout', 'pr', 'inbody'].forEach(function (k) { panels[k].hidden = (k !== activeTab); });
+    if (DATA && activeTab === 'inbody') {
+      var newSc = panels.inbody.querySelector('.inb-chart-scroll');
+      if (newSc) {
+        if (inbScrollToEnd) { newSc.scrollLeft = newSc.scrollWidth; inbScrollToEnd = false; }
+        else if (prevInbScroll != null) newSc.scrollLeft = prevInbScroll;
+        else newSc.scrollLeft = newSc.scrollWidth;
+      }
+    }
     // 방향성 크로스 페이드 + 미세 슬라이드/스케일 — 실제 탭이 바뀐 렌더에만 적용(같은 탭 재렌더는 깜빡임 없음)
     var animPanel = panels[activeTab];
     if (animPanel) {
@@ -5818,12 +5923,13 @@
     fat: { key: 'bodyFatPct', label: '체지방률', unit: '%', cls: 'fat', goodDown: true },
     fit: { key: 'fitScore', label: 'FitScore', unit: '점', cls: 'fit', goodDown: false }
   };
-  // 측정 시간대 필터 — 아침(공복) 04:00~11:59 · 저녁(밤) 12:00~23:59 및 00:00~03:59
-  var INBODY_TIME_FILTERS = [
-    { key: 'all', label: '전체' },
-    { key: 'morning', label: '아침' },
-    { key: 'evening', label: '저녁' }
-  ];
+  // 측정 시간대 순환 토글 — 전체 → ☀️ 아침만 → 🌙 저녁만 → 전체 (아침 04:00~11:59 · 저녁 12:00~03:59)
+  var INBODY_TIME_CYCLE = ['all', 'morning', 'evening'];
+  var INBODY_TIME_LABELS = { all: '전체', morning: '아침만', evening: '저녁만' };
+  function nextInbodyTimeFilter(cur) {
+    var i = INBODY_TIME_CYCLE.indexOf(cur);
+    return INBODY_TIME_CYCLE[(i + 1) % INBODY_TIME_CYCLE.length];
+  }
   function normHHMM(v) {
     if (v == null) return '';
     var m = String(v).match(/^\s*(\d{1,2}):(\d{2})/);
@@ -5858,16 +5964,20 @@
     var t = inbodyTimeOf(r);
     if (!t) return '';
     var b = inbodyTimeBucketOf(r);
-    return '<span class="inb-time-badge ' + b + '">' + (b === 'morning' ? '🌅' : '🌙') + ' ' + t + '</span>';
+    return '<span class="inb-time-badge ' + b + '">' + (b === 'morning' ? '☀️' : '🌙') + ' ' + t + '</span>';
   }
   function inbodyTimeFilterHTML(allList, cur) {
     var counts = { all: allList.length, morning: 0, evening: 0 };
     allList.forEach(function (r) { var b = inbodyTimeBucketOf(r); if (b) counts[b]++; });
-    var btns = INBODY_TIME_FILTERS.map(function (f) {
-      return '<button type="button" data-itime="' + f.key + '" class="' + (f.key === cur ? 'on' : '') + '" aria-pressed="' + (f.key === cur ? 'true' : 'false') + '" aria-label="' + f.label + ' 시간대 ' + counts[f.key] + '건">'
-        + f.label + '<span class="n">' + counts[f.key] + '</span></button>';
-    }).join('');
-    return '<div class="inb-tfilter" role="group" aria-label="측정 시간대 필터">' + btns + '</div>';
+    var key = (cur === 'morning' || cur === 'evening') ? cur : 'all';
+    var ico = key === 'morning' ? '☀️' : key === 'evening' ? '🌙' : '☀️/🌙';
+    var label = INBODY_TIME_LABELS[key];
+    var nextLabel = INBODY_TIME_LABELS[nextInbodyTimeFilter(key)];
+    return '<button type="button" class="inb-tcycle" data-itimecycle="1" data-state="' + key + '"'
+      + ' aria-label="측정 시간대 ' + label + ' ' + counts[key] + '건. 탭하면 ' + nextLabel + '(으)로 전환">'
+      + '<span class="inb-tc-ico" aria-hidden="true">' + ico + '</span><span class="inb-tc-label">' + label + '</span>'
+      + '<span class="n">· ' + counts[key] + '건</span>'
+      + '<span class="inb-tc-cyc" aria-hidden="true">↻</span></button>';
   }
   function fmtInbodyMetric(m, v) {
     return (m && m.key === 'fitScore') ? String(Math.round(v)) : fmtKg(v);
@@ -6046,10 +6156,13 @@
     var compact = !!opts.compact;          // 요약 탭 목표 여정 카드 — 포인트 선택·기간 토글 없이 깔끔한 그래프만
     var forceJourney = !!opts.journeyOnly; // 체성분 탭 기간 토글과 무관하게 목표 여정 구간만
     var forceAll = !!opts.forceAll;        // 시간대 필터(아침/저녁) — 고른 시간대 기록 전체를 추세선으로 보여준다
+    var timeMode = (opts.timeMode === 'morning' || opts.timeMode === 'evening') ? opts.timeMode : 'all';
+    var unifiedTone = timeMode !== 'all';   // 아침 필터 = 주황 톤 통일 · 저녁 필터 = 파랑 톤 통일
     var m = INBODY_METRICS[metricKey] || INBODY_METRICS.weight;
     var pts = list.filter(function (r) { return r[m.key] != null; });
     if (!pts.length) return '<div class="empty-box">이 지표의 기록이 없어요</div>';
-    var W = 340, H = 214, L = 38, R = 14, T = 34, B = 28;
+    // 수치 라벨·선택 말풍선이 잘리지 않도록 상하 여백을 넉넉히 확보 (상단 50 · 하단 34)
+    var W = 340, H = 252, L = 40, R = 14, T = 50, B = 34;
     var plotW = W - L - R, plotH = H - T - B;
     var profile = DATA.profile || {};
     var std = metricKey === 'weight'
@@ -6202,7 +6315,52 @@
       areaD = lineD + ' L' + coords[coords.length - 1].x.toFixed(1) + ' ' + baseY + ' L' + coords[0].x.toFixed(1) + ' ' + baseY + ' Z';
     }
 
-    function labelFor(c) {
+    // 선택된 점 — 세로 가이드선 + 고대비 말풍선(값 · ☀️/🌙 날짜 시각)
+    var selIdx = -1;
+    if (!compact && inbodySelected) {
+      for (var si = 0; si < coords.length; si++) if (coords[si].r.date === inbodySelected) { selIdx = si; break; }
+    }
+    function ptColor(r) {
+      if (unifiedTone) return 'var(--m-color)';
+      var b = inbodyTimeBucketOf(r);
+      return b === 'morning' ? 'var(--inb-am)' : b === 'evening' ? 'var(--inb-pm)' : 'var(--m-color)';
+    }
+    var guideHTML = '';
+    var calloutHTML = '';
+    var calloutGeo = null;
+    if (selIdx >= 0) {
+      var gc = coords[selIdx];
+      var gcol = ptColor(gc.r);
+      guideHTML = '<g class="inb-guide">'
+        + '<rect x="' + (gc.x - 6).toFixed(1) + '" y="' + (T - 8) + '" width="12" height="' + (plotH + 14) + '" rx="6" fill="' + gcol + '" opacity="0.18"/>'
+        + '<line class="inb-guide-line" x1="' + gc.x.toFixed(1) + '" x2="' + gc.x.toFixed(1) + '" y1="' + (T - 10) + '" y2="' + (T + plotH + 6) + '" stroke="' + gcol + '" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/>'
+        + '</g>';
+      var sBkt = inbodyTimeBucketOf(gc.r);
+      var sTime = inbodyTimeOf(gc.r);
+      var sVal = fmtInbodyMetric(m, gc.v) + m.unit;
+      var sIco = sBkt === 'morning' ? '☀️' : sBkt === 'evening' ? '🌙' : '•';
+      var sSub = sIco + ' ' + fmtMD(gc.r.date) + (sTime ? ' ' + sTime : '');
+      var bw = Math.max(66, Math.ceil(Math.max(textWidthEst(sVal, 13.5, 900), textWidthEst(sSub, 9.5, 800))) + 20);
+      var bh = 38;
+      var bx0 = Math.max(2, Math.min(W - 2 - bw, gc.x - bw / 2));
+      var aboveDot = (gc.y - 14 - bh) >= 1;
+      var by0 = aboveDot ? gc.y - 14 - bh : Math.min(H - bh - 2, gc.y + 16);
+      calloutGeo = { c: gc, x: bx0, y: by0, w: bw, h: bh, above: aboveDot, val: sVal, sub: sSub, bkt: sBkt };
+      var bubbFill = sBkt === 'morning' ? 'var(--inb-am)' : sBkt === 'evening' ? 'var(--inb-pm)' : 'var(--text)';
+      var bubbInk = sBkt === 'morning' ? 'var(--inb-am-on)' : sBkt === 'evening' ? 'var(--inb-pm-on)' : 'var(--card)';
+      var arrowX = Math.max(bx0 + 12, Math.min(bx0 + bw - 12, gc.x));
+      var arrowD = aboveDot
+        ? 'M' + (arrowX - 6).toFixed(1) + ' ' + (by0 + bh).toFixed(1) + ' L' + (arrowX + 6).toFixed(1) + ' ' + (by0 + bh).toFixed(1) + ' L' + arrowX.toFixed(1) + ' ' + (by0 + bh + 6).toFixed(1) + ' Z'
+        : 'M' + (arrowX - 6).toFixed(1) + ' ' + by0.toFixed(1) + ' L' + (arrowX + 6).toFixed(1) + ' ' + by0.toFixed(1) + ' L' + arrowX.toFixed(1) + ' ' + (by0 - 6).toFixed(1) + ' Z';
+      calloutHTML = '<g class="inb-callout"><path d="' + arrowD + '" fill="' + bubbFill + '"/>'
+        + '<rect class="inb-bubble" x="' + bx0.toFixed(1) + '" y="' + by0.toFixed(1) + '" width="' + bw + '" height="' + bh + '" rx="10" fill="' + bubbFill + '"/>'
+        + '<text x="' + (bx0 + bw / 2).toFixed(1) + '" y="' + (by0 + 16.5).toFixed(1) + '" text-anchor="middle" font-size="13.5" font-weight="900" fill="' + bubbInk + '">' + esc(sVal) + '</text>'
+        + '<text x="' + (bx0 + bw / 2).toFixed(1) + '" y="' + (by0 + 30.5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="' + bubbInk + '" opacity="0.9">' + esc(sSub) + '</text>'
+        + '</g>';
+      occupied.push({ x: bx0, y: by0, w: bw, h: bh });
+    }
+
+    function fullLabelFor(c) {
       var isFirst = c.r.date === pts[0].date;
       var isLast = c.r.date === lastDate;
       if (journey) {
@@ -6223,96 +6381,126 @@
       return tags.join('·') + ' ' + fmtInbodyMetric(m, c.v) + m.unit;
     }
 
+    // 라벨: 점이 12개 이하면 모든 점에 수치 라벨, 12개 초과면 시작·최저·최고·최신·선택점과 일정 간격만
+    var dense = pts.length > 12;
+    var dotStep = dense ? Math.ceil(pts.length / 12) : 1;
+    var labelIdxSet = {};
+    if (pts.length > 12) {
+      var labStep = Math.ceil(pts.length / 8);
+      coords.forEach(function (c, idx) {
+        if (idx % labStep === 0 || idx === coords.length - 1 || idx === selIdx || c.r.date === minDate || c.r.date === maxDate) labelIdxSet[idx] = true;
+      });
+    } else {
+      coords.forEach(function (c, idx) { labelIdxSet[idx] = true; });
+    }
+    function labelFor(c, idx) {
+      if (compact) return fullLabelFor(c);
+      if (idx === selIdx) return '';      // 선택한 점은 말풍선이 수치·날짜를 보여 준다
+      if (!labelIdxSet[idx]) return '';
+      return fmtInbodyMetric(m, c.v);      // 모든 점에 짧고 또렷한 값 라벨 (83.1 · 39.1 · 818)
+    }
+
     var labelsHTML = '';
     var placed = [];
-    // 기록이 10개 이상이면 중간 마커를 일정 간격으로 솎아내고, 라벨은 시작·최신·최저·최고만 남긴다
-    var dotStep = pts.length >= 10 ? Math.ceil(pts.length / 10) : 1;
-    var dense = pts.length >= 10;
     // 마커들이 차지하는 자리도 라벨 후보 충돌 검사에 포함 (점 숫자와 라벨이 겹치지 않게)
     coords.forEach(function (c, idx) {
-      var t0_ = labelFor(c);
+      var t0_ = labelFor(c, idx);
       var e0 = t0_ !== '' || c.r.date === lastDate;
-      var s0 = !compact && inbodySelected === c.r.date;
+      var s0 = idx === selIdx;
       var show0 = e0 || s0 || c.r.date === pts[0].date || !dense || (idx % dotStep === 0);
-      if (show0 || t0_) occupied.push({ x: c.x - 5, y: c.y - 5, w: 10, h: 10 });
+      if (show0 || t0_) occupied.push({ x: c.x - 6, y: c.y - 6, w: 12, h: 12 });
     });
     var ptsHTML = coords.map(function (c, idx) {
-      var txt = labelFor(c);
+      var txt = labelFor(c, idx);
       var isFirst = c.r.date === pts[0].date;
       var isLast = c.r.date === lastDate;
       var emph = txt !== '' || isLast;
-      var sel = !compact && inbodySelected === c.r.date;
+      var sel = idx === selIdx;
       var showDot = emph || sel || isFirst || !dense || (idx % dotStep === 0);
       if (!showDot && !txt) return '';
+      var pc = ptColor(c.r);
+      var cx = c.x.toFixed(1), cy = c.y.toFixed(1);
       var g = compact
         ? '<g class="inb-pt-static">'
         : '<g data-pt="' + esc(c.r.date) + '" role="button" tabindex="0" aria-label="' + fmtDotDate(c.r.date) + ' ' + m.label + ' ' + fmtInbodyMetric(m, c.v) + m.unit + '" style="cursor:pointer">';
-      if (emph) g += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="9" fill="var(--m-color)" opacity="0.16"/>';
-      if (sel) g += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="11" fill="none" stroke="var(--m-color)" stroke-width="1.6" opacity="0.6"/>';
-      g += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="' + (emph ? 4.8 : (dense ? 2.4 : 4)) + '" fill="var(--card)" stroke="var(--m-color)" stroke-width="' + (emph ? 3 : (dense ? 1.8 : 2.4)) + '"/>'
-        + '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="16" fill="transparent"/></g>';
+      if (emph) g += '<circle cx="' + cx + '" cy="' + cy + '" r="10" fill="' + pc + '" opacity="0.22"/>';
+      if (sel) g += '<circle cx="' + cx + '" cy="' + cy + '" r="13" fill="none" stroke="' + pc + '" stroke-width="2" opacity="0.9"/>';
+      g += '<circle class="inb-dot" cx="' + cx + '" cy="' + cy + '" r="' + (emph ? 5 : (dense ? 2.8 : 4.2)) + '" fill="' + pc + '" stroke="var(--card)" stroke-width="' + (emph ? 2.2 : 1.6) + '"/>'
+        + '<circle cx="' + cx + '" cy="' + cy + '" r="16" fill="transparent"/></g>';
       if (txt) {
-        var isLatestOnly = txt === '최신';
         // 라벨 후보(위 중앙 → 위 왼쪽 → 위 오른쪽 → 아래 …)를 순서대로 시도해
-        // 다른 라벨·목표 페이스 선·도표 경계와 겹치지 않는 자리를 고른다.
+        // 다른 라벨·점·목표 페이스 선·말풍선·도표 경계와 겹치지 않는 자리를 고른다.
+        var lfs = compact ? 11.5 : 10.5;
         var cands = [
-          ['middle', c.x, c.y - 13],
-          ['end', c.x - 6, c.y - 13],
-          ['start', c.x + 6, c.y - 13],
-          ['middle', c.x, c.y + 20],
-          ['end', c.x - 6, c.y + 20],
-          ['start', c.x + 6, c.y + 20],
-          ['end', c.x - 10, c.y + 4],
-          ['start', c.x + 10, c.y + 4]
+          ['middle', c.x, c.y - 12],
+          ['end', c.x - 7, c.y - 12],
+          ['start', c.x + 7, c.y - 12],
+          ['middle', c.x, c.y + 19],
+          ['end', c.x - 7, c.y + 19],
+          ['start', c.x + 7, c.y + 19],
+          ['end', c.x - 9, c.y + 3.5],
+          ['start', c.x + 9, c.y + 3.5],
+          ['middle', c.x, c.y - 21],
+          ['middle', c.x, c.y + 28]
         ];
         var pick = null;
-        for (var ci = 0; ci < cands.length && !pick; ci++) {
+        var bestFallback = null, bestHits = 1e9;
+        for (var ci = 0; ci < cands.length; ci++) {
           var cd = cands[ci];
-          var bx = textBox(cd[1], cd[2], cd[0], txt, 11.5, 800);
-          if (bx.x < 2 || bx.x + bx.w > W - 2 || bx.y < 2 || bx.y + bx.h > H - 19) continue;
-          var hit = false;
-          for (var oi = 0; oi < occupied.length; oi++) if (boxesHit(bx, occupied[oi], 2)) { hit = true; break; }
-          if (!hit) for (var li = 0; li < placed.length; li++) if (boxesHit(bx, placed[li], 2)) { hit = true; break; }
-          if (!hit && paceSeg && segHitsBox(paceSeg[0], paceSeg[1], paceSeg[2], paceSeg[3], bx)) hit = true;
-          if (!hit) pick = { anchor: cd[0], lx: cd[1], ly: cd[2], box: bx };
+          var bx = textBox(cd[1], cd[2], cd[0], txt, lfs, 800);
+          if (bx.x < 2 || bx.x + bx.w > W - 2 || bx.y < 2 || bx.y + bx.h > H - 4) continue;
+          var hits = 0;
+          for (var oi = 0; oi < occupied.length; oi++) if (boxesHit(bx, occupied[oi], 2)) hits++;
+          for (var li = 0; li < placed.length; li++) if (boxesHit(bx, placed[li], 2)) hits++;
+          if (paceSeg && segHitsBox(paceSeg[0], paceSeg[1], paceSeg[2], paceSeg[3], bx)) hits++;
+          if (hits === 0) { pick = { anchor: cd[0], lx: cd[1], ly: cd[2], box: bx }; break; }
+          if (hits < bestHits) { bestHits = hits; bestFallback = { anchor: cd[0], lx: cd[1], ly: cd[2], box: bx }; }
         }
-        if (!pick) {
-          // 시작(여정)·최신은 항상 표시, 그 외(기간 최저·최고)는 겹치면 솎아낸다
+        if (!pick) pick = bestFallback;
+        if (!pick && compact) {
+          // compact(요약 카드)에서는 기존처럼 시작·최신을 강제로 표시
           var mustShow = isLast || (journey && isFirst);
           if (mustShow) {
             var anchor = 'middle', lx = c.x, ly = c.y - 13;
-            if (isLatestOnly) {
-              anchor = 'end'; lx = Math.min(W - R, c.x);
-            } else if (c.x > W - R - 100) {
-              anchor = 'end'; lx = Math.max(c.x - 6, L + 60);
-            } else if (c.x < L + 40) {
-              anchor = 'start'; lx = Math.max(c.x - 10, L);
-            }
+            if (txt === '최신') { anchor = 'end'; lx = Math.min(W - R, c.x); }
+            else if (c.x > W - R - 100) { anchor = 'end'; lx = Math.max(c.x - 6, L + 60); }
+            else if (c.x < L + 40) { anchor = 'start'; lx = Math.max(c.x - 10, L); }
             if (ly < T - 6) ly = c.y + 20;
-            pick = { anchor: anchor, lx: lx, ly: ly, box: textBox(lx, ly, anchor, txt, 11.5, 800) };
+            pick = { anchor: anchor, lx: lx, ly: ly, box: textBox(lx, ly, anchor, txt, lfs, 800) };
           }
         }
         if (!pick) return g;
         placed.push(pick.box);
-        labelsHTML += '<text x="' + pick.lx.toFixed(1) + '" y="' + pick.ly.toFixed(1) + '" text-anchor="' + pick.anchor + '" font-size="11.5" font-weight="800" fill="var(--text)" class="inb-halo">' + esc(txt) + '</text>';
+        labelsHTML += '<text x="' + pick.lx.toFixed(1) + '" y="' + pick.ly.toFixed(1) + '" text-anchor="' + pick.anchor + '" font-size="' + lfs + '" font-weight="800" fill="var(--text)" class="inb-halo inb-val">' + esc(txt) + '</text>';
       }
       return g;
     }).join('');
 
+    var hasAm = false, hasPm = false;
+    coords.forEach(function (c) { var b = inbodyTimeBucketOf(c.r); if (b === 'morning') hasAm = true; else if (b === 'evening') hasPm = true; });
+    var timeLegendHTML = '';
+    if (!compact && !unifiedTone && (hasAm || hasPm)) {
+      if (hasAm) timeLegendHTML += '<span class="inb-lg inb-lg-am"><i class="inb-lg-dot"></i>☀️ 아침</span>';
+      if (hasPm) timeLegendHTML += '<span class="inb-lg inb-lg-pm"><i class="inb-lg-dot"></i>🌙 저녁</span>';
+    }
     var legendHTML = '';
     if (metricKey === 'weight') {
       legendHTML = '<div class="inb-legend">'
-        + '<span class="inb-lg"><i class="inb-lg-sw"></i>실제 체중</span>'
+        + '<span class="inb-lg"><i class="inb-lg-sw"></i>' + (unifiedTone ? (timeMode === 'morning' ? '☀️ 아침 체중' : '🌙 저녁 체중') : '실제 체중') + '</span>'
         + (std != null ? '<span class="inb-lg"><i class="inb-lg-sw sw-goal"></i>목표 ' + fmtKg(std) + 'kg</span>' : '')
         + (pace ? '<span class="inb-lg pace"><i class="inb-lg-sw sw-pace"></i>목표 페이스 (주 ' + wkTxt + ')</span>' : '')
+        + timeLegendHTML
         + '</div>';
+    } else if (timeLegendHTML) {
+      legendHTML = '<div class="inb-legend">' + timeLegendHTML + '</div>';
     }
 
-    var svg = '<svg class="inb-chart inb-m-' + m.cls + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + m.label + ' 추이 차트' + (pace ? ' · 목표 페이스 점선 포함' : '') + '">'
+    var toneCls = unifiedTone ? (' inb-tone-' + timeMode) : '';
+    var svg = '<svg class="inb-chart inb-m-' + m.cls + toneCls + '" data-tmode="' + timeMode + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + m.label + ' 추이 차트' + (pace ? ' · 목표 페이스 점선 포함' : '') + '">'
       + grid + xticks + stdHTML + paceHTML
       + (areaD ? '<path d="' + areaD + '" fill="var(--m-color)" opacity="0.1"/>' : '')
       + (coords.length > 1 ? '<path d="' + lineD + '" fill="none" stroke="var(--m-color)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' : '')
-      + ptsHTML + labelsHTML + '</svg>';
+      + guideHTML + ptsHTML + labelsHTML + calloutHTML + '</svg>';
     var viewTgl = '';
     if (!compact && !forceAll && metricKey === 'weight' && pace) {
       viewTgl = '<div class="inb-viewrow" role="group" aria-label="체중 차트 기간">'
@@ -6320,7 +6508,198 @@
         + '<button type="button" data-wview="all" class="' + (!journey ? 'on' : '') + '">전체 보기</button>'
         + '</div>';
     }
-    return '<div class="inb-chart-wrap">' + viewTgl + svg + legendHTML + '</div>';
+    return '<div class="inb-chart-wrap inb-m-' + m.cls + toneCls + '">' + viewTgl + svg + legendHTML + '</div>';
+  }
+
+  // ---------- 인바디 4단 통합 차트 (FitScore · 체중 · 골격근 · 체지방률) ----------
+  // - 하나의 가로 스크롤 SVG에 4개 레인을 위아래로 동시에 그린다. 값이 없는 기록(null)은 그 레인에서만 건너뛰고 있는 점끼리 연결
+  // - 포인트 간 최소 56px 간격(가로 스크롤) · 초기 스크롤은 가장 최신(오른쪽 끝) · '한눈에' 토글로 한 화면에 압축
+  // - 차트 아무 곳이나 탭·드래그(pointer scrub) → 가장 가까운 X의 기록 선택, 4개 레인을 관통하는 세로 가이드선 + 말풍선
+  var INB_COMBO_LANES = [
+    { key: 'fitScore', label: 'FitScore', unit: '점', cls: 'fit', padMin: 4, padRatio: 0.2 },
+    { key: 'weightKg', label: '체중', unit: 'kg', cls: 'weight', padMin: 0.6, padRatio: 0.2 },
+    { key: 'skeletalMuscleKg', label: '골격근', unit: 'kg', cls: 'muscle', padMin: 0.5, padRatio: 0.2 },
+    { key: 'bodyFatPct', label: '체지방률', unit: '%', cls: 'fat', padMin: 0.6, padRatio: 0.2 }
+  ];
+  function inbodyLaneVal(r, key) { return numOrNull(r ? r[key] : null); }
+  function inbodyLaneFmt(lane, v) {
+    if (v == null) return '—';
+    return lane.key === 'fitScore' ? String(Math.round(v)) : fmtKg(v);
+  }
+  function inbodySelBarInnerHTML(rec, isLatest) {
+    var t = inbodyTimeOf(rec);
+    var vals = INB_COMBO_LANES.map(function (ln) {
+      var v = inbodyLaneVal(rec, ln.key);
+      return '<span class="inb-sb-val ' + ln.cls + (v == null ? ' none' : '') + '"><i></i>' + ln.label
+        + '<b>' + inbodyLaneFmt(ln, v) + '</b>' + (v == null ? '' : '<span class="u">' + ln.unit + '</span>') + '</span>';
+    }).join('');
+    return '<div class="inb-selbar-head">'
+      + (isLatest ? '<span class="inb-flag latest">최신 기록</span>' : '<span class="inb-flag sel">선택한 기록</span>')
+      + '<b>' + fmtDotDate(rec.date) + ' (' + WD_KO[dow(rec.date)] + ')</b>'
+      + (t ? ' ' + inbodyTimeBadgeHTML(rec) : '')
+      + (rec._local ? ' <span class="tag-local">임시</span>' : '')
+      + '</div><div class="inb-selbar-vals">' + vals + '</div>';
+  }
+  function inbodySelBarClass(rec) {
+    var b = inbodyTimeBucketOf(rec);
+    return 'inb-selbar' + (b === 'morning' ? ' morning' : b === 'evening' ? ' evening' : '');
+  }
+  function inbodyComboChartHTML(list, opts) {
+    opts = opts || {};
+    var timeMode = (opts.timeMode === 'morning' || opts.timeMode === 'evening') ? opts.timeMode : 'all';
+    var unifiedTone = timeMode !== 'all';
+    var records = list.filter(function (r) {
+      return INB_COMBO_LANES.some(function (ln) { return inbodyLaneVal(r, ln.key) != null; });
+    });
+    if (!records.length) return '<div class="empty-box">인바디 기록이 없어요</div>';
+    var n = records.length;
+    var fitAll = !!inbodyFitAll;
+    // 390px 폰에서 왼쪽 레인 라벨 56px를 뺀 스크롤 영역 폭에 맞춘 기준 폭
+    var viewW = Math.max(232, Math.min(330, ((window.innerWidth || 390) - 120)));
+    var L = 18, R = 20, T = 72, LANE_H = 86, LANE_PLOT = 52, B = 10;
+    var H = T + INB_COMBO_LANES.length * LANE_H + B;
+    var MIN_STEP = 56; // 포인트 간 최소 가로 간격(px) — 뭉침 방지·탭 선택 용이
+    var W = fitAll ? viewW : Math.max(viewW, L + R + Math.max(0, n - 1) * MIN_STEP);
+    var plotW = W - L - R;
+    var stepX = n > 1 ? plotW / (n - 1) : 0;
+    function xOf(i) { return n === 1 ? L + plotW / 2 : L + i * stepX; }
+    function ptColor(r) {
+      if (unifiedTone) return 'var(--m-color)';
+      var b = inbodyTimeBucketOf(r);
+      return b === 'morning' ? 'var(--inb-am)' : b === 'evening' ? 'var(--inb-pm)' : 'var(--text)';
+    }
+
+    // 레인별 Y 스케일
+    var laneGeo = INB_COMBO_LANES.map(function (ln, k) {
+      var top = T + k * LANE_H;
+      var vals = [];
+      records.forEach(function (r) { var v = inbodyLaneVal(r, ln.key); if (v != null) vals.push(v); });
+      var g = { ln: ln, k: k, top: top, plotTop: top, plotBot: top + LANE_PLOT, empty: !vals.length };
+      if (vals.length) {
+        var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+        if (ln.key === 'weightKg' && opts.targetW != null) { lo = Math.min(lo, opts.targetW); hi = Math.max(hi, opts.targetW); }
+        var pad = Math.max(ln.padMin, (hi - lo) * ln.padRatio);
+        g.d0 = lo - pad; g.d1 = hi + pad;
+        g.yOf = function (v) { return g.plotBot - (v - g.d0) / (g.d1 - g.d0) * LANE_PLOT; };
+      }
+      return g;
+    });
+
+    var parts = [];
+    var targetLineHTML = '';
+    laneGeo.forEach(function (g) {
+      parts.push('<rect x="6" y="' + (g.top - 4) + '" width="' + (W - 12) + '" height="' + (LANE_H - 8) + '" rx="12" fill="var(--fill)" opacity="0.34"/>');
+      if (g.empty) {
+        parts.push('<text x="' + (L + 2) + '" y="' + (g.top + 31) + '" font-size="10" font-weight="700" fill="var(--faint)">' + g.ln.label + ' 기록 없음</text>');
+        return;
+      }
+      // 체중 레인의 목표 체중 점선
+      if (g.ln.key === 'weightKg' && opts.targetW != null && opts.targetW >= g.d0 && opts.targetW <= g.d1) {
+        var ty = g.yOf(opts.targetW);
+        var tAnchor = 'end', tx = W - R - 2, tly = ty - 5;
+        if (ty - g.plotTop < 12) { tly = ty + 12; }
+        targetLineHTML += '<line x1="' + (L - 4) + '" x2="' + (W - R + 2) + '" y1="' + ty.toFixed(1) + '" y2="' + ty.toFixed(1) + '" stroke="var(--faint)" stroke-width="1.1" stroke-dasharray="4 4"/>'
+          + '<text x="' + tx + '" y="' + tly.toFixed(1) + '" text-anchor="' + tAnchor + '" font-size="9" font-weight="700" fill="var(--quiet)" class="inb-halo">목표 ' + fmtKg(opts.targetW) + '</text>';
+      }
+      // 꺾은선 — 값이 있는 기록끼리만 연결 (중간에 비어 있어도 끊지 않고 이어 그린다)
+      var d = '', pen = false;
+      records.forEach(function (r, i) {
+        var v = inbodyLaneVal(r, g.ln.key);
+        if (v == null) return;
+        d += (pen ? ' L' : ' M') + xOf(i).toFixed(1) + ' ' + g.yOf(v).toFixed(1);
+        pen = true;
+      });
+      if (pen) {
+        parts.push('<path class="inb-lane-line lane-' + g.ln.cls + '" d="' + d + '" fill="none" stroke="var(--lane-' + g.ln.cls + ')" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
+      }
+    });
+    parts.push(targetLineHTML);
+
+    // 점 + 수치 라벨 (한눈에 압축 시 간격이 좁으면 일정 간격·최신만 라벨)
+    var labelStep = (fitAll && stepX > 0 && stepX < 40) ? Math.ceil(40 / stepX) : 1;
+    var dotsHTML = '', labelsHTML = '';
+    records.forEach(function (r, i) {
+      var x = xOf(i), col = ptColor(r);
+      laneGeo.forEach(function (g) {
+        var v = inbodyLaneVal(r, g.ln.key);
+        if (v == null) return;
+        var y = g.yOf(v);
+        dotsHTML += '<circle class="inb-dot lane-' + g.ln.cls + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.2" fill="' + col + '" stroke="var(--card)" stroke-width="1.8"/>';
+        var showLabel = labelStep === 1 || (i % labelStep === 0) || i === n - 1;
+        if (!showLabel) return;
+        var lax = 'middle', lx = x;
+        if (n > 1 && i === 0) { lax = 'start'; lx = Math.max(2, x - 5); }
+        if (n > 1 && i === n - 1) { lax = 'end'; lx = Math.min(W - 2, x + 5); }
+        labelsHTML += '<text class="inb-halo inb-val" x="' + lx.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="' + lax + '" font-size="9.5" font-weight="800" fill="var(--text)">' + inbodyLaneFmt(g.ln, v) + '</text>';
+      });
+    });
+
+    // 선택 레이어(기록별): 세로 가이드선 + 레인별 하이라이트 링 + 상단 말풍선 — JS가 data-sel로 표시 전환
+    var initSel = -1;
+    if (inbodySelected) {
+      for (var si = 0; si < n; si++) if (records[si].date === inbodySelected) { initSel = si; break; }
+    }
+    var selLayersHTML = '';
+    var xs = [];
+    records.forEach(function (r, i) {
+      var x = xOf(i); xs.push(x.toFixed(1));
+      var col = ptColor(r), bkt = inbodyTimeBucketOf(r), tm = inbodyTimeOf(r);
+      var mainTxt = r.weightKg != null ? (fmtKg(r.weightKg) + 'kg') : (r.fitScore != null ? Math.round(r.fitScore) + '점' : '—');
+      var ico = bkt === 'morning' ? '☀️' : bkt === 'evening' ? '🌙' : '•';
+      var subTxt = ico + ' ' + fmtMD(r.date) + (tm ? ' ' + tm : '');
+      var bw = Math.max(64, Math.ceil(Math.max(textWidthEst(mainTxt, 13, 900), textWidthEst(subTxt, 9.5, 800))) + 18);
+      var bh = 38, by = 4;
+      var bx = Math.max(2, Math.min(W - 2 - bw, x - bw / 2));
+      var bubbFill = bkt === 'morning' ? 'var(--inb-am)' : bkt === 'evening' ? 'var(--inb-pm)' : 'var(--text)';
+      var bubbInk = bkt === 'morning' ? 'var(--inb-am-on)' : bkt === 'evening' ? 'var(--inb-pm-on)' : 'var(--card)';
+      var arrowX = Math.max(bx + 12, Math.min(bx + bw - 12, x));
+      var arrowD = 'M' + (arrowX - 6).toFixed(1) + ' ' + (by + bh) + ' L' + (arrowX + 6).toFixed(1) + ' ' + (by + bh) + ' L' + arrowX.toFixed(1) + ' ' + (by + bh + 6) + ' Z';
+      var halos = '';
+      laneGeo.forEach(function (g) {
+        var v = inbodyLaneVal(r, g.ln.key);
+        if (v == null) return;
+        halos += '<circle cx="' + x.toFixed(1) + '" cy="' + g.yOf(v).toFixed(1) + '" r="9" fill="none" stroke="' + col + '" stroke-width="2.2"/>';
+      });
+      selLayersHTML += '<g class="inb-sel-layer" data-sel="' + i + '"' + (i === initSel ? '' : ' style="display:none"') + '>'
+        + '<rect x="' + (x - 7).toFixed(1) + '" y="' + (T - 6) + '" width="14" height="' + (laneGeo.length * LANE_H - 14) + '" rx="7" fill="' + col + '" opacity="0.17"/>'
+        + '<line class="inb-guide-line" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + (T - 6) + '" y2="' + (T + laneGeo.length * LANE_H - 22) + '" stroke="' + col + '" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/>'
+        + halos
+        + '<path d="' + arrowD + '" fill="' + bubbFill + '"/>'
+        + '<rect class="inb-bubble" x="' + bx.toFixed(1) + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="10" fill="' + bubbFill + '"/>'
+        + '<text x="' + (bx + bw / 2).toFixed(1) + '" y="' + (by + 16.5) + '" text-anchor="middle" font-size="13" font-weight="900" fill="' + bubbInk + '">' + esc(mainTxt) + '</text>'
+        + '<text x="' + (bx + bw / 2).toFixed(1) + '" y="' + (by + 30.5) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="' + bubbInk + '" opacity="0.9">' + esc(subTxt) + '</text>'
+        + '</g>';
+    });
+
+    // 왼쪽 고정 레인 라벨 기둥
+    var laneLabelsHTML = '<svg class="inb-lane-labels" width="56" height="' + H + '" viewBox="0 0 56 ' + H + '" aria-hidden="true">'
+      + laneGeo.map(function (g) {
+        var cy = g.top + LANE_PLOT / 2;
+        return '<g class="inb-lane-pill ' + g.ln.cls + (g.empty ? ' dim' : '') + '"><rect x="2" y="' + (cy - 10) + '" width="52" height="20" rx="10"/>'
+          + '<text x="28" y="' + (cy + 3.5) + '" text-anchor="middle">' + g.ln.label + '</text></g>';
+      }).join('') + '</svg>';
+
+    var hintHTML = initSel >= 0 ? '' : '<g class="inb-tap-hint"><text x="' + (W / 2).toFixed(1) + '" y="27" text-anchor="middle" font-size="10" font-weight="700" fill="var(--faint)">탭하거나 좌우로 밀어 기록을 선택하세요</text></g>';
+    var toneCls = unifiedTone ? (' inb-tone-' + timeMode) : '';
+    var svg = '<svg class="inb-chart inb-combo' + toneCls + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" data-tmode="' + timeMode + '" data-xs="' + xs.join(',') + '" data-sel="' + initSel + '" role="img" aria-label="인바디 4단 통합 변화 그래프 — FitScore·체중·골격근·체지방률. 좌우로 밀거나 탭해서 기록을 선택할 수 있어요">'
+      + parts.join('') + dotsHTML + selLayersHTML + hintHTML + labelsHTML + '</svg>';
+
+    // 범례: 점 색 = 측정 시간대 (레인 이름은 왼쪽 알약 라벨이 담당)
+    var hasAm = false, hasPm = false, hasNone = false;
+    records.forEach(function (r) {
+      var b = inbodyTimeBucketOf(r);
+      if (b === 'morning') hasAm = true; else if (b === 'evening') hasPm = true; else hasNone = true;
+    });
+    var legendHTML = '<div class="inb-legend inb-combo-legend">'
+      + (hasAm ? '<span class="inb-lg inb-lg-am"><i class="inb-lg-dot"></i>☀️ 아침</span>' : '')
+      + (hasPm ? '<span class="inb-lg inb-lg-pm"><i class="inb-lg-dot"></i>🌙 저녁</span>' : '')
+      + (hasNone ? '<span class="inb-lg inb-lg-none"><i class="inb-lg-dot"></i>시각 없음</span>' : '')
+      + '<span class="inb-lg inb-combo-tip">탭·드래그로 기록 선택</span>'
+      + '</div>';
+
+    return '<div class="inb-multi-body">' + laneLabelsHTML
+      + '<div class="inb-chart-scroll" data-inbscroll="1">' + svg + '</div>'
+      + '</div>' + legendHTML;
   }
 
   // 인바디 측정 기록 목록(아코디언) — 시간대 필터와 무관하게 전체 기록을 최신순으로 보여 주고, 시간이 있으면 시간 배지를 단다
@@ -6391,11 +6770,11 @@
     if (!list.length) {
       return inbodySummaryEmptyHTML(tFilter)
         + energyBalanceHTML()
-        + listHTML
-        + addBtnHTML
         + '<section class="card"><div class="sec-head"><h2 class="sec-title">추이</h2><span class="sec-sub">' + tLabel + ' 시간대</span></div>'
         + inbodyTimeFilterHTML(allList, tFilter)
-        + '<div class="empty-box">' + tLabel + ' 시간대 기록이 없어요<br>다른 시간대를 고르거나 기록에 측정 시각을 추가해 주세요</div></section>';
+        + '<div class="empty-box">' + tLabel + ' 시간대 기록이 없어요<br>다른 시간대를 고르거나 기록에 측정 시각을 추가해 주세요</div></section>'
+        + addBtnHTML
+        + listHTML;
     }
     var lastW = null, lastFull = null;
     list.forEach(function (r) {
@@ -6566,91 +6945,54 @@
       + goalLineHTML
       + '</section>';
 
-    var metric = INBODY_METRICS[inbodyMetric] ? inbodyMetric : 'weight';
-    var mcfg = INBODY_METRICS[metric];
-    var metricBtns = Object.keys(INBODY_METRICS).map(function (k) {
-      var mc = INBODY_METRICS[k];
-      return '<button type="button" data-metric="' + k + '" class="' + (k === metric ? 'on' : '') + '">' + mc.label + '</button>';
-    }).join('');
-    var rangeTxt = fmtDotDate(list[0].date).slice(0, 7) + ' ~ ' + fmtDotDate(list[list.length - 1].date).slice(0, 7);
-    if (tFilter !== 'all') {
-      // 시간대 필터 중에는 그 시간대 기록 전체를 보여주므로 실제 기록 기간을 그대로 적는다
-      rangeTxt = fmtMD(list[0].date) + ' ~ ' + fmtMD(list[list.length - 1].date);
-      var tdTxtF = String(profile.targetDate || '');
-      if (metric === 'weight' && /^\d{4}-\d{2}-\d{2}$/.test(tdTxtF) && tdTxtF > list[list.length - 1].date) rangeTxt += ' · 목표 ' + fmtDotDate(tdTxtF).slice(0, 7);
-    } else if (metric === 'weight') {
-      var wPtsAll = list.filter(function (r) { return r.weightKg != null; });
-      var wPaceAll = computeWeightPace(wPtsAll, targetW);
-      if (wPaceAll && inbodyWeightView !== 'all') {
-        rangeTxt = fmtDotDate(wPaceAll.startDate) + ' ~ ' + fmtDotDate(wPaceAll.endDate);
-      } else {
-        var tdTxt = String(profile.targetDate || '');
-        if (/^\d{4}-\d{2}-\d{2}$/.test(tdTxt) && tdTxt > list[list.length - 1].date) rangeTxt += ' · 목표 ' + fmtDotDate(tdTxt).slice(0, 7);
-      }
-    }
-
+    // 차트 상단 선택 요약 바 — 기본은 최신 기록, 차트를 탭·드래그하면 그 기록의 4개 수치가 즉시 바뀐다
     var lastRec = list[list.length - 1];
-    var lastRecDate = lastRec.date;
-    var picked = null;
+    var selRec = null;
     if (inbodySelected) {
-      for (var pi = list.length - 1; pi >= 0; pi--) if (list[pi].date === inbodySelected) { picked = list[pi]; break; }
+      for (var pi = list.length - 1; pi >= 0; pi--) if (list[pi].date === inbodySelected) { selRec = list[pi]; break; }
     }
-    function pickedVals(r) {
-      return ' · 체중 <b>' + (r.weightKg != null ? fmtKg(r.weightKg) + 'kg' : '—') + '</b>'
-        + ' · 골격근량 <b>' + (r.skeletalMuscleKg != null ? fmtKg(r.skeletalMuscleKg) + 'kg' : '—') + '</b>'
-        + ' · 체지방률 <b>' + (r.bodyFatPct != null ? fmtKg(r.bodyFatPct) + '%' : '—') + '</b>'
-        + (r.fitScore != null ? ' · FitScore <b>' + Math.round(r.fitScore) + '점</b>' : '');
-    }
-    var pickedHTML;
-    if (picked) {
-      pickedHTML = '<div class="inb-picked"><b>' + fmtDotDate(picked.date) + ' (' + WD_KO[dow(picked.date)] + ')</b>'
-        + (picked.time ? ' ' + inbodyTimeBadgeHTML(picked) : '')
-        + (picked.date === lastRecDate ? ' <span class="inb-flag latest">최신</span>' : '')
-        + (picked._local ? ' <span class="tag-local">임시</span>' : '')
-        + pickedVals(picked) + '</div>';
-    } else {
-      pickedHTML = '<div class="inb-picked"><span class="inb-flag latest">최신 기록</span> <b>' + fmtDotDate(lastRec.date) + ' (' + WD_KO[dow(lastRec.date)] + ')</b>'
-        + (lastRec.time ? ' ' + inbodyTimeBadgeHTML(lastRec) : '')
-        + pickedVals(lastRec) + '<br>포인트를 탭하면 그 기록의 수치를 볼 수 있어요.</div>';
-    }
+    var selIsLatest = !selRec || selRec.date === lastRec.date;
+    if (!selRec) selRec = list[list.length - 1];
+    var selBarHTML = '<div id="inb-selbar" class="' + inbodySelBarClass(selRec) + '">' + inbodySelBarInnerHTML(selRec, selIsLatest) + '</div>';
 
-    // 선택된 시간대·지표의 요약 한 줄 (변화량 + 기간)
+    // 체중 변화 한 줄 (선택 시간대 기준)
     var deltaLineHTML = '';
-    var mPts = list.filter(function (r) { return r[mcfg.key] != null; });
-    if (mPts.length >= 2) {
-      var md0 = mPts[0], md1 = mPts[mPts.length - 1];
-      var mdv = md1[mcfg.key] - md0[mcfg.key];
-      var mFlat = Math.abs(mdv) < 0.05;
-      var mCls = mFlat ? 'flat' : (((mdv < 0) === mcfg.goodDown) ? 'good' : 'bad');
-      var mTxt = mFlat ? '변화 없음' : (mdv > 0 ? '+' : '−') + Math.abs(mdv).toFixed(1) + mcfg.unit;
+    var wPtsD = list.filter(function (r) { return r.weightKg != null; });
+    if (wPtsD.length >= 2) {
+      var wd0 = wPtsD[0], wd1 = wPtsD[wPtsD.length - 1];
+      var wdv = wd1.weightKg - wd0.weightKg;
+      var wFlat = Math.abs(wdv) < 0.05;
+      var wCls = wFlat ? 'flat' : (wdv < 0 ? 'good' : 'bad');
+      var wTxt = wFlat ? '변화 없음' : (wdv > 0 ? '+' : '−') + Math.abs(wdv).toFixed(1) + 'kg';
       deltaLineHTML = '<div class="inb-delta">'
-        + '<span class="inb-delta-tag">' + esc(tLabel) + ' ' + mPts.length + '건</span>'
-        + '<span>' + mcfg.label + ' <b class="' + mCls + '">' + mTxt + '</b></span>'
-        + '<span class="rng">' + fmtMD(md0.date) + ' → ' + fmtMD(md1.date) + '</span>'
+        + '<span class="inb-delta-tag' + (tFilter !== 'all' ? ' inb-tone-' + tFilter : '') + '">' + esc(tLabel) + ' ' + list.length + '건</span>'
+        + '<span>체중 <b class="' + wCls + '">' + wTxt + '</b></span>'
+        + '<span class="rng">' + fmtMD(wd0.date) + ' → ' + fmtMD(wd1.date) + '</span>'
         + '</div>';
-    } else if (mPts.length === 1) {
+    } else if (wPtsD.length === 1) {
       deltaLineHTML = '<div class="inb-delta">'
-        + '<span class="inb-delta-tag">' + esc(tLabel) + ' 1건</span>'
-        + '<span>' + mcfg.label + ' <b>' + fmtInbodyMetric(mcfg, mPts[0][mcfg.key]) + mcfg.unit + '</b></span>'
-        + '<span class="rng">' + fmtMD(mPts[0].date) + (mPts[0].time ? ' · ' + esc(mPts[0].time) : '') + '</span>'
+        + '<span class="inb-delta-tag' + (tFilter !== 'all' ? ' inb-tone-' + tFilter : '') + '">' + esc(tLabel) + ' 1건</span>'
+        + '<span>체중 <b>' + fmtKg(wPtsD[0].weightKg) + 'kg</b></span>'
+        + '<span class="rng">' + fmtMD(wPtsD[0].date) + (inbodyTimeOf(wPtsD[0]) ? ' · ' + esc(inbodyTimeOf(wPtsD[0])) : '') + '</span>'
         + '</div>';
     }
 
+    var rangeTxt = fmtMD(list[0].date) + ' ~ ' + fmtMD(list[list.length - 1].date) + (tFilter !== 'all' ? ' · ' + tLabel : '');
+    var fitAllBtn = '<button type="button" class="inb-fitall' + (inbodyFitAll ? ' on' : '') + '" data-action="toggle-inbody-fit" aria-pressed="' + (inbodyFitAll ? 'true' : 'false') + '" aria-label="한눈에 전체 보기">한눈에</button>';
     var chartHTML = '<section class="card">'
-      + '<div class="sec-head"><h2 class="sec-title">' + mcfg.label + ' 추이</h2><span class="sec-sub">' + esc(rangeTxt) + '</span></div>'
-      + inbodyTimeFilterHTML(allList, tFilter)
-      + '<div class="seg" role="group" aria-label="지표 선택">' + metricBtns + '</div>'
-      + inbodyChartHTML(list, metric, { forceAll: tFilter !== 'all' })
+      + '<div class="sec-head"><h2 class="sec-title">인바디 변화 그래프</h2><span class="sec-sub">' + esc(rangeTxt) + '</span></div>'
+      + '<div class="inb-chart-tools">' + inbodyTimeFilterHTML(allList, tFilter) + fitAllBtn + '</div>'
+      + selBarHTML
+      + inbodyComboChartHTML(list, { timeMode: tFilter, targetW: targetW })
       + deltaLineHTML
-      + pickedHTML
       + '</section>';
 
-    // 순서: 최신 인바디 요약 → 오늘 에너지 밸런스 → 측정 기록 아코디언 → (기록 추가) → 맨 밑 체중 추이 그래프
+    // 순서: 최신 인바디 요약 → 오늘 에너지 밸런스 → 체중 추이 그래프 → (기록 추가) → 측정 기록 아코디언
     return summaryHTML
       + energyBalanceHTML()
-      + listHTML
+      + chartHTML
       + addBtnHTML
-      + chartHTML;
+      + listHTML;
   }
 
   // ---------- sheet ----------
@@ -8079,6 +8421,8 @@
 
   function handleInbodySubmit(form) {
     if (!guardEdit()) return;
+    inbScrollToEnd = true; // 저장 후 가장 최신 기록(오른쪽 끝)이 보이게
+    inbodySelected = null; // 저장 후 선택은 최신 기록으로 돌아간다
     var fd = new FormData(form);
     var date = String(fd.get('date') || '').trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('날짜를 선택해 주세요'); if (form.elements.date) form.elements.date.focus(); return; }
@@ -8383,9 +8727,73 @@
   }
 
   // ---------- events ----------
+  // 인바디 통합 차트 — 차트 아무 곳이나 탭·드래그(pointer scrub)해서 가장 가까운 X의 기록을 선택
+  var inbScrubActive = false;
+  var inbScrubIdx = -1;
+  var inbScrubSuppressUntil = 0;
+  function inbComboNearestIdx(svg, clientX) {
+    var rect = svg.getBoundingClientRect();
+    var wAttr = parseFloat(svg.getAttribute('width')) || rect.width || 1;
+    var sx = (clientX - rect.left) * (wAttr / (rect.width || 1));
+    var xs = (svg.getAttribute('data-xs') || '').split(',').map(Number);
+    var best = 0, bd = Infinity;
+    for (var i = 0; i < xs.length; i++) { var d = Math.abs(xs[i] - sx); if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
+  function inbComboApplySel(idx) {
+    var panel = document.getElementById('panel-inbody');
+    var svg = panel && panel.querySelector('svg.inb-chart.inb-combo');
+    if (!svg) return;
+    var layers = panel.querySelectorAll('.inb-sel-layer');
+    for (var i = 0; i < layers.length; i++) layers[i].style.display = (+layers[i].getAttribute('data-sel') === idx) ? '' : 'none';
+    var hintEl = panel.querySelector('.inb-tap-hint');
+    if (hintEl) hintEl.style.display = 'none';
+    svg.setAttribute('data-sel', String(idx));
+    var list = filterInbodyByTime(inbodyRecords(), inbodyTimeFilterKey());
+    var rec = list[idx];
+    if (!rec) return;
+    inbodySelected = rec.date;
+    var bar = document.getElementById('inb-selbar');
+    if (bar) {
+      bar.className = inbodySelBarClass(rec);
+      bar.innerHTML = inbodySelBarInnerHTML(rec, idx === list.length - 1);
+    }
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var svg = e.target && e.target.closest ? e.target.closest('#panel-inbody svg.inb-chart.inb-combo') : null;
+    if (!svg) return;
+    if (e.button != null && e.button !== 0 && e.pointerType === 'mouse') return;
+    inbScrubActive = true;
+    inbScrubIdx = inbComboNearestIdx(svg, e.clientX);
+    inbComboApplySel(inbScrubIdx);
+    try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+    if (e.cancelable) e.preventDefault();
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!inbScrubActive) return;
+    var svg = document.querySelector('#panel-inbody svg.inb-chart.inb-combo');
+    if (!svg) return;
+    var idx = inbComboNearestIdx(svg, e.clientX);
+    if (idx !== inbScrubIdx) { inbScrubIdx = idx; inbComboApplySel(idx); }
+    var sc = svg.closest('.inb-chart-scroll');
+    if (sc && sc.scrollWidth > sc.clientWidth + 1) {
+      var r = sc.getBoundingClientRect();
+      if (e.clientX < r.left + 26) sc.scrollLeft -= 18;
+      else if (e.clientX > r.right - 26) sc.scrollLeft += 18;
+    }
+  });
+  function inbEndScrub() {
+    if (!inbScrubActive) return;
+    inbScrubActive = false;
+    inbScrubSuppressUntil = performance.now() + 450;
+  }
+  document.addEventListener('pointerup', inbEndScrub);
+  document.addEventListener('pointercancel', inbEndScrub);
+
   document.addEventListener('click', function (e) {
     var pt = e.target.closest ? e.target.closest('[data-pt]') : null;
     if (pt) {
+      if (performance.now() < inbScrubSuppressUntil) return;
       var pd = pt.getAttribute('data-pt');
       inbodySelected = (inbodySelected === pd) ? null : pd;
       render();
@@ -8402,6 +8810,13 @@
     if (el.dataset.metric) {
       inbodyMetric = el.dataset.metric;
       inbodySelected = null;
+      render();
+      return;
+    }
+    if (el.dataset.itimecycle) {
+      inbodyTimeFilter = nextInbodyTimeFilter(inbodyTimeFilterKey());
+      inbodySelected = null;
+      inbScrollToEnd = true;
       render();
       return;
     }
@@ -8510,6 +8925,7 @@
       return;
     }
     if (action === 'toggle-inbody-list') { inbodyListOpen = !inbodyListOpen; render(); return; }
+    if (action === 'toggle-inbody-fit') { inbodyFitAll = !inbodyFitAll; inbScrollToEnd = true; render(); return; }
     if (action === 'cal-prev') { shiftCalMonth(-1); return; }
     if (action === 'cal-next') { shiftCalMonth(1); return; }
     if (action === 'cal-today') { selectedDate = todayStr(); closeSheet(); render(); return; }
