@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
-<!-- AI Assistant Guide (v1): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v1이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
+<!-- AI Assistant Guide (v2): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v2이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
-<meta name="ai-guide-version" content="v1">
+<meta name="ai-guide-version" content="v2">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -993,19 +993,41 @@
   .wz-bi::placeholder { color: var(--faint); font-weight: 700; font-size: 20px; opacity: .8; }
   .wz-bi:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .wz-bi:disabled { opacity: .6; -webkit-text-fill-color: var(--quiet); color: var(--quiet); }
-  /* 열람 모드: 입력칸을 막지 않고 readonly 로 두어 탭하면 편집 모드 PIN 모달이 뜬다(모바일 키보드는 안 뜸) */
-  .wz-bi[readonly] { opacity: .72; -webkit-text-fill-color: var(--quiet); color: var(--quiet); cursor: pointer; caret-color: transparent; }
+  /* 관리자 타인 열람(읽기 전용): 입력칸은 readonly 로 잠겨 있고 탭해도 아무것도 저장되지 않는다 */
+  .wz-bi[readonly] { opacity: .72; -webkit-text-fill-color: var(--quiet); color: var(--quiet); cursor: default; caret-color: transparent; }
   .wz-bi[readonly]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .rt-unlock-btn {
-    width: 100%; margin-top: 2px; height: 46px; border-radius: 14px;
-    border: 1px solid var(--line-strong); background: var(--accent-soft); color: var(--accent);
-    font-size: 13.5px; font-weight: 900; letter-spacing: -0.01em; cursor: pointer;
-  }
-  .rt-unlock-btn:active { transform: scale(.985); }
-  .editpin-overlay { z-index: 60; }
   .wz-biu { flex: 0 0 auto; font-size: 14px; font-weight: 800; color: var(--quiet); }
   .wz-bix { flex: 0 0 auto; margin: 0 1px; font-size: 20px; font-weight: 800; color: var(--faint); }
   .wz-setdone { width: 100%; margin-top: 0; }
+  .wz-head-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; min-width: 0; }
+  .wz-timer {
+    height: 28px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center;
+    background: var(--accent-soft); color: var(--accent);
+    font-family: var(--font-num); font-variant-numeric: tabular-nums;
+    font-size: 12px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap;
+  }
+  .wz-reset {
+    border: 0; background: transparent; color: var(--quiet); padding: 4px 2px;
+    font: inherit; font-size: 11px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px;
+    cursor: pointer; -webkit-appearance: none; appearance: none; white-space: nowrap;
+  }
+  .wz-reset:active { color: var(--text); }
+  .wz-rest {
+    display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 7px 8px 7px 12px;
+    border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--line); min-width: 0;
+  }
+  .wz-rest[hidden] { display: none; }
+  .wz-rest-time {
+    flex: 1 1 auto; min-width: 0; font-family: var(--font-num); font-variant-numeric: tabular-nums;
+    font-size: 13px; font-weight: 900; color: var(--accent); white-space: nowrap;
+  }
+  .wz-rest-chip {
+    flex: 0 0 auto; height: 30px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: var(--card2); color: var(--text);
+    font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    -webkit-appearance: none; appearance: none;
+  }
+  .wz-rest-chip:active { background: var(--fill); }
   .wz-picks { display: flex; flex-direction: column; gap: 8px; }
   .wz-pick {
     width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
@@ -1673,15 +1695,22 @@
   }
   .btn-admin:active { transform: scale(.985); }
   .view-banner { margin-top: 6px; }
+  .view-banner-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .view-badge {
+    flex: 0 0 auto; height: 36px; padding: 0 10px; border-radius: 8px;
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 12px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap;
+  }
   .view-banner-btn {
-    width: 100%; height: 36px; border: 0; border-radius: 8px; cursor: pointer;
+    flex: 1 1 auto; min-width: 0; height: 36px; border: 0; border-radius: 8px; cursor: pointer;
     background: var(--key); color: var(--on-key);
-    font-size: 12px; font-weight: 800; letter-spacing: -0.01em;
-    display: flex; align-items: center; justify-content: center; gap: 4px;
+    font-size: 12px; font-weight: 900; letter-spacing: -0.01em;
+    display: flex; align-items: center; justify-content: center;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 10px;
   }
-  .view-banner-btn b { font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
   .view-banner-btn:active { transform: scale(.985); }
+  .view-banner-sub { margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--quiet); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .admin-list { display: flex; flex-direction: column; gap: 6px; }
   .admin-user {
     width: 100%; display: flex; align-items: center; gap: 11px; text-align: left;
@@ -1706,6 +1735,15 @@
   .gate-desc { margin: 0; font-size: 13px; color: var(--quiet); font-weight: 600; line-height: 1.6; }
   .gate-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
   .gate-actions .btn-primary, .gate-actions .btn-secondary { width: 100%; }
+  .gate-links { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
+  .gate-link {
+    border: 0; background: transparent; padding: 6px 4px; color: var(--quiet);
+    font: inherit; font-size: 12px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px;
+    cursor: pointer; -webkit-appearance: none; appearance: none;
+  }
+  .gate-link:active { color: var(--text); }
+  .gate-link-sep { color: var(--faint); font-size: 11px; }
+  .goal-bar-readonly { cursor: default; }
   .pin-input { text-align: center; letter-spacing: .4em; font-size: 22px !important; font-weight: 900 !important; padding-left: 20px !important; }
   .pin-desc { margin: 0; font-size: 11.5px; color: var(--quiet); font-weight: 600; line-height: 1.55; }
   .pin-desc b { color: var(--text); font-weight: 900; }
@@ -1781,9 +1819,6 @@
 
 <div id="sheet-overlay" class="sheet-overlay" hidden>
   <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="추가"></div>
-</div>
-<div id="editpin-overlay" class="sheet-overlay editpin-overlay" hidden>
-  <div id="editpin-sheet" class="sheet" role="dialog" aria-modal="true" aria-label="편집 모드 PIN"></div>
 </div>
 <div id="install-overlay" class="sheet-overlay" hidden>
   <div id="install-sheet" class="sheet" role="dialog" aria-modal="true" aria-label="홈 화면에 추가 안내"></div>
@@ -1882,9 +1917,6 @@
   var calYM = '';
   var ringAnimKey = '';   // 탭·날짜가 바뀔 때만 활동 링 차오름 애니메이션 재생
   var ringAnimNow = false;
-  var editRequested = false; // URL ?edit=1 로 편집 모드 요청됨
-  var editMode = false;      // 기본은 깔끔한 열람 모드 — 본인 공간 잠금 해제 + 편집 모드일 때만 입력 UI 표시
-  var editModeBeforeView = false;
   var loadBusy = false;      // '기존 기록 불러오기' 요청 진행 중 (중복 제출 방지)
   var createBusy = false;    // '내 기록 시작하기' 요청 진행 중
   var unlockBusy = false;    // PIN 잠금 해제 확인 중
@@ -2207,93 +2239,18 @@
       return list;
     });
   }
+  var ADMIN_USER_ID = '도협';
   function isAdminUser() {
-    return MODE === 'multi' && !!currentUser && currentUser.userId === '도협';
+    return MODE === 'multi' && !!currentUser && !viewingUser && currentUser.userId === ADMIN_USER_ID;
   }
-  // 본인 공간 잠금 해제 상태 + 편집 모드일 때만 입력·수정·삭제 버튼을 보여준다 (관리자 타인 열람·레거시 모드에서는 불가)
+  // 본인 공간(PIN 잠금 해제)은 항상 편집 모드 · 관리자가 타인 공간을 볼 때만 읽기 전용
   function canEditNow() {
-    return MODE === 'multi' && !!currentUser && !viewingUser && editMode;
+    return MODE === 'multi' && !!currentUser && !viewingUser;
   }
   function guardEdit() {
-    if (viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return false; }
-    if (!canEditNow()) {
-      // 본인 공간을 열람 모드로 보고 있으면 바로 편집 모드 PIN 모달을 띄운다 (위저드 입력칸·세트 완료·하단 버튼 탭)
-      if (MODE === 'multi' && currentUser && !editMode) { openEditPin(); return false; }
-      toast('편집 모드에서만 수정할 수 있어요'); return false;
-    }
+    if (viewingUser) { toast('읽기 전용 열람 중에는 수정할 수 없어요'); return false; }
+    if (!canEditNow()) { toast('본인 공간의 PIN을 풀어야 수정할 수 있어요'); return false; }
     return true;
-  }
-  // ---------- 편집 모드 PIN 모달 — 열람 모드 중 위저드 입력칸·세트 완료를 탭하면 바로 뜬다 ----------
-  var editPinBusy = false;
-  function editPinSheetHTML() {
-    var u = currentUser || {};
-    return '<div class="grabber"></div>'
-      + '<div class="sheet-head"><div><h2 class="sheet-title">🔓 편집 모드 켜기</h2><div class="sheet-sub">' + esc(u.nickname || u.userId || '') + ' · 4자리 PIN을 입력하면 바로 입력·저장할 수 있어요</div></div>'
-      + '<button type="button" class="sheet-close" data-action="close-editpin" aria-label="닫기">✕</button></div>'
-      + '<div class="sheet-body">'
-      + '<form id="editpin-form" class="form" autocomplete="off" novalidate>'
-      + '<label class="field"><span>4자리 PIN</span><input name="pin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="4자리 PIN" required></label>'
-      + '<p class="pin-error" id="editpin-error" role="alert"></p>'
-      + '<button type="submit" class="btn-primary" aria-label="편집 모드 켜기">편집 모드 켜기</button>'
-      + '</form>'
-      + '<p class="sheet-note">편집 모드는 내 공간을 잠그기 전까지 이 기기에서 유지돼요. 열려 있던 화면 그대로 이어서 입력할 수 있어요.</p>'
-      + '</div>';
-  }
-  function openEditPin() {
-    if (!currentUser || viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return; }
-    var overlay = document.getElementById('editpin-overlay');
-    var sheet = document.getElementById('editpin-sheet');
-    if (!overlay || !sheet) return;
-    editPinBusy = false;
-    sheet.innerHTML = editPinSheetHTML();
-    overlay.hidden = false;
-    requestAnimationFrame(function () { overlay.classList.add('open'); });
-    document.body.classList.add('sheet-open');
-    var inp = sheet.querySelector('#editpin-form input[name="pin"]');
-    if (inp) { try { inp.focus(); } catch (e) {} }
-  }
-  function closeEditPin() {
-    var overlay = document.getElementById('editpin-overlay');
-    if (!overlay || overlay.hidden) return;
-    editPinBusy = false;
-    overlay.classList.remove('open');
-    setTimeout(function () { if (!overlay.classList.contains('open')) overlay.hidden = true; }, 220);
-    if (!document.getElementById('sheet-overlay').classList.contains('open')) document.body.classList.remove('sheet-open');
-  }
-  function handleEditPinSubmit(form) {
-    if (editPinBusy) return;
-    var rec = currentUser;
-    if (!rec) { closeEditPin(); return; }
-    var pin = formValue(form, 'pin').trim();
-    if (!/^\d{4}$/.test(pin)) {
-      setFormError('editpin-error', '4자리 숫자 PIN을 입력해 주세요.');
-      if (form.elements.pin) form.elements.pin.focus();
-      return;
-    }
-    if (!rec.pinHash) { setFormError('editpin-error', '이 공간에는 PIN이 설정돼 있지 않아요.'); return; }
-    editPinBusy = true;
-    setFormError('editpin-error', '');
-    setSubmitBusy(form, true, '확인 중…');
-    hashPin(pin, rec.pinSalt || '').then(function (h) {
-      editPinBusy = false;
-      if (h === rec.pinHash) {
-        editMode = true;
-        setUserUrl(rec.userId);
-        closeEditPin();
-        render();
-        // 열려 있던 루틴 위저드(또는 다른 시트)를 그대로 편집 가능 상태로 다시 그린다
-        if (sheetState) { sheetState._keepScroll = true; renderSheet(); }
-        toast('편집 모드 켜짐 · 이제 무게·횟수를 입력할 수 있어요');
-      } else {
-        if (document.body.contains(form)) setSubmitBusy(form, false);
-        setFormError('editpin-error', 'PIN이 일치하지 않아요. 다시 입력해 주세요.');
-        if (form.elements.pin) { form.elements.pin.value = ''; form.elements.pin.focus(); }
-      }
-    }).catch(function (err) {
-      editPinBusy = false;
-      if (document.body.contains(form)) setSubmitBusy(form, false);
-      setFormError('editpin-error', 'PIN을 확인하지 못했어요: ' + String((err && err.message) || err));
-    });
   }
   function userSummary(rec) {
     var d = rec.data || {};
@@ -2912,9 +2869,13 @@
     var show = MODE === 'multi' && currentScreen === 'app' && !!viewingUser;
     banner.hidden = !show;
     if (show) {
-      banner.innerHTML = '<button type="button" class="view-banner-btn" data-action="exit-view" aria-label="'
-        + esc(viewingUser.nickname) + '님 기록 읽기 전용 열람 중 · 내 기록으로 돌아가기">'
-        + esc(viewingUser.nickname) + ' 열람 중 · <b>돌아가기</b></button>';
+      var adminName = (currentUser && (currentUser.nickname || currentUser.userId)) || ADMIN_USER_ID;
+      banner.innerHTML = '<div class="view-banner-row">'
+        + '<span class="view-badge">👁️ 열람 중 · ' + esc(adminName) + '</span>'
+        + '<button type="button" class="view-banner-btn" data-action="exit-view" aria-label="'
+        + esc(viewingUser.nickname) + '님 기록 읽기 전용 열람 중 · 내 공간으로 돌아가기">내 공간으로 돌아가기</button>'
+        + '</div>'
+        + '<div class="view-banner-sub">' + esc(viewingUser.nickname) + ' 님 기록 · 읽기 전용 (수정·저장 잠김)</div>';
     } else {
       banner.innerHTML = '';
     }
@@ -2929,12 +2890,14 @@
     var datebarEl = document.querySelector('.datebar');
     if (MODE === 'multi') {
       if (currentScreen !== 'app') {
-        document.querySelectorAll('.panel').forEach(function (p) { p.hidden = true; });
+        // 잠금·시작 화면에서는 개인 데이터 패널을 숨기는 데서 끝내지 않고 비워서 DOM 에도 남기지 않는다
+        document.querySelectorAll('.panel').forEach(function (p) { p.hidden = true; p.innerHTML = ''; });
         tabsEl.hidden = true;
         if (tabFadeEl) tabFadeEl.hidden = true;
         document.getElementById('foot-note').innerHTML = '';
         chip.hidden = true;
         if (datebarEl) datebarEl.hidden = true;
+        var rbtnLock = document.getElementById('refresh-btn'); if (rbtnLock) rbtnLock.hidden = true;
         landingEl.hidden = !(currentScreen === 'landing' || currentScreen === 'notfound' || currentScreen === 'loading');
         lockEl.hidden = currentScreen !== 'lock';
         if (!landingEl.hidden) landingEl.innerHTML = gateLandingHTML();
@@ -2944,10 +2907,11 @@
       landingEl.hidden = true; lockEl.hidden = true; tabsEl.hidden = false;
       if (tabFadeEl) tabFadeEl.hidden = false;
       if (datebarEl) datebarEl.hidden = false;
+      var rbtnApp = document.getElementById('refresh-btn'); if (rbtnApp) rbtnApp.hidden = false;
       chip.hidden = !currentUser || !!viewingUser;
       if (currentUser) {
         var cname = currentUser.nickname || currentUser.userId;
-        chip.textContent = cname;
+        chip.textContent = cname; // 본인 공간: 잠금 아이콘 없이 깔끔하게 [이름] 배지만
         chip.setAttribute('aria-label', '내 공간 메뉴: ' + cname);
       }
     } else {
@@ -3013,7 +2977,7 @@
     if (MODE === 'multi') {
       if (viewingUser) {
         el.innerHTML = '<p class="foot-meta"><b>' + esc(viewingUser.nickname) + '</b> · ?user=' + esc(viewingUser.userId)
-          + ' · 읽기 전용 열람 중 (관리자) · 마지막 저장 ' + esc(fmtUpdated(DATA.updatedAt)) + '</p>';
+          + ' · 관리자 열람 전용 (읽기 전용 · 수정·저장 잠김) · 마지막 저장 ' + esc(fmtUpdated(DATA.updatedAt)) + '</p>';
         return;
       }
       var u = currentUser || {};
@@ -3103,15 +3067,19 @@
     if (!rec) return '';
     return '<div class="card gate-card">'
       + '<div class="gate-emoji">' + gateMark('lock') + '</div>'
-      + '<h2 class="gate-title">' + esc(rec.nickname || rec.userId) + '님의 기록</h2>'
-      + '<p class="gate-desc">4자리 PIN을 입력하면 잠금이 풀려요.</p>'
+      + '<h2 class="gate-title">🔒 PIN 잠금 화면</h2>'
+      + '<p class="gate-desc"><b>' + esc(rec.nickname || rec.userId) + '</b>님의 기록<br>4자리 PIN을 입력하면 잠금이 풀리고 바로 편집할 수 있어요.</p>'
       + '<form id="unlock-form" class="form" autocomplete="off" novalidate>'
       + '<label class="field"><span>4자리 PIN</span>'
       + '<input name="pin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="4자리 PIN" required></label>'
       + '<p class="pin-error" id="pin-error" role="alert"></p>'
       + '<button type="submit" class="btn-primary" aria-label="잠금 해제">잠금 해제</button>'
       + '</form>'
-      + '<button type="button" class="btn-ghost" data-action="go-landing" aria-label="다른 사용자로 전환">다른 사용자로 전환</button>'
+      + '<div class="gate-links">'
+      + '<button type="button" class="gate-link" data-action="open-load" aria-label="다른 기록 열기">다른 기록 열기</button>'
+      + '<span class="gate-link-sep" aria-hidden="true">·</span>'
+      + '<button type="button" class="gate-link" data-action="open-create" aria-label="새로 시작">새로 시작</button>'
+      + '</div>'
       + '</div>';
   }
   function setScreen(screen, info) {
@@ -3122,12 +3090,14 @@
   function showLockScreen(rec) {
     currentUser = null;
     viewingUser = null;
-    editMode = false;
+    DATA = null;
+    localEntries = [];
+    undoState = null;
+    adminUsers = null;
     setScreen('lock', { user: rec });
   }
   function setUserUrl(uid) {
-    try { history.replaceState(null, '', location.pathname + '?user=' + encodeURIComponent(uid) + (editMode ? '&edit=1' : '')); } catch (e) {}
-    editRequested = editMode;
+    try { history.replaceState(null, '', location.pathname + '?user=' + encodeURIComponent(uid)); } catch (e) {}
   }
   function goLanding() {
     // 다른 사용자로 전환 = 지금 로그인된 사용자는 로그아웃 (잠금 해제 상태·마지막 사용자·캐시 스냅샷 해제)
@@ -3139,8 +3109,10 @@
     requestedFromLastUser = false;
     currentUser = null;
     viewingUser = null;
-    editMode = false;
-    editRequested = false;
+    DATA = null;
+    localEntries = [];
+    undoState = null;
+    adminUsers = null;
     setScreen('landing');
   }
   // ---------- 목표일 도래 자동 알림 ----------
@@ -3185,7 +3157,6 @@
     dataError = '';
     currentScreen = 'app';
     gateInfo = null;
-    editMode = !!editRequested;
     if (unlocked) setUserUnlocked(currentUser.userId);
     setLastUserId(currentUser.userId);
     // 잠금 해제된 본인 공간이면 스냅샷을 저장해 다음 실행에서 Firestore 응답 전에 즉시 선표시한다
@@ -3202,6 +3173,45 @@
     selectedDate = todayStr();
     render();
     maybeShowGoalDue(); // 목표일이 도래했으면 진입 시 결과 요약 + 다음 목표 안내 시트를 자동으로
+  }
+  // 도협(관리자) 세션이 이 브라우저에 남아 있으면 타인 공간을 PIN 없이 읽기 전용으로 열어 준다
+  function enterAdminReadOnly(targetRec) {
+    var finish = function (adminRec) {
+      if (!adminRec || !adminRec.data) { showLockScreen(targetRec); return; }
+      viewingUser = null;
+      currentUser = {
+        userId: adminRec.userId || ADMIN_USER_ID, nickname: adminRec.nickname || ADMIN_USER_ID,
+        pinAlgo: adminRec.pinAlgo || 'sha256', pinSalt: adminRec.pinSalt || '', pinHash: adminRec.pinHash || '',
+        createdAt: adminRec.createdAt || '', updatedAt: adminRec.updatedAt || '',
+        data: normalizeUserData(adminRec.data, adminRec.nickname || ADMIN_USER_ID)
+      };
+      currentScreen = 'app';
+      gateInfo = null;
+      undoState = null;
+      setLastUserId(currentUser.userId);
+      saveCachedUser(snapshotRec({
+        userId: currentUser.userId, nickname: currentUser.nickname,
+        pinAlgo: currentUser.pinAlgo, pinSalt: currentUser.pinSalt, pinHash: currentUser.pinHash,
+        createdAt: currentUser.createdAt, updatedAt: currentUser.updatedAt, data: adminRec.data
+      }));
+      var d = normalizeUserData(targetRec.data, targetRec.nickname || targetRec.userId);
+      viewingUser = {
+        docId: targetRec.userId, userId: targetRec.userId, nickname: targetRec.nickname || targetRec.userId,
+        updatedAt: targetRec.updatedAt || d.updatedAt || '', data: d
+      };
+      DATA = d;
+      localEntries = [];
+      inbodyListOpen = false;
+      inbodySelected = null;
+      activeTab = 'summary';
+      selectedDate = todayStr();
+      render();
+      window.scrollTo(0, 0);
+      toast(viewingUser.nickname + '님 기록 · 읽기 전용 열람 중');
+    };
+    var cachedAdmin = getCachedUser(ADMIN_USER_ID);
+    if (cachedAdmin && cachedAdmin.data) { finish(cachedAdmin); return; }
+    getUserRecord(ADMIN_USER_ID).then(function (r) { finish(r); }).catch(function () { finish(null); });
   }
   function createUserSpace(nicknameRaw, pin, liftPicks) {
     var nickname = String(nicknameRaw || '').trim();
@@ -3306,6 +3316,7 @@
       // 한 번 PIN 잠금 해제한 사용자는 localStorage 키가 남아 있는 동안 PIN 없이 바로 연다.
       // 키가 없는 사용자(?user=타인 링크, 다른 기기)는 기존대로 PIN 잠금 화면.
       if (isUserUnlocked(rec.userId)) applyUserRecord(rec, false);
+      else if (rec.userId !== ADMIN_USER_ID && isUserUnlocked(ADMIN_USER_ID)) enterAdminReadOnly(rec); // 도협 관리자 세션 → 타인 공간 읽기 전용
       else showLockScreen(rec);
     }).catch(function (err) {
       toast('기록을 불러오지 못했어요: ' + String((err && err.message) || err));
@@ -3313,14 +3324,12 @@
     });
   }
   function initMode() {
-    var userQ = '', modeQ = '', editQ = '';
+    var userQ = '', modeQ = '';
     try {
       var q = new URLSearchParams(location.search);
       userQ = q.get('user') || '';
       modeQ = q.get('mode') || '';
-      editQ = q.get('edit') || '';
     } catch (e) {}
-    editRequested = (editQ === '1');
     requestedUserId = slugifyUser(userQ);
     requestedFromLastUser = false;
     if (requestedUserId) { MODE = 'multi'; return; }
@@ -3524,6 +3533,13 @@
         + '<span class="goal-bar-line dim">아직 목표가 없어요 · 탭해서 감량·유지·증량 목표를 세워요</span>';
       aria = '목표 설정 · 아직 목표 없음 · 눌러서 목표 설정';
     }
+    if (viewingUser) {
+      // 관리자 타인 열람(읽기 전용): 목표 수정 진입점을 잠근다
+      return '<div class="goal-bar goal-bar-readonly" aria-label="' + esc(aria) + '">'
+        + '<span class="goal-bar-ico" aria-hidden="true">' + icon + '</span>'
+        + '<span class="goal-bar-main">' + inner + '</span>'
+        + '</div>';
+    }
     return '<button type="button" class="goal-bar" data-action="open-goal" aria-label="' + esc(aria) + '">'
       + '<span class="goal-bar-ico" aria-hidden="true">' + icon + '</span>'
       + '<span class="goal-bar-main">' + inner + '</span>'
@@ -3553,7 +3569,7 @@
       + '<span class="goal-journey-go" aria-hidden="true">›</span></span>'
       + chart
       + '</button>'
-      + '<button type="button" class="goal-edit-btn" data-action="open-goal" aria-label="목표 수정">목표 수정</button>'
+      + (viewingUser ? '' : '<button type="button" class="goal-edit-btn" data-action="open-goal" aria-label="목표 수정">목표 수정</button>')
       + '</section>';
   }
 
@@ -4264,6 +4280,119 @@
     var n = parseInt(String(repsTxt == null ? '' : repsTxt), 10);
     return (n > 0) ? n : 8;
   }
+  // ---------- 위저드 진행 상태 자동 임시저장(localStorage) · 경과/휴식 타이머 ----------
+  // 키: fitness_wz_progress:<user>:<date>:<workoutId || partKey> — 본인 인증(편집 가능) 상태일 때만 저장·복구한다.
+  // 시트를 닫거나 새로고침해도 지우지 않고, 루틴 완료 저장·초기화 버튼 때만 삭제.
+  var WZ_PROGRESS_PREFIX = 'fitness_wz_progress:';
+  var WZ_REST_MS = 90000; // 세트 사이 기본 휴식 90초(01:30)
+  var wzTickTimer = null;
+  function wzFmtClock(sec) {
+    sec = Math.max(0, Math.floor(num(sec)));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return pad2(m) + ':' + pad2(s);
+  }
+  function wzProgressKey(st) {
+    if (!st || st.type !== 'part' || !currentUser) return '';
+    var tail = st.workoutId || st.partKey || '';
+    return WZ_PROGRESS_PREFIX + currentUser.userId + ':' + selectedDate + ':' + tail;
+  }
+  function wzSaveProgress(st) {
+    if (!st || st.type !== 'part' || !canEditNow() || viewingUser) return;
+    var key = wzProgressKey(st);
+    if (!key) return;
+    try {
+      localStorage.setItem(key, JSON.stringify({
+        step: st.step, wsel: st.wsel, picks: st.picks, skips: st.skips,
+        draft: st.draft, mainSets: st.mainSets, startedAt: st.startedAt, restUntil: st.restUntil,
+        savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function wzLoadProgress(st) {
+    if (!st || st.type !== 'part' || !canEditNow() || viewingUser) return false;
+    var key = wzProgressKey(st);
+    if (!key) return false;
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return false;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return false;
+      if (p.step != null) st.step = Math.round(num(p.step)) || 1;
+      if (p.wsel != null) st.wsel = p.wsel;
+      if (Array.isArray(p.picks)) st.picks = p.picks;
+      if (p.skips && typeof p.skips === 'object') st.skips = p.skips;
+      if (p.draft && typeof p.draft === 'object') st.draft = p.draft;
+      if (Array.isArray(p.mainSets)) st.mainSets = p.mainSets;
+      if (p.startedAt != null) st.startedAt = p.startedAt;
+      if (p.restUntil != null) st.restUntil = p.restUntil;
+      return true;
+    } catch (e) { return false; }
+  }
+  function wzClearProgress(st) {
+    var key = wzProgressKey(st);
+    if (!key) return;
+    try { localStorage.removeItem(key); } catch (e) {}
+  }
+  function wzStopTick() {
+    if (wzTickTimer) { clearInterval(wzTickTimer); wzTickTimer = null; }
+  }
+  function wzStartTick() {
+    wzStopTick();
+    if (!sheetState || sheetState.type !== 'part') return;
+    wzTickTimer = setInterval(wzTick, 1000);
+    wzTick();
+  }
+  function wzTick() {
+    var st = sheetState;
+    if (!st || st.type !== 'part') { wzStopTick(); return; }
+    var now = Date.now();
+    var el = document.getElementById('wz-elapsed');
+    if (el) el.textContent = '⏱ ' + wzFmtClock((now - (st.startedAt || now)) / 1000);
+    if (!st.restUntil) return;
+    var remain = Math.ceil((st.restUntil - now) / 1000);
+    var restEl = document.getElementById('wz-rest');
+    if (remain > 0) {
+      var ts = document.getElementById('wz-rest-time');
+      if (ts && restEl && !restEl.hidden) ts.textContent = '휴식 ' + wzFmtClock(remain);
+    } else {
+      // 휴식 종료 — 바를 숨기고 임시저장의 restUntil 도 정리한다 (보조 선택 화면처럼 바가 없어도 정리)
+      if (restEl) restEl.hidden = true;
+      st.restUntil = 0;
+      wzSaveProgress(st);
+    }
+  }
+  function wzRestHTML(st) {
+    var remain = Math.ceil(((st.restUntil || 0) - Date.now()) / 1000);
+    if (!(remain > 0)) return '';
+    return '<div class="wz-rest" id="wz-rest" role="timer" aria-label="세트 간 휴식 타이머">'
+      + '<span class="wz-rest-time" id="wz-rest-time">휴식 ' + wzFmtClock(remain) + '</span>'
+      + '<button type="button" class="wz-rest-chip" data-action="wz-rest-add" aria-label="휴식 30초 추가">+30초</button>'
+      + '<button type="button" class="wz-rest-chip" data-action="wz-rest-skip" aria-label="휴식 건너뛰기">건너뛰기</button>'
+      + '</div>';
+  }
+  function wzResetProgress() {
+    var st = sheetState;
+    if (!st || st.type !== 'part' || !canEditNow()) return;
+    wzClearProgress(st); // 초기화 = 임시저장 키 삭제 후 처음(step 1)부터 새로 시작
+    st.step = 1; st.wsel = null; st.picks = [null, null, null]; st.skips = {};
+    st.draft = null; st.mainSets = null; st.restUntil = 0; st.startedAt = Date.now();
+    st.poolOpen = false; st.customText = '';
+    st._skipSaveOnce = true; // 이번 렌더에서는 삭제 상태 유지 (다음 동작부터 새로 저장)
+    renderSheet();
+    toast('루틴 진행을 처음부터 다시 시작할게요');
+  }
+  function wzRestAdd() {
+    var st = sheetState;
+    if (!st || st.type !== 'part' || !canEditNow()) return;
+    st.restUntil = Math.max(st.restUntil || 0, Date.now()) + 30000;
+    renderSheet();
+  }
+  function wzRestSkip() {
+    var st = sheetState;
+    if (!st || st.type !== 'part' || !canEditNow()) return;
+    st.restUntil = 0;
+    renderSheet();
+  }
   function wzEnsureDraft(st, key, nSets) {
     if (!st.draft || st.draft.key !== key || st.draft.n !== nSets || !Array.isArray(st.draft.done)) {
       st.draft = { key: key, n: nSets, done: new Array(nSets).fill(null), cur: 0 };
@@ -4370,11 +4499,12 @@
       + '<div class="wz-now-top"><span class="wz-now-count"><b>' + (cur + 1) + '</b> / ' + ex.nSets + ' 세트<span class="wz-now-rem"> · ' + (rem > 0 ? ('남은 ' + rem + '세트') : '마지막 세트') + '</span></span>'
       + (editing ? '<span class="wz-now-edit">세트 수정</span>' : '') + '</div>'
       + '<div class="wz-bigin">'
-      + '<input class="wz-bi" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-wz-set="' + cur + '" data-wz-field="weight" value="' + esc(wv) + '" placeholder="' + esc(wPh || '—') + '" aria-label="' + esc(ex.name + ' ' + (cur + 1) + '세트 무게 kg' + (canEdit ? '' : ' · 편집 모드에서 입력')) + '"' + dis + '>'
+      + '<input class="wz-bi" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-wz-set="' + cur + '" data-wz-field="weight" value="' + esc(wv) + '" placeholder="' + esc(wPh || '—') + '" aria-label="' + esc(ex.name + ' ' + (cur + 1) + '세트 무게 kg' + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '>'
       + '<span class="wz-biu">kg</span><span class="wz-bix">×</span>'
-      + '<input class="wz-bi" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" data-wz-set="' + cur + '" data-wz-field="reps" value="' + esc(rv) + '" placeholder="' + esc(rPh || '—') + '" aria-label="' + esc(ex.name + ' ' + (cur + 1) + '세트 횟수 회' + (canEdit ? '' : ' · 편집 모드에서 입력')) + '"' + dis + '>'
+      + '<input class="wz-bi" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" data-wz-set="' + cur + '" data-wz-field="reps" value="' + esc(rv) + '" placeholder="' + esc(rPh || '—') + '" aria-label="' + esc(ex.name + ' ' + (cur + 1) + '세트 횟수 회' + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '>'
       + '<span class="wz-biu">회</span></div></div>'
       + '<button type="button" class="btn-primary wz-setdone" data-action="wz-set-done">' + esc(btnLabel) + '</button>'
+      + (canEdit ? wzRestHTML(st) : '')
       + '</div>';
   }
   // 진행 중인 세트가 있으면 부분 저장 (이전/웜업 교체 시)
@@ -4417,6 +4547,8 @@
     });
     if (parts.length) w.detail = parts.join(' · ');
     w.status = 'done';
+    var elapsedMin = st.startedAt ? Math.max(1, Math.round((Date.now() - st.startedAt) / 60000)) : 0;
+    if (elapsedMin) w.durationMin = elapsedMin;
     w.updatedAt = nowIso();
     if (MODE === 'multi') persistUser(); else saveLocal();
     return w;
@@ -4435,11 +4567,13 @@
     var w = numOrNull(wRaw), r = numOrNull(rRaw);
     if (wRaw === '' || !(w >= 0 && w <= 500)) { toast('무게는 0~500kg 숫자로 입력해 주세요'); return; }
     if (rRaw === '' || !(r > 0 && r <= 200)) { toast('횟수는 1~200회 숫자로 입력해 주세요'); return; }
+    var wasEditingSet = !!draft.done[draft.cur];
     draft.done[draft.cur] = { weight: Math.round(w * 10) / 10, reps: Math.round(r) };
     var missing = -1;
     for (var i = 0; i < ex.nSets; i++) if (!draft.done[i]) { missing = i; break; }
     if (missing >= 0) {
       draft.cur = missing;
+      if (!wasEditingSet) st.restUntil = Date.now() + WZ_REST_MS; // 다음 세트 전 휴식 타이머 시작
       renderSheet();
       return;
     }
@@ -4458,14 +4592,20 @@
     st.draft = null;
     if (ex.step >= 5) {
       var doneName = (PART_ROUTINES[st.partKey] ? st.partKey : (st.label || '')) + ' 루틴';
+      var elapsedMin = st.startedAt ? Math.max(1, Math.round((Date.now() - st.startedAt) / 60000)) : 0;
       var linkedW = canEditNow() ? wzFinishLinkedWorkout(st) : null;
+      var minTxt = elapsedMin ? (' · ' + elapsedMin + '분') : '';
+      wzClearProgress(st); // 루틴 완료 저장 → 임시저장 키 삭제
+      st.restUntil = 0;
+      st.startedAt = 0;
       closeSheet();
-      if (canEditNow()) toast(linkedW ? (workoutDisplayTitle(linkedW) + ' 완료 · 운동 기록에 저장했어요') : (doneName + ' 완료 · 저장했어요'));
+      if (canEditNow()) toast(linkedW ? (workoutDisplayTitle(linkedW) + ' 완료 · 운동 기록에 저장했어요' + minTxt) : (doneName + ' 완료 · 저장했어요' + minTxt));
       render();
       return;
     }
     if (ex.step === 1 && st.skips) st.skips[1] = false;
     st.step = ex.step + 1;
+    if (!wasEditingSet) st.restUntil = Date.now() + WZ_REST_MS; // 종목을 마치고 다음 단계로 넘어갈 때도 휴식
     renderSheet();
   }
   function wzPrev() {
@@ -4505,6 +4645,9 @@
     if (ex.step >= 5) {
       var doneName = (PART_ROUTINES[st.partKey] ? st.partKey : (st.label || '')) + ' 루틴';
       var linkedWS = canEditNow() ? wzFinishLinkedWorkout(st) : null;
+      wzClearProgress(st);
+      st.restUntil = 0;
+      st.startedAt = 0;
       closeSheet();
       if (canEditNow()) toast(linkedWS ? (workoutDisplayTitle(linkedWS) + ' 완료 · 운동 기록에 저장했어요') : (doneName + ' 종료 · 기록한 세트만 저장했어요'));
       render();
@@ -4611,9 +4754,17 @@
     var gtype = assistGoalType();
     var loss = !(gtype === 'maintain' || gtype === 'gain');
     var canEdit = canEditNow();
+    var wizOn = partKey !== '유산소' && !!PART_ROUTINES[partKey];
+    var elapsedTxt = st.startedAt ? wzFmtClock((Date.now() - st.startedAt) / 1000) : '00:00';
     var head = '<div class="grabber"></div>'
       + '<div class="sheet-head"><div><h2 class="sheet-title">' + esc(st.title || (partKey === '유산소' ? '유산소 가이드' : ((PART_ROUTINES[partKey] ? partKey : (st.label || '운동')) + ' 루틴'))) + '</h2></div>'
-      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>';
+      + (wizOn
+        ? '<div class="wz-head-right">'
+          + '<span class="wz-timer" id="wz-elapsed" aria-label="운동 경과 시간">⏱ ' + elapsedTxt + '</span>'
+          + (canEdit ? '<button type="button" class="wz-reset" data-action="wz-reset" aria-label="루틴 진행 초기화">초기화</button>' : '')
+          + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+        : '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button>')
+      + '</div>';
     if (partKey === '유산소') {
       var wk = weekExerciseItems(mondayOf(selectedDate));
       var count = 0;
@@ -4729,10 +4880,7 @@
     if (step > 1 && ex.kind === 'ex') nav += '<button type="button" class="btn-ghost wz-skip" data-action="wz-skip-ex">이 종목 건너뛰기 →</button>';
     if (step === 1) nav += '<button type="button" class="btn-ghost wz-skip" data-action="wz-skip-main">건너뛰고 메인 바로 가기 →</button>';
     nav += '</div>';
-    var note = canEdit ? ''
-      : (viewingUser || !currentUser)
-        ? '<div class="rt-foot">읽기 전용 열람 중 · 세트 기록은 저장되지 않아요</div>'
-        : '<button type="button" class="rt-unlock-btn" data-action="wz-need-edit" aria-label="편집 모드 켜고 입력하기">🔓 편집 모드 켜고 입력하기</button>';
+    var note = canEdit ? '' : '<div class="rt-foot">읽기 전용 열람 중 · 세트 기록은 저장되지 않아요</div>';
     var linkNote = '';
     if (st.workoutId) {
       var wl = MODE === 'multi' ? findWorkoutInUser(st.workoutId) : findLocalEntry(st.workoutId);
@@ -6687,28 +6835,24 @@
   function accountSheetHTML() {
     var u = currentUser || {};
     var url = location.origin + location.pathname + '?user=' + (u.userId || '');
-    var editable = canEditNow();
     return '<div class="grabber"></div>'
-      + '<div class="sheet-head"><div><h2 class="sheet-title">내 공간 메뉴</h2><div class="sheet-sub">' + esc(u.nickname || '') + ' · ?user=' + esc(u.userId || '') + ' · ' + (editable ? '편집 모드' : '열람 모드') + '</div></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">내 공간 메뉴</h2><div class="sheet-sub">' + esc(u.nickname || '') + ' · ?user=' + esc(u.userId || '') + ' · 본인 인증됨 · 편집 가능</div></div>'
       + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
       + '<div class="sheet-body">'
       + '<div class="user-head"><div class="user-avatar">' + esc((u.nickname || '?').slice(0, 1)) + '</div>'
       + '<div><div class="r-title">' + esc(u.nickname || '') + '</div><div class="r-sub">' + (fbReady ? 'Firestore 저장 중' : '이 브라우저(localStorage) 저장 중') + '</div></div></div>'
       + '<div class="sheet-actions">'
-      + (isAdminUser() && !viewingUser ? '<button type="button" class="btn-admin" data-action="open-admin-users" aria-label="전체 사용자 보기">전체 사용자 보기</button>' : '')
-      + (currentUser && !viewingUser ? '<button type="button" class="' + (editable ? 'btn-secondary' : 'btn-primary') + '" data-action="toggle-edit-mode" aria-label="' + (editable ? '편집 모드 끄기' : '편집 모드 켜기') + '">' + (editable ? '편집 모드 끄기' : '편집 모드 켜기') + '</button>' : '')
-      + (editable ? '<button type="button" class="btn-secondary" data-action="open-goal" aria-label="목표 설정">목표 설정</button>' : '')
+      + (isAdminUser() ? '<button type="button" class="btn-admin" data-action="open-admin-users" aria-label="전체 사용자 보기">전체 사용자 보기</button>' : '')
+      + '<button type="button" class="btn-secondary" data-action="open-goal" aria-label="목표 설정">목표 설정</button>'
       + '<button type="button" class="btn-secondary" data-action="toggle-theme" aria-label="' + (isLightTheme() ? '다크 모드로 전환' : '라이트 모드로 전환') + '">' + (isLightTheme() ? '다크 모드로 전환' : '라이트 모드로 전환') + '</button>'
       + '<button type="button" class="btn-secondary" data-action="copy-share-url" aria-label="공유 주소 복사">공유 주소 복사</button>'
       + '<button type="button" class="btn-secondary" data-action="lock-space" aria-label="내 공간 잠그기">내 공간 잠그기</button>'
       + '<button type="button" class="btn-secondary" data-action="go-landing" aria-label="다른 사용자로 전환">다른 사용자로 전환</button>'
       + '</div>'
-      + '<p class="sheet-note">' + (editable
-        ? '편집 모드가 켜져 있어요. 식단·운동·인바디·대표운동 PR을 직접 추가·수정할 수 있어요.'
-        : '지금은 열람 모드예요. 입력·수정 버튼은 숨겨져 있고, 위 버튼으로 편집 모드를 켤 수 있어요.') + '</p>'
+      + '<p class="sheet-note">본인 PIN으로 열린 내 공간이에요. 식단·운동·인바디·대표운동 PR을 바로 추가·수정할 수 있고, 이 기기에서는 잠그기 전까지 PIN 없이 이어서 열려요.</p>'
       + '<div class="sec-label">내 공유 주소</div>'
       + '<code class="sheet-code" id="share-url">' + esc(url) + '</code>'
-      + '<p class="sheet-note">' + (fbReady ? '이 주소를 지인에게 공유하면 같은 기록을 봐요.' : 'Firebase 설정 전에는 이 브라우저(기기)에만 저장돼요.') + '</p>'
+      + '<p class="sheet-note">' + (fbReady ? '이 주소를 지인에게 공유하면 같은 기록을 봐요. 다른 사람은 PIN을 입력해야 열 수 있어요.' : 'Firebase 설정 전에는 이 브라우저(기기)에만 저장돼요.') + '</p>'
       + '</div>';
   }
 
@@ -6833,7 +6977,7 @@
       : '';
     return '<div class="grabber"></div>'
       + '<div class="sheet-head"><div><h2 class="sheet-title">4주 주기화 가이드' + (use531 ? ' · 5/3/1' : '') + '</h2>'
-      + '<div class="sheet-sub">' + esc(weekRangeLabel(cycInfo.weekStart, cycInfo.weekEnd)) + ' 기준 · 편집 모드에서 탭하면 이번 주 주차로 설정</div></div>'
+      + '<div class="sheet-sub">' + esc(weekRangeLabel(cycInfo.weekStart, cycInfo.weekEnd)) + ' 기준 · 주차 행을 탭하면 이번 주 주차로 설정</div></div>'
       + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
       + '<div class="sheet-body">' + intro531 + '<div class="guide">' + rows + '</div></div>';
   }
@@ -6859,6 +7003,7 @@
     var overlay = document.getElementById('sheet-overlay');
     var sheet = document.getElementById('sheet');
     if (!sheetState) {
+      wzStopTick();
       overlay.classList.remove('open');
       overlay.hidden = true;
       document.body.classList.remove('sheet-open');
@@ -6887,6 +7032,11 @@
     if (sheetState.type === 'goal') updateGoalPreview(true);
     if (sheetState.type === 'lift') updateLiftPlateUI();
     if (sheetState.type === 'workout') updateWorkoutHints();
+    if (sheetState.type === 'part') {
+      if (sheetState._skipSaveOnce) sheetState._skipSaveOnce = false;
+      else wzSaveProgress(sheetState);
+      wzStartTick();
+    } else wzStopTick();
   }
   function openFoodSheet(meal, entry) {
     if (!guardEdit()) return;
@@ -6924,7 +7074,7 @@
     return true;
   }
   function guardGoal() {
-    if (viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return false; }
+    if (viewingUser) { toast('읽기 전용 열람 중에는 수정할 수 없어요'); return false; }
     if (MODE === 'multi' && !currentUser) { toast('내 공간을 먼저 열어 주세요'); return false; }
     return true;
   }
@@ -6985,8 +7135,10 @@
     if (!rec) { toast('사용자를 찾지 못했어요'); return; }
     if (currentUser && rec.userId === currentUser.userId) { closeSheet(); toast('내 공간이에요'); return; }
     closeSheet();
-    editModeBeforeView = editMode;
-    editMode = false;
+    undoState = null;
+    openMeals = {};
+    openWorkoutDays = {};
+    openWorkoutItems = {};
     var d = normalizeUserData(rec.data, rec.nickname || rec.userId);
     viewingUser = {
       docId: rec.docId, userId: rec.userId, nickname: rec.nickname || rec.userId,
@@ -6997,24 +7149,27 @@
     inbodyListOpen = false;
     inbodySelected = null;
     selectedDate = todayStr();
+    activeTab = 'summary';
+    lastRenderedTab = null;
     render();
     window.scrollTo(0, 0);
-    toast(viewingUser.nickname + '님 기록을 읽기 전용으로 열람 중');
+    toast(viewingUser.nickname + '님 기록 · 읽기 전용 열람 중');
   }
   function exitViewing() {
     if (!viewingUser) return;
     viewingUser = null;
-    editMode = editModeBeforeView;
-    editModeBeforeView = false;
+    undoState = null;
+    if (currentUser) setUserUrl(currentUser.userId);
     DATA = currentUser ? currentUser.data : DATA;
     localEntries = [];
     inbodyListOpen = false;
     inbodySelected = null;
     selectedDate = todayStr();
     activeTab = 'summary';
+    lastRenderedTab = null;
     render();
     window.scrollTo(0, 0);
-    toast('내 기록(도협)으로 돌아왔어요');
+    toast('내 공간' + (currentUser ? '(' + (currentUser.nickname || currentUser.userId) + ')' : '') + '으로 돌아왔어요');
   }
   function openCalendarSheet() {
     calYM = selectedDate.slice(0, 7);
@@ -7030,6 +7185,7 @@
     renderSheet();
   }
   function closeSheet() {
+    wzStopTick(); // 타이머 정리 — startedAt/restUntil 은 임시저장에 남아 다시 열면 이어서 표시
     var overlay = document.getElementById('sheet-overlay');
     if (overlay.hidden) { sheetState = null; return; }
     overlay.classList.remove('open');
@@ -7498,7 +7654,7 @@
   }
 
   function doUndo() {
-    if (!undoState) return;
+    if (!undoState || viewingUser) return;
     if (undoState.type === 'remove-entry') {
       localEntries = localEntries.filter(function (e) { return e.id !== undoState.id; });
       undoState = null;
@@ -7667,11 +7823,17 @@
     if (action === 'cal-today') { selectedDate = todayStr(); closeSheet(); render(); return; }
     if (action === 'open-cycle-guide') { sheetState = { type: 'guide' }; renderSheet(); return; }
     if (action === 'open-part-routine') {
-      sheetState = { type: 'part', partKey: el.dataset.partKey || '', liftId: el.dataset.liftId || '', label: el.dataset.label || '', step: 1, picks: [null, null, null], wsel: null, skips: {}, draft: null, workoutId: el.dataset.workoutId || null, workoutTitle: el.dataset.workoutTitle || '', poolOpen: false, customText: '' };
+      sheetState = { type: 'part', partKey: el.dataset.partKey || '', liftId: el.dataset.liftId || '', label: el.dataset.label || '', step: 1, picks: [null, null, null], wsel: null, skips: {}, draft: null, mainSets: null, workoutId: el.dataset.workoutId || null, workoutTitle: el.dataset.workoutTitle || '', poolOpen: false, customText: '', startedAt: 0, restUntil: 0 };
+      var restoredWz = wzLoadProgress(sheetState); // 하던 진행 상태(스텝·세트·경과·휴식) 복구
+      if (!restoredWz) sheetState.startedAt = Date.now();
       renderSheet();
+      if (restoredWz) toast('하던 루틴에서 이어서 시작해요');
       return;
     }
     if (action === 'wz-need-edit') { guardEdit(); return; }
+    if (action === 'wz-reset') { wzResetProgress(); return; }
+    if (action === 'wz-rest-add') { wzRestAdd(); return; }
+    if (action === 'wz-rest-skip') { wzRestSkip(); return; }
     if (action === 'wz-set-done') { wzSetDone(); return; }
     if (action === 'wz-set-edit') { wzSetEdit(Number(el.dataset.idx)); return; }
     if (action === 'wz-prev') { wzPrev(); return; }
@@ -7719,7 +7881,7 @@
     if (action === 'set-cycle-week') { setCycleWeek(el.dataset.week); return; }
     if (action === 'set-program-mode') {
       var newMode = el.dataset.mode === 'hypertrophy' ? 'hypertrophy' : '531';
-      if (viewingUser) { toast('읽기 전용 열람 모드에서는 바꿀 수 없어요'); return; }
+      if (viewingUser) { toast('읽기 전용 열람 중에는 바꿀 수 없어요'); return; }
       if (MODE === 'multi' && !currentUser) { toast('내 공간을 먼저 열어 주세요'); return; }
       if (!DATA.program) DATA.program = {};
       if (programMode() === newMode) return;
@@ -7727,16 +7889,6 @@
       persistUser();
       render();
       toast('목표 계산 방식을 ' + (newMode === '531' ? '5/3/1' : '근비대') + '로 바꿨어요');
-      return;
-    }
-    if (action === 'toggle-edit-mode') {
-      if (viewingUser || !currentUser) return;
-      editMode = !editMode;
-      openMeals = {};
-      setUserUrl(currentUser.userId);
-      closeSheet();
-      render();
-      toast(editMode ? '편집 모드 켜짐 · 입력·수정 버튼이 표시돼요' : '편집 모드 꺼짐 · 열람용 화면이에요');
       return;
     }
     if (action === 'open-create') { openCreateSheet(el.dataset.nickname || ''); return; }
@@ -7753,7 +7905,6 @@
     if (action === 'view-user') { viewUserByDocId(el.dataset.docId); return; }
     if (action === 'exit-view') { exitViewing(); return; }
     if (action === 'close-sheet') { closeSheet(); return; }
-    if (action === 'close-editpin') { closeEditPin(); return; }
     if (action === 'del-entry') { deleteEntry(el.dataset.id); return; }
     if (action === 'undo') { doUndo(); return; }
     if (action === 'toggle-assist-guide') {
@@ -7969,7 +8120,7 @@
       if (h === rec.pinHash) {
         finish();
         applyUserRecord(rec, true);
-        toast((rec.nickname || rec.userId) + '님의 기록을 열었어요');
+        toast((rec.nickname || rec.userId) + '님의 기록을 열었어요 · 바로 편집할 수 있어요');
       } else {
         finish();
         setFormError('pin-error', 'PIN이 일치하지 않아요. 다시 입력해 주세요.');
@@ -8001,7 +8152,7 @@
       closeSheet();
       applyUserRecord(rec, true);
       setUserUrl(rec.userId);
-      toast('“' + rec.nickname + '” 기록 공간을 만들었어요 · 주소 ?user=' + rec.userId);
+      toast('“' + rec.nickname + '” 기록 공간을 만들었어요 · 바로 편집할 수 있어요 · 주소 ?user=' + rec.userId);
       // 신규 가입 직후 · 목표가 아직 설정되지 않았으면 스마트 목표 설정 시트를 바로 띄운다
       if (!goalConfiguredNow()) openGoalSheet({ onboarding: true });
     }).catch(function (err) {
@@ -8058,7 +8209,7 @@
         finish();
         closeSheet();
         setUserUrl(rec.userId);
-        toast('“' + (rec.nickname || rec.userId) + '” 기록을 불러왔어요');
+        toast('“' + (rec.nickname || rec.userId) + '” 기록을 불러왔어요 · 바로 편집할 수 있어요');
       });
     }).catch(function (err) {
       finish();
@@ -8077,7 +8228,6 @@
     if (e.target.id === 'unlock-form') { e.preventDefault(); handleUnlockSubmit(e.target); return; }
     if (e.target.id === 'create-form') { e.preventDefault(); handleCreateSubmit(e.target); return; }
     if (e.target.id === 'load-form') { e.preventDefault(); handleLoadSubmit(e.target); return; }
-    if (e.target.id === 'editpin-form') { e.preventDefault(); handleEditPinSubmit(e.target); return; }
   });
 
   document.addEventListener('change', function (e) {
@@ -8147,13 +8297,8 @@
   document.getElementById('sheet-overlay').addEventListener('click', function (e) {
     if (e.target.id === 'sheet-overlay') closeSheet();
   });
-  document.getElementById('editpin-overlay').addEventListener('click', function (e) {
-    if (e.target.id === 'editpin-overlay') closeEditPin();
-  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      var ep = document.getElementById('editpin-overlay');
-      if (ep && !ep.hidden) { closeEditPin(); return; }
       if (sheetState) closeSheet();
     }
     if (e.key === 'Enter' && e.target && e.target.id === 'wz-ext-input') { e.preventDefault(); wzPickCustom(); return; }
