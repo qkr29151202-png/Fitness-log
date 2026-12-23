@@ -993,6 +993,16 @@
   .wz-bi::placeholder { color: var(--faint); font-weight: 700; font-size: 20px; opacity: .8; }
   .wz-bi:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .wz-bi:disabled { opacity: .6; -webkit-text-fill-color: var(--quiet); color: var(--quiet); }
+  /* 열람 모드: 입력칸을 막지 않고 readonly 로 두어 탭하면 편집 모드 PIN 모달이 뜬다(모바일 키보드는 안 뜸) */
+  .wz-bi[readonly] { opacity: .72; -webkit-text-fill-color: var(--quiet); color: var(--quiet); cursor: pointer; caret-color: transparent; }
+  .wz-bi[readonly]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .rt-unlock-btn {
+    width: 100%; margin-top: 2px; height: 46px; border-radius: 14px;
+    border: 1px solid var(--line-strong); background: var(--accent-soft); color: var(--accent);
+    font-size: 13.5px; font-weight: 900; letter-spacing: -0.01em; cursor: pointer;
+  }
+  .rt-unlock-btn:active { transform: scale(.985); }
+  .editpin-overlay { z-index: 60; }
   .wz-biu { flex: 0 0 auto; font-size: 14px; font-weight: 800; color: var(--quiet); }
   .wz-bix { flex: 0 0 auto; margin: 0 1px; font-size: 20px; font-weight: 800; color: var(--faint); }
   .wz-setdone { width: 100%; margin-top: 0; }
@@ -1772,6 +1782,9 @@
 <div id="sheet-overlay" class="sheet-overlay" hidden>
   <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="추가"></div>
 </div>
+<div id="editpin-overlay" class="sheet-overlay editpin-overlay" hidden>
+  <div id="editpin-sheet" class="sheet" role="dialog" aria-modal="true" aria-label="편집 모드 PIN"></div>
+</div>
 <div id="install-overlay" class="sheet-overlay" hidden>
   <div id="install-sheet" class="sheet" role="dialog" aria-modal="true" aria-label="홈 화면에 추가 안내"></div>
 </div>
@@ -2203,8 +2216,84 @@
   }
   function guardEdit() {
     if (viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return false; }
-    if (!canEditNow()) { toast('편집 모드에서만 수정할 수 있어요'); return false; }
+    if (!canEditNow()) {
+      // 본인 공간을 열람 모드로 보고 있으면 바로 편집 모드 PIN 모달을 띄운다 (위저드 입력칸·세트 완료·하단 버튼 탭)
+      if (MODE === 'multi' && currentUser && !editMode) { openEditPin(); return false; }
+      toast('편집 모드에서만 수정할 수 있어요'); return false;
+    }
     return true;
+  }
+  // ---------- 편집 모드 PIN 모달 — 열람 모드 중 위저드 입력칸·세트 완료를 탭하면 바로 뜬다 ----------
+  var editPinBusy = false;
+  function editPinSheetHTML() {
+    var u = currentUser || {};
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">🔓 편집 모드 켜기</h2><div class="sheet-sub">' + esc(u.nickname || u.userId || '') + ' · 4자리 PIN을 입력하면 바로 입력·저장할 수 있어요</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-editpin" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<form id="editpin-form" class="form" autocomplete="off" novalidate>'
+      + '<label class="field"><span>4자리 PIN</span><input name="pin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="4자리 PIN" required></label>'
+      + '<p class="pin-error" id="editpin-error" role="alert"></p>'
+      + '<button type="submit" class="btn-primary" aria-label="편집 모드 켜기">편집 모드 켜기</button>'
+      + '</form>'
+      + '<p class="sheet-note">편집 모드는 내 공간을 잠그기 전까지 이 기기에서 유지돼요. 열려 있던 화면 그대로 이어서 입력할 수 있어요.</p>'
+      + '</div>';
+  }
+  function openEditPin() {
+    if (!currentUser || viewingUser) { toast('읽기 전용 열람 모드에서는 수정할 수 없어요'); return; }
+    var overlay = document.getElementById('editpin-overlay');
+    var sheet = document.getElementById('editpin-sheet');
+    if (!overlay || !sheet) return;
+    editPinBusy = false;
+    sheet.innerHTML = editPinSheetHTML();
+    overlay.hidden = false;
+    requestAnimationFrame(function () { overlay.classList.add('open'); });
+    document.body.classList.add('sheet-open');
+    var inp = sheet.querySelector('#editpin-form input[name="pin"]');
+    if (inp) { try { inp.focus(); } catch (e) {} }
+  }
+  function closeEditPin() {
+    var overlay = document.getElementById('editpin-overlay');
+    if (!overlay || overlay.hidden) return;
+    editPinBusy = false;
+    overlay.classList.remove('open');
+    setTimeout(function () { if (!overlay.classList.contains('open')) overlay.hidden = true; }, 220);
+    if (!document.getElementById('sheet-overlay').classList.contains('open')) document.body.classList.remove('sheet-open');
+  }
+  function handleEditPinSubmit(form) {
+    if (editPinBusy) return;
+    var rec = currentUser;
+    if (!rec) { closeEditPin(); return; }
+    var pin = formValue(form, 'pin').trim();
+    if (!/^\d{4}$/.test(pin)) {
+      setFormError('editpin-error', '4자리 숫자 PIN을 입력해 주세요.');
+      if (form.elements.pin) form.elements.pin.focus();
+      return;
+    }
+    if (!rec.pinHash) { setFormError('editpin-error', '이 공간에는 PIN이 설정돼 있지 않아요.'); return; }
+    editPinBusy = true;
+    setFormError('editpin-error', '');
+    setSubmitBusy(form, true, '확인 중…');
+    hashPin(pin, rec.pinSalt || '').then(function (h) {
+      editPinBusy = false;
+      if (h === rec.pinHash) {
+        editMode = true;
+        setUserUrl(rec.userId);
+        closeEditPin();
+        render();
+        // 열려 있던 루틴 위저드(또는 다른 시트)를 그대로 편집 가능 상태로 다시 그린다
+        if (sheetState) { sheetState._keepScroll = true; renderSheet(); }
+        toast('편집 모드 켜짐 · 이제 무게·횟수를 입력할 수 있어요');
+      } else {
+        if (document.body.contains(form)) setSubmitBusy(form, false);
+        setFormError('editpin-error', 'PIN이 일치하지 않아요. 다시 입력해 주세요.');
+        if (form.elements.pin) { form.elements.pin.value = ''; form.elements.pin.focus(); }
+      }
+    }).catch(function (err) {
+      editPinBusy = false;
+      if (document.body.contains(form)) setSubmitBusy(form, false);
+      setFormError('editpin-error', 'PIN을 확인하지 못했어요: ' + String((err && err.message) || err));
+    });
   }
   function userSummary(rec) {
     var d = rec.data || {};
@@ -4253,7 +4342,7 @@
     var draft = wzEnsureDraft(st, ex.key, ex.nSets);
     var cur = draft.cur;
     var rem = ex.nSets - (cur + 1);
-    var dis = canEdit ? '' : ' disabled';
+    var dis = canEdit ? '' : ' readonly data-action="wz-need-edit" aria-readonly="true"';
     var chips = '';
     for (var i = 0; i < ex.nSets; i++) {
       if (!draft.done[i]) continue;
@@ -4333,6 +4422,7 @@
     return w;
   }
   function wzSetDone() {
+    if (!guardEdit()) return;
     var st = sheetState;
     if (!st || st.type !== 'part') return;
     var ex = wzExForState(st);
@@ -4639,7 +4729,10 @@
     if (step > 1 && ex.kind === 'ex') nav += '<button type="button" class="btn-ghost wz-skip" data-action="wz-skip-ex">이 종목 건너뛰기 →</button>';
     if (step === 1) nav += '<button type="button" class="btn-ghost wz-skip" data-action="wz-skip-main">건너뛰고 메인 바로 가기 →</button>';
     nav += '</div>';
-    var note = canEdit ? '' : '<div class="rt-foot">열람 모드 · 세트 기록은 편집 모드에서 저장돼요</div>';
+    var note = canEdit ? ''
+      : (viewingUser || !currentUser)
+        ? '<div class="rt-foot">읽기 전용 열람 중 · 세트 기록은 저장되지 않아요</div>'
+        : '<button type="button" class="rt-unlock-btn" data-action="wz-need-edit" aria-label="편집 모드 켜고 입력하기">🔓 편집 모드 켜고 입력하기</button>';
     var linkNote = '';
     if (st.workoutId) {
       var wl = MODE === 'multi' ? findWorkoutInUser(st.workoutId) : findLocalEntry(st.workoutId);
@@ -7578,6 +7671,7 @@
       renderSheet();
       return;
     }
+    if (action === 'wz-need-edit') { guardEdit(); return; }
     if (action === 'wz-set-done') { wzSetDone(); return; }
     if (action === 'wz-set-edit') { wzSetEdit(Number(el.dataset.idx)); return; }
     if (action === 'wz-prev') { wzPrev(); return; }
@@ -7659,6 +7753,7 @@
     if (action === 'view-user') { viewUserByDocId(el.dataset.docId); return; }
     if (action === 'exit-view') { exitViewing(); return; }
     if (action === 'close-sheet') { closeSheet(); return; }
+    if (action === 'close-editpin') { closeEditPin(); return; }
     if (action === 'del-entry') { deleteEntry(el.dataset.id); return; }
     if (action === 'undo') { doUndo(); return; }
     if (action === 'toggle-assist-guide') {
@@ -7982,6 +8077,7 @@
     if (e.target.id === 'unlock-form') { e.preventDefault(); handleUnlockSubmit(e.target); return; }
     if (e.target.id === 'create-form') { e.preventDefault(); handleCreateSubmit(e.target); return; }
     if (e.target.id === 'load-form') { e.preventDefault(); handleLoadSubmit(e.target); return; }
+    if (e.target.id === 'editpin-form') { e.preventDefault(); handleEditPinSubmit(e.target); return; }
   });
 
   document.addEventListener('change', function (e) {
@@ -8051,8 +8147,15 @@
   document.getElementById('sheet-overlay').addEventListener('click', function (e) {
     if (e.target.id === 'sheet-overlay') closeSheet();
   });
+  document.getElementById('editpin-overlay').addEventListener('click', function (e) {
+    if (e.target.id === 'editpin-overlay') closeEditPin();
+  });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && sheetState) closeSheet();
+    if (e.key === 'Escape') {
+      var ep = document.getElementById('editpin-overlay');
+      if (ep && !ep.hidden) { closeEditPin(); return; }
+      if (sheetState) closeSheet();
+    }
     if (e.key === 'Enter' && e.target && e.target.id === 'wz-ext-input') { e.preventDefault(); wzPickCustom(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute) {
       if (e.target.getAttribute('data-pt')) {
