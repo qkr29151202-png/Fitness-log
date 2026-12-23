@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
-<!-- AI Assistant Guide (v2): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v2이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
+<!-- AI Assistant Guide (v3): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v3이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
-<meta name="ai-guide-version" content="v2">
+<meta name="ai-guide-version" content="v3">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -78,6 +78,7 @@
     --fit-lime: #A8FF04;
     --fit-cyan: #32ADE6;
     --fit-purple: #BF5AF2;
+    --fit-orange: #FF9F0A;
     --tile-ink: #FFFFFF;
     --lime-accent: #A8FF04;
     --tab-bg: rgba(28, 28, 30, .82);
@@ -139,6 +140,7 @@
     --fit-lime: #3CA300;
     --fit-cyan: #008FCC;
     --fit-purple: #7B32D9;
+    --fit-orange: #C2410C;
     --tile-ink: #111111;
     --lime-accent: #5CE600;
     --tab-bg: rgba(255, 255, 255, .84);
@@ -1506,6 +1508,7 @@
   .inb-m-weight { --m-color: var(--fit-cyan); }
   .inb-m-muscle { --m-color: var(--fit-lime); }
   .inb-m-fat { --m-color: var(--fit-purple); }
+  .inb-m-fit { --m-color: var(--fit-orange); }
   .inb-halo { paint-order: stroke; stroke: var(--card); stroke-width: 3.2px; stroke-linejoin: round; }
   .inb-viewrow { display: flex; justify-content: center; gap: 4px; margin: 0 0 4px; }
   .inb-viewrow button {
@@ -1514,6 +1517,39 @@
     cursor: pointer; white-space: nowrap; letter-spacing: -0.01em;
   }
   .inb-viewrow button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 900; }
+  /* 측정 시간대 필터 칩 (전체 · 아침 · 저녁) */
+  .inb-tfilter { display: flex; gap: 6px; margin: 2px 0 9px; }
+  .inb-tfilter button {
+    flex: 1; min-width: 0; height: 32px; border: 1px solid var(--line-strong); border-radius: 999px;
+    background: transparent; color: var(--quiet); font-size: 12px; font-weight: 800;
+    cursor: pointer; white-space: nowrap; letter-spacing: -0.01em;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .inb-tfilter button .n { font-family: var(--font-num); font-size: 10.5px; font-weight: 800; opacity: .72; }
+  .inb-tfilter button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 900; }
+  .inb-time-badge {
+    display: inline-block; font-size: 9.5px; font-weight: 900; letter-spacing: .01em; border-radius: 4px;
+    padding: 1px 5px; line-height: 1.45; background: var(--fill); color: var(--quiet); white-space: nowrap;
+    font-family: var(--font-num); letter-spacing: -0.01em;
+  }
+  .inb-time-badge.morning { background: rgba(255, 159, 10, .16); color: #FFB340; }
+  .inb-time-badge.evening { background: rgba(120, 140, 255, .18); color: #A9B8FF; }
+  html[data-theme="light"] .inb-time-badge.morning { background: rgba(217, 119, 6, .12); color: #B45309; }
+  html[data-theme="light"] .inb-time-badge.evening { background: rgba(79, 70, 229, .10); color: #4338CA; }
+  .inb-delta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; margin-bottom: 6px;
+    font-size: 11px; font-weight: 700; color: var(--quiet); line-height: 1.4;
+  }
+  .inb-delta .inb-delta-tag {
+    display: inline-block; font-size: 10px; font-weight: 900; border-radius: 4px; padding: 1px 6px;
+    background: var(--fill); color: var(--text);
+  }
+  .inb-delta b { color: var(--text); font-weight: 900; font-family: var(--font-num); letter-spacing: -0.03em; }
+  .inb-delta b.good { color: var(--good); }
+  .inb-delta b.bad { color: var(--signal); }
+  .inb-delta b.flat { color: var(--faint); }
+  .inb-delta .rng { color: var(--faint); font-weight: 600; font-family: var(--font-num); }
+  .inb-time-hint { font-size: 10px; font-weight: 600; color: var(--faint); line-height: 1.4; margin-top: -4px; }
   .inb-legend {
     display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px;
     margin: 4px 4px 0; font-size: 10px; font-weight: 700; color: var(--quiet); line-height: 1.4;
@@ -2029,6 +2065,7 @@
   var inbodyMetric = 'weight';
   var inbodySelected = null;
   var inbodyWeightView = 'journey';
+  var inbodyTimeFilter = 'all'; // 측정 시간대 필터: 'all' | 'morning' | 'evening'
   var showRecovery = true;
   var dataSource = 'data.json';
   var dataError = '';
@@ -3348,6 +3385,7 @@
       localEntries = [];
       inbodyListOpen = false;
       inbodySelected = null;
+      inbodyTimeFilter = 'all';
       activeTab = 'summary';
       selectedDate = todayStr();
       heroPickPart = '';
@@ -5774,10 +5812,69 @@
 
   // ---------- 체성분 탭 ----------
   var INBODY_METRICS = {
-    weight: { key: 'weightKg', label: '체중', unit: 'kg', cls: 'weight' },
-    muscle: { key: 'skeletalMuscleKg', label: '골격근량', unit: 'kg', cls: 'muscle' },
-    fat: { key: 'bodyFatPct', label: '체지방률', unit: '%', cls: 'fat' }
+    weight: { key: 'weightKg', label: '체중', unit: 'kg', cls: 'weight', goodDown: true },
+    muscle: { key: 'skeletalMuscleKg', label: '골격근량', unit: 'kg', cls: 'muscle', goodDown: false },
+    fat: { key: 'bodyFatPct', label: '체지방률', unit: '%', cls: 'fat', goodDown: true },
+    fit: { key: 'fitScore', label: 'FitScore', unit: '점', cls: 'fit', goodDown: false }
   };
+  // 측정 시간대 필터 — 아침(공복) 04:00~11:59 · 저녁(밤) 12:00~23:59 및 00:00~03:59
+  var INBODY_TIME_FILTERS = [
+    { key: 'all', label: '전체' },
+    { key: 'morning', label: '아침' },
+    { key: 'evening', label: '저녁' }
+  ];
+  function normHHMM(v) {
+    if (v == null) return '';
+    var m = String(v).match(/^\s*(\d{1,2}):(\d{2})/);
+    if (!m) return '';
+    var h = Number(m[1]), mi = Number(m[2]);
+    if (!(h >= 0 && h <= 23 && mi >= 0 && mi <= 59)) return '';
+    return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
+  }
+  // 시간대 판별 — r.time 우선, 없으면 r.note 앞부분의 "HH:MM"(예: "19:46 인바디 실측...")을 읽는다
+  function inbodyTimeOf(r) {
+    if (!r) return '';
+    return normHHMM(r.time) || normHHMM(r.note);
+  }
+  function inbodyTimeBucketOf(r) {
+    var t = inbodyTimeOf(r);
+    if (!t) return '';
+    var h = Number(t.slice(0, 2));
+    return (h >= 4 && h < 12) ? 'morning' : 'evening';
+  }
+  function inbodyTimeFilterKey() {
+    return (inbodyTimeFilter === 'morning' || inbodyTimeFilter === 'evening') ? inbodyTimeFilter : 'all';
+  }
+  function filterInbodyByTime(list, f) {
+    var key = (f === 'morning' || f === 'evening') ? f : 'all';
+    if (key === 'all') return list;
+    return list.filter(function (r) { return inbodyTimeBucketOf(r) === key; });
+  }
+  function inbodyTimeLabel(key) {
+    return key === 'morning' ? '아침' : key === 'evening' ? '저녁' : '전체';
+  }
+  function inbodyTimeBadgeHTML(r) {
+    var t = inbodyTimeOf(r);
+    if (!t) return '';
+    var b = inbodyTimeBucketOf(r);
+    return '<span class="inb-time-badge ' + b + '">' + (b === 'morning' ? '🌅' : '🌙') + ' ' + t + '</span>';
+  }
+  function inbodyTimeFilterHTML(allList, cur) {
+    var counts = { all: allList.length, morning: 0, evening: 0 };
+    allList.forEach(function (r) { var b = inbodyTimeBucketOf(r); if (b) counts[b]++; });
+    var btns = INBODY_TIME_FILTERS.map(function (f) {
+      return '<button type="button" data-itime="' + f.key + '" class="' + (f.key === cur ? 'on' : '') + '" aria-pressed="' + (f.key === cur ? 'true' : 'false') + '" aria-label="' + f.label + ' 시간대 ' + counts[f.key] + '건">'
+        + f.label + '<span class="n">' + counts[f.key] + '</span></button>';
+    }).join('');
+    return '<div class="inb-tfilter" role="group" aria-label="측정 시간대 필터">' + btns + '</div>';
+  }
+  function fmtInbodyMetric(m, v) {
+    return (m && m.key === 'fitScore') ? String(Math.round(v)) : fmtKg(v);
+  }
+  function nowHHMM() {
+    var d = new Date();
+    return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+  }
 
   function numOrNull(v) {
     if (v === null || v === undefined || v === '') return null;
@@ -5802,6 +5899,8 @@
         id: r.id || null,
         kind: 'inbody',
         date: String(r.date || ''),
+        time: inbodyTimeOf(r),
+        note: r.note != null ? String(r.note) : '',
         weightKg: numOrNull(r.weightKg),
         skeletalMuscleKg: numOrNull(r.skeletalMuscleKg),
         bodyFatPct: numOrNull(r.bodyFatPct),
@@ -5810,7 +5909,11 @@
         _local: !!r._local
       };
     }).filter(function (r) { return /^\d{4}-\d{2}-\d{2}$/.test(r.date); })
-      .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+      .sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        var at = a.time || '', bt = b.time || '';
+        return at < bt ? -1 : at > bt ? 1 : 0;
+      });
   }
 
   function niceStep(raw) {
@@ -5941,6 +6044,7 @@
     opts = opts || {};
     var compact = !!opts.compact;          // 요약 탭 목표 여정 카드 — 포인트 선택·기간 토글 없이 깔끔한 그래프만
     var forceJourney = !!opts.journeyOnly; // 체성분 탭 기간 토글과 무관하게 목표 여정 구간만
+    var forceAll = !!opts.forceAll;        // 시간대 필터(아침/저녁) — 고른 시간대 기록 전체를 추세선으로 보여준다
     var m = INBODY_METRICS[metricKey] || INBODY_METRICS.weight;
     var pts = list.filter(function (r) { return r[m.key] != null; });
     if (!pts.length) return '<div class="empty-box">이 지표의 기록이 없어요</div>';
@@ -5959,7 +6063,7 @@
       if (pace) {
         wkTxt = (pace.weekly < 0 ? '−' : '+') + Math.abs(pace.weekly).toFixed(2) + 'kg';
         // 기본 화면: 목표 설정일(앵커)~목표일 구간만 X축을 꽉 채우고, 이전 기록은 전체 보기에서 보여줌
-        if (forceJourney || inbodyWeightView !== 'all') {
+        if (!forceAll && (forceJourney || inbodyWeightView !== 'all')) {
           var jPts = pts.filter(function (p) { return p.date >= pace.startDate && p.date <= pace.endDate; });
           if (jPts.length) { pts = jPts; journey = true; }
         }
@@ -5981,7 +6085,7 @@
     var lo = Math.min.apply(null, values), hi = Math.max.apply(null, values);
     if (std != null) { lo = Math.min(lo, std); hi = Math.max(hi, std); }
     if (pace) { lo = Math.min(lo, pace.startW, pace.endW); hi = Math.max(hi, pace.startW, pace.endW); }
-    var pad = Math.max((hi - lo) * 0.18, metricKey === 'weight' ? 1 : metricKey === 'fat' ? 0.6 : 0.5);
+    var pad = Math.max((hi - lo) * 0.18, metricKey === 'weight' ? 1 : metricKey === 'fat' ? 0.6 : metricKey === 'fit' ? 4 : 0.5);
     var dMin = lo - pad, dMax = hi + pad;
     function yOf(v) { return T + (dMax - v) / (dMax - dMin) * plotH; }
 
@@ -6012,7 +6116,7 @@
     var xtickBoxes = [];
     var crossYear = new Date(t0).getFullYear() !== new Date(t1).getFullYear();
     // 날짜 축 라벨: 도표 폭에 맞춰 2~5개만 (시작·끝 항상 포함), 겹치면 건너뜀
-    var fracs = (pts.length === 1 && !journey) ? [0.5] : dateTickFracs(t0, t1, plotW, 58);
+    var fracs = (pts.length === 1 && !journey && t1 === t0) ? [0.5] : dateTickFracs(t0, t1, plotW, 58);
     var xtickPlaced = [];
     var tickLabels = {};
     // 선택된 날짜 축 라벨 (중복 라벨 방지 — 예: 27.1이 두 번 나오지 않게)
@@ -6102,12 +6206,12 @@
       var isLast = c.r.date === lastDate;
       if (journey) {
         // 목표 여정 시작점(12/21 · 83.7kg)은 날짜·체중을, 이후 기록은 최신·최저·최고만 표시
-        if (isFirst) return fmtDateShort(c.r.date) + ' · ' + fmtKg(c.v) + m.unit;
+        if (isFirst) return fmtDateShort(c.r.date) + ' · ' + fmtInbodyMetric(m, c.v) + m.unit;
         var jt = [];
         if (c.r.date === minDate) jt.push('여정 최저');
         if (c.r.date === maxDate && maxDate !== minDate) jt.push('여정 최고');
         if (isLast) jt.push('최신');
-        return jt.length ? jt.join('·') + ' ' + fmtKg(c.v) + m.unit : '';
+        return jt.length ? jt.join('·') + ' ' + fmtInbodyMetric(m, c.v) + m.unit : '';
       }
       var tags = [];
       if (isFirst) tags.push('시작');
@@ -6115,7 +6219,7 @@
       if (c.r.date === maxDate && maxDate !== minDate) tags.push('기간 최고');
       if (isLast) tags.push('최신');
       if (!tags.length) return '';
-      return tags.join('·') + ' ' + fmtKg(c.v) + m.unit;
+      return tags.join('·') + ' ' + fmtInbodyMetric(m, c.v) + m.unit;
     }
 
     var labelsHTML = '';
@@ -6141,7 +6245,7 @@
       if (!showDot && !txt) return '';
       var g = compact
         ? '<g class="inb-pt-static">'
-        : '<g data-pt="' + esc(c.r.date) + '" role="button" tabindex="0" aria-label="' + fmtDotDate(c.r.date) + ' ' + m.label + ' ' + fmtKg(c.v) + m.unit + '" style="cursor:pointer">';
+        : '<g data-pt="' + esc(c.r.date) + '" role="button" tabindex="0" aria-label="' + fmtDotDate(c.r.date) + ' ' + m.label + ' ' + fmtInbodyMetric(m, c.v) + m.unit + '" style="cursor:pointer">';
       if (emph) g += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="9" fill="var(--m-color)" opacity="0.16"/>';
       if (sel) g += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="11" fill="none" stroke="var(--m-color)" stroke-width="1.6" opacity="0.6"/>';
       g += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="' + (emph ? 4.8 : (dense ? 2.4 : 4)) + '" fill="var(--card)" stroke="var(--m-color)" stroke-width="' + (emph ? 3 : (dense ? 1.8 : 2.4)) + '"/>'
@@ -6209,7 +6313,7 @@
       + (coords.length > 1 ? '<path d="' + lineD + '" fill="none" stroke="var(--m-color)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' : '')
       + ptsHTML + labelsHTML + '</svg>';
     var viewTgl = '';
-    if (!compact && metricKey === 'weight' && pace) {
+    if (!compact && !forceAll && metricKey === 'weight' && pace) {
       viewTgl = '<div class="inb-viewrow" role="group" aria-label="체중 차트 기간">'
         + '<button type="button" data-wview="journey" class="' + (journey ? 'on' : '') + '">목표 여정 (' + fmtDateShort(pace.startDate) + '~' + fmtDateShort(pace.endDate) + ')</button>'
         + '<button type="button" data-wview="all" class="' + (!journey ? 'on' : '') + '">전체 보기</button>'
@@ -6218,10 +6322,57 @@
     return '<div class="inb-chart-wrap">' + viewTgl + svg + legendHTML + '</div>';
   }
 
+  // 인바디 측정 기록 목록(아코디언) — 시간대 필터와 무관하게 전체 기록을 최신순으로 보여 주고, 시간이 있으면 시간 배지를 단다
+  function inbodyListCardHTML(rows) {
+    var fullList = rows.filter(function (r) { return r.skeletalMuscleKg != null && r.bodyFatPct != null && r.weightKg != null; });
+    var fw = fullList.map(function (r) { return r.weightKg; });
+    var wMin = fw.length ? Math.min.apply(null, fw) : null;
+    var wMax = fw.length ? Math.max.apply(null, fw) : null;
+    var lastIdx = rows.length - 1;
+    function valSpan(label, v, unit) {
+      if (v == null) return '<span class="none">' + label + ' —</span>';
+      var txt = unit === '점' ? String(Math.round(v)) : fmtKg(v);
+      return '<span>' + label + ' <b>' + txt + '</b>' + unit + '</span>';
+    }
+    var rowsHTML = rows.map(function (r, i) { return { r: r, i: i }; }).reverse().map(function (o) {
+      var r = o.r;
+      var flags = '';
+      if (wMin != null && r.skeletalMuscleKg != null && r.weightKg === wMin) flags += '<span class="inb-flag minmax">기간 최저</span>';
+      if (wMax != null && r.skeletalMuscleKg != null && r.weightKg === wMax) flags += '<span class="inb-flag minmax">기간 최고</span>';
+      if (o.i === lastIdx) flags += '<span class="inb-flag latest">최신</span>';
+      if (r._local) flags += '<span class="tag-local">임시</span>';
+      var canEdit = canEditNow();
+      var edit = canEdit && r.id
+        ? '<button type="button" class="edit-btn" data-action="edit-inbody" data-id="' + esc(r.id) + '" aria-label="' + fmtDotDate(r.date) + ' 인바디 기록 수정">✎</button>'
+        : '';
+      var del = canEdit && r.id
+        ? '<button type="button" class="del-btn" data-action="del-entry" data-id="' + esc(r.id) + '" aria-label="' + fmtDotDate(r.date) + ' 체성분 기록 삭제">✕</button>'
+        : '';
+      return '<li class="inb-row" data-entry-id="' + esc(r.id || r.date) + '">'
+        + '<div class="inb-row-main"><div class="inb-row-top"><span class="inb-row-date">' + fmtDotDate(r.date) + ' (' + WD_KO[dow(r.date)] + ')</span>' + inbodyTimeBadgeHTML(r) + flags + '</div>'
+        + '<div class="inb-row-vals">' + valSpan('체중', r.weightKg, 'kg') + valSpan('골격근량', r.skeletalMuscleKg, 'kg') + valSpan('체지방률', r.bodyFatPct, '%') + (r.fitScore != null ? valSpan('FitScore', r.fitScore, '점') : '') + '</div></div>'
+        + '<div class="wo-side">' + edit + del + '</div></li>';
+    }).join('');
+    return '<section class="card">'
+      + '<button type="button" class="inb-acc-btn" data-action="toggle-inbody-list" aria-expanded="' + (inbodyListOpen ? 'true' : 'false') + '" aria-label="측정 기록 ' + (inbodyListOpen ? '접기' : '펼치기') + ' (최신순 ' + rows.length + '건)">'
+      + '<span class="sec-title">측정 기록 <span class="inb-acc-hint">최신순 · ' + rows.length + '건</span></span>'
+      + '<span class="inb-acc-chevron" aria-hidden="true">▾</span></button>'
+      + (inbodyListOpen ? '<ul class="inb-list">' + rowsHTML + '</ul>' : '')
+      + '</section>';
+  }
+  function inbodySummaryEmptyHTML(tFilter) {
+    var tLabel = inbodyTimeLabel(tFilter);
+    return '<section class="card"><div class="sec-head inb-head">'
+      + '<div class="inb-head-l"><h2 class="sec-title">체성분 요약</h2><span class="inb-head-sub">' + tLabel + ' 시간대</span></div>'
+      + (canEditNow() ? '<div class="sec-tools"><button type="button" class="goal-btn" data-action="open-goal" aria-label="목표 설정">목표 설정</button></div>' : '')
+      + '</div>'
+      + '<div class="empty-box">' + tLabel + ' 시간대 기록이 없어요<br>측정 시각이 있는 기록은 아침(04:00~11:59) · 저녁(12:00~03:59)으로 자동 분류돼요</div></section>';
+  }
+
   function inbodyHTML() {
     var ib = (DATA && DATA.inbody) || {};
-    var list = inbodyRecords();
-    if (!list.length) {
+    var allList = inbodyRecords();
+    if (!allList.length) {
       return '<section class="card"><div class="sec-head"><h2 class="sec-title">체성분</h2>'
         + (canEditNow() ? '<button type="button" class="goal-btn" data-action="open-goal" aria-label="목표 설정">목표 설정</button>' : '')
         + '</div>'
@@ -6229,6 +6380,21 @@
         + (canEditNow() ? '<button type="button" class="add-btn" data-action="open-inbody" aria-label="인바디 기록 추가"><span class="plus">＋</span>인바디 기록</button>' : '')
         + '</section>'
         + energyBalanceHTML();
+    }
+    var tFilter = inbodyTimeFilterKey();
+    var tLabel = inbodyTimeLabel(tFilter);
+    // 전체 기록(allList)은 목록·필터 칩 숫자에, 선택된 시간대 기록(list)은 요약·추세선에 쓴다
+    var list = filterInbodyByTime(allList, tFilter);
+    var listHTML = inbodyListCardHTML(allList);
+    var addBtnHTML = canEditNow() ? '<button type="button" class="add-btn" data-action="open-inbody" aria-label="인바디 기록 추가"><span class="plus">＋</span>인바디 기록</button>' : '';
+    if (!list.length) {
+      return inbodySummaryEmptyHTML(tFilter)
+        + energyBalanceHTML()
+        + listHTML
+        + addBtnHTML
+        + '<section class="card"><div class="sec-head"><h2 class="sec-title">추이</h2><span class="sec-sub">' + tLabel + ' 시간대</span></div>'
+        + inbodyTimeFilterHTML(allList, tFilter)
+        + '<div class="empty-box">' + tLabel + ' 시간대 기록이 없어요<br>다른 시간대를 고르거나 기록에 측정 시각을 추가해 주세요</div></section>';
     }
     var lastW = null, lastFull = null;
     list.forEach(function (r) {
@@ -6253,7 +6419,7 @@
     var remain = (curW != null && targetW != null) ? round1(curW - targetW) : null;
     var targetDate = String(profile.targetDate || '');
     var lastRec = list[list.length - 1];
-    var headSub = '인바디 ' + fmtMD(lastRec.date) + ' 측정';
+    var headSub = '인바디 ' + fmtMD(lastRec.date) + ' 측정' + (tFilter === 'all' ? '' : ' · ' + tLabel + ' ' + list.length + '건');
 
     // 인바디 남성 기준: 표준체중 = 키(m)² × 22(남)/21(여) · 표준 골격근량 = 표준체중 × 0.45(남)/0.40(여)
     // 표준 체지방률 10~20%(남)/18~28%(여) · 표준 체지방량 = 표준체중 × 15%(남)/23%(여)
@@ -6398,7 +6564,12 @@
       return '<button type="button" data-metric="' + k + '" class="' + (k === metric ? 'on' : '') + '">' + mc.label + '</button>';
     }).join('');
     var rangeTxt = fmtDotDate(list[0].date).slice(0, 7) + ' ~ ' + fmtDotDate(list[list.length - 1].date).slice(0, 7);
-    if (metric === 'weight') {
+    if (tFilter !== 'all') {
+      // 시간대 필터 중에는 그 시간대 기록 전체를 보여주므로 실제 기록 기간을 그대로 적는다
+      rangeTxt = fmtMD(list[0].date) + ' ~ ' + fmtMD(list[list.length - 1].date);
+      var tdTxtF = String(profile.targetDate || '');
+      if (metric === 'weight' && /^\d{4}-\d{2}-\d{2}$/.test(tdTxtF) && tdTxtF > list[list.length - 1].date) rangeTxt += ' · 목표 ' + fmtDotDate(tdTxtF).slice(0, 7);
+    } else if (metric === 'weight') {
       var wPtsAll = list.filter(function (r) { return r.weightKg != null; });
       var wPaceAll = computeWeightPace(wPtsAll, targetW);
       if (wPaceAll && inbodyWeightView !== 'all') {
@@ -6418,67 +6589,58 @@
     function pickedVals(r) {
       return ' · 체중 <b>' + (r.weightKg != null ? fmtKg(r.weightKg) + 'kg' : '—') + '</b>'
         + ' · 골격근량 <b>' + (r.skeletalMuscleKg != null ? fmtKg(r.skeletalMuscleKg) + 'kg' : '—') + '</b>'
-        + ' · 체지방률 <b>' + (r.bodyFatPct != null ? fmtKg(r.bodyFatPct) + '%' : '—') + '</b>';
+        + ' · 체지방률 <b>' + (r.bodyFatPct != null ? fmtKg(r.bodyFatPct) + '%' : '—') + '</b>'
+        + (r.fitScore != null ? ' · FitScore <b>' + Math.round(r.fitScore) + '점</b>' : '');
     }
     var pickedHTML;
     if (picked) {
       pickedHTML = '<div class="inb-picked"><b>' + fmtDotDate(picked.date) + ' (' + WD_KO[dow(picked.date)] + ')</b>'
+        + (picked.time ? ' ' + inbodyTimeBadgeHTML(picked) : '')
         + (picked.date === lastRecDate ? ' <span class="inb-flag latest">최신</span>' : '')
         + (picked._local ? ' <span class="tag-local">임시</span>' : '')
         + pickedVals(picked) + '</div>';
     } else {
       pickedHTML = '<div class="inb-picked"><span class="inb-flag latest">최신 기록</span> <b>' + fmtDotDate(lastRec.date) + ' (' + WD_KO[dow(lastRec.date)] + ')</b>'
+        + (lastRec.time ? ' ' + inbodyTimeBadgeHTML(lastRec) : '')
         + pickedVals(lastRec) + '<br>포인트를 탭하면 그 기록의 수치를 볼 수 있어요.</div>';
+    }
+
+    // 선택된 시간대·지표의 요약 한 줄 (변화량 + 기간)
+    var deltaLineHTML = '';
+    var mPts = list.filter(function (r) { return r[mcfg.key] != null; });
+    if (mPts.length >= 2) {
+      var md0 = mPts[0], md1 = mPts[mPts.length - 1];
+      var mdv = md1[mcfg.key] - md0[mcfg.key];
+      var mFlat = Math.abs(mdv) < 0.05;
+      var mCls = mFlat ? 'flat' : (((mdv < 0) === mcfg.goodDown) ? 'good' : 'bad');
+      var mTxt = mFlat ? '변화 없음' : (mdv > 0 ? '+' : '−') + Math.abs(mdv).toFixed(1) + mcfg.unit;
+      deltaLineHTML = '<div class="inb-delta">'
+        + '<span class="inb-delta-tag">' + esc(tLabel) + ' ' + mPts.length + '건</span>'
+        + '<span>' + mcfg.label + ' <b class="' + mCls + '">' + mTxt + '</b></span>'
+        + '<span class="rng">' + fmtMD(md0.date) + ' → ' + fmtMD(md1.date) + '</span>'
+        + '</div>';
+    } else if (mPts.length === 1) {
+      deltaLineHTML = '<div class="inb-delta">'
+        + '<span class="inb-delta-tag">' + esc(tLabel) + ' 1건</span>'
+        + '<span>' + mcfg.label + ' <b>' + fmtInbodyMetric(mcfg, mPts[0][mcfg.key]) + mcfg.unit + '</b></span>'
+        + '<span class="rng">' + fmtMD(mPts[0].date) + (mPts[0].time ? ' · ' + esc(mPts[0].time) : '') + '</span>'
+        + '</div>';
     }
 
     var chartHTML = '<section class="card">'
       + '<div class="sec-head"><h2 class="sec-title">' + mcfg.label + ' 추이</h2><span class="sec-sub">' + esc(rangeTxt) + '</span></div>'
+      + inbodyTimeFilterHTML(allList, tFilter)
       + '<div class="seg" role="group" aria-label="지표 선택">' + metricBtns + '</div>'
-      + inbodyChartHTML(list, metric)
+      + inbodyChartHTML(list, metric, { forceAll: tFilter !== 'all' })
+      + deltaLineHTML
       + pickedHTML
-      + '</section>';
-
-    var fullList = list.filter(function (r) { return r.skeletalMuscleKg != null && r.bodyFatPct != null && r.weightKg != null; });
-    var fw = fullList.map(function (r) { return r.weightKg; });
-    var wMin = fw.length ? Math.min.apply(null, fw) : null;
-    var wMax = fw.length ? Math.max.apply(null, fw) : null;
-    var lastIdx = list.length - 1;
-    function valSpan(label, v, unit) {
-      if (v == null) return '<span class="none">' + label + ' —</span>';
-      var txt = unit === '점' ? String(Math.round(v)) : fmtKg(v);
-      return '<span>' + label + ' <b>' + txt + '</b>' + unit + '</span>';
-    }
-    var rowsHTML = list.map(function (r, i) { return { r: r, i: i }; }).reverse().map(function (o) {
-      var r = o.r;
-      var flags = '';
-      if (wMin != null && r.skeletalMuscleKg != null && r.weightKg === wMin) flags += '<span class="inb-flag minmax">기간 최저</span>';
-      if (wMax != null && r.skeletalMuscleKg != null && r.weightKg === wMax) flags += '<span class="inb-flag minmax">기간 최고</span>';
-      if (o.i === lastIdx) flags += '<span class="inb-flag latest">최신</span>';
-      if (r._local) flags += '<span class="tag-local">임시</span>';
-      var canEdit = canEditNow();
-      var edit = canEdit && r.id
-        ? '<button type="button" class="edit-btn" data-action="edit-inbody" data-id="' + esc(r.id) + '" aria-label="' + fmtDotDate(r.date) + ' 인바디 기록 수정">✎</button>'
-        : '';
-      var del = canEdit && r.id
-        ? '<button type="button" class="del-btn" data-action="del-entry" data-id="' + esc(r.id) + '" aria-label="' + fmtDotDate(r.date) + ' 체성분 기록 삭제">✕</button>'
-        : '';
-      return '<li class="inb-row" data-entry-id="' + esc(r.id || r.date) + '">'
-        + '<div class="inb-row-main"><div class="inb-row-top"><span class="inb-row-date">' + fmtDotDate(r.date) + ' (' + WD_KO[dow(r.date)] + ')</span>' + flags + '</div>'
-        + '<div class="inb-row-vals">' + valSpan('체중', r.weightKg, 'kg') + valSpan('골격근량', r.skeletalMuscleKg, 'kg') + valSpan('체지방률', r.bodyFatPct, '%') + (r.fitScore != null ? valSpan('FitScore', r.fitScore, '점') : '') + '</div></div>'
-        + '<div class="wo-side">' + edit + del + '</div></li>';
-    }).join('');
-    var listHTML = '<section class="card">'
-      + '<button type="button" class="inb-acc-btn" data-action="toggle-inbody-list" aria-expanded="' + (inbodyListOpen ? 'true' : 'false') + '" aria-label="측정 기록 ' + (inbodyListOpen ? '접기' : '펼치기') + ' (최신순 ' + list.length + '건)">'
-      + '<span class="sec-title">측정 기록 <span class="inb-acc-hint">최신순 · ' + list.length + '건</span></span>'
-      + '<span class="inb-acc-chevron" aria-hidden="true">▾</span></button>'
-      + (inbodyListOpen ? '<ul class="inb-list">' + rowsHTML + '</ul>' : '')
       + '</section>';
 
     // 순서: 최신 인바디 요약 → 오늘 에너지 밸런스 → 측정 기록 아코디언 → (기록 추가) → 맨 밑 체중 추이 그래프
     return summaryHTML
       + energyBalanceHTML()
       + listHTML
-      + (canEditNow() ? '<button type="button" class="add-btn" data-action="open-inbody" aria-label="인바디 기록 추가"><span class="plus">＋</span>인바디 기록</button>' : '')
+      + addBtnHTML
       + chartHTML;
   }
 
@@ -6674,6 +6836,8 @@
   function inbodySheetHTML() {
     var e = sheetState.entry || {};
     var isEdit = !!sheetState.editId;
+    // 측정 시각: 저장된 time → 없으면 note 앞부분의 HH:MM → 신규는 현재 시각
+    var tVal = normHHMM(e.time) || normHHMM(e.note) || (isEdit ? '' : nowHHMM());
     return '<div class="grabber"></div>'
       + '<div class="sheet-head"><div><h2 class="sheet-title">' + (isEdit ? '인바디 기록 수정' : '인바디 기록 추가') + '</h2><div class="sheet-sub">' + (MODE === 'multi' && DATA && DATA.profile ? esc(DATA.profile.name || '') + ' · ' : '') + '차트·목록에 바로 반영돼요</div></div>'
       + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
@@ -6681,16 +6845,17 @@
       + '<form id="inbody-form" class="form" autocomplete="off" novalidate>'
       + '<div class="field-row">'
       + '<label class="field"><span>날짜</span><input name="date" type="date" value="' + esc(e.date || todayStr()) + '" aria-label="측정 날짜" required></label>'
+      + '<label class="field"><span>측정 시각 · 선택</span><input name="time" type="time" value="' + esc(tVal) + '" aria-label="측정 시각 (24시간)"></label>'
+      + '</div>'
+      + '<div class="field-row">'
       + '<label class="field"><span>체중 (kg)</span><input name="weightKg" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 83.0" value="' + numVal(e.weightKg) + '" aria-label="체중 (kg)" required></label>'
-      + '</div>'
-      + '<div class="field-row">'
       + '<label class="field"><span>골격근량 (kg) · 선택</span><input name="skeletalMuscleKg" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 39.6" value="' + numVal(e.skeletalMuscleKg) + '" aria-label="골격근량 (kg) (선택)"></label>'
-      + '<label class="field"><span>체지방률 (%) · 선택</span><input name="bodyFatPct" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="예: 16.2" value="' + numVal(e.bodyFatPct) + '" aria-label="체지방률 (%) (선택)"></label>'
       + '</div>'
       + '<div class="field-row">'
+      + '<label class="field"><span>체지방률 (%) · 선택</span><input name="bodyFatPct" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="예: 16.2" value="' + numVal(e.bodyFatPct) + '" aria-label="체지방률 (%) (선택)"></label>'
       + '<label class="field"><span>FitScore (점) · 선택</span><input name="fitScore" type="number" inputmode="numeric" min="0" max="1000" step="1" placeholder="예: 840" value="' + numVal(e.fitScore) + '" aria-label="FitScore (점) (선택)"></label>'
-      + '<div></div>'
       + '</div>'
+      + '<div class="inb-time-hint">04:00~11:59은 아침(공복) · 12:00~03:59는 저녁(밤)으로 분류돼요</div>'
       + '<button type="submit" class="btn-primary" aria-label="' + (isEdit ? '인바디 기록 수정 저장하기' : '인바디 기록 저장하기') + '">' + (isEdit ? '수정 저장하기' : '저장하기') + '</button>'
       + '</form>'
       + '</div>';
@@ -7606,6 +7771,7 @@
     localEntries = [];
     inbodyListOpen = false;
     inbodySelected = null;
+    inbodyTimeFilter = 'all';
     selectedDate = todayStr();
     activeTab = 'summary';
     lastRenderedTab = null;
@@ -7622,6 +7788,7 @@
     localEntries = [];
     inbodyListOpen = false;
     inbodySelected = null;
+    inbodyTimeFilter = 'all';
     selectedDate = todayStr();
     activeTab = 'summary';
     lastRenderedTab = null;
@@ -7914,8 +8081,12 @@
     if (mRaw !== '' && (!isFinite(Number(mRaw)) || Number(mRaw) <= 0)) { toast('골격근량을 숫자로 입력해 주세요'); if (form.elements.skeletalMuscleKg) form.elements.skeletalMuscleKg.focus(); return; }
     if (fRaw !== '' && (!isFinite(Number(fRaw)) || Number(fRaw) <= 0 || Number(fRaw) > 100)) { toast('체지방률을 0~100 사이 숫자로 입력해 주세요'); if (form.elements.bodyFatPct) form.elements.bodyFatPct.focus(); return; }
     if (sRaw !== '' && (!isFinite(Number(sRaw)) || Number(sRaw) < 0 || Number(sRaw) > 1000)) { toast('FitScore를 0~1000 사이 숫자로 입력해 주세요'); if (form.elements.fitScore) form.elements.fitScore.focus(); return; }
+    var tRaw = String(fd.get('time') || '').trim();
+    var tVal = normHHMM(tRaw);
+    if (tRaw !== '' && !tVal) { toast('측정 시각을 HH:MM 형식으로 입력해 주세요'); if (form.elements.time) form.elements.time.focus(); return; }
     var payload = {
       date: date,
+      time: tVal || null,
       weightKg: round1(Number(wRaw)),
       skeletalMuscleKg: mRaw === '' ? null : round1(Number(mRaw)),
       bodyFatPct: fRaw === '' ? null : round1(Number(fRaw)),
@@ -8221,6 +8392,12 @@
     }
     if (el.dataset.metric) {
       inbodyMetric = el.dataset.metric;
+      inbodySelected = null;
+      render();
+      return;
+    }
+    if (el.dataset.itime) {
+      inbodyTimeFilter = (el.dataset.itime === 'morning' || el.dataset.itime === 'evening') ? el.dataset.itime : 'all';
       inbodySelected = null;
       render();
       return;

@@ -1,6 +1,6 @@
 # 득근득근 — AI 어시스턴트용 퀵 스타트 & 스키마 규격
 
-**Guide Version: v2 (2026-12-23)**
+**Guide Version: v3 (2026-12-24)**
 
 > 다른 AI는 이 버전을 기억해 두었다가 `index.html`의 `ai-guide-version`이 바뀔 때만 이 문서를 다시 읽으면 됨.
 
@@ -317,20 +317,22 @@ fitness_users/{닉네임}
   "standardWeightKg": 78.0,
   "latest": { "date": "2026-12-22", "weightKg": 83.6, "skeletalMuscleKg": 39.0, "bodyFatPct": 18.6, "fitScore": 811 },
   "history": [
-    { "id": "ib-20261222", "date": "2026-12-22", "weightKg": 83.6, "skeletalMuscleKg": 39.0, "bodyFatPct": 18.6, "fitScore": 811, "note": "19:45 인바디 실측 · FitScore 811" }
+    { "id": "ib-20261222", "date": "2026-12-22", "time": "19:45", "weightKg": 83.6, "skeletalMuscleKg": 39.0, "bodyFatPct": 18.6, "fitScore": 811, "note": "19:45 인바디 실측 · FitScore 811" }
   ]
 }
 ```
 
 | 필드 | 설명 |
 |---|---|
-| `history[]` | `{ id, date, weightKg, skeletalMuscleKg, bodyFatPct, fitScore, score?, inbodyScore?, note, updatedAt? }` — **날짜당 1건**이다. `id`는 `ib-YYYYMMDD`. `weightKg`는 필수, 골격근량·체지방률·FitScore는 미측정이면 `null` 또는 생략. `fitScore`는 0~1000 정수. `score`(또는 `inbodyScore`)는 인바디 점수 0~100 정수(선택) — 있으면 체성분 요약 배지에 그대로 쓰고, 없으면 표준 골격근량·체지방량 대비로 추정한다(80점 기준, `추정 N점`). `note` 자유. 앱은 새 기록을 날짜로 찾아 같은 날짜가 있으면 그 항목을 갱신하고, 없으면 추가한다. |
+| `history[]` | `{ id, date, time?, weightKg, skeletalMuscleKg, bodyFatPct, fitScore, score?, inbodyScore?, note, updatedAt? }` — **날짜당 1건**이다. `id`는 `ib-YYYYMMDD`. `weightKg`는 필수, 골격근량·체지방률·FitScore는 미측정이면 `null` 또는 생략. `fitScore`는 0~1000 정수. `score`(또는 `inbodyScore`)는 인바디 점수 0~100 정수(선택) — 있으면 체성분 요약 배지에 그대로 쓰고, 없으면 표준 골격근량·체지방량 대비로 추정한다(80점 기준, `추정 N점`). `note` 자유. 앱은 새 기록을 날짜로 찾아 같은 날짜가 있으면 그 항목을 갱신하고, 없으면 추가한다. 기록을 고칠 때 기존 항목의 `time`·`note`·`score`·`inbodyScore`는 지우지 말고 그대로 둔다. |
+| `time` | 측정 시각 24시간 `HH:MM` (예 `"07:09"`, `"19:46"`). 체성분 탭의 시간대 필터(`전체 / 아침 / 저녁`)가 이 값으로 분류한다: `04:00~11:59` 아침(공복), `12:00~23:59` 및 `00:00~03:59` 저녁(밤). 값이 없으면 `note` 앞부분의 `HH:MM`(예 `"19:46 인바디 실측..."`)을 대신 읽는다. 둘 다 없으면 `전체`에만 나오고 아침/저녁 필터에서는 빠진다. |
 | `latest` | 가장 최근 기록과 같은 값(표시용 미러). `history`에서 날짜가 가장 늦은 항목을 쓴다. |
 | `standardWeightKg` | 체중 차트 기준선 fallback(kg). `profile.targetWeightKg`가 있으면 그 값이 우선. |
 | `source` | 표시용 출처 문구(선택). |
 
 - updateMask: `data.inbody.history` (그리고 `data.inbody.latest`를 갱신했다면 함께).
-- 예: 체중만 잰 날 `{ "id": "ib-20261223", "date": "2026-12-23", "weightKg": 83.4, "skeletalMuscleKg": null, "bodyFatPct": null, "note": "체중 기록" }`
+- 새 기록에는 측정 시각 `"time": "HH:MM"`을 함께 적는다(예: 아침 공복 `"07:09"`, 저녁 `"19:46"`). `note` 맨 앞에 시각을 적어 둔 기존 기록(`"19:46 인바디 실측..."`)은 앱이 `time` 없이도 읽지만, `time`이 있으면 그 값이 우선한다.
+- 예: 체중만 잰 날 `{ "id": "ib-20261223", "date": "2026-12-23", "time": "19:46", "weightKg": 83.4, "skeletalMuscleKg": null, "bodyFatPct": null, "note": "체중 기록" }`
 
 ---
 
