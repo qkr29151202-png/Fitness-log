@@ -524,6 +524,62 @@
   .goal-adv[open] summary::before { content: '▾ '; }
   .goal-adv .field-row { margin-top: 6px; }
   .goal-adv-note { font-size: 10px; font-weight: 600; color: var(--faint); line-height: 1.45; margin: 6px 0 0; }
+  .goal-act-hint { font-size: 10px; font-weight: 700; color: var(--quiet); line-height: 1.45; letter-spacing: -0.01em; padding: 0 1px; margin-top: -4px; }
+  /* 주당 속도 프리셋 · 근손실 위험 배지 */
+  .goal-speed {
+    display: flex; flex-direction: column; gap: 8px; padding: 10px 11px;
+    background: var(--card2); border: 1px solid var(--line); border-radius: 16px;
+  }
+  .goal-speed[hidden], .goal-risk[hidden], .gs-chips[hidden], .gs-custom[hidden] { display: none; }
+  .gs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+  .gs-live { font-size: 11px; font-weight: 700; color: var(--quiet); white-space: nowrap; letter-spacing: -0.01em; }
+  .gs-live b { font-family: var(--font-num); font-size: 13px; font-weight: 900; color: var(--text); letter-spacing: -0.03em; }
+  .gs-live .gs-sep { color: var(--faint); margin: 0 3px; }
+  .gs-live .gs-pct b { color: var(--accent); }
+  html[data-theme="light"] .gs-live .gs-pct b { color: var(--text); }
+  .gs-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .gsp {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    min-width: 0; height: 44px; padding: 0 4px; border: 1px solid var(--line); border-radius: 11px;
+    background: var(--card); color: var(--text); cursor: pointer;
+    transition: background .14s ease, box-shadow .14s ease, transform .1s ease;
+  }
+  .gsp b { font-family: var(--font-num); font-size: 14.5px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+  .gsp span { font-size: 9.5px; font-weight: 800; color: var(--quiet); letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; }
+  .gsp:active { transform: scale(.97); }
+  .gsp.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .gsp.on span { color: var(--text); }
+  .gs-custom { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .gs-custom label { font-size: 10px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+  .gs-custom input {
+    width: 64px; height: 34px; flex: 0 0 64px; padding: 0 6px; text-align: center;
+    border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    font-family: var(--font-num); font-size: 16px; font-weight: 900; letter-spacing: -0.02em; outline: none;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .gs-custom input::-webkit-outer-spin-button, .gs-custom input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .gs-custom input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .gs-pct-unit { font-size: 10.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+  .gs-custom-hint { margin-left: auto; text-align: right; font-size: 9.5px; font-weight: 600; color: var(--faint); line-height: 1.3; letter-spacing: -0.01em; white-space: nowrap; }
+  .goal-risk {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px;
+    padding: 9px 11px; border-radius: 13px; border: 1px solid transparent;
+    background: var(--gr-bg); color: var(--gr-fg);
+  }
+  .goal-risk .gr-badge {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11.5px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; line-height: 1.25; color: var(--gr-fg);
+  }
+  .goal-risk .gr-msg { flex: 1 1 150px; min-width: 0; font-size: 10.5px; font-weight: 700; color: var(--text); line-height: 1.45; letter-spacing: -0.01em; }
+  .goal-risk.r-ok { --gr-fg: #30D158; --gr-bg: rgba(48, 209, 88, .14); border-color: rgba(48, 209, 88, .28); }
+  .goal-risk.r-mid { --gr-fg: #FFD60A; --gr-bg: rgba(255, 214, 10, .13); border-color: rgba(255, 214, 10, .30); }
+  .goal-risk.r-warn { --gr-fg: #FF9F0A; --gr-bg: rgba(255, 159, 10, .15); border-color: rgba(255, 159, 10, .32); }
+  .goal-risk.r-high { --gr-fg: #FF453A; --gr-bg: rgba(255, 69, 58, .16); border-color: rgba(255, 69, 58, .38); }
+  html[data-theme="light"] .goal-risk { border-color: var(--gr-bd); }
+  html[data-theme="light"] .goal-risk.r-ok { --gr-fg: #1B7F36; --gr-bg: #E6F7EA; --gr-bd: #B9E3C3; }
+  html[data-theme="light"] .goal-risk.r-mid { --gr-fg: #855B00; --gr-bg: #FFF3D1; --gr-bd: #F1D68A; }
+  html[data-theme="light"] .goal-risk.r-warn { --gr-fg: #B8450C; --gr-bg: #FFE9D9; --gr-bd: #F6C4A4; }
+  html[data-theme="light"] .goal-risk.r-high { --gr-fg: #C4112E; --gr-bg: #FDE1E7; --gr-bd: #F3B0BF; }
 
   /* ---------- 목표일 도래 결과 시트 ---------- */
   .due-card { display: flex; flex-direction: column; gap: 10px; background: var(--card2); border-radius: 16px; padding: 14px; }
@@ -1576,8 +1632,10 @@
   var tabScrubSuppressUntil = 0;    // 탭바 드래그(스크러빙) 직후 발생하는 클릭 무시
   var pillJellyTimer = null;
   var GOAL_AGE = 30;                // Mifflin-St Jeor 나이 생략 — 기본 30세로 계산
-  var ACTIVITY_FACTORS = { low: 1.2, medium: 1.45, high: 1.7 };
+  // 활동계수는 앱이 운동 kcal를 따로 더하는 구조라서, 운동을 뺀 순수 일상 활동(NEAT) 기준이다
+  var ACTIVITY_FACTORS = { low: 1.2, medium: 1.35, high: 1.5 };
   var ACTIVITY_LABELS = { low: '적음', medium: '보통', high: '활동적' };
+  var ACTIVITY_DESC = { low: '적음 ×1.2 (좌식)', medium: '보통 ×1.35 (출퇴근·걷기)', high: '활동적 ×1.5 (서서·많이 움직임)' };
   var GOAL_TYPE_LABELS = { loss: '체중 감량', maintain: '체중 유지', gain: '체중 증량' };
   var GOAL_TYPE_SHORT = { loss: '감량', maintain: '유지', gain: '증량' };
 
@@ -5023,7 +5081,14 @@
       + '</div>';
   }
 
-  // ---------- 스마트 목표 설정 (Mifflin-St Jeor BMR × 활동계수 → TDEE → 목표 속도별 섭취·운동 추천) ----------
+  // ---------- 스마트 목표 설정 (Mifflin-St Jeor BMR × 활동계수(운동 제외 NEAT) → 일상 TDEE → 목표 속도별 섭취·운동 추천) ----------
+  function goalMuscleRisk(pct) {
+    var p = Math.round(num(pct) * 100) / 100;
+    if (p <= 0.7) return { key: 'ok', dot: '🟢', label: '안정적', msg: '근손실 위험 낮음 · 안정적인 감량 속도예요' };
+    if (p <= 1.0) return { key: 'mid', dot: '🟡', label: '적정 상한', msg: '근력 유지 가능 · 단백질·수면을 잘 챙기세요' };
+    if (p <= 1.5) return { key: 'warn', dot: '🟠', label: '근손실 주의', msg: '체중의 1%/주 초과 · 근손실과 피로가 커질 수 있어요' };
+    return { key: 'high', dot: '🔴', label: '고위험 (비권장)', msg: '급격한 감량 · 근손실·요요 위험이 매우 커요' };
+  }
   function goalExerciseText(type, exKcal) {
     if (type === 'gain') return '근력 45분 중심 · 하루 약 +' + exKcal + ' kcal 소모 권장';
     if (type === 'maintain') return '근력 30분 + 유산소 20분 · 하루 약 +' + exKcal + ' kcal 소모 권장';
@@ -5098,6 +5163,9 @@
     out.exKcal = exKcal;
     out.kcal = kcal; out.protein = protein; out.fat = fat; out.carbs = carbs;
     out.sugarLimit = Math.round(kcal * 0.1 / 4);
+    // 주당 속도(%/주): 요청한 목표일 기준(안전 클램프 전)으로 계산해 근손실 위험 배지에 쓴다
+    out.weeklyPct = curW > 0 ? Math.round(Math.abs(weeklyReq) / curW * 100 * 100) / 100 : 0;
+    out.risk = (type === 'loss' && delta < -0.05) ? goalMuscleRisk(out.weeklyPct) : null;
     // 요약: 2027.02.26까지 5.7kg 감량 (D-66 · 주 -0.60kg)
     var ddayTxt = daysLeft > 0 ? 'D-' + daysLeft : daysLeft === 0 ? 'D-DAY' : 'D+' + Math.abs(daysLeft);
     var wkReq = out.weeklyReq;
@@ -5180,12 +5248,28 @@
       + '</div>'
       + '<div class="field-row">'
       + '<div class="goal-seg-row"><div class="goal-seg-label">성별</div><div class="seg" id="goal-sex-seg" role="group" aria-label="성별">' + sexBtns + '</div></div>'
-      + '<div class="goal-seg-row"><div class="goal-seg-label">활동 수준</div><div class="seg" id="goal-act-seg" role="group" aria-label="활동 수준">' + actBtns + '</div></div>'
+      + '<div class="goal-seg-row"><div class="goal-seg-label">활동 수준 · 운동 제외</div><div class="seg" id="goal-act-seg" role="group" aria-label="운동 제외 평소 활동 수준">' + actBtns + '</div></div>'
       + '</div>'
+      + '<div class="goal-act-hint" id="goal-act-hint">' + esc('운동 제외 평소 움직임 기준 · ' + (ACTIVITY_DESC[act] || ACTIVITY_DESC.medium)) + '</div>'
       + '<div class="field-row">'
       + '<label class="field"><span id="goal-tw-label">목표 체중 (kg)' + (maintain ? ' · 현재 체중 유지' : '') + '</span><input name="targetWeightKg" type="number" inputmode="decimal" min="0" step="0.1" value="' + numVal(maintain ? st.curW : st.targetWeightKg) + '" aria-label="목표 체중 (kg)"' + (maintain ? ' readonly' : '') + ' required></label>'
       + '<label class="field"><span>목표일</span><input name="targetDate" type="date" value="' + esc(st.targetDate || '') + '" aria-label="목표일" required></label>'
       + '</div>'
+      + '<div class="goal-speed" id="goal-speed">'
+      + '<div class="gs-head"><span class="goal-seg-label" id="gs-title">주당 감량 속도</span><span class="gs-live" id="gs-live" aria-live="polite"></span></div>'
+      + '<div class="gs-chips" id="gs-chips" role="group" aria-label="주당 감량 속도 프리셋">'
+      + '<button type="button" class="gsp" data-goal-speed="0.5" aria-pressed="false" aria-label="주당 0.5퍼센트 천천히"><b>0.5%</b><span>천천히</span></button>'
+      + '<button type="button" class="gsp" data-goal-speed="0.7" aria-pressed="false" aria-label="주당 0.7퍼센트 권장"><b>0.7%</b><span>권장</span></button>'
+      + '<button type="button" class="gsp" data-goal-speed="1" aria-pressed="false" aria-label="주당 1.0퍼센트 빠르게"><b>1.0%</b><span>빠르게</span></button>'
+      + '</div>'
+      + '<div class="gs-custom" id="gs-custom">'
+      + '<label for="gs-pct-input">직접 입력</label>'
+      + '<input id="gs-pct-input" name="speedPct" type="number" inputmode="decimal" min="0.1" max="3" step="0.05" value="" aria-label="주당 체중 변화율 (퍼센트)">'
+      + '<span class="gs-pct-unit">%/주</span>'
+      + '<span class="gs-custom-hint">목표일을 바꾸면 자동 계산돼요</span>'
+      + '</div>'
+      + '</div>'
+      + '<div class="goal-risk" id="goal-risk" aria-live="polite" hidden></div>'
       + '<div class="goal-prev" id="goal-preview" aria-live="polite"></div>'
       + '<details class="goal-adv" id="goal-adv"><summary>칼로리·탄단지 직접 조정</summary>'
       + '<div class="field-row">'
@@ -5221,6 +5305,55 @@
     };
   }
 
+  // 주당 속도 프리셋 · 근손실 위험 배지 (감량 중심, 증량은 권장 범위 안내, 유지는 숨김)
+  function updateGoalSpeedUI(v, plan) {
+    var box = document.getElementById('goal-speed');
+    var live = document.getElementById('gs-live');
+    var chips = document.getElementById('gs-chips');
+    var custom = document.getElementById('gs-custom');
+    var titleEl = document.getElementById('gs-title');
+    var pctIn = document.getElementById('gs-pct-input');
+    var riskEl = document.getElementById('goal-risk');
+    if (!box || !live || !chips || !custom || !riskEl) return;
+    var type = (sheetState && sheetState.goalType) || (v && v.goalType) || 'loss';
+    var curW = v ? numOrNull(v.currentWeightKg) : null;
+    var tw = v ? (type === 'maintain' ? curW : numOrNull(v.targetWeightKg)) : null;
+    var ok = !!(plan && plan.ok);
+    var lossMode = ok && type === 'loss' && curW > 0 && tw > 0 && (curW - tw) >= 0.05;
+    var gainMode = ok && type === 'gain' && curW > 0 && tw > 0 && (tw - curW) >= 0.05;
+    if (!lossMode && !gainMode) {
+      box.hidden = true; riskEl.hidden = true; riskEl.className = 'goal-risk'; riskEl.innerHTML = '';
+      return;
+    }
+    box.hidden = false;
+    var pct = num(plan.weeklyPct);
+    var wk = num(plan.weeklyReq);
+    var wkTxt = (wk < 0 ? '-' : wk > 0 ? '+' : '') + Math.abs(wk).toFixed(2) + 'kg';
+    live.innerHTML = '주 <b>' + wkTxt + '</b><span class="gs-sep">·</span><span class="gs-pct"><b>' + pct.toFixed(2) + '%</b>/주</span>';
+    if (titleEl) titleEl.textContent = lossMode ? '주당 감량 속도' : '주당 증량 속도';
+    chips.hidden = !lossMode;
+    custom.hidden = !lossMode;
+    if (lossMode) {
+      if (pctIn && document.activeElement !== pctIn) pctIn.value = pct.toFixed(2);
+      chips.querySelectorAll('.gsp').forEach(function (b) {
+        var on = Math.abs(pct - Number(b.dataset.goalSpeed)) <= 0.02;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      var r = goalMuscleRisk(pct);
+      riskEl.className = 'goal-risk r-' + r.key;
+      riskEl.innerHTML = '<span class="gr-badge" id="gr-badge">' + r.dot + ' ' + esc(r.label) + '</span><span class="gr-msg" id="gr-msg">' + esc(r.msg) + '</span>';
+      riskEl.hidden = false;
+    } else {
+      var gKey = 'ok', gDot = '🟢', gBadge = '린매스업 권장 범위', gMsg = '주당 +0.3~0.5% 범위가 근성장에 좋아요';
+      if (pct > 1.0) { gKey = 'warn'; gDot = '🟠'; gBadge = '빠른 증량'; gMsg = '주당 +0.5% 초과 · 체지방 증가 위험이 커요'; }
+      else if (pct > 0.5) { gKey = 'mid'; gDot = '🟡'; gBadge = '증량 속도 주의'; gMsg = '린매스업 권장(주 +0.3~0.5%)을 넘었어요 · 체지방이 함께 늘 수 있어요'; }
+      riskEl.className = 'goal-risk r-' + gKey;
+      riskEl.innerHTML = '<span class="gr-badge" id="gr-badge">' + gDot + ' ' + esc(gBadge) + '</span><span class="gr-msg" id="gr-msg">' + esc(gMsg) + '</span>';
+      riskEl.hidden = false;
+    }
+  }
+
   function updateGoalPreview(resetManual) {
     if (!sheetState || sheetState.type !== 'goal') return;
     var form = document.getElementById('goal-form');
@@ -5236,6 +5369,8 @@
     }
     var v = readGoalForm();
     var plan = computeGoalPlan(v);
+    var actHint = document.getElementById('goal-act-hint');
+    if (actHint) actHint.textContent = '운동 제외 평소 움직임 기준 · ' + (ACTIVITY_DESC[st.goalActivity] || ACTIVITY_DESC.medium);
     if (plan.ok) {
       if (resetManual) st.goalManual = false;
       if (!st.goalManual) {
@@ -5255,16 +5390,18 @@
         + '<div class="goal-prev-tile"><div class="gp-label">하루 섭취량 · ' + (st.goalManual ? '직접 조정' : '추천') + '</div>'
         + '<div class="gp-big"><b id="gp-kcal">' + kcalFmt(kcal) + '</b><span>kcal</span></div>'
         + '<div class="gp-macros" id="gp-macros">탄 ' + fmtNum(carbs) + 'g · 단 ' + fmtNum(protein) + 'g · 지 ' + fmtNum(fat) + 'g</div></div>'
-        + '<div class="goal-prev-tile"><div class="gp-label">유지 칼로리 (TDEE)</div>'
+        + '<div class="goal-prev-tile"><div class="gp-label">유지 칼로리 (운동 제외)</div>'
         + '<div class="gp-big"><b id="gp-tdee">' + kcalFmt(plan.tdee) + '</b><span>kcal</span></div>'
         + '<div class="gp-sub" id="gp-bmr">BMR ' + kcalFmt(plan.bmr) + ' × ' + ACTIVITY_FACTORS[plan.activityLevel] + ' (' + ACTIVITY_LABELS[plan.activityLevel] + ')</div></div>'
         + '</div>'
         + '<div class="goal-prev-ex" id="gp-ex"><span>운동 권장</span>' + esc(plan.exerciseText) + '</div>'
         + '<div class="goal-prev-notes" id="gp-notes">' + plan.notes.map(function (n) { return '<div class="goal-prev-note' + (n.warn ? ' warn' : '') + '">' + (n.warn ? '⚠ ' : '· ') + esc(n.t) + '</div>'; }).join('') + '</div>';
+      updateGoalSpeedUI(v, plan);
     } else {
       box.innerHTML = ''
         + '<div class="goal-prev-sum">목표 추천 미리보기</div>'
         + '<div class="goal-prev-notes">' + plan.notes.map(function (n) { return '<div class="goal-prev-note' + (n.warn ? ' warn' : '') + '">' + (n.warn ? '⚠ ' : '· ') + esc(n.t) + '</div>'; }).join('') + '</div>';
+      updateGoalSpeedUI(v, plan);
     }
   }
 
@@ -6252,6 +6389,23 @@
       render();
       return;
     }
+    if (el.dataset.goalSpeed) {
+      // 주당 % 프리셋 칩: 주간 감량 kg을 체중 대비 %로 잡고 목표일을 다시 계산한다
+      if (!sheetState || sheetState.type !== 'goal') return;
+      var gform = document.getElementById('goal-form');
+      if (!gform) return;
+      var curWg = numOrNull(formValue(gform, 'currentWeightKg'));
+      var twg = numOrNull(formValue(gform, 'targetWeightKg'));
+      if (!(curWg > 0) || !(twg > 0) || !(curWg - twg >= 0.05)) { toast('목표 체중을 현재 체중보다 낮게 입력해 주세요'); return; }
+      var pctg = Number(el.dataset.goalSpeed);
+      if (!(pctg > 0)) return;
+      var weeklyKg = -(curWg * pctg / 100);
+      var daysg = Math.max(1, Math.round((curWg - twg) / Math.abs(weeklyKg) * 7));
+      var tdEl = gform.elements.targetDate;
+      if (tdEl) tdEl.value = addDays(todayStr(), daysg);
+      updateGoalPreview(true);
+      return;
+    }
     if (el.dataset.goalType) {
       if (!sheetState || sheetState.type !== 'goal') return;
       sheetState.goalType = el.dataset.goalType;
@@ -6689,6 +6843,19 @@
     }
     if (sheetState && sheetState.type === 'goal' && e.target && e.target.closest && e.target.closest('#goal-form')) {
       var gnm = e.target.name;
+      if (gnm === 'speedPct') {
+        // 직접 입력한 %/주 → 감량 kg/주 → 목표일을 다시 계산 (입력 중에는 칸 값을 되돌리지 않는다)
+        var spForm = document.getElementById('goal-form');
+        var spPct = numOrNull(e.target.value);
+        var spCur = spForm ? numOrNull(formValue(spForm, 'currentWeightKg')) : null;
+        var spTw = spForm ? numOrNull(formValue(spForm, 'targetWeightKg')) : null;
+        if (spPct > 0 && spCur > 0 && spTw > 0 && (spCur - spTw >= 0.05)) {
+          var spDays = Math.max(1, Math.round((spCur - spTw) / (spCur * spPct / 100) * 7));
+          if (spForm.elements.targetDate) spForm.elements.targetDate.value = addDays(todayStr(), spDays);
+          updateGoalPreview(true);
+        }
+        return;
+      }
       if (gnm === 'calories' || gnm === 'carbs' || gnm === 'protein' || gnm === 'fat' || gnm === 'sugarLimit') {
         sheetState.goalManual = true;
         updateGoalPreview(false);

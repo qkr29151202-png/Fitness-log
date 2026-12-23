@@ -349,12 +349,13 @@ fitness_users/{닉네임}
 | 주간 목표 감량(kg/주) | `targetWeeklyKg` (감량이면 음수, 예 `-0.59`) | `goals.targetWeeklyKg` |
 | 키(cm) | `heightCm` | `goals.heightCm` |
 | 성별 | `profile.sex` | `goals.sex` (`male`/`female`) |
-| 활동 수준 | `profile.activityLevel` | `goals.activityLevel` (`low`/`medium`/`high`) |
+| 활동 수준 (운동 제외 평소 움직임) | `profile.activityLevel` | `goals.activityLevel` (`low` ×1.2 / `medium` ×1.35 / `high` ×1.5) |
 | 목표 유형 | — | `goals.goalType` (`loss`/`maintain`/`gain`) |
 | 계산값 | `profile.baseTdee`(TDEE), `profile.target*` | `goals.baseTdee`, `goals.bmr`, `goals.exerciseKcal`, `goals.goalConfigured`, `goals.goalUpdatedAt` |
 
 - 기본값(아직 아무것도 없을 때): `calories 2000`, `carbs 250`, `protein 120`, `fat 60`, `sugarLimit 50`.
-- 앱의 스마트 목표 계산: Mifflin-St Jeor BMR × 활동계수(`low` 1.2 · `medium` 1.45 · `high` 1.7) → TDEE(`baseTdee`) → 목표 속도에 맞춘 하루 kcal·탄단지·운동 권장량. `baseTdee`는 "운동 별도" 일상 소비로 쓴다.
+- 앱의 스마트 목표 계산: Mifflin-St Jeor BMR × 활동계수(**운동 제외 평소 움직임(NEAT) 기준** `low` ×1.2(좌식) · `medium` ×1.35(출퇴근·걷기) · `high` ×1.5(서서·많이 움직임)) → 일상 TDEE(`baseTdee`) → 목표 속도에 맞춘 하루 kcal(`baseTdee + 운동 권장 exKcal + 감량 적자`)·탄단지·운동 권장량. 활동계수에 운동이 포함되지 않으므로 에너지 밸런스의 `baseTdee + 완료 운동 burnedKcal` 합과 중복되지 않는다.
+- 목표 시트의 감량 속도: 주당 `0.5% (천천히)` · `0.7% (권장)` · `1.0% (빠르게)` 프리셋 칩 또는 직접 `%/주` 입력 → `weeklyKg = -(현재체중 × %/100)`, `days = round((현재-목표) / |weeklyKg| × 7)`로 목표일을 다시 계산한다. 목표일을 직접 바꾸면 주당 kg과 `%/주`가 역산돼 표시되고, `%/주`에 따라 근손실 위험 배지가 바뀐다(≤0.7 🟢 안정적 · ≤1.0 🟡 적정 상한 · ≤1.5 🟠 근손실 주의 · >1.5 🔴 고위험(비권장)).
 - `goals.goalConfigured`가 없어도 `profile.targetWeightKg`와 `profile.targetDate`가 있으면 설정된 것으로 본다.
 - 에너지 밸런스(앱 표시): **총 소비 = `profile.baseTdee` + 그날 `status: "done"` 운동의 `burnedKcal` 합** (`planned` 제외).
   - **오늘(진행 중)**: 유효 섭취 = `max(그날 식단 kcal 합, goals.calories)` · **순 밸런스 = 유효 섭취 − 총 소비** (목표 이하로 먹는 동안은 목표 kcal 기준, 목표 초과 시 실제 섭취 반영). 카드에 `목표 섭취 기준 · 운동 반영` / `목표 초과 반영` 서브 문구.
