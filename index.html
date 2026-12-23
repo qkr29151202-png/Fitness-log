@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
-<!-- AI Assistant Guide (v5): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v5이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
+<!-- AI Assistant Guide (v6): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v6이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
-<meta name="ai-guide-version" content="v5">
+<meta name="ai-guide-version" content="v6">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -90,8 +90,7 @@
     --inb-pm-soft: rgba(96, 165, 250, .18);
     --inb-pm-line: rgba(96, 165, 250, .55);
     --inb-pm-on: #081326;
-    /* 인바디 4단 통합 차트 레인 색 (FitScore · 체중 · 골격근 · 체지방률) */
-    --lane-fit: #FF375F;
+    /* 인바디 통합 차트 레인 색 (체중 · 골격근 · 체지방률) */
     --lane-weight: #32ADE6;
     --lane-muscle: #A8FF04;
     --lane-fat: #BF5AF2;
@@ -167,7 +166,6 @@
     --inb-pm-soft: rgba(37, 99, 235, .12);
     --inb-pm-line: rgba(37, 99, 235, .5);
     --inb-pm-on: #FFFFFF;
-    --lane-fit: #E5114A;
     --lane-weight: #008FCC;
     --lane-muscle: #3CA300;
     --lane-fat: #7B32D9;
@@ -1589,7 +1587,7 @@
   .inb-combo-tip { margin-left: auto; color: var(--faint); font-weight: 600; }
   .inb-chart .inb-guide, .inb-chart .inb-callout { pointer-events: none; }
   .inb-chart .inb-callout text { font-family: var(--font-num); }
-  /* 인바디 4단 통합 차트 (FitScore · 체중 · 골격근 · 체지방률) */
+  /* 인바디 통합 차트 (체중 · 골격근 · 체지방률 — 값이 있는 지표 레인만 동적 표시) */
   .inb-chart-tools { display: flex; gap: 6px; margin: 2px 0 9px; align-items: stretch; }
   .inb-chart-tools .inb-tcycle { flex: 1 1 auto; width: auto; margin: 0; }
   .inb-fitall { flex: 0 0 auto; height: 36px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--quiet); font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; letter-spacing: -0.01em; }
@@ -1600,9 +1598,9 @@
   .inb-selbar-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 11.5px; font-weight: 800; color: var(--text); line-height: 1.3; }
   .inb-selbar-head b { font-family: var(--font-num); font-size: 13px; font-weight: 900; letter-spacing: -0.02em; }
   .inb-selbar-vals { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin-top: 7px; }
+  .inb-selbar-vals.cols-1 { grid-template-columns: 1fr; }
   .inb-sb-val { display: flex; align-items: baseline; gap: 4px; min-width: 0; font-size: 10px; font-weight: 700; color: var(--quiet); white-space: nowrap; letter-spacing: -0.01em; }
   .inb-sb-val i { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--text); align-self: center; }
-  .inb-sb-val.fit i { background: var(--lane-fit); }
   .inb-sb-val.weight i { background: var(--lane-weight); }
   .inb-sb-val.muscle i { background: var(--lane-muscle); }
   .inb-sb-val.fat i { background: var(--lane-fat); }
@@ -1612,18 +1610,16 @@
   .inb-flag.sel { background: var(--accent-soft); color: var(--fit-lime); }
   .inb-multi-body { display: flex; align-items: flex-start; margin: 0 -2px; }
   .inb-lane-labels { flex: 0 0 56px; display: block; }
-  .inb-chart-scroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .inb-chart-scroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: none; overscroll-behavior-x: contain; padding-left: 12px; padding-right: 10px; box-sizing: border-box; }
   .inb-chart-scroll::-webkit-scrollbar { display: none; }
-  .inb-chart.inb-combo { width: auto; height: auto; max-width: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; }
+  .inb-chart.inb-combo { width: auto; height: auto; max-width: none; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; }
   .inb-lane-pill rect { fill: var(--fill); }
   .inb-lane-pill text { font-size: 9.5px; font-weight: 900; letter-spacing: -0.02em; font-family: var(--font-sans); }
-  .inb-lane-pill.fit text { fill: var(--lane-fit); }
   .inb-lane-pill.weight text { fill: var(--lane-weight); }
   .inb-lane-pill.muscle text { fill: var(--lane-muscle); }
   .inb-lane-pill.fat text { fill: var(--lane-fat); }
   .inb-lane-pill.dim { opacity: .42; }
   .inb-lg-line { display: inline-block; width: 14px; height: 0; border-top: 2.4px solid var(--text); border-radius: 2px; }
-  .inb-lg-line.fit { border-top-color: var(--lane-fit); }
   .inb-lg-line.weight { border-top-color: var(--lane-weight); }
   .inb-lg-line.muscle { border-top-color: var(--lane-muscle); }
   .inb-lg-line.fat { border-top-color: var(--lane-fat); }
@@ -3229,6 +3225,8 @@
         else if (prevInbScroll != null) newSc.scrollLeft = prevInbScroll;
         else newSc.scrollLeft = newSc.scrollWidth;
       }
+      // 차트에 현재 스크롤 위치 기준 Y스케일 메타를 붙이고 scroll 리스너를 연결 (뷰포트에 보이는 점 범위로 즉시 재스케일)
+      inbComboBind(panels.inbody);
     }
     // 방향성 크로스 페이드 + 미세 슬라이드/스케일 — 실제 탭이 바뀐 렌더에만 적용(같은 탭 재렌더는 깜빡임 없음)
     var animPanel = panels[activeTab];
@@ -5891,9 +5889,7 @@
         + '</div>';
     }).join('');
 
-    var addLiftBtn = editable
-      ? '<button type="button" class="add-btn" data-action="open-lift" aria-label="대표운동 PR 추가"><span class="plus">＋</span>대표운동 PR 추가</button>'
-      : '';
+    // 대표운동 PR 추가 버튼은 제거 — 새 대표운동·PR은 피클 채팅으로 요청해 등록한다 (수정 ✎·삭제 ✕는 유지)
     var mode = programMode();
     var canMode = MODE === 'multi' ? (!!currentUser && !viewingUser) : true;
     var modeSeg = canMode
@@ -5910,7 +5906,7 @@
       + '<button type="button" class="help-dot" data-action="open-cycle-guide" aria-label="4주 주기화 가이드 보기">?</button></div></div>'
       + modeRow
       + (lifts.length ? '<div class="pr-grid">' + liftHTML + '</div>' : '<div class="empty-box">대표운동 PR이 아직 없어요</div>')
-      + addLiftBtn + '</section>';
+      + '</section>';
 
     // 4주 주기화 가이드는 탭 하단 섹션 대신 '?' 도움말 시트로 이동
     return prCard + growthCard;
@@ -5920,8 +5916,7 @@
   var INBODY_METRICS = {
     weight: { key: 'weightKg', label: '체중', unit: 'kg', cls: 'weight', goodDown: true },
     muscle: { key: 'skeletalMuscleKg', label: '골격근량', unit: 'kg', cls: 'muscle', goodDown: false },
-    fat: { key: 'bodyFatPct', label: '체지방률', unit: '%', cls: 'fat', goodDown: true },
-    fit: { key: 'fitScore', label: 'FitScore', unit: '점', cls: 'fit', goodDown: false }
+    fat: { key: 'bodyFatPct', label: '체지방률', unit: '%', cls: 'fat', goodDown: true }
   };
   // 측정 시간대 순환 토글 — 전체 → ☀️ 아침만 → 🌙 저녁만 → 전체 (아침 04:00~11:59 · 저녁 12:00~03:59)
   var INBODY_TIME_CYCLE = ['all', 'morning', 'evening'];
@@ -5980,7 +5975,7 @@
       + '<span class="inb-tc-cyc" aria-hidden="true">↻</span></button>';
   }
   function fmtInbodyMetric(m, v) {
-    return (m && m.key === 'fitScore') ? String(Math.round(v)) : fmtKg(v);
+    return fmtKg(v);
   }
   function nowHHMM() {
     var d = new Date();
@@ -6015,7 +6010,6 @@
         weightKg: numOrNull(r.weightKg),
         skeletalMuscleKg: numOrNull(r.skeletalMuscleKg),
         bodyFatPct: numOrNull(r.bodyFatPct),
-        fitScore: numOrNull(r.fitScore),
         score: numOrNull(r.inbodyScore != null ? r.inbodyScore : r.score),
         _local: !!r._local
       };
@@ -6199,7 +6193,7 @@
     var lo = Math.min.apply(null, values), hi = Math.max.apply(null, values);
     if (std != null) { lo = Math.min(lo, std); hi = Math.max(hi, std); }
     if (pace) { lo = Math.min(lo, pace.startW, pace.endW); hi = Math.max(hi, pace.startW, pace.endW); }
-    var pad = Math.max((hi - lo) * 0.18, metricKey === 'weight' ? 1 : metricKey === 'fat' ? 0.6 : metricKey === 'fit' ? 4 : 0.5);
+    var pad = Math.max((hi - lo) * 0.18, metricKey === 'weight' ? 1 : metricKey === 'fat' ? 0.6 : 0.5);
     var dMin = lo - pad, dMax = hi + pad;
     function yOf(v) { return T + (dMax - v) / (dMax - dMin) * plotH; }
 
@@ -6511,24 +6505,67 @@
     return '<div class="inb-chart-wrap inb-m-' + m.cls + toneCls + '">' + viewTgl + svg + legendHTML + '</div>';
   }
 
-  // ---------- 인바디 4단 통합 차트 (FitScore · 체중 · 골격근 · 체지방률) ----------
-  // - 하나의 가로 스크롤 SVG에 4개 레인을 위아래로 동시에 그린다. 값이 없는 기록(null)은 그 레인에서만 건너뛰고 있는 점끼리 연결
+  // ---------- 인바디 통합 차트 (체중 · 골격근 · 체지방률 — 값이 있는 지표 레인만 동적 표시) ----------
+  // - 현재 필터(전체/아침/저녁) 기록 중 유효한 숫자 값이 1건 이상 있는 레인만 위아래로 그린다. 체중만 기록한 사용자는 체중 1단만 표시
   // - 포인트 간 최소 56px 간격(가로 스크롤) · 초기 스크롤은 가장 최신(오른쪽 끝) · '한눈에' 토글로 한 화면에 압축
-  // - 차트 아무 곳이나 탭·드래그(pointer scrub) → 가장 가까운 X의 기록 선택, 4개 레인을 관통하는 세로 가이드선 + 말풍선
+  // - Y축 스케일은 실제 측정값 min~max만 기준(여백 20%, 최소 스팬 체중 0.8kg·골격근 0.5kg·체지방률 0.8%p).
+  //   가로 스크롤로 보이는 구간이 바뀌면 그 뷰포트의 점들(양옆 1개 여유) 범위로 레인별 Y축을 실시간 재계산한다.
+  //   목표 체중이 데이터 범위 밖으로 낮으면 Y축을 늘리지 않고 레인 바닥 참고선으로 고정한다.
+  // - 탭 = 가장 가까운 X의 기록 선택(세로 가이드선 + 말풍선), 좌우 스와이프 = 가로 스크롤(이전 기록 탐색)
   var INB_COMBO_LANES = [
-    { key: 'fitScore', label: 'FitScore', unit: '점', cls: 'fit', padMin: 4, padRatio: 0.2 },
-    { key: 'weightKg', label: '체중', unit: 'kg', cls: 'weight', padMin: 0.6, padRatio: 0.2 },
-    { key: 'skeletalMuscleKg', label: '골격근', unit: 'kg', cls: 'muscle', padMin: 0.5, padRatio: 0.2 },
-    { key: 'bodyFatPct', label: '체지방률', unit: '%', cls: 'fat', padMin: 0.6, padRatio: 0.2 }
+    { key: 'weightKg', label: '체중', unit: 'kg', cls: 'weight', padRatio: 0.20, minSpan: 0.8 },
+    { key: 'skeletalMuscleKg', label: '골격근', unit: 'kg', cls: 'muscle', padRatio: 0.20, minSpan: 0.5 },
+    { key: 'bodyFatPct', label: '체지방률', unit: '%', cls: 'fat', padRatio: 0.20, minSpan: 0.8 }
   ];
+  var inbComboMeta = null;
   function inbodyLaneVal(r, key) { return numOrNull(r ? r[key] : null); }
   function inbodyLaneFmt(lane, v) {
     if (v == null) return '—';
-    return lane.key === 'fitScore' ? String(Math.round(v)) : fmtKg(v);
+    return fmtKg(v);
   }
-  function inbodySelBarInnerHTML(rec, isLatest) {
+  // 현재 목록에 유효한 값이 1건 이상 있는 레인만 (순서: 체중 → 골격근 → 체지방률)
+  function activeInbodyLanes(records) {
+    var list = records || [];
+    var out = INB_COMBO_LANES.filter(function (ln) {
+      for (var i = 0; i < list.length; i++) if (inbodyLaneVal(list[i], ln.key) != null) return true;
+      return false;
+    });
+    return out.length ? out : [INB_COMBO_LANES[0]];
+  }
+  // 레인 하나의 Y 스케일 — vals의 min~max에만 데이터 폭의 padRatio(20%) 여백, 최소 스팬 minSpan 보장
+  function inbLaneScaleFor(ln, vals) {
+    var lo = Infinity, hi = -Infinity;
+    for (var i = 0; i < vals.length; i++) {
+      var v = vals[i];
+      if (v != null && isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    }
+    if (!isFinite(lo)) return null;
+    var span = hi - lo;
+    var pad = Math.max(span * (ln.padRatio || 0.20), ((ln.minSpan || 0.5) - span) / 2, 0.05);
+    var d0 = lo - pad, d1 = hi + pad, plotH = ln.plotBot - ln.plotTop;
+    return {
+      d0: d0, d1: d1, lo: lo, hi: hi,
+      yOf: function (v) { return ln.plotBot - (v - d0) / (d1 - d0) * plotH; }
+    };
+  }
+  // 목표 체중 점선 위치 — 데이터 범위 안이면 그 y, 범위보다 낮으면 레인 바닥 참고선(plotBot-4), 높으면 레인 천장 참고선
+  function inbTargetGeom(g, s, targetW) {
+    if (!g || !s || targetW == null) return null;
+    var ty, tly;
+    if (targetW >= s.d0 && targetW <= s.d1) {
+      ty = s.yOf(targetW); tly = ty - 5;
+      if (ty - g.plotTop < 12) tly = ty + 12;
+    } else if (targetW < s.d0) {
+      ty = g.plotBot - 4; tly = ty + 13.5;
+    } else {
+      ty = g.plotTop + 4; tly = ty - 2.5;
+    }
+    return { y: ty, labelY: tly };
+  }
+  function inbodySelBarInnerHTML(rec, isLatest, lanes) {
+    var useLanes = (lanes && lanes.length) ? lanes : INB_COMBO_LANES;
     var t = inbodyTimeOf(rec);
-    var vals = INB_COMBO_LANES.map(function (ln) {
+    var vals = useLanes.map(function (ln) {
       var v = inbodyLaneVal(rec, ln.key);
       return '<span class="inb-sb-val ' + ln.cls + (v == null ? ' none' : '') + '"><i></i>' + ln.label
         + '<b>' + inbodyLaneFmt(ln, v) + '</b>' + (v == null ? '' : '<span class="u">' + ln.unit + '</span>') + '</span>';
@@ -6538,7 +6575,7 @@
       + '<b>' + fmtDotDate(rec.date) + ' (' + WD_KO[dow(rec.date)] + ')</b>'
       + (t ? ' ' + inbodyTimeBadgeHTML(rec) : '')
       + (rec._local ? ' <span class="tag-local">임시</span>' : '')
-      + '</div><div class="inb-selbar-vals">' + vals + '</div>';
+      + '</div><div class="inb-selbar-vals cols-' + useLanes.length + '">' + vals + '</div>';
   }
   function inbodySelBarClass(rec) {
     var b = inbodyTimeBucketOf(rec);
@@ -6551,88 +6588,106 @@
     var records = list.filter(function (r) {
       return INB_COMBO_LANES.some(function (ln) { return inbodyLaneVal(r, ln.key) != null; });
     });
-    if (!records.length) return '<div class="empty-box">인바디 기록이 없어요</div>';
+    if (!records.length) { inbComboMeta = null; return '<div class="empty-box">인바디 기록이 없어요</div>'; }
     var n = records.length;
     var fitAll = !!inbodyFitAll;
-    // 390px 폰에서 왼쪽 레인 라벨 56px를 뺀 스크롤 영역 폭에 맞춘 기준 폭
-    var viewW = Math.max(232, Math.min(330, ((window.innerWidth || 390) - 120)));
-    var L = 18, R = 20, T = 72, LANE_H = 86, LANE_PLOT = 52, B = 10;
-    var H = T + INB_COMBO_LANES.length * LANE_H + B;
+    var lanes = activeInbodyLanes(records);
+    // 390px 폰에서 왼쪽 레인 라벨 56px를 뺀 스크롤 영역 폭에 맞춘 기준 폭 (스크롤 컨테이너 좌우 padding 22px 제외)
+    var viewW = Math.max(232, Math.min(330, ((window.innerWidth || 390) - 120) - 22));
+    var L = 26, R = 26, T = 62, LANE_H = 90, LANE_TOP_PAD = 9, LANE_PLOT = 68, AXIS_H = 22, B = 4;
+    var blockH = lanes.length * LANE_H;
+    var H = T + blockH + AXIS_H + B;
     var MIN_STEP = 56; // 포인트 간 최소 가로 간격(px) — 뭉침 방지·탭 선택 용이
     var W = fitAll ? viewW : Math.max(viewW, L + R + Math.max(0, n - 1) * MIN_STEP);
     var plotW = W - L - R;
     var stepX = n > 1 ? plotW / (n - 1) : 0;
+    var xs = [], xi;
     function xOf(i) { return n === 1 ? L + plotW / 2 : L + i * stepX; }
+    for (xi = 0; xi < n; xi++) xs.push(xOf(xi));
     function ptColor(r) {
       if (unifiedTone) return 'var(--m-color)';
       var b = inbodyTimeBucketOf(r);
       return b === 'morning' ? 'var(--inb-am)' : b === 'evening' ? 'var(--inb-pm)' : 'var(--text)';
     }
 
-    // 레인별 Y 스케일
-    var laneGeo = INB_COMBO_LANES.map(function (ln, k) {
+    // 레인별 기준점·값 배열·Y 스케일 (초기 그리기는 전체 기록 범위 — 가로 스크롤 시 뷰포트 범위로 재계산)
+    var series = {};
+    lanes.forEach(function (ln) { series[ln.key] = records.map(function (r) { return inbodyLaneVal(r, ln.key); }); });
+    var laneGeo = lanes.map(function (ln, k) {
       var top = T + k * LANE_H;
-      var vals = [];
-      records.forEach(function (r) { var v = inbodyLaneVal(r, ln.key); if (v != null) vals.push(v); });
-      var g = { ln: ln, k: k, top: top, plotTop: top, plotBot: top + LANE_PLOT, empty: !vals.length };
-      if (vals.length) {
-        var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
-        if (ln.key === 'weightKg' && opts.targetW != null) { lo = Math.min(lo, opts.targetW); hi = Math.max(hi, opts.targetW); }
-        var pad = Math.max(ln.padMin, (hi - lo) * ln.padRatio);
-        g.d0 = lo - pad; g.d1 = hi + pad;
-        g.yOf = function (v) { return g.plotBot - (v - g.d0) / (g.d1 - g.d0) * LANE_PLOT; };
-      }
+      var g = { key: ln.key, label: ln.label, unit: ln.unit, cls: ln.cls, padRatio: ln.padRatio, minSpan: ln.minSpan, k: k, top: top, plotTop: top + LANE_TOP_PAD, plotBot: top + LANE_TOP_PAD + LANE_PLOT };
+      g.scale = inbLaneScaleFor(g, series[g.key]);
       return g;
     });
+    var laneByKey = {};
+    laneGeo.forEach(function (g) { laneByKey[g.key] = g; });
 
     var parts = [];
-    var targetLineHTML = '';
     laneGeo.forEach(function (g) {
-      parts.push('<rect x="6" y="' + (g.top - 4) + '" width="' + (W - 12) + '" height="' + (LANE_H - 8) + '" rx="12" fill="var(--fill)" opacity="0.34"/>');
-      if (g.empty) {
-        parts.push('<text x="' + (L + 2) + '" y="' + (g.top + 31) + '" font-size="10" font-weight="700" fill="var(--faint)">' + g.ln.label + ' 기록 없음</text>');
-        return;
-      }
-      // 체중 레인의 목표 체중 점선
-      if (g.ln.key === 'weightKg' && opts.targetW != null && opts.targetW >= g.d0 && opts.targetW <= g.d1) {
-        var ty = g.yOf(opts.targetW);
-        var tAnchor = 'end', tx = W - R - 2, tly = ty - 5;
-        if (ty - g.plotTop < 12) { tly = ty + 12; }
-        targetLineHTML += '<line x1="' + (L - 4) + '" x2="' + (W - R + 2) + '" y1="' + ty.toFixed(1) + '" y2="' + ty.toFixed(1) + '" stroke="var(--faint)" stroke-width="1.1" stroke-dasharray="4 4"/>'
-          + '<text x="' + tx + '" y="' + tly.toFixed(1) + '" text-anchor="' + tAnchor + '" font-size="9" font-weight="700" fill="var(--quiet)" class="inb-halo">목표 ' + fmtKg(opts.targetW) + '</text>';
-      }
+      parts.push('<rect x="6" y="' + (g.top + 2) + '" width="' + (W - 12) + '" height="' + (LANE_H - 4) + '" rx="12" fill="var(--fill)" opacity="0.34"/>');
+      var s = g.scale;
+      if (!s) return;
       // 꺾은선 — 값이 있는 기록끼리만 연결 (중간에 비어 있어도 끊지 않고 이어 그린다)
-      var d = '', pen = false;
-      records.forEach(function (r, i) {
-        var v = inbodyLaneVal(r, g.ln.key);
-        if (v == null) return;
-        d += (pen ? ' L' : ' M') + xOf(i).toFixed(1) + ' ' + g.yOf(v).toFixed(1);
+      var d = '', pen = false, arr = series[g.key];
+      for (var j = 0; j < n; j++) {
+        var v = arr[j];
+        if (v == null) continue;
+        d += (pen ? ' L' : ' M') + xs[j].toFixed(1) + ' ' + s.yOf(v).toFixed(1);
         pen = true;
-      });
+      }
       if (pen) {
-        parts.push('<path class="inb-lane-line lane-' + g.ln.cls + '" d="' + d + '" fill="none" stroke="var(--lane-' + g.ln.cls + ')" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
+        parts.push('<path class="inb-lane-line lane-' + g.cls + '" data-lane="' + g.key + '" d="' + d + '" fill="none" stroke="var(--lane-' + g.cls + ')" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
       }
     });
+
+    // 체중 레인의 목표 체중 점선 — 데이터 범위 안이면 해당 y, 범위 밖이면 레인 바닥/천장 참고선으로 고정
+    var targetLineHTML = '';
+    var tg = laneByKey['weightKg'];
+    if (tg && tg.scale && opts.targetW != null) {
+      var tgeo = inbTargetGeom(tg, tg.scale, opts.targetW);
+      if (tgeo) {
+        targetLineHTML = '<line class="inb-target-line" x1="' + (L - 4) + '" x2="' + (W - R + 2) + '" y1="' + tgeo.y.toFixed(1) + '" y2="' + tgeo.y.toFixed(1) + '" stroke="var(--faint)" stroke-width="1.1" stroke-dasharray="4 4"/>'
+          + '<text class="inb-halo inb-target-label" x="' + (W - R - 2) + '" y="' + tgeo.labelY.toFixed(1) + '" text-anchor="end" font-size="8.5" font-weight="800" fill="var(--quiet)">목표 ' + fmtKg(opts.targetW) + '</text>';
+      }
+    }
     parts.push(targetLineHTML);
 
     // 점 + 수치 라벨 (한눈에 압축 시 간격이 좁으면 일정 간격·최신만 라벨)
     var labelStep = (fitAll && stepX > 0 && stepX < 40) ? Math.ceil(40 / stepX) : 1;
     var dotsHTML = '', labelsHTML = '';
     records.forEach(function (r, i) {
-      var x = xOf(i), col = ptColor(r);
+      var x = xs[i], col = ptColor(r);
       laneGeo.forEach(function (g) {
-        var v = inbodyLaneVal(r, g.ln.key);
-        if (v == null) return;
-        var y = g.yOf(v);
-        dotsHTML += '<circle class="inb-dot lane-' + g.ln.cls + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.2" fill="' + col + '" stroke="var(--card)" stroke-width="1.8"/>';
+        var v = series[g.key][i];
+        if (v == null || !g.scale) return;
+        var y = g.scale.yOf(v);
+        dotsHTML += '<circle class="inb-dot lane-' + g.cls + '" data-lane="' + g.key + '" data-i="' + i + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.2" fill="' + col + '" stroke="var(--card)" stroke-width="1.8"/>';
         var showLabel = labelStep === 1 || (i % labelStep === 0) || i === n - 1;
         if (!showLabel) return;
         var lax = 'middle', lx = x;
         if (n > 1 && i === 0) { lax = 'start'; lx = Math.max(2, x - 5); }
         if (n > 1 && i === n - 1) { lax = 'end'; lx = Math.min(W - 2, x + 5); }
-        labelsHTML += '<text class="inb-halo inb-val" x="' + lx.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="' + lax + '" font-size="9.5" font-weight="800" fill="var(--text)">' + inbodyLaneFmt(g.ln, v) + '</text>';
+        labelsHTML += '<text class="inb-halo inb-val" data-lane="' + g.key + '" data-i="' + i + '" x="' + lx.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="' + lax + '" font-size="9.5" font-weight="800" fill="var(--text)">' + inbodyLaneFmt(g, v) + '</text>';
       });
     });
+
+    // X축 날짜 라벨 — 가장 아래 레인 밑에 각 점의 X 위치로 (한눈에 압축 시 겹치지 않게 솎기)
+    var axisBot = T + blockH;
+    var dateY = axisBot + 14;
+    var dStep = 1;
+    if (n > 1 && stepX > 0) dStep = Math.max(1, Math.ceil(34 / stepX));
+    var dIdx = [];
+    for (var di = 0; di < n; di += dStep) dIdx.push(di);
+    if (dIdx[dIdx.length - 1] !== n - 1) {
+      if ((n - 1 - dIdx[dIdx.length - 1]) * stepX < 16) dIdx.pop();
+      dIdx.push(n - 1);
+    }
+    var datesHTML = dIdx.map(function (i) {
+      var x = xs[i], lax = 'middle', lx = x;
+      if (n > 1 && i === 0) { lax = 'start'; lx = Math.max(2, x - 5); }
+      if (n > 1 && i === n - 1) { lax = 'end'; lx = Math.min(W - 2, x + 5); }
+      return '<text class="inb-axis-date" x="' + lx.toFixed(1) + '" y="' + dateY.toFixed(1) + '" text-anchor="' + lax + '" font-size="9" font-weight="700" fill="var(--faint)">' + fmtMD(records[i].date) + '</text>';
+    }).join('');
 
     // 선택 레이어(기록별): 세로 가이드선 + 레인별 하이라이트 링 + 상단 말풍선 — JS가 data-sel로 표시 전환
     var initSel = -1;
@@ -6640,11 +6695,15 @@
       for (var si = 0; si < n; si++) if (records[si].date === inbodySelected) { initSel = si; break; }
     }
     var selLayersHTML = '';
-    var xs = [];
     records.forEach(function (r, i) {
-      var x = xOf(i); xs.push(x.toFixed(1));
+      var x = xs[i];
       var col = ptColor(r), bkt = inbodyTimeBucketOf(r), tm = inbodyTimeOf(r);
-      var mainTxt = r.weightKg != null ? (fmtKg(r.weightKg) + 'kg') : (r.fitScore != null ? Math.round(r.fitScore) + '점' : '—');
+      var mainLn = null, mainVal = null;
+      for (var li = 0; li < laneGeo.length; li++) {
+        var lv = series[laneGeo[li].key][i];
+        if (lv != null) { mainLn = laneGeo[li]; mainVal = lv; break; }
+      }
+      var mainTxt = mainLn ? (inbodyLaneFmt(mainLn, mainVal) + mainLn.unit) : '—';
       var ico = bkt === 'morning' ? '☀️' : bkt === 'evening' ? '🌙' : '•';
       var subTxt = ico + ' ' + fmtMD(r.date) + (tm ? ' ' + tm : '');
       var bw = Math.max(64, Math.ceil(Math.max(textWidthEst(mainTxt, 13, 900), textWidthEst(subTxt, 9.5, 800))) + 18);
@@ -6656,13 +6715,13 @@
       var arrowD = 'M' + (arrowX - 6).toFixed(1) + ' ' + (by + bh) + ' L' + (arrowX + 6).toFixed(1) + ' ' + (by + bh) + ' L' + arrowX.toFixed(1) + ' ' + (by + bh + 6) + ' Z';
       var halos = '';
       laneGeo.forEach(function (g) {
-        var v = inbodyLaneVal(r, g.ln.key);
-        if (v == null) return;
-        halos += '<circle cx="' + x.toFixed(1) + '" cy="' + g.yOf(v).toFixed(1) + '" r="9" fill="none" stroke="' + col + '" stroke-width="2.2"/>';
+        var v = series[g.key][i];
+        if (v == null || !g.scale) return;
+        halos += '<circle class="inb-sel-halo" data-lane="' + g.key + '" data-i="' + i + '" cx="' + x.toFixed(1) + '" cy="' + g.scale.yOf(v).toFixed(1) + '" r="9" fill="none" stroke="' + col + '" stroke-width="2.2"/>';
       });
       selLayersHTML += '<g class="inb-sel-layer" data-sel="' + i + '"' + (i === initSel ? '' : ' style="display:none"') + '>'
-        + '<rect x="' + (x - 7).toFixed(1) + '" y="' + (T - 6) + '" width="14" height="' + (laneGeo.length * LANE_H - 14) + '" rx="7" fill="' + col + '" opacity="0.17"/>'
-        + '<line class="inb-guide-line" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + (T - 6) + '" y2="' + (T + laneGeo.length * LANE_H - 22) + '" stroke="' + col + '" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/>'
+        + '<rect x="' + (x - 7).toFixed(1) + '" y="' + (T + 2) + '" width="14" height="' + (blockH - 4) + '" rx="7" fill="' + col + '" opacity="0.17"/>'
+        + '<line class="inb-guide-line" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + (T + 2) + '" y2="' + (T + blockH - 2) + '" stroke="' + col + '" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/>'
         + halos
         + '<path d="' + arrowD + '" fill="' + bubbFill + '"/>'
         + '<rect class="inb-bubble" x="' + bx.toFixed(1) + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="10" fill="' + bubbFill + '"/>'
@@ -6671,18 +6730,19 @@
         + '</g>';
     });
 
-    // 왼쪽 고정 레인 라벨 기둥
+    // 왼쪽 고정 레인 라벨 기둥 — 값이 있는 레인만
     var laneLabelsHTML = '<svg class="inb-lane-labels" width="56" height="' + H + '" viewBox="0 0 56 ' + H + '" aria-hidden="true">'
       + laneGeo.map(function (g) {
-        var cy = g.top + LANE_PLOT / 2;
-        return '<g class="inb-lane-pill ' + g.ln.cls + (g.empty ? ' dim' : '') + '"><rect x="2" y="' + (cy - 10) + '" width="52" height="20" rx="10"/>'
-          + '<text x="28" y="' + (cy + 3.5) + '" text-anchor="middle">' + g.ln.label + '</text></g>';
+        var cy = g.top + LANE_H / 2;
+        return '<g class="inb-lane-pill ' + g.cls + '"><rect x="2" y="' + (cy - 10) + '" width="52" height="20" rx="10"/>'
+          + '<text x="28" y="' + (cy + 3.5) + '" text-anchor="middle">' + g.label + '</text></g>';
       }).join('') + '</svg>';
 
     var hintHTML = initSel >= 0 ? '' : '<g class="inb-tap-hint"><text x="' + (W / 2).toFixed(1) + '" y="27" text-anchor="middle" font-size="10" font-weight="700" fill="var(--faint)">탭하거나 좌우로 밀어 기록을 선택하세요</text></g>';
     var toneCls = unifiedTone ? (' inb-tone-' + timeMode) : '';
-    var svg = '<svg class="inb-chart inb-combo' + toneCls + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" data-tmode="' + timeMode + '" data-xs="' + xs.join(',') + '" data-sel="' + initSel + '" role="img" aria-label="인바디 4단 통합 변화 그래프 — FitScore·체중·골격근·체지방률. 좌우로 밀거나 탭해서 기록을 선택할 수 있어요">'
-      + parts.join('') + dotsHTML + selLayersHTML + hintHTML + labelsHTML + '</svg>';
+    var laneNames = lanes.map(function (ln) { return ln.label; }).join('·');
+    var svg = '<svg class="inb-chart inb-combo' + toneCls + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" data-tmode="' + timeMode + '" data-xs="' + xs.map(function (v) { return v.toFixed(1); }).join(',') + '" data-sel="' + initSel + '" role="img" aria-label="인바디 ' + laneNames + ' 변화 그래프. 좌우로 밀어 이전 기록을 보고, 탭해서 기록을 선택할 수 있어요">'
+      + parts.join('') + dotsHTML + datesHTML + selLayersHTML + hintHTML + labelsHTML + '</svg>';
 
     // 범례: 점 색 = 측정 시간대 (레인 이름은 왼쪽 알약 라벨이 담당)
     var hasAm = false, hasPm = false, hasNone = false;
@@ -6697,9 +6757,110 @@
       + '<span class="inb-lg inb-combo-tip">탭·드래그로 기록 선택</span>'
       + '</div>';
 
+    inbComboMeta = {
+      xs: xs, W: W, R: R, T: T, LANE_H: LANE_H, LANE_TOP_PAD: LANE_TOP_PAD, LANE_PLOT: LANE_PLOT,
+      lanes: laneGeo, laneByKey: laneByKey, series: series, targetW: (opts.targetW == null ? null : opts.targetW),
+      fitAll: fitAll, stepX: stepX, n: n
+    };
+
     return '<div class="inb-multi-body">' + laneLabelsHTML
       + '<div class="inb-chart-scroll" data-inbscroll="1">' + svg + '</div>'
       + '</div>' + legendHTML;
+  }
+  // ---------- 인바디 통합 차트 동적 Y축 재스케일 (가로 스크롤 뷰포트 기준) ----------
+  var inbRescaleRaf = 0;
+  function inbComboVisibleIdx(sc, meta) {
+    var n = meta.xs.length, all = [], i;
+    for (i = 0; i < n; i++) all.push(i);
+    if (meta.fitAll || n <= 2) return all;
+    var cs = window.getComputedStyle ? window.getComputedStyle(sc) : null;
+    var padL = cs ? (parseFloat(cs.paddingLeft) || 0) : 0;
+    var xLeft = sc.scrollLeft - padL;
+    var xRight = xLeft + sc.clientWidth;
+    var iMin = n - 1, iMax = 0, found = false;
+    for (i = 0; i < n; i++) {
+      if (meta.xs[i] >= xLeft - 0.5 && meta.xs[i] <= xRight + 0.5) { if (i < iMin) iMin = i; if (i > iMax) iMax = i; found = true; }
+    }
+    if (!found) {
+      var mid = (xLeft + xRight) / 2, bd = Infinity, bi = 0;
+      for (i = 0; i < n; i++) { var dd = Math.abs(meta.xs[i] - mid); if (dd < bd) { bd = dd; bi = i; } }
+      iMin = iMax = bi;
+    }
+    iMin = Math.max(0, iMin - 1); iMax = Math.min(n - 1, iMax + 1);
+    var out = [];
+    for (i = iMin; i <= iMax; i++) out.push(i);
+    return out;
+  }
+  function inbComboRescale(sc, svg) {
+    var meta = svg && svg._inbMeta;
+    if (!meta) return;
+    var idxs = inbComboVisibleIdx(sc, meta);
+    var scales = {};
+    meta.lanes.forEach(function (ln) {
+      var vals = idxs.map(function (i) { return meta.series[ln.key][i]; });
+      var s = inbLaneScaleFor(ln, vals);
+      if (!s) s = inbLaneScaleFor(ln, meta.series[ln.key]);
+      scales[ln.key] = s;
+    });
+    meta.scales = scales;
+    var i, el, ln, s, v, j;
+    var paths = svg.querySelectorAll('path.inb-lane-line');
+    for (i = 0; i < paths.length; i++) {
+      el = paths[i]; ln = meta.laneByKey[el.getAttribute('data-lane')]; s = ln && scales[ln.key];
+      if (!s) continue;
+      var arr = meta.series[ln.key], d = '', pen = false;
+      for (j = 0; j < arr.length; j++) {
+        v = arr[j]; if (v == null) continue;
+        d += (pen ? ' L' : ' M') + meta.xs[j].toFixed(1) + ' ' + s.yOf(v).toFixed(1);
+        pen = true;
+      }
+      if (pen) el.setAttribute('d', d);
+    }
+    var dots = svg.querySelectorAll('circle.inb-dot, circle.inb-sel-halo');
+    for (i = 0; i < dots.length; i++) {
+      el = dots[i]; ln = meta.laneByKey[el.getAttribute('data-lane')]; s = ln && scales[ln.key];
+      if (!s) continue;
+      v = meta.series[ln.key][+el.getAttribute('data-i')];
+      if (v != null) el.setAttribute('cy', s.yOf(v).toFixed(1));
+    }
+    var labs = svg.querySelectorAll('text.inb-val');
+    for (i = 0; i < labs.length; i++) {
+      el = labs[i]; ln = meta.laneByKey[el.getAttribute('data-lane')]; s = ln && scales[ln.key];
+      if (!s) continue;
+      v = meta.series[ln.key][+el.getAttribute('data-i')];
+      if (v != null) el.setAttribute('y', (s.yOf(v) - 8).toFixed(1));
+    }
+    if (meta.targetW != null) {
+      var tg = meta.laneByKey['weightKg'], ts = scales['weightKg'];
+      var line = svg.querySelector('.inb-target-line');
+      var lab = svg.querySelector('.inb-target-label');
+      var tgeo = inbTargetGeom(tg, ts, meta.targetW);
+      if (tgeo && line && lab) {
+        line.setAttribute('y1', tgeo.y.toFixed(1));
+        line.setAttribute('y2', tgeo.y.toFixed(1));
+        lab.setAttribute('y', tgeo.labelY.toFixed(1));
+      }
+    }
+  }
+  function inbComboRescaleNow() {
+    inbRescaleRaf = 0;
+    var panel = document.getElementById('panel-inbody');
+    var sc = panel && panel.querySelector('.inb-chart-scroll');
+    var svg = sc && sc.querySelector('svg.inb-chart.inb-combo');
+    if (sc && svg && svg._inbMeta) inbComboRescale(sc, svg);
+  }
+  function inbComboOnScroll() {
+    if (inbRescaleRaf) return;
+    inbRescaleRaf = requestAnimationFrame(inbComboRescaleNow);
+  }
+  function inbComboBind(panel) {
+    if (!panel) return;
+    var sc = panel.querySelector('.inb-chart-scroll');
+    var svg = sc && sc.querySelector('svg.inb-chart.inb-combo');
+    if (!sc || !svg || !inbComboMeta) return;
+    svg._inbMeta = inbComboMeta;
+    sc.addEventListener('scroll', inbComboOnScroll, { passive: true });
+    inbComboRescale(sc, svg);
   }
 
   // 인바디 측정 기록 목록(아코디언) — 시간대 필터와 무관하게 전체 기록을 최신순으로 보여 주고, 시간이 있으면 시간 배지를 단다
@@ -6711,8 +6872,7 @@
     var lastIdx = rows.length - 1;
     function valSpan(label, v, unit) {
       if (v == null) return '<span class="none">' + label + ' —</span>';
-      var txt = unit === '점' ? String(Math.round(v)) : fmtKg(v);
-      return '<span>' + label + ' <b>' + txt + '</b>' + unit + '</span>';
+      return '<span>' + label + ' <b>' + fmtKg(v) + '</b>' + unit + '</span>';
     }
     var rowsHTML = rows.map(function (r, i) { return { r: r, i: i }; }).reverse().map(function (o) {
       var r = o.r;
@@ -6730,7 +6890,7 @@
         : '';
       return '<li class="inb-row" data-entry-id="' + esc(r.id || r.date) + '">'
         + '<div class="inb-row-main"><div class="inb-row-top"><span class="inb-row-date">' + fmtDotDate(r.date) + ' (' + WD_KO[dow(r.date)] + ')</span>' + inbodyTimeBadgeHTML(r) + flags + '</div>'
-        + '<div class="inb-row-vals">' + valSpan('체중', r.weightKg, 'kg') + valSpan('골격근량', r.skeletalMuscleKg, 'kg') + valSpan('체지방률', r.bodyFatPct, '%') + (r.fitScore != null ? valSpan('FitScore', r.fitScore, '점') : '') + '</div></div>'
+        + '<div class="inb-row-vals">' + valSpan('체중', r.weightKg, 'kg') + valSpan('골격근량', r.skeletalMuscleKg, 'kg') + valSpan('체지방률', r.bodyFatPct, '%') + '</div></div>'
         + '<div class="wo-side">' + edit + del + '</div></li>';
     }).join('');
     return '<section class="card">'
@@ -6751,13 +6911,13 @@
 
   function inbodyHTML() {
     var ib = (DATA && DATA.inbody) || {};
+    inbComboMeta = null;
     var allList = inbodyRecords();
     if (!allList.length) {
       return '<section class="card"><div class="sec-head"><h2 class="sec-title">체성분</h2>'
         + (canEditNow() ? '<button type="button" class="goal-btn" data-action="open-goal" aria-label="목표 설정">목표 설정</button>' : '')
         + '</div>'
         + '<div class="empty-box">체성분 기록이 아직 없어요</div>'
-        + (canEditNow() ? '<button type="button" class="add-btn" data-action="open-inbody" aria-label="인바디 기록 추가"><span class="plus">＋</span>인바디 기록</button>' : '')
         + '</section>'
         + energyBalanceHTML();
     }
@@ -6766,14 +6926,12 @@
     // 전체 기록(allList)은 목록·필터 칩 숫자에, 선택된 시간대 기록(list)은 요약·추세선에 쓴다
     var list = filterInbodyByTime(allList, tFilter);
     var listHTML = inbodyListCardHTML(allList);
-    var addBtnHTML = canEditNow() ? '<button type="button" class="add-btn" data-action="open-inbody" aria-label="인바디 기록 추가"><span class="plus">＋</span>인바디 기록</button>' : '';
     if (!list.length) {
       return inbodySummaryEmptyHTML(tFilter)
         + energyBalanceHTML()
         + '<section class="card"><div class="sec-head"><h2 class="sec-title">추이</h2><span class="sec-sub">' + tLabel + ' 시간대</span></div>'
         + inbodyTimeFilterHTML(allList, tFilter)
         + '<div class="empty-box">' + tLabel + ' 시간대 기록이 없어요<br>다른 시간대를 고르거나 기록에 측정 시각을 추가해 주세요</div></section>'
-        + addBtnHTML
         + listHTML;
     }
     var lastW = null, lastFull = null;
@@ -6945,7 +7103,7 @@
       + goalLineHTML
       + '</section>';
 
-    // 차트 상단 선택 요약 바 — 기본은 최신 기록, 차트를 탭·드래그하면 그 기록의 4개 수치가 즉시 바뀐다
+    // 차트 상단 선택 요약 바 — 기본은 최신 기록, 차트를 탭하면 그 기록의 수치(값이 있는 지표만)가 즉시 바뀐다
     var lastRec = list[list.length - 1];
     var selRec = null;
     if (inbodySelected) {
@@ -6953,7 +7111,7 @@
     }
     var selIsLatest = !selRec || selRec.date === lastRec.date;
     if (!selRec) selRec = list[list.length - 1];
-    var selBarHTML = '<div id="inb-selbar" class="' + inbodySelBarClass(selRec) + '">' + inbodySelBarInnerHTML(selRec, selIsLatest) + '</div>';
+    var selBarHTML = '<div id="inb-selbar" class="' + inbodySelBarClass(selRec) + '">' + inbodySelBarInnerHTML(selRec, selIsLatest, activeInbodyLanes(list)) + '</div>';
 
     // 체중 변화 한 줄 (선택 시간대 기준)
     var deltaLineHTML = '';
@@ -6987,11 +7145,10 @@
       + deltaLineHTML
       + '</section>';
 
-    // 순서: 최신 인바디 요약 → 오늘 에너지 밸런스 → 체중 추이 그래프 → (기록 추가) → 측정 기록 아코디언
+    // 순서: 체성분 요약 → 오늘 에너지 밸런스 → 인바디 변화 그래프 → 측정 기록 아코디언 (+ 인바디 기록 버튼은 제거 — 인바디는 피클 채팅으로 등록)
     return summaryHTML
       + energyBalanceHTML()
       + chartHTML
-      + addBtnHTML
       + listHTML;
   }
 
@@ -7204,7 +7361,7 @@
       + '</div>'
       + '<div class="field-row">'
       + '<label class="field"><span>체지방률 (%) · 선택</span><input name="bodyFatPct" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="예: 16.2" value="' + numVal(e.bodyFatPct) + '" aria-label="체지방률 (%) (선택)"></label>'
-      + '<label class="field"><span>FitScore (점) · 선택</span><input name="fitScore" type="number" inputmode="numeric" min="0" max="1000" step="1" placeholder="예: 840" value="' + numVal(e.fitScore) + '" aria-label="FitScore (점) (선택)"></label>'
+      + '<div></div>'
       + '</div>'
       + '<div class="inb-time-hint">04:00~11:59은 아침(공복) · 12:00~03:59는 저녁(밤)으로 분류돼요</div>'
       + '<button type="submit" class="btn-primary" aria-label="' + (isEdit ? '인바디 기록 수정 저장하기' : '인바디 기록 저장하기') + '">' + (isEdit ? '수정 저장하기' : '저장하기') + '</button>'
@@ -8430,10 +8587,8 @@
     if (wRaw === '' || !isFinite(Number(wRaw)) || Number(wRaw) <= 0) { toast('체중을 숫자로 입력해 주세요'); if (form.elements.weightKg) form.elements.weightKg.focus(); return; }
     var mRaw = String(fd.get('skeletalMuscleKg') || '').trim();
     var fRaw = String(fd.get('bodyFatPct') || '').trim();
-    var sRaw = String(fd.get('fitScore') || '').trim();
     if (mRaw !== '' && (!isFinite(Number(mRaw)) || Number(mRaw) <= 0)) { toast('골격근량을 숫자로 입력해 주세요'); if (form.elements.skeletalMuscleKg) form.elements.skeletalMuscleKg.focus(); return; }
     if (fRaw !== '' && (!isFinite(Number(fRaw)) || Number(fRaw) <= 0 || Number(fRaw) > 100)) { toast('체지방률을 0~100 사이 숫자로 입력해 주세요'); if (form.elements.bodyFatPct) form.elements.bodyFatPct.focus(); return; }
-    if (sRaw !== '' && (!isFinite(Number(sRaw)) || Number(sRaw) < 0 || Number(sRaw) > 1000)) { toast('FitScore를 0~1000 사이 숫자로 입력해 주세요'); if (form.elements.fitScore) form.elements.fitScore.focus(); return; }
     var tRaw = String(fd.get('time') || '').trim();
     var tVal = normHHMM(tRaw);
     if (tRaw !== '' && !tVal) { toast('측정 시각을 HH:MM 형식으로 입력해 주세요'); if (form.elements.time) form.elements.time.focus(); return; }
@@ -8442,8 +8597,7 @@
       time: tVal || null,
       weightKg: round1(Number(wRaw)),
       skeletalMuscleKg: mRaw === '' ? null : round1(Number(mRaw)),
-      bodyFatPct: fRaw === '' ? null : round1(Number(fRaw)),
-      fitScore: sRaw === '' ? null : Math.round(Number(sRaw))
+      bodyFatPct: fRaw === '' ? null : round1(Number(fRaw))
     };
     if (sheetState.editId) {
       payload.updatedAt = nowIso();
@@ -8727,10 +8881,11 @@
   }
 
   // ---------- events ----------
-  // 인바디 통합 차트 — 차트 아무 곳이나 탭·드래그(pointer scrub)해서 가장 가까운 X의 기록을 선택
+  // 인바디 통합 차트 — 짧은 탭 = 가장 가까운 X의 기록 선택, 좌우 스와이프 = 가로 스크롤(터치) · 드래그 스크럽(마우스/한눈에)
   var inbScrubActive = false;
   var inbScrubIdx = -1;
   var inbScrubSuppressUntil = 0;
+  var inbPtr = null;
   function inbComboNearestIdx(svg, clientX) {
     var rect = svg.getBoundingClientRect();
     var wAttr = parseFloat(svg.getAttribute('width')) || rect.width || 1;
@@ -8756,23 +8911,35 @@
     var bar = document.getElementById('inb-selbar');
     if (bar) {
       bar.className = inbodySelBarClass(rec);
-      bar.innerHTML = inbodySelBarInnerHTML(rec, idx === list.length - 1);
+      bar.innerHTML = inbodySelBarInnerHTML(rec, idx === list.length - 1, activeInbodyLanes(list));
     }
   }
   document.addEventListener('pointerdown', function (e) {
     var svg = e.target && e.target.closest ? e.target.closest('#panel-inbody svg.inb-chart.inb-combo') : null;
     if (!svg) return;
-    if (e.button != null && e.button !== 0 && e.pointerType === 'mouse') return;
-    inbScrubActive = true;
-    inbScrubIdx = inbComboNearestIdx(svg, e.clientX);
-    inbComboApplySel(inbScrubIdx);
-    try { svg.setPointerCapture(e.pointerId); } catch (err) {}
-    if (e.cancelable) e.preventDefault();
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    // 가로 스크롤 가능한 차트에서 터치·펜은 좌우로 밀면 브라우저 가로 스크롤(이전 기록 탐색), 짧은 탭만 기록 선택.
+    // 마우스이거나 스크롤할 것이 없는 차트('한눈에' 압축)에서는 누르는 즉시·드래그로 선택하는 스크럽.
+    var sc = svg.closest('.inb-chart-scroll');
+    var scrollable = !!(sc && sc.scrollWidth > sc.clientWidth + 1);
+    var scrub = e.pointerType === 'mouse' || !scrollable;
+    inbPtr = { svg: svg, id: e.pointerId, startX: e.clientX, startY: e.clientY, scrub: scrub, moved: false };
+    if (scrub) {
+      inbScrubActive = true;
+      inbScrubIdx = inbComboNearestIdx(svg, e.clientX);
+      inbComboApplySel(inbScrubIdx);
+      inbScrubSuppressUntil = performance.now() + 450;
+    }
+    // preventDefault·setPointerCapture 없음 — 터치에서 네이티브 pan-x 스크롤을 막지 않는다
   });
   document.addEventListener('pointermove', function (e) {
+    if (!inbPtr || e.pointerId !== inbPtr.id) return;
+    var dx = e.clientX - inbPtr.startX, dy = e.clientY - inbPtr.startY;
+    if (!inbPtr.moved && (dx * dx + dy * dy) >= 64) inbPtr.moved = true;
+    if (!inbPtr.scrub) return; // 터치 스와이프 — 브라우저 가로 스크롤에 맡긴다
     if (!inbScrubActive) return;
-    var svg = document.querySelector('#panel-inbody svg.inb-chart.inb-combo');
-    if (!svg) return;
+    var svg = inbPtr.svg;
+    if (!svg || !svg.isConnected) return;
     var idx = inbComboNearestIdx(svg, e.clientX);
     if (idx !== inbScrubIdx) { inbScrubIdx = idx; inbComboApplySel(idx); }
     var sc = svg.closest('.inb-chart-scroll');
@@ -8782,13 +8949,26 @@
       else if (e.clientX > r.right - 26) sc.scrollLeft += 18;
     }
   });
-  function inbEndScrub() {
-    if (!inbScrubActive) return;
-    inbScrubActive = false;
-    inbScrubSuppressUntil = performance.now() + 450;
+  function inbEndPointer(e, cancelled) {
+    if (!inbPtr || (e && e.pointerId != null && e.pointerId !== inbPtr.id)) return;
+    var p = inbPtr;
+    inbPtr = null;
+    if (p.scrub) {
+      inbScrubActive = false;
+      inbScrubSuppressUntil = performance.now() + 450;
+      return;
+    }
+    // 스크롤 모드 — 움직었으면 스와이프(스크롤), 움직임 8px 미만의 짧은 탭만 기록 선택
+    var dx = e ? (e.clientX - p.startX) : 0, dy = e ? (e.clientY - p.startY) : 0;
+    if (!cancelled && !p.moved && (dx * dx + dy * dy) < 64) {
+      if (!p.svg || !p.svg.isConnected) return;
+      inbScrubIdx = inbComboNearestIdx(p.svg, e.clientX);
+      inbScrubSuppressUntil = performance.now() + 450;
+      inbComboApplySel(inbScrubIdx);
+    }
   }
-  document.addEventListener('pointerup', inbEndScrub);
-  document.addEventListener('pointercancel', inbEndScrub);
+  document.addEventListener('pointerup', function (e) { inbEndPointer(e, false); });
+  document.addEventListener('pointercancel', function (e) { inbEndPointer(e, true); });
 
   document.addEventListener('click', function (e) {
     var pt = e.target.closest ? e.target.closest('[data-pt]') : null;
