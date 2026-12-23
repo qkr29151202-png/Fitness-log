@@ -82,6 +82,7 @@
     --lime-accent: #A8FF04;
     --tab-bg: rgba(28, 28, 30, .82);
     --tab-active-bg: rgba(255, 255, 255, .10);
+    --wc-zero: #A0A0A8;
     --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
     --font-num: ui-rounded, 'SF Pro Rounded', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
   }
@@ -142,6 +143,7 @@
     --lime-accent: #5CE600;
     --tab-bg: rgba(255, 255, 255, .84);
     --tab-active-bg: rgba(60, 60, 67, .08);
+    --wc-zero: #6E6E73;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -165,7 +167,7 @@
   [hidden] { display: none !important; }
 
   .num, .rv, .food-kcal, .eb-val, .inb-val, .inb-road-val, .lift-pr, .rec-kg, .lift-rec-kg, .pg-delta, .pg-pct, .pg-meta b, .inb-delta, .wd-date, .g-num, .today-pill, .cycle-main, .cycle-step, .wo-burn, .week-summary,
-  .rings-center b, .ring-row-val, .ring-row-val b, .stat-tile .st-val, .stat-tile .st-val b, .sum-tile-big, .sum-tile-big b, .sum-tile-big .x, .sum-tile-chip, .sum-tile-meta, .nike-hero-main, .burn-main b, .inb-goal b, .inb-road-val, .inb-road-day, .lift-rec-kg, .rec-kg, .food-kcal, .wo-burn, .today-pill {
+  .rings-center b, .ring-row-val, .ring-row-val b, .stat-tile .st-val, .stat-tile .st-val b, .sum-tile-big, .sum-tile-big b, .sum-tile-big .x, .sum-tile-chip, .sum-tile-meta, .nike-hero-main, .wc-total, .inb-goal b, .inb-road-val, .inb-road-day, .lift-rec-kg, .rec-kg, .food-kcal, .wo-burn, .today-pill {
     font-family: var(--font-num);
     font-variant-numeric: tabular-nums;
   }
@@ -831,14 +833,33 @@
   .plan-empty-main { font-size: 14px; font-weight: 900; letter-spacing: -0.02em; color: var(--text); line-height: 1.3; }
   .plan-empty-sub { font-size: 11.5px; font-weight: 600; color: var(--faint); line-height: 1.4; }
 
-  /* ---------- 운동: 오늘 운동 소모 (심플 1~2줄) ---------- */
-  .burn-card { gap: 6px; }
-  .burn-main { display: flex; align-items: baseline; gap: 4px; line-height: 1.05; }
-  .burn-main b { font-family: var(--font-num); font-size: 36px; font-weight: 900; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-  .burn-main.big b { font-size: 44px; }
-  .burn-main small { font-size: 13px; font-weight: 800; color: var(--faint); letter-spacing: 0; }
-  .burn-sub { font-size: 12px; font-weight: 700; color: var(--quiet); line-height: 1.45; }
-  .burn-sub b { color: var(--text); font-weight: 900; }
+  /* ---------- 운동: 이번 주 운동별 수행 횟수 (컴팩트 2줄 · 4칸+3칸) ---------- */
+  /* 0회 = 회색(--wc-zero) · 1회 = 초록(--good) · 2회 이상 = 주황(--signal), 라이트/다크 공통 토큰 */
+  .week-count-card { gap: 7px; padding: 11px 14px 11px; }
+  .wc-title { display: inline-flex; align-items: baseline; gap: 4px; }
+  .wc-dot { color: var(--wc-zero); font-weight: 800; }
+  .wc-total { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 900; letter-spacing: -0.03em; color: var(--good); }
+  .wc-total.zero { color: var(--wc-zero); }
+  .wc-rows { display: flex; flex-direction: column; gap: 5px; }
+  .wc-row { display: flex; gap: 6px; }
+  .wc-tile {
+    flex: 1 1 0; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    padding: 5px 2px 4px; border-radius: 12px;
+    background: var(--fill); border: 1px solid transparent; color: var(--wc-zero);
+    transition: background .2s ease, color .2s ease;
+  }
+  .wc-label { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; color: inherit; }
+  .wc-count { display: inline-flex; align-items: baseline; gap: 1px; font-family: var(--font-num); font-variant-numeric: tabular-nums; line-height: 1.05; white-space: nowrap; }
+  .wc-count b { font-size: 20px; font-weight: 900; letter-spacing: -0.04em; }
+  .wc-count small { font-size: 11px; font-weight: 800; letter-spacing: 0; margin-left: 1px; }
+  .wc-tile.zero .wc-count b { font-weight: 800; }
+  .wc-tile.one { color: var(--good); background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 34%, transparent); }
+  .wc-tile.many { color: var(--signal); background: var(--signal-soft); border-color: color-mix(in srgb, var(--signal) 38%, transparent); }
+  @supports not (color: color-mix(in srgb, red 50%, transparent)) {
+    .wc-tile.one { border-color: var(--good); }
+    .wc-tile.many { border-color: var(--signal); }
+  }
 
   /* ---------- 운동: 오늘 에너지 밸런스 ---------- */
   .eb-card { gap: 11px; }
@@ -3455,28 +3476,86 @@
       + '</section>';
   }
 
-  // 오늘 운동 소모 — 선택 날짜에 완료한 운동으로 실제 소모한 칼로리만 크게, 예정은 +로 한 줄 요약
-  function workoutBurnHTML() {
-    var today = todayStr();
-    var isToday = selectedDate === today;
-    var day = getDay(selectedDate);
-    var doneKcal = 0, doneCnt = 0, planKcal = 0, planCnt = 0;
-    (day.workouts || []).forEach(function (w) {
-      var b = numOrNull(w.burnedKcal);
-      if (b == null || b <= 0) return;
-      if (w.status === 'planned') { planKcal += b; planCnt++; }
-      else { doneKcal += b; doneCnt++; }
+  // 이번 주(월~일) 운동별 수행 횟수 카드 — program.lifts 대표운동 + 유산소, 완료된 운동만 집계
+  // 라벨은 부위(가슴·하체·어깨·등·삼두·이두) 우선, 없으면 운동명 핵심 단어로 3~4글자
+  function liftShortLabel(lift, used) {
+    var name = String((lift && lift.name) || '').trim();
+    var muscle = String((lift && lift.muscle) || '').trim();
+    if (muscle && muscle.length <= 4 && used.indexOf(muscle) < 0) return muscle;
+    var rules = [
+      [/(벤치|가슴)/, '가슴'], [/(스쿼트|하체|데드)/, '하체'],
+      [/(숄더|밀리터리|어깨|오버헤드)/, '어깨'], [/(로우|랫풀|풀업|등)/, '등'],
+      [/(푸쉬다운|푸시다운|삼두)/, '삼두'], [/(컬|이두)/, '이두']
+    ];
+    for (var i = 0; i < rules.length; i++) {
+      if (rules[i][0].test(name) && used.indexOf(rules[i][1]) < 0) return rules[i][1];
+    }
+    var tok = (name.split(/\s+/)[0] || '').replace(/운동$/, '').slice(0, 4) || '운동';
+    if (used.indexOf(tok) >= 0) tok = (tok + '2').slice(0, 5);
+    return tok;
+  }
+
+  function weekExerciseCountsHTML() {
+    var ws = mondayOf(selectedDate), we = addDays(ws, 6);
+    var isCur = ws === mondayOf(todayStr());
+    var lifts = (DATA && DATA.program && Array.isArray(DATA.program.lifts)) ? DATA.program.lifts : [];
+    var items = [], used = [];
+    lifts.forEach(function (lift) {
+      if (!lift || (!lift.name && !lift.muscle)) return;
+      var label = liftShortLabel(lift, used);
+      used.push(label);
+      items.push({ label: label, liftId: String(lift.id || lift.name || ''), focus: autoPlanNorm(lift.muscle || ''), count: 0 });
     });
-    var subParts = [];
-    if (doneCnt) subParts.push('완료 ' + doneCnt + '건');
-    if (planCnt) subParts.push('예정 +' + kcalFmt(planKcal) + ' kcal');
-    var subTxt = subParts.length ? subParts.join(' · ') : '운동 기록 없음';
-    var title = isToday ? '오늘 운동 소모' : fmtDateLong(selectedDate) + ' 운동 소모';
-    var sub = isToday ? fmtDateLong(selectedDate) : '운동 소모';
-    return '<section class="card burn-card">'
-      + '<div class="sec-head"><h2 class="sec-title">' + esc(title) + '</h2><span class="sec-sub">' + esc(sub) + '</span></div>'
-      + '<div class="burn-main' + (doneKcal > 0 ? ' big' : '') + '"><b>' + kcalFmt(doneKcal) + '</b><small>kcal</small></div>'
-      + '<div class="burn-sub">' + esc(subTxt) + '</div>'
+    var liftN = items.length;
+    items.push({ label: '유산소', liftId: '', focus: '', count: 0, cardio: true });
+    for (var d = 0; d < 7; d++) {
+      var wos = getDay(addDays(ws, d)).workouts || [];
+      for (var k = 0; k < wos.length; k++) {
+        var w = wos[k];
+        if (!w || w.status === 'planned') continue; // 예정 제외 — 완료된 운동만
+        if (isCardioWorkout(w)) { items[liftN].count++; continue; }
+        var g = workoutGroupInfo(w);
+        if (!g) continue;
+        var hit = -1;
+        // 대표운동 id 우선 → sameWorkoutGroup(부위) → 부위 직접 매칭 순으로 1개 타일에만 배정
+        for (var j = 0; j < liftN; j++) {
+          if (g.liftId && items[j].liftId && g.liftId === items[j].liftId) { hit = j; break; }
+        }
+        if (hit < 0) {
+          for (var j2 = 0; j2 < liftN; j2++) {
+            if (sameWorkoutGroup({ liftId: items[j2].liftId, focus: items[j2].focus }, g)) { hit = j2; break; }
+          }
+        }
+        if (hit < 0) {
+          for (var j3 = 0; j3 < liftN; j3++) {
+            if (g.focus && items[j3].focus && g.focus === items[j3].focus) { hit = j3; break; }
+          }
+        }
+        if (hit >= 0) items[hit].count++;
+      }
+    }
+    var total = items.reduce(function (s, it) { return s + it.count; }, 0);
+    // 컴팩트 2줄 배치: 최대 4칸씩 균등 분배 (7개 → 4칸 + 3칸, 5개 → 3+2, 6개 → 3+3)
+    var rowCount = Math.max(1, Math.ceil(items.length / 4));
+    var base = Math.floor(items.length / rowCount), extra = items.length % rowCount;
+    var rowsHTML = '', pos = 0;
+    for (var r = 0; r < rowCount; r++) {
+      var n = base + (r < extra ? 1 : 0);
+      var tiles = '';
+      for (var t = 0; t < n && pos < items.length; t++, pos++) {
+        var it = items[pos];
+        var cls = it.count >= 2 ? 'many' : it.count === 1 ? 'one' : 'zero';
+        tiles += '<div class="wc-tile ' + cls + '" data-label="' + esc(it.label) + '" data-count="' + it.count + '">'
+          + '<span class="wc-label">' + esc(it.label) + '</span>'
+          + '<span class="wc-count"><b>' + it.count + '</b><small>회</small></span></div>';
+      }
+      rowsHTML += '<div class="wc-row">' + tiles + '</div>';
+    }
+    var title = isCur ? '이번 주 운동' : '주간 운동';
+    return '<section class="card week-count-card" aria-label="' + esc(title) + ' 운동별 수행 횟수">'
+      + '<div class="sec-head"><h2 class="sec-title wc-title"><span>' + title + '</span><span class="wc-dot">·</span><span class="wc-total' + (total ? '' : ' zero') + '">' + total + '회</span></h2>'
+      + '<span class="sec-sub">' + weekRangeLabel(ws, we) + ' 월~일</span></div>'
+      + '<div class="wc-rows">' + rowsHTML + '</div>'
       + '</section>';
   }
 
@@ -3583,9 +3662,9 @@
         + '</section>'
       : '';
 
-    // 운동 탭은 4개 섹션만: 오늘 예정 운동(히어로) → 오늘 운동 소모 → 주기화 주차 배너 → 맨 밑 이번 주 운동 기록
+    // 운동 탭은 4개 섹션만: 오늘 예정 운동(히어로) → 이번 주 운동별 수행 횟수 → 주기화 주차 배너 → 맨 밑 이번 주 운동 기록
     // (대표운동 PR 타일은 PR 탭으로 일원화)
-    return planCard + workoutBurnHTML() + banner + addWorkoutBtn + weekRecCard;
+    return planCard + weekExerciseCountsHTML() + banner + addWorkoutBtn + weekRecCard;
   }
 
   // 오늘 에너지 밸런스 — 계산은 ebStats() 한 곳에서 하고 체성분 탭 카드와 요약 탭 요약 카드가 같은 값을 공유한다.
