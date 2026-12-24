@@ -3870,7 +3870,7 @@
     var hasW = ibList.some(function (r) { return r.weightKg != null; });
     var chart = hasW
       ? inbodyChartHTML(ibList, 'weight', { compact: true, journeyOnly: true })
-      : '<div class="empty-box">체중 기록이 아직 없어요 · 인바디를 기록하면 여정 그래프가 그려져요</div>';
+      : '<div class="empty-box">체중 기록이나 인바디를 피클에게 알려주면 여정 그래프가 그려져요</div>';
     var p = (DATA && DATA.profile) || {};
     var targetW = numOrNull(p.targetWeightKg);
     var targetDate = String(p.targetDate || '');
