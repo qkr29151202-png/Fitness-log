@@ -13,9 +13,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
-<!-- AI Assistant Guide (v6): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v6이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
+<!-- AI Assistant Guide (v7): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v7이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
-<meta name="ai-guide-version" content="v6">
+<meta name="ai-guide-version" content="v7">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -619,6 +619,18 @@
   html[data-theme="light"] .goal-risk.r-mid { --gr-fg: #855B00; --gr-bg: #FFF3D1; --gr-bd: #F1D68A; }
   html[data-theme="light"] .goal-risk.r-warn { --gr-fg: #B8450C; --gr-bg: #FFE9D9; --gr-bd: #F6C4A4; }
   html[data-theme="light"] .goal-risk.r-high { --gr-fg: #C4112E; --gr-bg: #FDE1E7; --gr-bd: #F3B0BF; }
+  /* 목표 여정 최초 시작일(goalStartDate) */
+  .goal-jstart {
+    display: flex; flex-direction: column; gap: 5px; padding: 9px 11px;
+    background: var(--card2); border: 1px solid var(--line); border-radius: 14px;
+  }
+  .goal-jstart[hidden] { display: none; }
+  .gjs-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+  .gjs-date { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 900; letter-spacing: -0.02em; color: var(--text); white-space: nowrap; }
+  .gjs-note { font-size: 10px; font-weight: 700; color: var(--quiet); line-height: 1.45; letter-spacing: -0.01em; }
+  .gjs-reset { display: flex; align-items: center; gap: 6px; margin-top: 1px; font-size: 10.5px; font-weight: 700; color: var(--quiet); line-height: 1.35; cursor: pointer; }
+  .gjs-reset[hidden] { display: none; }
+  .gjs-reset input { flex: 0 0 auto; width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
   /* 탄단지 비율 프리셋 · 직접 입력 % */
   .goal-macro {
     display: flex; flex-direction: column; gap: 8px; padding: 10px 11px;
@@ -6126,8 +6138,12 @@
     return { pts: pts, first: first, last: last, delta: delta, pct: pct, plate: plate, e1rm: true };
   }
 
+  // 목표 여정 최초 시작일(profile.goalStartDate) — 감량 목표를 새로 시작한 날(YYYY-MM-DD).
+  function goalStartDateValid(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')); }
+
   // 목표 페이스 선: 목표점(목표일·목표 체중)과 주간 속도로 정해지는 계획선.
-  // 기준 앵커는 계획선에 가장 가까운 실제 기록(2026-12-21 · 83.7kg), 없으면 최신 기록.
+  // 기준 앵커: profile.goalStartDate(유효·목표일 이전)가 있으면 우선 — 그 날 이상 첫 기록,
+  // 없으면 그 직전 가장 가까운 기록. goalStartDate가 없을 때만 계획선에 가장 가까운 기록(기존 추론)으로 폴백.
   function computeWeightPace(pts, std) {
     var profile = DATA.profile || {};
     var tDate = String(profile.targetDate || '');
@@ -6136,16 +6152,31 @@
     var weekly = numOrNull(profile.targetWeeklyKg);
     if (weekly == null || weekly >= 0) weekly = -0.4;
     if (!(/^\d{4}-\d{2}-\d{2}$/.test(tDate) && tW != null && weekly < 0)) return null;
+    var gStart = String(profile.goalStartDate || '');
+    var fixedStart = goalStartDateValid(gStart) && gStart < tDate;
     var paceAnchor = null, bestDiff = Infinity;
-    pts.forEach(function (p) {
-      if (p.date >= tDate) return;
-      var lineVal = tW - weekly * daysBetween(p.date, tDate) / 7;
-      var diff = Math.abs(p.weightKg - lineVal);
-      if (diff < bestDiff - 1e-9) { bestDiff = diff; paceAnchor = p; }
-    });
-    if (!paceAnchor || bestDiff > 0.35) {
-      paceAnchor = pts[pts.length - 1];
-      if (paceAnchor.date >= tDate) paceAnchor = null;
+    if (fixedStart) {
+      var firstOnAfter = null, nearestBefore = null;
+      pts.forEach(function (p) {
+        if (p.date >= tDate) return;
+        if (p.date >= gStart) {
+          if (!firstOnAfter || p.date < firstOnAfter.date) firstOnAfter = p;
+        } else if (!nearestBefore || p.date > nearestBefore.date) {
+          nearestBefore = p;
+        }
+      });
+      paceAnchor = firstOnAfter || nearestBefore;
+    } else {
+      pts.forEach(function (p) {
+        if (p.date >= tDate) return;
+        var lineVal = tW - weekly * daysBetween(p.date, tDate) / 7;
+        var diff = Math.abs(p.weightKg - lineVal);
+        if (diff < bestDiff - 1e-9) { bestDiff = diff; paceAnchor = p; }
+      });
+      if (!paceAnchor || bestDiff > 0.35) {
+        paceAnchor = pts[pts.length - 1];
+        if (paceAnchor.date >= tDate) paceAnchor = null;
+      }
     }
     if (!paceAnchor) return null;
     return {
@@ -7994,6 +8025,67 @@
     return out;
   }
 
+  // 현재 저장된 목표 유형(미설정이면 ''). goals.goalType이 없으면 기존처럼 체중으로 추론한다.
+  function savedGoalTypeNow() {
+    if (!goalConfiguredNow()) return '';
+    var p = (DATA && DATA.profile) || {};
+    var g = (DATA && DATA.goals) || {};
+    if (g.goalType === 'loss' || g.goalType === 'maintain' || g.goalType === 'gain') return g.goalType;
+    var lastW = latestInbodyWeight();
+    var curW = lastW ? lastW.weightKg : (numOrNull(p.weightKg) != null ? numOrNull(p.weightKg) : numOrNull(p.targetWeightKg));
+    return inferGoalType(curW, numOrNull(p.targetWeightKg), null);
+  }
+  // goalStartDate가 없는 기존 감량 사용자의 추론 앵커일(기존 computeWeightPace 폴백과 같은 규칙).
+  function inferExistingGoalStart() {
+    var wpts = inbodyRecords().filter(function (r) { return r.weightKg != null; })
+      .map(function (r) { return { date: r.date, weightKg: r.weightKg }; });
+    var pace = computeWeightPace(wpts, numOrNull((DATA.profile || {}).targetWeightKg));
+    return pace && goalStartDateValid(pace.startDate) ? pace.startDate : '';
+  }
+  // 목표 수정 시트의 '여정 시작일' 표시 상태
+  //  keep(유지) · reset(오늘부터 새 여정) · inferred(기존 기록 기준 첫 고정) · new(오늘 시작) / 감량기가 아니면 null
+  function goalJourneyStartView(st) {
+    st = st || {};
+    if ((st.goalType || 'loss') !== 'loss') return null;
+    var today = todayStr();
+    var savedStart = goalStartDateValid(st.goalStartDate) ? String(st.goalStartDate) : '';
+    var wasLoss = st.goalSavedType === 'loss';
+    if (st.goalResetJourney && wasLoss) return { date: today, mode: 'reset', canReset: true };
+    if (wasLoss && savedStart) return { date: savedStart, mode: 'keep', canReset: true };
+    if (wasLoss) return { date: st.goalInferredStart || today, mode: 'inferred', canReset: false };
+    return { date: today, mode: 'new', canReset: false };
+  }
+  function goalJourneyStartNote(view) {
+    if (!view) return '';
+    if (view.mode === 'keep') return '세부 계획을 바꿔도 이 날부터 여정이 이어져요';
+    if (view.mode === 'reset') return '오늘부터 새 여정으로 다시 시작해요';
+    if (view.mode === 'inferred') return '기존 기록 기준 · 저장하면 이 날짜로 고정돼요';
+    return '오늘부터 감량 여정을 시작해요';
+  }
+  function goalJourneyStartHTML(st) {
+    var view = goalJourneyStartView(st);
+    return '<div class="goal-jstart" id="goal-jstart"' + (view ? '' : ' hidden') + '>'
+      + '<div class="gjs-row"><span class="goal-seg-label">여정 시작일</span><b class="gjs-date" id="gjs-date">' + esc(view ? fmtDotDate(view.date) : '') + '</b></div>'
+      + '<div class="gjs-note" id="gjs-note">' + esc(goalJourneyStartNote(view)) + '</div>'
+      + '<label class="gjs-reset" id="gjs-reset-wrap"' + (view && view.canReset ? '' : ' hidden') + '>'
+      + '<input type="checkbox" name="resetJourney" id="gjs-reset"' + (st.goalResetJourney ? ' checked' : '') + '>'
+      + '<span>오늘부터 새 여정으로</span></label>'
+      + '</div>';
+  }
+  function updateGoalJourneyStartUI() {
+    var box = document.getElementById('goal-jstart');
+    if (!box || !sheetState) return;
+    var cb = document.getElementById('gjs-reset');
+    if (cb) sheetState.goalResetJourney = !!cb.checked;
+    var view = goalJourneyStartView(sheetState);
+    box.hidden = !view;
+    if (!view) return;
+    var dt = document.getElementById('gjs-date'), nt = document.getElementById('gjs-note'), wrap = document.getElementById('gjs-reset-wrap');
+    if (dt) dt.textContent = fmtDotDate(view.date);
+    if (nt) nt.textContent = goalJourneyStartNote(view);
+    if (wrap) wrap.hidden = !view.canReset;
+  }
+
   function goalSheetInit() {
     var p = (DATA && DATA.profile) || {};
     var g = (DATA && DATA.goals) || {};
@@ -8031,11 +8123,16 @@
     if (cPct == null) cPct = 50;
     if (pPct == null) pPct = 20;
     if (fPct == null) fPct = 30;
+    // 목표 여정 최초 시작일: 저장된 날짜 · 이미 감량기였는지 · (없으면) 기존 기록 기준 추론 앵커
+    var savedStart = goalStartDateValid(p.goalStartDate) ? String(p.goalStartDate) : '';
+    var savedType = goalConfiguredNow() ? type : '';
+    var inferredStart = (savedType === 'loss' && !savedStart) ? inferExistingGoalStart() : '';
     return {
       type: 'goal', onboarding: false,
       goalType: type, goalSex: sex, goalActivity: act, goalManual: false,
       goalMacro: macroKey, goalCustomPct: { c: cPct, p: pPct, f: fPct },
-      curW: curW, heightCm: height, targetWeightKg: targetW, targetDate: targetDate
+      curW: curW, heightCm: height, targetWeightKg: targetW, targetDate: targetDate,
+      goalStartDate: savedStart, goalSavedType: savedType, goalInferredStart: inferredStart, goalResetJourney: false
     };
   }
 
@@ -8118,6 +8215,7 @@
       + '</div>'
       + '</div>'
       + '<div class="goal-risk" id="goal-risk" aria-live="polite" hidden></div>'
+      + goalJourneyStartHTML(st)
       + goalMacroHTML()
       + '<div class="goal-prev" id="goal-preview" aria-live="polite"></div>'
       + '<details class="goal-adv" id="goal-adv"><summary>칼로리·탄단지 직접 조정</summary>'
@@ -8158,10 +8256,12 @@
       if (fatPct == null) fatPct = 0;
     } else if (mp) { carbsPct = mp.c; proteinPct = mp.p; fatPct = mp.f; }
     else { macroKey = GOAL_MACRO_DEFAULT; carbsPct = 50; proteinPct = 20; fatPct = 30; }
+    var resetEl = form.elements ? form.elements.resetJourney : null;
     return {
       currentWeightKg: curW, heightCm: numOrNull(formValue(form, 'heightCm')),
       sex: st.goalSex || 'male', activityLevel: st.goalActivity || 'medium', goalType: st.goalType || 'loss',
       targetWeightKg: tw, targetDate: formValue(form, 'targetDate').trim(),
+      resetJourney: !!(resetEl && resetEl.checked),
       calories: numOrNull(formValue(form, 'calories')), carbs: numOrNull(formValue(form, 'carbs')),
       protein: numOrNull(formValue(form, 'protein')), fat: numOrNull(formValue(form, 'fat')),
       sugarLimit: numOrNull(formValue(form, 'sugarLimit')),
@@ -9140,6 +9240,18 @@
     var prevTd = String((DATA.profile || {}).targetDate || '');
     if (!DATA.profile) DATA.profile = {};
     if (!DATA.goals) DATA.goals = {};
+    // 여정 최초 시작일(profile.goalStartDate): 감량기('loss')를 새로 시작할 때만 오늘(또는 기존 추론 앵커)로 설정.
+    // 이미 감량기 진행 중에 칼로리·탄단지·속도·목표일 등 세부 계획만 수정하면 기존 날짜를 그대로 유지한다.
+    var prevWasLoss = savedGoalTypeNow() === 'loss';
+    var prevStartRaw = String(DATA.profile.goalStartDate || '');
+    var prevStartValid = goalStartDateValid(prevStartRaw);
+    var nextGoalStart = null;
+    if (v.goalType === 'loss') {
+      if (v.resetJourney) nextGoalStart = today;
+      else if (prevWasLoss && prevStartValid) nextGoalStart = prevStartRaw;
+      else if (prevWasLoss) nextGoalStart = inferExistingGoalStart() || today;
+      else nextGoalStart = today;
+    }
     var weekly = Math.round(plan.weekly * 100) / 100;
     // 탄단지 비율 저장 — profile.macroRatio + macroMode + carbsPct/proteinPct/fatPct
     var macroKey = v.macroKey || GOAL_MACRO_DEFAULT;
@@ -9148,6 +9260,7 @@
     // 기존 렌더러 호환 필드 + 스마트 목표 설정 필드 함께 저장
     DATA.profile.targetWeightKg = round1(tw);
     DATA.profile.targetDate = v.targetDate;
+    if (nextGoalStart) DATA.profile.goalStartDate = nextGoalStart;
     DATA.profile.targetWeeklyKg = weekly;
     DATA.profile.baseTdee = plan.tdee;
     DATA.profile.heightCm = v.heightCm;
@@ -9542,6 +9655,7 @@
       });
       var twLab = document.getElementById('goal-tw-label');
       if (twLab) twLab.textContent = '목표 체중 (kg)' + (sheetState.goalType === 'maintain' ? ' · 현재 체중 유지' : '');
+      updateGoalJourneyStartUI();
       updateGoalPreview(true);
       return;
     }
@@ -10088,6 +10202,7 @@
     }
     if (sheetState && sheetState.type === 'goal' && e.target && e.target.closest && e.target.closest('#goal-form')) {
       var gnm = e.target.name;
+      if (gnm === 'resetJourney') return; // 체크박스는 change 이벤트에서만 처리(수동 조정값을 추천값으로 덮지 않는다)
       if (gnm === 'speedPct') {
         // 직접 입력한 %/주 → 감량 kg/주 → 목표일을 다시 계산 (입력 중에는 칸 값을 되돌리지 않는다)
         var spForm = document.getElementById('goal-form');
@@ -10132,6 +10247,11 @@
       return;
     }
     if (sheetState && sheetState.type === 'goal' && e.target && e.target.closest && e.target.closest('#goal-form')) {
+      if (e.target.name === 'resetJourney') {
+        sheetState.goalResetJourney = !!e.target.checked;
+        updateGoalJourneyStartUI();
+        return;
+      }
       if (e.target.name === 'targetDate' || e.target.name === 'currentWeightKg' || e.target.name === 'heightCm' || e.target.name === 'targetWeightKg') {
         updateGoalPreview(true);
       }
