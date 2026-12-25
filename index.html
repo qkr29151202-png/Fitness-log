@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261225-1120">
+<meta name="app-version" content="20261225-1130">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -265,7 +265,9 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 14px rgba(60, 60, 67, 0.10);
   }
   .install-btn:active { transform: scale(.96); background: var(--fill); }
-  .install-btn .install-emoji { font-size: 13px; line-height: 1; }
+  .install-btn .install-emoji { display: inline-flex; align-items: center; line-height: 1; }
+  .install-btn .install-emoji svg { width: 13px; height: 13px; display: block; stroke: currentColor; fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .ln-ico { display: inline-block; flex: 0 0 auto; vertical-align: -0.12em; stroke: currentColor; fill: none; stroke-width: 1.2; }
   .install-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .install-steps li {
     display: flex; align-items: flex-start; gap: 10px;
@@ -684,6 +686,7 @@
     flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
     font-size: 11.5px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; line-height: 1.25; color: var(--gr-fg);
   }
+  .goal-risk .gr-badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
   .goal-risk .gr-msg { flex: 1 1 150px; min-width: 0; font-size: 10.5px; font-weight: 700; color: var(--text); line-height: 1.45; letter-spacing: -0.01em; }
   .goal-risk.r-ok { --gr-fg: #30D158; --gr-bg: rgba(48, 209, 88, .14); border-color: rgba(48, 209, 88, .28); }
   .goal-risk.r-mid { --gr-fg: #FFD60A; --gr-bg: rgba(255, 214, 10, .13); border-color: rgba(255, 214, 10, .30); }
@@ -829,7 +832,9 @@
   }
   html[data-theme="light"] .diet-guide { background: var(--card2); border-color: var(--line-strong); }
   .diet-guide-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .diet-guide-title { font-size: 14px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.4; color: var(--text); word-break: keep-all; }
+  .diet-guide-title { font-size: 14px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.4; color: var(--text); word-break: keep-all; display: flex; align-items: center; gap: 6px; }
+  .diet-guide-title .dg-ico { display: inline-flex; flex: 0 0 auto; color: var(--accent); }
+  .diet-guide-title .dg-ico svg { display: block; }
   .diet-guide-sub { font-size: 11px; font-weight: 700; color: var(--quiet); line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; }
 
   /* ---------- 운동 탭 ---------- */
@@ -1114,7 +1119,8 @@
   .wp-list .wday-head { padding: 10px 0 8px; }
   .wp-list .wo-head { padding: 10px 0; }
   .wp-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 10px 24px; text-align: center; }
-  .wp-empty-ico { font-size: 26px; line-height: 1.1; margin-bottom: 2px; }
+  .wp-empty-ico { display: inline-flex; align-items: center; justify-content: center; color: var(--faint); line-height: 1.1; margin-bottom: 2px; }
+  .wp-empty-ico svg { display: block; }
   .wp-empty-main { font-size: 14px; font-weight: 900; letter-spacing: -0.02em; color: var(--text); line-height: 1.35; }
   .wp-empty-sub { font-size: 11.5px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
 
@@ -1184,7 +1190,7 @@
   .wz-bix { flex: 0 0 auto; margin: 0 1px; font-size: 20px; font-weight: 800; color: var(--faint); }
   .wz-head-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; min-width: 0; }
   .wz-timer {
-    height: 28px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center;
+    height: 28px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px;
     background: var(--accent-soft); color: var(--accent);
     font-family: var(--font-num); font-variant-numeric: tabular-nums;
     font-size: 12px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap;
@@ -1331,7 +1337,9 @@
   }
   @keyframes wzfinIn { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
   .wzfin-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .wzfin-title { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.3; }
+  .wzfin-title { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.3; display: flex; align-items: center; gap: 6px; }
+  .wzfin-title .wzfin-ico { display: inline-flex; flex: 0 0 auto; color: var(--accent); }
+  .wzfin-title .wzfin-ico svg { display: block; }
   .wzfin-sub { margin-top: 3px; font-size: 12px; font-weight: 700; color: var(--quiet); }
   .wzfin-sub b { font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--text); font-weight: 800; }
   .wzfin-stepper { display: flex; align-items: center; justify-content: center; gap: 10px; }
@@ -1620,7 +1628,13 @@
     transition: background .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
   }
   .inb-tcycle .n { font-family: var(--font-num); font-size: 11px; font-weight: 800; opacity: .82; }
-  .inb-tcycle .inb-tc-cyc { font-size: 11px; opacity: .55; margin-left: 1px; }
+  .inb-tcycle .inb-tc-cyc { display: inline-flex; align-items: center; opacity: .55; margin-left: 1px; }
+  .inb-tcycle .inb-tc-ico { display: inline-flex; align-items: center; gap: 3px; }
+  .inb-tcycle .inb-tc-ico svg { display: block; }
+  .inb-tcycle .inb-tc-ico .tc-sun { color: var(--inb-am); }
+  .inb-tcycle .inb-tc-ico .tc-moon { color: var(--inb-pm); }
+  .inb-tcycle[data-state="morning"] .inb-tc-ico .tc-sun,
+  .inb-tcycle[data-state="evening"] .inb-tc-ico .tc-moon { color: inherit; }
   .inb-tcycle[data-state="morning"] {
     background: var(--inb-am); border-color: var(--inb-am); color: var(--inb-am-on);
     box-shadow: 0 0 0 3px var(--inb-am-soft);
@@ -1630,10 +1644,11 @@
     box-shadow: 0 0 0 3px var(--inb-pm-soft);
   }
   .inb-time-badge {
-    display: inline-block; font-size: 10px; font-weight: 900; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 900; border-radius: 999px;
     padding: 2px 7px; line-height: 1.3; background: var(--fill); color: var(--quiet); white-space: nowrap;
     font-family: var(--font-num); letter-spacing: -0.01em; border: 1px solid transparent;
   }
+  .inb-time-badge svg { display: block; }
   .inb-time-badge.morning { background: var(--inb-am-soft); color: var(--inb-am); border-color: var(--inb-am-line); }
   .inb-time-badge.evening { background: var(--inb-pm-soft); color: var(--inb-pm); border-color: var(--inb-pm-line); }
   /* 시간대 톤 통일: 아침 필터 = 주황, 저녁 필터 = 파랑 (선·점·범례 공통) */
@@ -2544,8 +2559,9 @@
   .inb-head-sub { font-size: 11px; font-weight: 600; color: var(--faint); }
   .inb-shape { border-radius: 2px; height: 26px; font-size: 11px; font-weight: 800; }
   .inb-shape.t-dstrong, .inb-shape.t-dbulk, .inb-shape.t-itan, .inb-shape.t-istd, .inb-shape.t-cskinny, .inb-shape.t-cdiet, .inb-shape.t-slim {
-    --tc: var(--text); --tbg: var(--fill); --tbd: var(--line-strong);
+    --tc: var(--text); --tbg: var(--accent-soft); --tbd: rgba(255, 90, 31, .32);
   }
+  .inb-shape::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
   .goal-btn { height: 26px; border-radius: 2px; border: 1px solid var(--line-strong); font-size: 11px; font-weight: 700; }
   .inb-bars { background: transparent; border-radius: 0; padding: 2px 0 4px; gap: 10px; }
   .inb-br-zones { font-size: 9px; }
@@ -2700,7 +2716,7 @@
     <div class="topbar-row">
       <h1 class="app-title" id="page-title">요약</h1>
       <div class="topbar-actions">
-        <button id="install-btn" class="install-btn" type="button" aria-label="홈 화면에 추가 (앱 설치)" hidden><span class="install-emoji" aria-hidden="true">📲</span><span class="install-btn-label">홈 추가</span></button>
+        <button id="install-btn" class="install-btn" type="button" aria-label="홈 화면에 추가 (앱 설치)" hidden><span class="install-emoji" aria-hidden="true"><svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="1.3" width="5.6" height="9.4" rx="1.2"/><path d="M5.2 8.7h1.6"/><path d="M6 3.6v2.5M4.75 4.85h2.5"/></svg></span><span class="install-btn-label">홈 추가</span></button>
         <button id="user-chip" class="user-chip" type="button" data-action="open-account" aria-label="내 공간 메뉴" hidden>내 공간</button>
         <button id="refresh-btn" class="refresh-btn" type="button" aria-label="새로고침"><span class="refresh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4v7h-7"/></svg></span><span>새로고침</span></button>
       </div>
@@ -2904,6 +2920,22 @@
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+  // ---------- 1.2px 초미니멀 선 아이콘 (하단 탭바와 통일 · stroke=currentColor · 12~13px) ----------
+  // viewBox 12 × stroke-width 1.2 → 화면에 1.2px 선 그대로 보인다. 색은 부모 color(currentColor)로 상속.
+  var LINE_ICO_PATHS = {
+    sun: '<circle cx="6" cy="6" r="2.1"/><path d="M6 1.1v1.3M6 9.6v1.3M1.1 6h1.3M9.6 6h1.3M2.7 2.7l.9.9M8.4 8.4l.9.9M9.3 2.7l-.9.9M3.6 8.4l-.9.9"/>',
+    moon: '<path d="M10.5 6.4A4.5 4.5 0 1 1 5.6 1.5 3.5 3.5 0 0 0 10.5 6.4z"/>',
+    refresh: '<path d="M10.5 6a4.5 4.5 0 1 1-1.32-3.18"/><path d="M10.5 1.5v3h-3"/>',
+    chat: '<path d="M10.9 3.1v4.2a1.2 1.2 0 0 1-1.2 1.2H5.4L2.9 10.3V8.5h-.7A1.2 1.2 0 0 1 1 7.3V3.1a1.2 1.2 0 0 1 1.2-1.2h7.5a1.2 1.2 0 0 1 1.2 1.2z"/>',
+    phone: '<rect x="3.2" y="1.3" width="5.6" height="9.4" rx="1.2"/><path d="M5.2 8.7h1.6"/><path d="M6 3.6v2.5M4.75 4.85h2.5"/>',
+    clock: '<circle cx="6" cy="6" r="4.6"/><path d="M6 3.4V6l1.8 1.1"/>',
+    calendar: '<rect x="1.6" y="2.4" width="8.8" height="8" rx="1.1"/><path d="M1.6 4.9h8.8M4 1.3v2M8 1.3v2"/>',
+    eye: '<path d="M1.2 6s1.8-3.1 4.8-3.1S10.8 6 10.8 6 9 9.1 6 9.1 1.2 6 1.2 6z"/><circle cx="6" cy="6" r="1.4"/>'
+  };
+  function lineIco(kind, size, cls) {
+    var s = size || 12;
+    return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' viewBox="0 0 12 12" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (LINE_ICO_PATHS[kind] || '') + '</svg>';
   }
   function num(v) {
     var n = Number(v);
@@ -3811,7 +3843,7 @@
     if (show) {
       var adminName = (currentUser && (currentUser.nickname || currentUser.userId)) || ADMIN_USER_ID;
       banner.innerHTML = '<div class="view-banner-row">'
-        + '<span class="view-badge">👁️ 열람 중 · ' + esc(adminName) + '</span>'
+        + '<span class="view-badge">' + lineIco('eye', 13) + ' 열람 중 · ' + esc(adminName) + '</span>'
         + '<button type="button" class="view-banner-btn" data-action="exit-view" aria-label="'
         + esc(viewingUser.nickname) + '님 기록 읽기 전용 열람 중 · 내 공간으로 돌아가기">내 공간으로 돌아가기</button>'
         + '</div>'
@@ -4025,7 +4057,7 @@
     if (!rec) return '';
     return '<div class="card gate-card">'
       + '<div class="gate-emoji">' + gateMark('lock') + '</div>'
-      + '<h2 class="gate-title">🔒 PIN 잠금 화면</h2>'
+      + '<h2 class="gate-title">PIN 잠금 화면</h2>'
       + '<p class="gate-desc"><b>' + esc(rec.nickname || rec.userId) + '</b>님의 기록<br>4자리 PIN을 입력하면 잠금이 풀리고 바로 편집할 수 있어요.</p>'
       + '<form id="unlock-form" class="form" autocomplete="off" novalidate>'
       + '<label class="field"><span>4자리 PIN</span>'
@@ -4405,7 +4437,7 @@
   function dietGuideHTML() {
     return '<div class="diet-guide" id="diet-guide" role="note" aria-label="식단은 피클 채팅에 보내면 자동 등록돼요">'
       + '<div class="diet-guide-body">'
-      + '<div class="diet-guide-title">💬 식단은 피클 채팅에 보내면 자동 등록돼요</div>'
+      + '<div class="diet-guide-title"><span class="dg-ico" aria-hidden="true">' + lineIco('chat', 13) + '</span>식단은 피클 채팅에 보내면 자동 등록돼요</div>'
       + '<div class="diet-guide-sub">말이나 사진으로 편하게 보내 주세요 · 수정·삭제는 여기서 할 수 있어요</div>'
       + '</div></div>';
   }
@@ -5235,7 +5267,7 @@
     if (!done && !planned) subBits.push('기록 없음');
     var body;
     if (!dates.length) {
-      body = '<div class="wp-empty"><span class="wp-empty-ico" aria-hidden="true">🗓️</span>'
+      body = '<div class="wp-empty"><span class="wp-empty-ico" aria-hidden="true">' + lineIco('calendar', 22) + '</span>'
         + '<div class="wp-empty-main">' + (isCur ? '이번 주 ' : '이 주 ') + esc(label) + ' 운동 기록이 아직 없어요</div>'
         + '<div class="wp-empty-sub">운동을 완료하면 날짜별로 여기에 쌓여요</div></div>';
     } else {
@@ -5637,8 +5669,8 @@
     if (!st || st.type !== 'part') { wzStopTick(); return; }
     var now = Date.now();
     var clock = wzFmtClock((now - (st.startedAt || now)) / 1000);
-    var el = document.getElementById('wz-elapsed');
-    if (el) el.textContent = '⏱ ' + clock;
+    var el = document.getElementById('wz-elapsed-txt');
+    if (el) el.textContent = clock;
     var em = document.getElementById('wz-elapsed-modal');
     if (em) em.textContent = clock;
     var ck = document.getElementById('wz-cardio-clock');
@@ -5727,7 +5759,7 @@
     return '<div class="wzfin-overlay" id="wz-time-modal">'
       + '<div class="wzfin-back" data-action="wz-finish-close" aria-hidden="true"></div>'
       + '<div class="wzfin-card" role="dialog" aria-modal="true" aria-label="운동 시간 선택">'
-      + '<div class="wzfin-head"><div><h3 class="wzfin-title">⏱ 운동 시간 얼마나 했어?</h3>'
+      + '<div class="wzfin-head"><div><h3 class="wzfin-title"><span class="wzfin-ico" aria-hidden="true">' + lineIco('clock', 15) + '</span>운동 시간 얼마나 했어?</h3>'
       + '<div class="wzfin-sub">경과 타이머 <b id="wz-elapsed-modal">' + elapsedTxt + '</b></div></div>'
       + '<button type="button" class="sheet-close" data-action="wz-finish-close" aria-label="닫기">✕</button></div>'
       + '<div class="wzfin-stepper">'
@@ -5957,7 +5989,7 @@
       + '<button type="button" class="wz-exit" data-action="wz-exit" aria-label="운동 나가기">← 나가기</button>'
       + '<h2 class="wz-page-title">' + esc(pageTitle) + '</h2>'
       + '<div class="wz-head-right">'
-      + (wizOn ? '<span class="wz-timer" id="wz-elapsed" aria-label="운동 경과 시간">⏱ ' + elapsedTxt + '</span>' : '')
+      + (wizOn ? '<span class="wz-timer" id="wz-elapsed" aria-label="운동 경과 시간">' + lineIco('clock', 12) + '<span id="wz-elapsed-txt">' + elapsedTxt + '</span></span>' : '')
       + (wizOn && canEdit ? '<button type="button" class="wz-reset" data-action="wz-reset" aria-label="루틴 진행 초기화">초기화</button>' : '')
       + '</div>'
       + '</header>';
@@ -6666,20 +6698,22 @@
     var t = inbodyTimeOf(r);
     if (!t) return '';
     var b = inbodyTimeBucketOf(r);
-    return '<span class="inb-time-badge ' + b + '">' + (b === 'morning' ? '☀️' : '🌙') + ' ' + t + '</span>';
+    return '<span class="inb-time-badge ' + b + '">' + lineIco(b === 'morning' ? 'sun' : 'moon', 12) + t + '</span>';
   }
   function inbodyTimeFilterHTML(allList, cur) {
     var counts = { all: allList.length, morning: 0, evening: 0 };
     allList.forEach(function (r) { var b = inbodyTimeBucketOf(r); if (b) counts[b]++; });
     var key = (cur === 'morning' || cur === 'evening') ? cur : 'all';
-    var ico = key === 'morning' ? '☀️' : key === 'evening' ? '🌙' : '☀️/🌙';
+    var ico = key === 'morning' ? lineIco('sun', 12, 'tc-sun')
+      : key === 'evening' ? lineIco('moon', 12, 'tc-moon')
+      : lineIco('sun', 12, 'tc-sun') + lineIco('moon', 12, 'tc-moon');
     var label = INBODY_TIME_LABELS[key];
     var nextLabel = INBODY_TIME_LABELS[nextInbodyTimeFilter(key)];
     return '<button type="button" class="inb-tcycle" data-itimecycle="1" data-state="' + key + '"'
       + ' aria-label="측정 시간대 ' + label + ' ' + counts[key] + '건. 탭하면 ' + nextLabel + '(으)로 전환">'
       + '<span class="inb-tc-ico" aria-hidden="true">' + ico + '</span><span class="inb-tc-label">' + label + '</span>'
       + '<span class="n">· ' + counts[key] + '건</span>'
-      + '<span class="inb-tc-cyc" aria-hidden="true">↻</span></button>';
+      + '<span class="inb-tc-cyc" aria-hidden="true">' + lineIco('refresh', 12) + '</span></button>';
   }
   function fmtInbodyMetric(m, v) {
     return fmtKg(v);
@@ -7476,8 +7510,8 @@
       var sBkt = inbodyTimeBucketOf(gc.r);
       var sTime = inbodyTimeOf(gc.r);
       var sVal = fmtInbodyMetric(m, gc.v) + m.unit;
-      var sIco = sBkt === 'morning' ? '☀️' : sBkt === 'evening' ? '🌙' : '•';
-      var sSub = sIco + ' ' + fmtMD(gc.r.date) + (sTime ? ' ' + sTime : '');
+      var sIco = '';
+      var sSub = fmtMD(gc.r.date) + (sTime ? ' ' + sTime : '');
       var bw = Math.max(66, Math.ceil(Math.max(textWidthEst(sVal, 13.5, 900), textWidthEst(sSub, 9.5, 800))) + 20);
       var bh = 38;
       var bx0 = Math.max(2, Math.min(W - 2 - bw, gc.x - bw / 2));
@@ -7618,13 +7652,13 @@
     coords.forEach(function (c) { var b = inbodyTimeBucketOf(c.r); if (b === 'morning') hasAm = true; else if (b === 'evening') hasPm = true; });
     var timeLegendHTML = '';
     if (!compact && !unifiedTone && (hasAm || hasPm)) {
-      if (hasAm) timeLegendHTML += '<span class="inb-lg inb-lg-am"><i class="inb-lg-dot"></i>☀️ 아침</span>';
-      if (hasPm) timeLegendHTML += '<span class="inb-lg inb-lg-pm"><i class="inb-lg-dot"></i>🌙 저녁</span>';
+      if (hasAm) timeLegendHTML += '<span class="inb-lg inb-lg-am"><i class="inb-lg-dot"></i>' + lineIco('sun', 12) + ' 아침</span>';
+      if (hasPm) timeLegendHTML += '<span class="inb-lg inb-lg-pm"><i class="inb-lg-dot"></i>' + lineIco('moon', 12) + ' 저녁</span>';
     }
     var legendHTML = '';
     if (metricKey === 'weight') {
       legendHTML = '<div class="inb-legend">'
-        + '<span class="inb-lg"><i class="inb-lg-sw"></i>' + (unifiedTone ? (timeMode === 'morning' ? '☀️ 아침 체중' : '🌙 저녁 체중') : '실제 체중') + '</span>'
+        + '<span class="inb-lg"><i class="inb-lg-sw"></i>' + (unifiedTone ? (timeMode === 'morning' ? lineIco('sun', 12) + ' 아침 체중' : lineIco('moon', 12) + ' 저녁 체중') : '실제 체중') + '</span>'
         + (std != null ? '<span class="inb-lg"><i class="inb-lg-sw sw-goal"></i>목표 ' + fmtKg(std) + 'kg</span>' : '')
         + (pace ? '<span class="inb-lg pace"><i class="inb-lg-sw sw-pace"></i>목표 페이스 (주 ' + wkTxt + ')</span>' : '')
         + timeLegendHTML
@@ -7852,8 +7886,8 @@
         if (lv != null) { mainLn = laneGeo[li]; mainVal = lv; break; }
       }
       var mainTxt = mainLn ? (inbodyLaneFmt(mainLn, mainVal) + mainLn.unit) : '—';
-      var ico = bkt === 'morning' ? '☀️' : bkt === 'evening' ? '🌙' : '•';
-      var subTxt = ico + ' ' + fmtMD(r.date) + (tm ? ' ' + tm : '');
+      var ico = '';
+      var subTxt = fmtMD(r.date) + (tm ? ' ' + tm : '');
       var bw = Math.max(64, Math.ceil(Math.max(textWidthEst(mainTxt, 13, 900), textWidthEst(subTxt, 9.5, 800))) + 18);
       var bh = 38, by = 4;
       var bx = Math.max(2, Math.min(W - 2 - bw, x - bw / 2));
@@ -7898,8 +7932,8 @@
       if (b === 'morning') hasAm = true; else if (b === 'evening') hasPm = true; else hasNone = true;
     });
     var legendHTML = '<div class="inb-legend inb-combo-legend">'
-      + (hasAm ? '<span class="inb-lg inb-lg-am"><i class="inb-lg-dot"></i>☀️ 아침</span>' : '')
-      + (hasPm ? '<span class="inb-lg inb-lg-pm"><i class="inb-lg-dot"></i>🌙 저녁</span>' : '')
+      + (hasAm ? '<span class="inb-lg inb-lg-am"><i class="inb-lg-dot"></i>' + lineIco('sun', 12) + ' 아침</span>' : '')
+      + (hasPm ? '<span class="inb-lg inb-lg-pm"><i class="inb-lg-dot"></i>' + lineIco('moon', 12) + ' 저녁</span>' : '')
       + (hasNone ? '<span class="inb-lg inb-lg-none"><i class="inb-lg-dot"></i>시각 없음</span>' : '')
       + '<span class="inb-lg inb-combo-tip">탭·드래그로 기록 선택</span>'
       + '</div>';
@@ -8176,13 +8210,13 @@
     // 구간 경계는 위 3구간 막대(rangeCfg)의 lo/hi를 그대로 쓴다: low(<lo) · norm(lo~hi) · high(>hi)
     // 막대 위치(%)는 표준 구간 20~40%, 표준 이상 40~100% 지점 (2:2:6 눈금)
     var SHAPE_DEFS = {
-      dstrong: { ico: '💪', name: 'D자 강인형', cls: 't-dstrong', rule: '골격근량이 높고 체지방률이 낮거나 표준이며 골격근 막대가 체중·체지방보다 앞섬' },
-      dbulk: { ico: '🔥', name: 'D자 벌크형', cls: 't-dbulk', rule: '체중·골격근량·체지방률 모두 표준 이상' },
-      itan: { ico: '✨', name: 'I자 탄탄형', cls: 't-itan', rule: '체중 표준·골격근량 높음·체지방률 낮음' },
-      istd: { ico: '⚖️', name: 'I자 표준형', cls: 't-istd', rule: '세 지표 모두 표준이거나 편차가 작은 균형' },
-      cskinny: { ico: '📉', name: 'C자 마른비만형', cls: 't-cskinny', rule: '골격근량이 낮고 체지방률이 높으며 체중은 표준 이하' },
-      cdiet: { ico: '🎯', name: 'C자 감량형', cls: 't-cdiet', rule: '체지방률이 높고 골격근량은 낮거나 표준이며 체중은 표준 이상' },
-      slim: { ico: '🪶', name: '저체중 슬림형', cls: 't-slim', rule: '체중·골격근량·체지방률 모두 표준 이하' }
+      dstrong: { name: 'D자 강인형', cls: 't-dstrong', rule: '골격근량이 높고 체지방률이 낮거나 표준이며 골격근 막대가 체중·체지방보다 앞섬' },
+      dbulk: { name: 'D자 벌크형', cls: 't-dbulk', rule: '체중·골격근량·체지방률 모두 표준 이상' },
+      itan: { name: 'I자 탄탄형', cls: 't-itan', rule: '체중 표준·골격근량 높음·체지방률 낮음' },
+      istd: { name: 'I자 표준형', cls: 't-istd', rule: '세 지표 모두 표준이거나 편차가 작은 균형' },
+      cskinny: { name: 'C자 마른비만형', cls: 't-cskinny', rule: '골격근량이 낮고 체지방률이 높으며 체중은 표준 이하' },
+      cdiet: { name: 'C자 감량형', cls: 't-cdiet', rule: '체지방률이 높고 골격근량은 낮거나 표준이며 체중은 표준 이상' },
+      slim: { name: '저체중 슬림형', cls: 't-slim', rule: '체중·골격근량·체지방률 모두 표준 이하' }
     };
     var shapeBadgeHTML = '';
     if (metricVal.weightKg != null && metricVal.skeletalMuscleKg != null && metricVal.bodyFatPct != null) {
@@ -8205,7 +8239,6 @@
       var criteriaTxt = '체중 ' + zLab[wZ] + ' · 골격근량 ' + zLab[mZ] + ' · 체지방률 ' + zLab[fZ];
       var shapeTip = criteriaTxt + ' — ' + sdef.rule;
       shapeBadgeHTML = '<button type="button" class="inb-shape ' + sdef.cls + '" data-action="shape-info" data-shape="' + shapeKey + '" data-tip="' + esc(shapeTip) + '" title="' + esc(shapeTip) + '" aria-label="' + esc('체형 배지 ' + sdef.name + '. ' + criteriaTxt + '. 탭하면 판별 기준을 보여줘요') + '">'
-        + '<span class="inb-shape-ico" aria-hidden="true">' + sdef.ico + '</span>'
         + '<span class="inb-shape-name">' + sdef.name + '</span>'
         + '</button>';
     }
@@ -8518,10 +8551,10 @@
   // ---------- 스마트 목표 설정 (Mifflin-St Jeor BMR × 활동계수(운동 제외 NEAT) → 일상 TDEE → 목표 속도별 섭취·운동 추천) ----------
   function goalMuscleRisk(pct) {
     var p = Math.round(num(pct) * 100) / 100;
-    if (p <= 0.7) return { key: 'ok', dot: '🟢', label: '안정적', msg: '근손실 위험 낮음 · 안정적인 감량 속도예요' };
-    if (p <= 1.0) return { key: 'mid', dot: '🟡', label: '적정 상한', msg: '근력 유지 가능 · 단백질·수면을 잘 챙기세요' };
-    if (p <= 1.5) return { key: 'warn', dot: '🟠', label: '근손실 주의', msg: '체중의 1%/주 초과 · 근손실과 피로가 커질 수 있어요' };
-    return { key: 'high', dot: '🔴', label: '고위험 (비권장)', msg: '급격한 감량 · 근손실·요요 위험이 매우 커요' };
+    if (p <= 0.7) return { key: 'ok', dot: '', label: '안정적', msg: '근손실 위험 낮음 · 안정적인 감량 속도예요' };
+    if (p <= 1.0) return { key: 'mid', dot: '', label: '적정 상한', msg: '근력 유지 가능 · 단백질·수면을 잘 챙기세요' };
+    if (p <= 1.5) return { key: 'warn', dot: '', label: '근손실 주의', msg: '체중의 1%/주 초과 · 근손실과 피로가 커질 수 있어요' };
+    return { key: 'high', dot: '', label: '고위험 (비권장)', msg: '급격한 감량 · 근손실·요요 위험이 매우 커요' };
   }
   function goalExerciseText(type, exKcal) {
     if (type === 'gain') return '근력 45분 중심 · 하루 약 +' + exKcal + ' kcal 소모 권장';
@@ -8949,9 +8982,9 @@
       riskEl.innerHTML = '<span class="gr-badge" id="gr-badge">' + r.dot + ' ' + esc(r.label) + '</span><span class="gr-msg" id="gr-msg">' + esc(r.msg) + '</span>';
       riskEl.hidden = false;
     } else {
-      var gKey = 'ok', gDot = '🟢', gBadge = '린매스업 권장 범위', gMsg = '주당 +0.3~0.5% 범위가 근성장에 좋아요';
-      if (pct > 1.0) { gKey = 'warn'; gDot = '🟠'; gBadge = '빠른 증량'; gMsg = '주당 +0.5% 초과 · 체지방 증가 위험이 커요'; }
-      else if (pct > 0.5) { gKey = 'mid'; gDot = '🟡'; gBadge = '증량 속도 주의'; gMsg = '린매스업 권장(주 +0.3~0.5%)을 넘었어요 · 체지방이 함께 늘 수 있어요'; }
+      var gKey = 'ok', gDot = '', gBadge = '린매스업 권장 범위', gMsg = '주당 +0.3~0.5% 범위가 근성장에 좋아요';
+      if (pct > 1.0) { gKey = 'warn'; gDot = ''; gBadge = '빠른 증량'; gMsg = '주당 +0.5% 초과 · 체지방 증가 위험이 커요'; }
+      else if (pct > 0.5) { gKey = 'mid'; gDot = ''; gBadge = '증량 속도 주의'; gMsg = '린매스업 권장(주 +0.3~0.5%)을 넘었어요 · 체지방이 함께 늘 수 있어요'; }
       riskEl.className = 'goal-risk r-' + gKey;
       riskEl.innerHTML = '<span class="gr-badge" id="gr-badge">' + gDot + ' ' + esc(gBadge) + '</span><span class="gr-msg" id="gr-msg">' + esc(gMsg) + '</span>';
       riskEl.hidden = false;
@@ -9081,13 +9114,13 @@
     var delta = (startW != null && curW != null) ? round1(curW - startW) : null;
     var remain = (targetW != null && curW != null) ? round1(curW - targetW) : null;
     var deltaTxt = delta == null ? '—' : (Math.abs(delta) < 0.05 ? '0.0' : (delta < 0 ? '−' : '+') + Math.abs(delta).toFixed(1));
-    var badge = reached ? '목표 달성 🎉' : '진행 중';
+    var badge = reached ? '목표 달성' : '진행 중';
     var msg;
-    if (reached) msg = '목표 체중 <b>' + fmtKg(targetW) + 'kg</b>을 달성했어요! 수고했어요 💪';
+    if (reached) msg = '목표 체중 <b>' + fmtKg(targetW) + 'kg</b>을 달성했어요! 수고했어요';
     else if (remain != null) msg = '목표까지 <b>' + Math.abs(remain).toFixed(1) + 'kg</b> 남았어요 (달성률 <b>' + Math.round(pct) + '%</b>) — 다음 목표를 세워 이어서 가요.';
     else msg = '다음 목표를 세워 이어서 가요.';
     return '<div class="grabber"></div>'
-      + '<div class="sheet-head"><div><h2 class="sheet-title">목표일이 왔어요 🎯</h2><div class="sheet-sub">' + fmtDotDate(targetDate) + ' · ' + GOAL_TYPE_LABELS[gtype] + ' 목표 결과</div></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">목표일이 왔어요</h2><div class="sheet-sub">' + fmtDotDate(targetDate) + ' · ' + GOAL_TYPE_LABELS[gtype] + ' 목표 결과</div></div>'
       + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
       + '<div class="sheet-body">'
       + '<div class="due-card ' + (reached ? 'success' : 'progress') + '">'
@@ -11236,7 +11269,7 @@
           body: stepList([
             '오른쪽 <b>상단/하단 메뉴(⋯ 또는 ⋮)</b>를 누르세요.',
             '<b>Safari로 열기</b> 또는 <b>크롬으로 열기</b>(기본 브라우저로 열기)를 선택하세요.',
-            '열린 브라우저에서 상단의 <b>📲 홈 추가</b> 버튼을 다시 누르세요.'
+            '열린 브라우저에서 상단의 <b>홈 추가</b> 버튼을 다시 누르세요.'
           ]),
           note: '인앱 브라우저 안에서는 홈 화면에 아이콘을 추가할 수 없어요.'
         };
@@ -11260,7 +11293,7 @@
           body: stepList([
             '주소창의 <b>↓ 아이콘</b>을 누르거나 <b>≡ 메뉴 → ‘홈 화면에 추가’</b>를 선택하세요.',
             '<b>‘추가’</b>를 누르면 홈 화면에 <b>득근득근</b> 아이콘이 생겨요.',
-            '크롬에서 열면 상단 <b>📲 홈 추가</b> 버튼을 눌러 설치 팝업으로 바로 설치할 수 있어요.'
+            '크롬에서 열면 상단 <b>홈 추가</b> 버튼을 눌러 설치 팝업으로 바로 설치할 수 있어요.'
           ]),
           note: '주소창에 ↓ 아이콘이 없으면 ≡ 메뉴에서 ‘홈 화면에 추가’를 찾아 주세요.'
         };
@@ -11274,7 +11307,7 @@
             '<b>삼성 인터넷</b>: 주소창의 <span class="install-kbd">↓</span> 아이콘 → <b>‘홈 화면에 추가’</b> → <b>‘추가’</b>',
             '홈 화면에 생긴 <b>득근득근</b> 아이콘을 누르면 앱처럼 전체 화면으로 열려요.'
           ]),
-          note: '크롬에서 열면 상단 <b>📲 홈 추가</b> 버튼을 누르는 것만으로 설치 팝업이 떠요.'
+          note: '크롬에서 열면 상단 <b>홈 추가</b> 버튼을 누르는 것만으로 설치 팝업이 떠요.'
         };
       }
       return {
