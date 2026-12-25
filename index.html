@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261225-1140">
+<meta name="app-version" content="20261225-1315">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2290,11 +2290,11 @@
   .user-chip { background: var(--fill); color: var(--text); font-weight: 800; padding: 0 11px; border-radius: 999px; }
   .install-btn { border: 1px solid var(--line); color: var(--quiet); }
   .install-btn .install-emoji { font-size: 12px; }
-  .datebar { margin-top: 0; gap: 0; }
-  .nav-arrow { width: 26px; height: 26px; flex: 0 0 26px; font-size: 20px; color: var(--faint); border-radius: 4px; padding-bottom: 2px; }
-  .date-btn { flex: 0 1 auto; height: 26px; justify-content: flex-start; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--quiet); gap: 5px; padding-left: 4px; }
-  .today-pill { font-size: 9px; font-weight: 800; letter-spacing: .06em; padding: 1px 5px; border-radius: 2px; background: var(--accent); color: #fff; }
-  .go-today { margin-left: auto; height: 26px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 3px; font-size: 11px; font-weight: 800; color: var(--text); }
+  .datebar { margin-top: 3px; gap: 4px; }
+  .nav-arrow { width: 34px; height: 32px; flex: 0 0 34px; font-size: 25px; color: var(--text); border-radius: 4px; padding-bottom: 2px; }
+  .date-btn { flex: 0 1 auto; height: 32px; justify-content: flex-start; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); gap: 6px; padding: 0 6px; }
+  .today-pill { font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 2px 6px; border-radius: 2px; background: var(--accent); color: #fff; }
+  .go-today { margin-left: auto; height: 32px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 3px; font-size: 12px; font-weight: 800; color: var(--text); }
   .wrap { padding: 2px 18px calc(96px + env(safe-area-inset-bottom)); }
   .panel { gap: 0; }
   .card {
@@ -2461,11 +2461,14 @@
   .empty { border-top: 1px solid var(--line); padding: 10px 0 12px; }
 
   /* ---------- 운동 탭 ---------- */
-  .cycle-card { padding: 4px 0 14px; border-top: 0; gap: 6px; border-radius: 0; background: transparent; }
+  .cycle-card { padding: 10px 0 16px; border-top: 0; gap: 8px; border-radius: 0; background: transparent; }
+  /* 운동·PR 탭은 상단 날짜 바를 숨긴다 — 첫 카드가 제목 줄에 답답하게 붙지 않게 위 여백을 준다 */
+  .panel[data-panel="workout"] > .card.cycle-card:first-child { padding-top: 16px; }
+  .panel[data-panel="pr"] > .card:first-child { padding-top: 16px; }
   .cycle-range { font-size: 11px; font-weight: 700; letter-spacing: .02em; color: var(--faint); }
   .cycle-chip { font-size: 10px; font-weight: 800; letter-spacing: .02em; color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; padding: 2px 6px; }
-  .cycle-main { font-size: 26px; font-weight: 900; letter-spacing: -0.04em; }
-  .cycle-sub { font-size: 12px; color: var(--quiet); }
+  .cycle-main { font-size: 26px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.18; }
+  .cycle-sub { font-size: 12.5px; color: var(--quiet); line-height: 1.6; margin-top: 2px; }
   .cycle-steps { gap: 4px; margin-top: 6px; }
   .cycle-step { font-size: 10.5px; font-weight: 700; padding: 7px 2px 6px; border-radius: 2px; border: 1px solid var(--line); color: var(--faint); }
   .cycle-step.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 800; }
@@ -2535,6 +2538,11 @@
   .pr-tile-e1rm span { font-size: 9px; letter-spacing: .04em; color: var(--faint); }
   .pr-tile-e1rm b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 14px; color: var(--text); }
   .lift-acts { gap: 4px; margin-top: 2px; }
+  .lift-change-btn {
+    flex: 0 0 auto; height: 24px; padding: 0 7px; border: 1px solid var(--line); border-radius: 2px;
+    background: transparent; color: var(--quiet); font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer; white-space: nowrap;
+  }
+  .lift-change-btn:active { background: var(--fill); color: var(--text); }
   .pr-growth { padding: 14px 0; }
   .pg-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--faint); }
   .pg-chip { border-radius: 2px; border: 1px solid var(--line); background: transparent; height: 30px; font-size: 11.5px; font-weight: 700; }
@@ -2596,6 +2604,19 @@
   .eb-val.deficit { color: var(--text); }
   .eb-val.surplus { color: var(--accent); }
   .eb-sub { font-size: 10px; color: var(--faint); }
+  /* 실측 추정 TDEE — 에너지 밸런스 카드 내부 1~2줄 (NRC 미니멀) */
+  .eb-tdee { display: flex; flex-direction: column; gap: 2px; padding: 9px 0 0; border-top: 1px solid var(--line); }
+  .eb-tdee-main { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; line-height: 1.4; }
+  .eb-tdee-sub { font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; letter-spacing: -0.01em; }
+  .goal-tdee { display: flex; flex-direction: column; gap: 5px; padding: 10px 11px; background: var(--card2); border: 1px solid var(--line); border-radius: 2px; }
+  .gt-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+  .gt-title { font-size: 11px; font-weight: 800; color: var(--text); }
+  .gt-sub { font-size: 10px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .gt-text { font-size: 11.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+  .gt-text b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 14px; color: var(--text); letter-spacing: -0.01em; }
+  .gt-apply { margin-top: 2px; height: 36px; border: 1px solid var(--accent); border-radius: 2px; background: var(--accent); color: var(--on-accent); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .gt-apply:active { transform: scale(.98); }
+  .gt-note { font-size: 10px; font-weight: 600; color: var(--faint); line-height: 1.4; }
   .eb-week { background: transparent; border-radius: 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
   .eb-week-title { font-size: 12px; font-weight: 700; }
   .eb-week-title small { font-family: var(--font-num); font-style: italic; font-weight: 600; font-size: 11px; }
@@ -3018,10 +3039,9 @@
     return (DATA && DATA.program && DATA.program.mode === 'hypertrophy') ? 'hypertrophy' : '531';
   }
   function liftE1RM(lift) {
-    var w = num(lift && lift.pr && lift.pr.weight);
-    var r = num(lift && lift.pr && lift.pr.reps);
-    if (!(w > 0)) return 0;
-    return r <= 1 ? w : w * (1 + r / 30);
+    // 유효 PR(운동 기록 최고 e1RM > 초기 PR이면 운동 기록) 기준 — liftPR 는 아래 PR 자동 계산 블록
+    var p = liftPR(lift);
+    return p.weight > 0 ? p.e1rm : 0;
   }
   // 추정 1RM(Epley) = weight × (1 + reps / 30) · 표시용: 바 20kg 포함 총중량, 정수 반올림
   function e1rmFromWeightReps(weight, reps) {
@@ -3035,7 +3055,7 @@
     return Math.round(e);
   }
   function liftE1RMDisplay(lift) {
-    return liftE1RMForDisplay(lift, lift && lift.pr && lift.pr.weight, lift && lift.pr && lift.pr.reps);
+    return Math.round(liftPR(lift).e1rm);
   }
   function liftTM(lift) { return liftE1RM(lift) * 0.90; }
   function sets531(lift, week) {
@@ -3457,8 +3477,8 @@
     if (!Array.isArray(DATA.program.lifts)) DATA.program.lifts = [];
     return DATA.program.lifts;
   }
-  // 대표운동 PR 히스토리 — PR 추가·수정 모달에서 기록한 최고기록만 추적한다.
-  // (운동 탭의 일상 운동 기록·4주차 디로딩 무게는 절대 섞지 않는다)
+  // 대표운동 초기 PR 히스토리(기존에 저장된 기준값) — 운동 기록에서 나온 최고 e1RM은 liftEffectiveHistory 가 따로 합친다.
+  // (운동 탭의 일상 운동 기록·4주차 디로딩 무게를 초기 history 에 직접 섞지 않는다)
   function normalizeLiftHistory(l) {
     if (!l || typeof l !== 'object') return l;
     var w = num(l.pr && l.pr.weight);
@@ -3668,36 +3688,42 @@
     if (!rawPlan.trim()) return true;
     return parseWorkoutLines(rawPlan, 'plan').lines.length === 0;
   }
+  // 제목·부위·종목명으로 대표운동 1개를 고르는 점수 — PR 유무와 무관하게 매칭만 본다 (autoPlanBestLift·PR 자동 계산 공용)
+  function liftMatchScore(workout, lift) {
+    if (!workout || !lift || !lift.name) return 0;
+    var titleNorm = autoPlanNorm(workout.title);
+    var woMuscle = String(workout.muscle || workout.focus || '').trim();
+    var generic = { '스미스머신': 1, '스미스': 1, '머신': 1, '바벨': 1, '덤벨': 1, '케이블': 1, '바': 1, '웨이트': 1, '어시스트': 1, '싱글': 1, '양손': 1, '한손': 1, '원암': 1 };
+    var nameRaw = String(lift.name).trim();
+    var nameNorm = autoPlanNorm(nameRaw);
+    var score = 0;
+    if (nameNorm && titleNorm && titleNorm.indexOf(nameNorm) >= 0) {
+      score = 1000 + nameNorm.length; // 제목에 운동명 전체가 포함
+    } else {
+      nameRaw.split(/[\s\(\)\/·,]+/).forEach(function (tok) {
+        var tn = autoPlanNorm(tok);
+        if (!tn || tn.length < 2 || generic[tn]) return;
+        if (titleNorm && titleNorm.indexOf(tn) >= 0) score = Math.max(score, 100 + tn.length); // 핵심 단어 매칭
+      });
+      if (!score && woMuscle) {
+        var lm = String(lift.muscle || '').trim();
+        if (lm && lm === woMuscle) score = 50;                          // 부위 정확 매칭
+        else if (lm && autoPlanLooseMuscle(lm, woMuscle)) score = 20;   // 팔↔이두/삼두 유연 매칭
+      }
+    }
+    return score;
+  }
   // 제목·부위·종목명으로 이 운동에 해당하는 대표운동(PR) 1개를 고른다 (autoPlanForWorkout·원판 판별 공용)
   function autoPlanBestLift(workout) {
     if (!workout) return null;
     var lifts = (DATA && DATA.program && Array.isArray(DATA.program.lifts)) ? DATA.program.lifts : [];
     if (!lifts.length) return null;
-    var titleNorm = autoPlanNorm(workout.title);
-    var woMuscle = String(workout.muscle || workout.focus || '').trim();
-    var generic = { '스미스머신': 1, '스미스': 1, '머신': 1, '바벨': 1, '덤벨': 1, '케이블': 1, '바': 1, '웨이트': 1, '어시스트': 1, '싱글': 1, '양손': 1, '한손': 1, '원암': 1 };
     var bestLift = null, bestScore = 0;
     lifts.forEach(function (lift) {
       if (!lift || !lift.name) return;
-      var prw = num(lift.pr && lift.pr.weight);
+      var prw = num(liftPR(lift).weight);
       if (!(prw > 0)) return;
-      var nameRaw = String(lift.name).trim();
-      var nameNorm = autoPlanNorm(nameRaw);
-      var score = 0;
-      if (nameNorm && titleNorm && titleNorm.indexOf(nameNorm) >= 0) {
-        score = 1000 + nameNorm.length; // 제목에 운동명 전체가 포함
-      } else {
-        nameRaw.split(/[\s\(\)\/·,]+/).forEach(function (tok) {
-          var tn = autoPlanNorm(tok);
-          if (!tn || tn.length < 2 || generic[tn]) return;
-          if (titleNorm && titleNorm.indexOf(tn) >= 0) score = Math.max(score, 100 + tn.length); // 핵심 단어 매칭
-        });
-        if (!score && woMuscle) {
-          var lm = String(lift.muscle || '').trim();
-          if (lm && lm === woMuscle) score = 50;                          // 부위 정확 매칭
-          else if (lm && autoPlanLooseMuscle(lm, woMuscle)) score = 20;   // 팔↔이두/삼두 유연 매칭
-        }
-      }
+      var score = liftMatchScore(workout, lift);
       if (score > bestScore) { bestScore = score; bestLift = lift; }
     });
     return bestLift;
@@ -3751,8 +3777,9 @@
     if (!lifts.length) return rawPlan.trim() ? rawPlan : '';
     var bestLift = autoPlanBestLift(workout);
     if (!bestLift) return rawPlan.trim() ? rawPlan : '';
-    var prw = num(bestLift.pr && bestLift.pr.weight);
-    var prr = num(bestLift.pr && bestLift.pr.reps);
+    var bestPR = liftPR(bestLift);
+    var prw = num(bestPR.weight);
+    var prr = num(bestPR.reps);
     var reps = (prr > 0) ? Math.round(prr) : 8;
     var week = Math.round(num(getCycleWeekForDate(dateStr)));
     if (!(week >= 1 && week <= 4)) week = 1;
@@ -3812,7 +3839,7 @@
       };
     }
     var pct = cyc.pct || [60, 70];
-    var bw = num(lift.pr && lift.pr.weight);
+    var bw = num(liftPR(lift).weight);
     if (isPlateExercise(lift)) {
       var plo = roundPlate5(platePerSide(bw * pct[0] / 100));
       var phi = roundPlate5(platePerSide(bw * pct[1] / 100));
@@ -3854,6 +3881,7 @@
   }
 
   function render() {
+    invalidateLiftAutoPr(); // 데이터·운동 기록이 바뀐 뒤 PR 자동 계산 캐시를 다시 만든다
     var ptEl = document.getElementById('page-title');
     if (ptEl) ptEl.textContent = (MODE === 'multi' && currentScreen !== 'app') ? '득근득근' : (TAB_TITLES[activeTab] || '요약');
     var landingEl = document.getElementById('gate-landing');
@@ -3862,6 +3890,8 @@
     var tabFadeEl = document.getElementById('tabbar-fade');
     var chip = document.getElementById('user-chip');
     var datebarEl = document.querySelector('.datebar');
+    // 상단 날짜 이동 바는 요약·식단·체성분 탭에서만 표시한다 (운동·PR 탭은 날짜 이동이 필요 없어 제목 줄 바로 아래에서 시작)
+    var showDatebar = activeTab === 'summary' || activeTab === 'diet' || activeTab === 'inbody';
     if (MODE === 'multi') {
       if (currentScreen !== 'app') {
         // 잠금·시작 화면에서는 개인 데이터 패널을 숨기는 데서 끝내지 않고 비워서 DOM 에도 남기지 않는다
@@ -3880,7 +3910,7 @@
       }
       landingEl.hidden = true; lockEl.hidden = true; tabsEl.hidden = false;
       if (tabFadeEl) tabFadeEl.hidden = false;
-      if (datebarEl) datebarEl.hidden = false;
+      if (datebarEl) datebarEl.hidden = !showDatebar;
       var rbtnApp = document.getElementById('refresh-btn'); if (rbtnApp) rbtnApp.hidden = false;
       chip.hidden = !currentUser || !!viewingUser;
       if (currentUser) {
@@ -3889,7 +3919,7 @@
         chip.setAttribute('aria-label', '내 공간 메뉴: ' + cname);
       }
     } else {
-      landingEl.hidden = true; lockEl.hidden = true; tabsEl.hidden = false; if (tabFadeEl) tabFadeEl.hidden = false; if (datebarEl) datebarEl.hidden = false; chip.hidden = true;
+      landingEl.hidden = true; lockEl.hidden = true; tabsEl.hidden = false; if (tabFadeEl) tabFadeEl.hidden = false; if (datebarEl) datebarEl.hidden = !showDatebar; chip.hidden = true;
     }
     renderViewBanner();
     renderHeader();
@@ -5465,7 +5495,7 @@
   // 종목별 참고 무게 — 기본은 메인 e1RM × 비율, prBase 종목(케이블 플라이 각도별)은 대표운동 PR 무게 × 비율
   function routineItemRefWeight(e1rm, lift, item) {
     if (!item) return null;
-    var base = item.prBase ? num(lift && lift.pr && lift.pr.weight) : e1rm;
+    var base = item.prBase ? num(liftPR(lift).weight) : e1rm;
     return routineRefWeight(base, item.ratio);
   }
   var ROUTINE_ASSIST_SETS = { loss: [5, 5, 4], full: [6, 6, 5] };
@@ -5550,7 +5580,7 @@
         lift = null;
         var lifts = (DATA && DATA.program && Array.isArray(DATA.program.lifts)) ? DATA.program.lifts : [];
         for (var i = 0; i < lifts.length && !lift; i++) {
-          if (lifts[i] && partKeyForLift(lifts[i]) === pk && num(lifts[i].pr && lifts[i].pr.weight) > 0) lift = lifts[i];
+          if (lifts[i] && partKeyForLift(lifts[i]) === pk && num(liftPR(lifts[i]).weight) > 0) lift = lifts[i];
         }
         if (!lift) lift = routineLiftFor(pk, '');
       }
@@ -5560,13 +5590,14 @@
   }
   // 메인 운동 목표 세트 — 해당 주차 기본 5/3/1 본세트(항상 1회차 정석 기준) / 근비대 모드 모두 주차·PR 연동
   function wzMainTargets(lift, week) {
-    var prw = num(lift && lift.pr && lift.pr.weight);
+    var prp = liftPR(lift);
+    var prw = num(prp.weight);
     if (!(prw > 0)) return null;
     if (programMode() === '531') {
       return sets531(lift, week).map(function (s) { return { weight: fmtPlate(s.weight), reps: String(s.reps) + (s.plus ? '+' : '') }; });
     }
     var ratios = AUTO_PLAN_RATIOS[week] || AUTO_PLAN_RATIOS[1];
-    var reps = Math.round(num(lift.pr && lift.pr.reps)) || 8;
+    var reps = Math.round(num(prp.reps)) || 8;
     var plate = isPlateExercise(lift);
     return ratios.map(function (r) {
       return { weight: plate ? fmtPlate(platePlanSide(prw, r)) : fmtNum(Math.max(2.5, round25(prw * r))), reps: String(reps) };
@@ -6388,6 +6419,214 @@
     };
   }
 
+  // ===== ADAPTIVE_TDEE_PURE_START =====
+  // 적응형 실측 추정 TDEE — 전역 DATA·DOM 을 쓰지 않는 순수 함수 구간(QuickJS 시나리오 테스트가 그대로 추출해 실행).
+  //  · 유효 일수 N = 하루 총 섭취 > 0 인 날의 수(식단 기록이 있는 날만)
+  //  · 체중은 날짜별 1개: 아침 공복(04:00~11:59) 우선, 없으면 그날 가장 이른 시각(시각 없으면 그날 평균)
+  //  · 시작·끝 체중은 기준일 전후 ±2일 평균(데이터가 적으면 해당일 값)
+  //  · 1~6일 차: 수집 중 / 7~13일 차: 최근 최대 14유효일 / 14일 차 이상: 최근 최대 21유효일 창으로 안정화
+  //  · TDEE = 평균 섭취 − ((끝 체중 − 초 체중) × 7,700 ÷ 경과 일수), 1,400~4,800 kcal 클램프
+  var ADAPTIVE_TDEE = {
+    KCAL_PER_KG: 7700, CLAMP_MIN: 1400, CLAMP_MAX: 4800,
+    COLLECT_DAYS: 7, CONFIDENT_DAYS: 14, EARLY_MAX_VALID: 14, STABLE_MAX_VALID: 21, WEIGHT_RADIUS_DAYS: 2
+  };
+  function adaptiveTdeeAddDays(ds, n) {
+    var p = String(ds).split('-');
+    var d = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])) + n * 86400000);
+    var mm = d.getUTCMonth() + 1, dd = d.getUTCDate();
+    return d.getUTCFullYear() + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd;
+  }
+  function adaptiveTdeeDayDiff(a, b) { // b − a (일)
+    var pa = String(a).split('-'), pb = String(b).split('-');
+    return Math.round((Date.UTC(Number(pb[0]), Number(pb[1]) - 1, Number(pb[2])) - Date.UTC(Number(pa[0]), Number(pa[1]) - 1, Number(pa[2]))) / 86400000);
+  }
+  function adaptiveTdeeTimeMin(t) { // 'HH:MM' → 분, 없으면 null
+    var m = String(t == null ? '' : t).match(/^\s*(\d{1,2}):(\d{2})/);
+    if (!m) return null;
+    var h = Number(m[1]), mi = Number(m[2]);
+    if (!(h >= 0 && h <= 23 && mi >= 0 && mi <= 59)) return null;
+    return h * 60 + mi;
+  }
+  // 체중 이력 → 날짜별 대표 체중 [{date, weightKg}] (아침 공복 우선 · 가장 이른 시각)
+  function adaptiveTdeeDailyWeights(weights) {
+    var byDate = {};
+    (Array.isArray(weights) ? weights : []).forEach(function (w) {
+      if (!w) return;
+      var d = String(w.date || '').slice(0, 10);
+      var kg = Number(w.weightKg);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !(kg > 0)) return;
+      var tm = adaptiveTdeeTimeMin(w.time);
+      if (!byDate[d]) byDate[d] = { timed: [], untimed: [] };
+      if (tm == null) byDate[d].untimed.push(kg);
+      else byDate[d].timed.push({ tm: tm, kg: kg });
+    });
+    var out = [];
+    Object.keys(byDate).sort().forEach(function (d) {
+      var b = byDate[d], pick = null;
+      if (b.timed.length) {
+        var morning = b.timed.filter(function (x) { return x.tm >= 240 && x.tm < 720; });
+        var pool = morning.length ? morning : b.timed;
+        pool.sort(function (a, b2) { return a.tm - b2.tm; });
+        pick = pool[0].kg;
+      } else if (b.untimed.length) {
+        pick = b.untimed.reduce(function (s, v) { return s + v; }, 0) / b.untimed.length;
+      }
+      if (pick != null) out.push({ date: d, weightKg: Math.round(pick * 100) / 100 });
+    });
+    return out;
+  }
+  // 기준일 전후 ±radius일 평균 — 범위에 아무 기록도 없으면 해당일 값(없으면 null)
+  function adaptiveTdeeAvgWeightNear(daily, centerDate, radius) {
+    var total = 0, cnt = 0;
+    daily.forEach(function (w) {
+      if (Math.abs(adaptiveTdeeDayDiff(centerDate, w.date)) <= radius) { total += w.weightKg; cnt++; }
+    });
+    if (cnt > 0) return { weightKg: Math.round(total / cnt * 100) / 100, days: cnt };
+    for (var i = 0; i < daily.length; i++) if (daily[i].date === centerDate) return { weightKg: daily[i].weightKg, days: 1 };
+    return null;
+  }
+  function adaptiveTdeeFmtKcal(v) {
+    var n = Math.round(Number(v) || 0);
+    var s = String(Math.abs(n)), out = '';
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 === 0) out += ',';
+      out += s[i];
+    }
+    return (n < 0 ? '−' : '') + out;
+  }
+  function adaptiveTdeeSigned(v) {
+    var n = Math.round(Number(v) || 0);
+    if (Math.abs(n) < 1) return '0';
+    return (n < 0 ? '−' : '+') + adaptiveTdeeFmtKcal(Math.abs(n));
+  }
+  function computeAdaptiveTdee(inp) {
+    inp = inp || {};
+    var today = /^\d{4}-\d{2}-\d{2}$/.test(String(inp.today || '')) ? String(inp.today) : '';
+    var baseTdee = Number(inp.baseTdee);
+    if (!(baseTdee > 0)) baseTdee = 0;
+    // 1) 식단 유효 일수(하루 총 섭취 > 0) — 날짜별 1개로 합치고 오늘 이하만
+    var kcalByDate = {};
+    (Array.isArray(inp.intakeDays) ? inp.intakeDays : []).forEach(function (x) {
+      if (!x) return;
+      var d = String(x.date || '').slice(0, 10);
+      var k = Number(x.kcal);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !(k > 0)) return;
+      if (today && d > today) return;
+      kcalByDate[d] = (kcalByDate[d] || 0) + k;
+    });
+    var allDays = Object.keys(kcalByDate).sort().map(function (d) { return { date: d, kcal: Math.round(kcalByDate[d] * 10) / 10 }; });
+    var totalN = allDays.length;
+    // 운동 평균 소모(수집 중 기본 추정 안내용) — 최근 유효일 기준 하루 평균
+    var burnByDate = {};
+    (Array.isArray(inp.workouts) ? inp.workouts : []).forEach(function (w) {
+      if (!w || w.status === 'planned') return;
+      var d = String(w.date || '').slice(0, 10);
+      var b = Number(w.burnedKcal);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !(b > 0)) return;
+      burnByDate[d] = (burnByDate[d] || 0) + b;
+    });
+    var baseDays = allDays.slice(Math.max(0, totalN - ADAPTIVE_TDEE.STABLE_MAX_VALID));
+    var burnSum = 0;
+    baseDays.forEach(function (d) { burnSum += (burnByDate[d.date] || 0); });
+    var avgExercise = baseDays.length > 0 ? Math.round(burnSum / baseDays.length) : 0;
+    var baselineEstimate = Math.round(baseTdee + avgExercise);
+    var targetWeekly = Number(inp.targetWeeklyKg);
+    if (!isFinite(targetWeekly)) targetWeekly = 0;
+    var dailyTarget = Math.round(targetWeekly * ADAPTIVE_TDEE.KCAL_PER_KG / 7);
+    var floorKcal = inp.sex === 'female' ? 1200 : 1500;
+    var res = {
+      ok: false, stage: 'collecting', n: totalN,
+      baseTdee: baseTdee, avgExercise: avgExercise, baselineEstimate: baselineEstimate,
+      dailyTarget: dailyTarget
+    };
+    if (totalN < ADAPTIVE_TDEE.COLLECT_DAYS) return res;
+    // 2) 창 선택: 7~13일 차 → 최근 최대 14유효일 / 14일 차 이상 → 최근 최대 14~21유효일
+    var maxValid = totalN >= ADAPTIVE_TDEE.CONFIDENT_DAYS ? ADAPTIVE_TDEE.STABLE_MAX_VALID : ADAPTIVE_TDEE.EARLY_MAX_VALID;
+    var win = allDays.slice(Math.max(0, totalN - maxValid));
+    var wN = win.length;
+    var firstDate = win[0].date, lastDate = win[wN - 1].date;
+    var avgIntake = win.reduce(function (s, d) { return s + d.kcal; }, 0) / wN;
+    res.stage = totalN >= ADAPTIVE_TDEE.CONFIDENT_DAYS ? 'stable' : 'early';
+    res.n = wN;
+    res.windowFirst = firstDate; res.windowLast = lastDate;
+    res.avgIntake = Math.round(avgIntake * 10) / 10;
+    // 3) 체중: 아침 공복·가장 이른 시각 → 날짜별 대표값 → 시작·끝 전후 ±2일 평균
+    var daily = adaptiveTdeeDailyWeights(inp.weights).filter(function (w) { return !today || w.date <= today; });
+    var sw = adaptiveTdeeAvgWeightNear(daily, firstDate, ADAPTIVE_TDEE.WEIGHT_RADIUS_DAYS);
+    var ew = adaptiveTdeeAvgWeightNear(daily, lastDate, ADAPTIVE_TDEE.WEIGHT_RADIUS_DAYS);
+    if (!sw || !ew) { res.stage = 'insufficient_weight'; return res; }
+    var elapsed = adaptiveTdeeDayDiff(firstDate, lastDate);
+    if (!(elapsed > 0)) { res.stage = 'insufficient_weight'; return res; }
+    res.startWeight = sw.weightKg; res.endWeight = ew.weightKg; res.elapsedDays = elapsed;
+    var weightDelta = Math.round((ew.weightKg - sw.weightKg) * 100) / 100;
+    var raw = avgIntake - (weightDelta * ADAPTIVE_TDEE.KCAL_PER_KG / elapsed);
+    var clamped = Math.max(ADAPTIVE_TDEE.CLAMP_MIN, Math.min(ADAPTIVE_TDEE.CLAMP_MAX, raw));
+    res.weightDelta = weightDelta;
+    res.rawTdee = Math.round(raw * 10) / 10;
+    res.tdee = Math.round(clamped);
+    res.clamped = Math.round(raw) !== res.tdee;
+    res.recommended = Math.max(floorKcal, Math.round(res.tdee + dailyTarget));
+    res.floorApplied = Math.round(res.tdee + dailyTarget) < floorKcal;
+    res.ok = true;
+    return res;
+  }
+  // 화면 표시 문구 — 순수 함수(카드·목표 설정 모달·테스트가 같은 문구를 쓴다)
+  function adaptiveTdeeTexts(r) {
+    if (!r) r = { stage: 'collecting', n: 0, baselineEstimate: 0, dailyTarget: 0 };
+    if (r.stage === 'collecting') {
+      return {
+        main: '추정 TDEE 수집 중 (' + r.n + '/7일) · 기본 ~' + adaptiveTdeeFmtKcal(r.baselineEstimate) + ' kcal',
+        sub: '식단·체중 기록이 7일 쌓이면 실측 추정으로 바뀌어요'
+      };
+    }
+    if (r.stage === 'early') {
+      return {
+        main: '실측 추정 TDEE ' + adaptiveTdeeFmtKcal(r.tdee) + ' kcal · 초기 추정 (' + r.n + '일)',
+        sub: '추천 섭취 ' + adaptiveTdeeFmtKcal(r.recommended) + ' kcal · 목표 적자 ' + adaptiveTdeeSigned(r.dailyTarget) + ' kcal/일'
+      };
+    }
+    if (r.stage === 'stable') {
+      return {
+        main: '실측 TDEE ' + adaptiveTdeeFmtKcal(r.tdee) + ' kcal · 신뢰도 높음 (' + r.n + '일)',
+        sub: '추천 섭취 ' + adaptiveTdeeFmtKcal(r.recommended) + ' kcal · 목표 적자 ' + adaptiveTdeeSigned(r.dailyTarget) + ' kcal/일',
+        applyLabel: '추천 섭취 ' + adaptiveTdeeFmtKcal(r.recommended) + ' kcal (적용)'
+      };
+    }
+    return {
+      main: '실측 추정 TDEE 대기 (' + r.n + '일)',
+      sub: '시작·끝 체중 기록이 있어야 계산돼요'
+    };
+  }
+  // ===== ADAPTIVE_TDEE_PURE_END =====
+
+  // 앱 데이터 → computeAdaptiveTdee 입력 (식단 일별 합계 · 인바디 체중 · 완료 운동 소모)
+  function adaptiveTdeeInputFromData() {
+    var profile = (DATA && DATA.profile) || {};
+    var days = (DATA && DATA.days) || {};
+    var intakeDays = [], workouts = [], weights = [];
+    Object.keys(days).forEach(function (date) {
+      var day = days[date] || {};
+      var kcal = 0;
+      (Array.isArray(day.meals) ? day.meals : []).forEach(function (m) { kcal += num(m && m.kcal); });
+      if (kcal > 0) intakeDays.push({ date: date, kcal: kcal });
+      (Array.isArray(day.workouts) ? day.workouts : []).forEach(function (w) {
+        if (w) workouts.push({ date: date, status: w.status, burnedKcal: w.burnedKcal });
+      });
+    });
+    var hist = (DATA && DATA.inbody && Array.isArray(DATA.inbody.history)) ? DATA.inbody.history : [];
+    hist.forEach(function (r) {
+      if (r) weights.push({ date: r.date, time: inbodyTimeOf(r), weightKg: r.weightKg });
+    });
+    var bt = numOrNull(profile.baseTdee);
+    return {
+      today: todayStr(), intakeDays: intakeDays, weights: weights, workouts: workouts,
+      baseTdee: bt != null ? bt : 2400,
+      targetWeeklyKg: numOrNull(profile.targetWeeklyKg),
+      sex: profile.sex === 'female' ? 'female' : 'male'
+    };
+  }
+  function adaptiveTdeeNow() { return computeAdaptiveTdee(adaptiveTdeeInputFromData()); }
+
   function energyBalanceHTML() {
     var s = ebStats();
     var today = todayStr();
@@ -6398,8 +6637,17 @@
       + '<div class="eb-tile"><div class="eb-label">총 소비</div><div class="eb-val">' + kcalFmt(s.totalBurn) + '<span>kcal</span></div><div class="eb-sub">기본 ' + kcalFmt(s.baseTdee) + '<br>+ 운동 ' + kcalFmt(s.burnExercise) + '</div></div>'
       + '<div class="eb-tile"><div class="eb-label">순 밸런스</div><div class="eb-val ' + s.netCls + '">' + s.netTxt + '</div><div class="eb-sub">' + s.netSub + (s.netBasis ? '<br><span class="eb-basis">' + s.netBasis + '</span>' : '') + '</div></div>'
       + '</div>'
+      + energyBalanceTdeeHTML()
       + s.weekHTML
       + '</section>';
+  }
+  // 체성분 탭 '오늘 에너지 밸런스' 카드 안 — 적응형 실측 추정 TDEE 1~2줄
+  function energyBalanceTdeeHTML() {
+    var t = adaptiveTdeeTexts(adaptiveTdeeNow());
+    return '<div class="eb-tdee" role="status" aria-label="' + esc(t.main + ' · ' + t.sub) + '">'
+      + '<div class="eb-tdee-main">' + esc(t.main) + '</div>'
+      + '<div class="eb-tdee-sub">' + esc(t.sub) + '</div>'
+      + '</div>';
   }
 
   // 요약 탭 — 오늘 순 밸런스 + 이번 주 누적 적자 얇은 스트립(상단 통합 카드 하단). ebStats() 값을 그대로 써서 체성분 탭 "오늘 에너지 밸런스"와 100% 일치.
@@ -6431,7 +6679,7 @@
   }
 
   // ---------- PR 탭 ----------
-  // 대표운동 중량 성장 그래프 — program.lifts[].history(PR 추가·수정에서 기록한 최고기록)만 추적
+  // 대표운동 중량 성장 그래프 — 초기 history + 운동 탭 기록에서 새 최고 e1RM을 세운 날(liftEffectiveHistory)을 추적
   function liftGrowthChartHTML(l) {
     var g = liftGrowthSummary(l);
     if (!g) return '';
@@ -6590,7 +6838,7 @@
       + '<div class="pg-hero"><div class="pg-delta ' + deltaCls + '">' + deltaNum + '<span>kg</span></div><div class="pg-pct">' + pctNum + '%</div></div>'
       + '<div class="pg-meta">' + meta + '</div>'
       + liftGrowthChartHTML(sel)
-      + '<div class="pg-note"><span class="pg-tag">e1RM TREND</span><span>추정 1RM = 무게 × (1 + 횟수 ÷ 30) 기준 성장 곡선이에요. 바 20kg를 포함한 총중량을 정수로 반올림해 표시해요. ' + 'PR 추가·수정에서 기록한 최고기록만 추적해요.</span></div>'
+      + '<div class="pg-note"><span class="pg-tag">e1RM TREND</span><span>추정 1RM = 무게 × (1 + 횟수 ÷ 30) 기준 성장 곡선이에요. 바 20kg를 포함한 총중량을 정수로 반올림해 표시해요. ' + '운동 탭에 기록한 세트의 최고 e1RM을 자동으로 추적해요.</span></div>'
       + '</section>';
   }
 
@@ -6607,28 +6855,27 @@
       var liftKey = ' data-index="' + i + '" data-lift-id="' + esc(l.id || '') + '"';
       var lkey = l.id || ('@' + i);
       var selected = lkey === prSelectedLiftId;
-      var acts = editable
-        ? '<div class="lift-acts">'
-          + '<button type="button" class="edit-btn" data-action="edit-lift"' + liftKey + ' aria-label="' + lname + ' PR 수정">✎</button>'
-          + '<button type="button" class="del-btn" data-action="del-lift"' + liftKey + ' aria-label="' + lname + ' PR 삭제">✕</button>'
-          + '</div>'
-        : '';
-      // PR 탭은 최고기록 전용 — 2열 타일: [부위 배지] + 종목명 + 최고기록(총중량 kg × 회) + e1RM(총중량 정수 반올림). 탭하면 그리드 아래 성장 그래프로 포커스
+      // 대표 종목 변경 버튼만 둔다 — PR 숫자 직접 수정·삭제 버튼과 입력 모달은 없앤다(운동 기록 기반 자동 계산)
+      var changeBtn = editable
+        ? '<button type="button" class="lift-change-btn" data-action="edit-lift"' + liftKey + ' aria-label="' + lname + ' 대표 종목 변경">종목 변경</button>'
+        : '<span></span>';
+      // PR 탭은 최고기록 전용 — 2열 타일: [부위 배지] + 종목명 + 최고기록(총중량 kg × 회) + e1RM(총중량 정수 반올림). 탭하면 성장 그래프로 포커스
       // 원판 종목도 PR 기록·e1RM은 바 20kg 포함 총중량 그대로 표시한다 (한쪽 원판 계산은 운동 탭 목표·세트에서만).
-      var hasPr = num(l.pr && l.pr.weight) > 0;
-      var prTxt = hasPr ? fmtNum(l.pr.weight) : '—';
-      var repTxt = hasPr ? String(Math.round(num(l.pr && l.pr.reps)) || 1) : '—';
-      var e1rmTxt = hasPr ? fmtNum(liftE1RMDisplay(l)) : '—';
-      return '<div class="lift pr-tile' + (selected ? ' sel' : '') + '" role="group" tabindex="0" data-action="pick-lift" data-lift-key="' + esc(lkey) + '" aria-label="' + (hasPr ? (lname + ' PR ' + esc(prTxt) + 'kg × ' + repTxt + '회 · e1RM ' + esc(e1rmTxt) + 'kg · 성장 그래프 보기') : (lname + ' PR 미등록 · 수정해서 기록하기')) + '">'
-        + '<div class="pr-tile-top">' + (l.muscle ? '<span class="pill">' + esc(l.muscle) + '</span>' : '<span></span>') + '<span></span></div>'
+      // 값은 운동 탭 기록의 최고 e1RM(liftPR) — 기록이 없거나 낮으면 기존 초기 기준값을 그대로 보여준다.
+      var effPR = liftPR(l);
+      var hasPr = num(effPR.weight) > 0;
+      var prTxt = hasPr ? fmtNum(effPR.weight) : '—';
+      var repTxt = hasPr ? String(Math.round(num(effPR.reps)) || 1) : '—';
+      var e1rmTxt = hasPr ? fmtNum(Math.round(effPR.e1rm)) : '—';
+      return '<div class="lift pr-tile' + (selected ? ' sel' : '') + '" role="group" tabindex="0" data-action="pick-lift" data-lift-key="' + esc(lkey) + '" aria-label="' + (hasPr ? (lname + ' PR ' + esc(prTxt) + 'kg × ' + repTxt + '회 · e1RM ' + esc(e1rmTxt) + 'kg · 운동 기록 자동 계산 · 성장 그래프 보기') : (lname + ' PR 미등록 · 운동 기록을 남기면 자동 반영')) + '">'
+        + '<div class="pr-tile-top">' + (l.muscle ? '<span class="pill">' + esc(l.muscle) + '</span>' : '<span></span>') + changeBtn + '</div>'
         + '<div class="lift-name pr-tile-name">' + esc(l.name) + '</div>'
         + '<div class="pr-tile-foot"><div class="lift-pr pr-tile-kg">' + esc(prTxt) + '<small>kg</small> × ' + repTxt + '회</div>'
         + '<div class="pr-tile-e1rm"><span>e1RM</span><b>' + esc(e1rmTxt) + 'kg</b></div></div>'
-        + acts
         + '</div>';
     }).join('');
 
-    // 대표운동 PR 추가 버튼은 제거 — 새 대표운동·PR은 피클 채팅으로 요청해 등록한다 (수정 ✎·삭제 ✕는 유지)
+    // 대표운동 PR 추가 버튼은 없다 — 새 대표운동은 피클 채팅으로 요청해 등록한다 (PR 숫자는 운동 기록에서 자동 계산)
     var mode = programMode();
     var canMode = MODE === 'multi' ? (!!currentUser && !viewingUser) : true;
     var modeSeg = canMode
@@ -6644,11 +6891,12 @@
       + '<div class="sec-tools">' + (lifts.length ? '<span class="sec-sub">' + lifts.length + '종목 · 탭하면 성장 그래프</span>' : '')
       + '<button type="button" class="help-dot" data-action="open-cycle-guide" aria-label="4주 주기화 가이드 보기">?</button></div></div>'
       + modeRow
-      + (lifts.length ? '<div class="pr-grid">' + liftHTML + '</div>' : '<div class="empty-box">대표운동 PR이 아직 없어요</div>')
+      + (lifts.length ? '<p class="mini-note pr-auto-note">PR 숫자는 운동 탭 기록의 최고 e1RM으로 자동 계산돼요. 종목은 각 타일의 종목 변경에서 바꿔요.</p><div class="pr-grid">' + liftHTML + '</div>' : '<div class="empty-box">대표운동 PR이 아직 없어요</div>')
       + '</section>';
 
     // 4주 주기화 가이드는 탭 하단 섹션 대신 '?' 도움말 시트로 이동
-    return prCard + growthCard;
+    // PR 탭 순서: 성장 추이 그래프 카드(상단) → 대표운동 최고기록 수치 목록 카드(하단)
+    return growthCard + prCard;
   }
 
   // ---------- 체성분 탭 ----------
@@ -6838,8 +7086,119 @@
     }
     return d;
   }
+  // ---------- PR 자동 계산(운동 탭 기록 기반) ----------
+  // PR 탭의 숫자·e1RM·성장 추이는 운동 탭 기록에서 계산한다. program.lifts[].pr·history(초기 PR 데이터)는 그대로 보존하고,
+  // 운동 기록의 최고 e1RM이 초기 기준값보다 높으면 그 기록을 자동으로 우선 표시한다(PR 탭에서 직접 숫자 편집은 막는다).
+  var _liftAutoPrCache = null;
+  function invalidateLiftAutoPr() { _liftAutoPrCache = null; }
+  function liftPrKey(lift, idx) {
+    if (lift && (lift.id || lift.name)) return String(lift.id || lift.name);
+    return '@' + idx;
+  }
+  // 운동 상세(detail) → [{weight, reps}] (원판 종목은 호출부에서 한쪽 원판 → 바 포함 총중량으로 환산)
+  function parseWorkoutSetTokens(detail) {
+    var p = parseWorkoutLines(detail, 'detail');
+    var out = [];
+    (p.lines || []).forEach(function (line) {
+      var t = String(line || '').replace(/\s+/g, ' ').trim();
+      var m = t.match(/^(\d+(?:\.\d+)?)\s*kg\s*[×xX*]\s*(\d+)\s*(?:회)?(?:\s*PR)?$/i);
+      if (!m) return;
+      var w = Number(m[1]), r = Number(m[2]);
+      if (!isFinite(w) || w < 0 || !isFinite(r) || r < 1 || r > 30) return;
+      out.push({ weight: w, reps: Math.round(r) });
+    });
+    return out;
+  }
+  function workoutBestLiftAny(workout, lifts) {
+    var best = null, bestScore = 0;
+    (lifts || []).forEach(function (lift) {
+      var s = liftMatchScore(workout, lift);
+      if (s > bestScore) { bestScore = s; best = lift; }
+    });
+    return bestScore > 0 ? best : null;
+  }
+  // 모든 날의 완료 운동 기록을 훑어 대표운동별 날짜별 최고 e1RM·전체 최고 기록을 만든다
+  function liftAutoPrData() {
+    if (_liftAutoPrCache) return _liftAutoPrCache;
+    var lifts = (DATA && DATA.program && Array.isArray(DATA.program.lifts)) ? DATA.program.lifts : [];
+    var days = (DATA && DATA.days) || {};
+    var map = {};
+    lifts.forEach(function (l, i) { map[liftPrKey(l, i)] = { byDate: {}, list: [], best: null }; });
+    Object.keys(days).sort().forEach(function (date) {
+      var ws = (days[date] && days[date].workouts) || [];
+      ws.forEach(function (w) {
+        if (!w || w.status === 'planned') return;
+        var lift = workoutBestLiftAny(w, lifts);
+        if (!lift) return;
+        var key = liftPrKey(lift, lifts.indexOf(lift));
+        if (!map[key]) return;
+        var plate = isPlateExercise(lift);
+        var sets = parseWorkoutSetTokens(w.detail);
+        var dayBest = null;
+        sets.forEach(function (s) {
+          // 원판 종목의 운동 기록은 한쪽 원판 무게 — 바 20kg 포함 총중량으로 환산해 e1RM 계산
+          var total = plate ? plateTotalFromPerSide(s.weight) : s.weight;
+          if (!(total > 0)) return;
+          var e = e1rmFromWeightReps(total, s.reps);
+          if (!(e > 0)) return;
+          if (!dayBest || e > dayBest.e1rm + 1e-9) dayBest = { date: date, weight: Math.round(total * 100) / 100, reps: s.reps, e1rm: e };
+        });
+        if (!dayBest) return;
+        var cur = map[key].byDate[date];
+        if (!cur || dayBest.e1rm > cur.e1rm + 1e-9) map[key].byDate[date] = dayBest;
+        if (!map[key].best || dayBest.e1rm > map[key].best.e1rm + 1e-9) map[key].best = dayBest;
+      });
+    });
+    Object.keys(map).forEach(function (k) {
+      map[k].list = Object.keys(map[k].byDate).sort().map(function (d) { return map[k].byDate[d]; });
+    });
+    _liftAutoPrCache = map;
+    return map;
+  }
+  function liftAutoPRBest(lift) {
+    if (!lift) return null;
+    var lifts = (DATA && DATA.program && Array.isArray(DATA.program.lifts)) ? DATA.program.lifts : [];
+    var ent = liftAutoPrData()[liftPrKey(lift, lifts.indexOf(lift))];
+    return ent ? ent.best : null;
+  }
+  // 표시·계산에 쓰는 유효 PR — 운동 기록 최고 e1RM > 초기 PR이면 그 기록, 아니면 기존 기준값
+  function liftPR(lift) {
+    var base = (lift && lift.pr) || {};
+    var bw = num(base.weight), br = num(base.reps);
+    var baseE = bw > 0 ? e1rmFromWeightReps(bw, br > 0 ? br : 1) : 0;
+    var auto = liftAutoPRBest(lift);
+    if (auto && auto.e1rm > baseE + 1e-9) return { weight: auto.weight, reps: auto.reps, e1rm: auto.e1rm, auto: true, date: auto.date };
+    return { weight: bw, reps: br, e1rm: baseE, auto: false };
+  }
+  // 성장 추이용 히스토리 — 초기 history 는 그대로 두고, 운동 기록에서 새 최고 e1RM을 세운 날만 합친다
+  function liftEffectiveHistory(l) {
+    var lifts = (DATA && DATA.program && Array.isArray(DATA.program.lifts)) ? DATA.program.lifts : [];
+    var base = liftHistory(l);
+    var ent = liftAutoPrData()[liftPrKey(l, lifts.indexOf(l))];
+    var byDate = {};
+    base.forEach(function (h) {
+      var d = String(h.date || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      byDate[d] = { date: d, weight: round1(h.weight), reps: Math.round(num(h.reps)) || 1, e1rm: e1rmFromWeightReps(h.weight, h.reps), fromAuto: false };
+    });
+    if (ent && ent.list) {
+      ent.list.forEach(function (p) {
+        var cur = byDate[p.date];
+        if (!cur || p.e1rm > cur.e1rm + 1e-9) byDate[p.date] = { date: p.date, weight: p.weight, reps: p.reps, e1rm: p.e1rm, fromAuto: true };
+      });
+    }
+    var out = [], maxE = 0;
+    Object.keys(byDate).sort().forEach(function (d) {
+      var p = byDate[d];
+      if (p.fromAuto && !(p.e1rm > maxE + 1e-9)) return; // 디로딩·가벼운 날 제외, 새 최고 기록만
+      out.push({ date: p.date, weight: p.weight, reps: p.reps });
+      if (p.e1rm > maxE) maxE = p.e1rm;
+    });
+    return out.length ? out : base;
+  }
+
   function liftGrowthSummary(l) {
-    var hist = liftHistory(l);
+    var hist = liftEffectiveHistory(l);
     if (!hist.length) return null;
     // 각 기록 포인트의 추정 1RM(Epley = 무게 × (1 + 횟수/30)) 기준 추세.
     // 원판 종목도 포함해 바 20kg 포함 총중량 e1RM, 정수 반올림(Math.round)으로 표시한다.
@@ -8471,17 +8830,18 @@
     box.classList.toggle('single', list.length === 1);
     if (wrap) wrap.hidden = !list.length;
   }
+  // 대표 종목 변경 시트 — 부위·대표운동 프리셋·이름만 바꾸는 시트(PR 무게·반복 입력칸은 없다: PR은 운동 기록으로 자동 계산)
   function liftSheetHTML() {
     var st = sheetState;
     var isEdit = st.editIndex != null;
-    var muscles = ['가슴', '하체', '어깨', '등', '삼두', '전신'];
+    var muscles = ['가슴', '하체', '어깨', '등', '삼두', '이두', '전신'];
     var curMuscle = String(st.muscle || '');
     var muscleBtns = muscles.map(function (m) {
       return '<button type="button" data-lift-muscle="' + m + '" class="' + (curMuscle === m ? 'on' : '') + '" aria-label="부위 ' + m + '">' + m + '</button>';
     }).join('');
     var presetList = LIFT_PRESETS[curMuscle] || [];
     return '<div class="grabber"></div>'
-      + '<div class="sheet-head"><div><h2 class="sheet-title">' + (isEdit ? '대표운동 PR 수정' : '대표운동 PR 추가') + '</h2><div class="sheet-sub">운동 탭 권장 무게도 주차 비율로 자동 계산돼요</div></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">' + (isEdit ? '대표 종목 변경' : '대표운동 선택') + '</h2><div class="sheet-sub">부위별 대표 종목만 바꿔요 · PR 숫자는 운동 기록으로 자동 계산돼요</div></div>'
       + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
       + '<div class="sheet-body">'
       + '<form id="lift-form" class="form" autocomplete="off" novalidate>'
@@ -8493,31 +8853,14 @@
       + '<div class="lift-chips' + (presetList.length === 1 ? ' single' : '') + '" id="lift-preset-chips" role="group" aria-label="대표운동 프리셋">' + liftPresetChipsHTML(curMuscle, st.name || '') + '</div>'
       + '</div>'
       + '<label class="field"><span>운동 이름</span><input name="name" type="text" placeholder="예: 데드리프트" value="' + esc(st.name || '') + '" aria-label="운동 이름" required></label>'
-      + '<div class="field-row">'
-      + '<label class="field"><span id="lift-weight-label">PR 무게 (kg)</span><input name="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 90" value="' + numVal(st.weight) + '" aria-label="PR 무게 (kg)" required></label>'
-      + '<label class="field"><span>반복 횟수 (회)</span><input name="reps" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 5" value="' + numVal(st.reps) + '" aria-label="반복 횟수 (회)" required></label>'
-      + '</div>'
-      + '<div class="field-hint" id="lift-plate-hint"></div>'
-      + '<button type="submit" class="btn-primary" id="lift-submit" aria-label="' + (isEdit ? '수정 저장하기' : '저장하기') + '">' + (isEdit ? '수정 저장하기' : '저장하기') + '</button>'
+      + '<button type="submit" class="btn-primary" id="lift-submit" aria-label="' + (isEdit ? '종목 변경 저장하기' : '저장하기') + '">' + (isEdit ? '종목 변경 저장하기' : '저장하기') + '</button>'
       + '</form>'
       + '</div>';
   }
-  // 대표운동 PR 시트 — 입력은 바 20kg 포함 총중량 그대로. 원판 종목이면 한쪽 원판 환산만 안내한다
+  // 대표운동 PR 시트 호환 — 이제 무게 입력칸이 없어 할 일 없음
   function updateLiftPlateUI() {
     var form = document.getElementById('lift-form');
-    if (!form || !form.elements) return;
-    var plate = isPlateExercise(form.elements.name ? form.elements.name.value : '');
-    var wEl = form.elements.weight;
-    var hint = document.getElementById('lift-plate-hint');
-    if (hint) {
-      if (!plate) { hint.textContent = ''; hint.classList.remove('on'); }
-      else {
-        var v = Number(wEl ? wEl.value : '');
-        var per = (wEl && wEl.value !== '' && isFinite(v) && v > PLATE_BAR_KG) ? platePerSide(v) : null;
-        hint.textContent = '바 20kg 포함 총중량' + (per != null ? ' · 한쪽 원판 ' + fmtPlate(per) + 'kg씩' : '');
-        hint.classList.add('on');
-      }
-    }
+    if (!form || !form.elements || !form.elements.weight) return;
   }
 
   function inbodySheetHTML() {
@@ -8696,6 +9039,56 @@
     if (macroMode === 'weight') out.notes.push({ t: '단백질 체중 × ' + (type === 'gain' ? '2.0' : '1.8') + 'g · 지방 체중 × 0.8g · BMR은 30세 남/여 기준', warn: false });
     else out.notes.push({ t: '탄단지 비율 ' + out.macroRatio + ' (탄 ' + fmtNum(out.carbsPct) + '% · 단 ' + fmtNum(out.proteinPct) + '% · 지 ' + fmtNum(out.fatPct) + '%) · BMR은 30세 남/여 기준', warn: false });
     return out;
+  }
+
+  // 추천 섭취(kcal) 하나로 탄단지를 다시 계산 — 목표 설정 모달의 '추천 섭취 (적용)' 버튼용
+  function goalMacrosForKcal(kcal, curW, goalType, macroKey, pcts) {
+    var k = Math.round(num(kcal));
+    if (!(k > 0)) return { carbs: 0, protein: 0, fat: 0, sugarLimit: 0 };
+    var protein = 0, fat = 0, carbs = 0;
+    if (macroKey === 'weight') {
+      protein = Math.round(num(curW) * (goalType === 'gain' ? 2.0 : 1.8));
+      fat = Math.max(45, Math.round(num(curW) * 0.8));
+      if (protein * 4 + fat * 9 > k * 0.85) fat = Math.max(35, Math.round((k * 0.85 - protein * 4) / 9));
+      carbs = Math.max(0, Math.round((k - protein * 4 - fat * 9) / 4));
+    } else {
+      var cp, pp, fp;
+      if (macroKey === 'custom' && pcts) { cp = num(pcts.c); pp = num(pcts.p); fp = num(pcts.f); }
+      else { var mp = goalMacroPreset(macroKey) || GOAL_MACRO_PRESETS[0]; cp = mp.c; pp = mp.p; fp = mp.f; }
+      cp = Math.max(0, cp); pp = Math.max(0, pp); fp = Math.max(0, fp);
+      var sum = cp + pp + fp;
+      if (!(sum > 0)) { cp = 50; pp = 20; fp = 30; sum = 100; }
+      carbs = Math.round(k * (cp / sum) / 4);
+      protein = Math.round(k * (pp / sum) / 4);
+      fat = Math.round(k * (fp / sum) / 9);
+    }
+    return { carbs: carbs, protein: protein, fat: fat, sugarLimit: Math.round(k * 0.1 / 4) };
+  }
+  // 목표 설정 모달 안 — 실측 추정 TDEE 참고/적용 블록 (14일 차 이상에서만 '적용' 버튼, 누를 때만 목표 칼로리를 바꾼다)
+  function goalTdeeRefHTML() {
+    var r = adaptiveTdeeNow();
+    var t = adaptiveTdeeTexts(r);
+    if (r.stage === 'collecting' || r.stage === 'insufficient_weight') {
+      return '<div class="goal-tdee" id="goal-tdee">'
+        + '<div class="gt-head"><span class="gt-title">실측 추정 TDEE</span><span class="gt-sub">수집 중 (' + r.n + '/7일)</span></div>'
+        + '<div class="gt-text">' + esc(t.main) + '</div>'
+        + '<div class="gt-note">' + esc(t.sub) + '</div>'
+        + '</div>';
+    }
+    if (r.stage === 'early') {
+      return '<div class="goal-tdee" id="goal-tdee">'
+        + '<div class="gt-head"><span class="gt-title">실측 추정 TDEE</span><span class="gt-sub">초기 추정 (' + r.n + '일)</span></div>'
+        + '<div class="gt-text">' + esc(t.main) + '</div>'
+        + '<div class="gt-text">' + esc(t.sub) + ' · 참고 값이에요</div>'
+        + '<div class="gt-note">14일 이상 쌓이면 목표 칼로리에 적용할 수 있어요</div>'
+        + '</div>';
+    }
+    return '<div class="goal-tdee" id="goal-tdee">'
+      + '<div class="gt-head"><span class="gt-title">실측 TDEE</span><span class="gt-sub">신뢰도 높음 (' + r.n + '일)</span></div>'
+      + '<div class="gt-text">' + esc(t.main) + '</div>'
+      + '<button type="button" class="gt-apply" id="goal-tdee-apply" data-action="apply-tdee" aria-label="' + esc(t.applyLabel) + ' · 누르면 목표 칼로리와 탄단지를 추천값으로 바꿔 저장해요">' + esc(t.applyLabel) + '</button>'
+      + '<div class="gt-note">누를 때만 목표 칼로리를 바꿔요 · 자동 덮어쓰기 없음</div>'
+      + '</div>';
   }
 
   // 현재 저장된 목표 유형(미설정이면 ''). goals.goalType이 없으면 기존처럼 체중으로 추론한다.
@@ -8891,6 +9284,7 @@
       + goalJourneyStartHTML(st)
       + goalMacroHTML()
       + '<div class="goal-prev" id="goal-preview" aria-live="polite"></div>'
+      + goalTdeeRefHTML()
       + '<details class="goal-adv" id="goal-adv"><summary>칼로리·탄단지 직접 조정</summary>'
       + '<div class="field-row">'
       + '<label class="field"><span>하루 칼로리 (kcal)</span><input name="calories" type="number" inputmode="numeric" min="800" step="1" value="' + numVal(g.calories) + '" aria-label="일일 목표 칼로리 (kcal)" required></label>'
@@ -9335,7 +9729,7 @@
     if (!st) return '닫김';
     if (st.type === 'food') return st.editId ? '식단 수정' : '식단 추가';
     if (st.type === 'workout') return st.editId ? '운동 수정' : '운동 추가';
-    if (st.type === 'lift') return st.editIndex != null ? '대표운동 PR 수정' : '대표운동 PR 추가';
+    if (st.type === 'lift') return st.editIndex != null ? '대표 종목 변경' : '대표운동';
     if (st.type === 'inbody') return st.editId ? '인바디 기록 수정' : '인바디 기록 추가';
     if (st.type === 'goal') return goalConfiguredNow() ? '목표 수정' : '목표 설정';
     if (st.type === 'goal-due') return '목표일 결과';
@@ -9471,9 +9865,7 @@
       sheetState = {
         type: 'lift', editIndex: idx, editId: entry.id || '',
         muscle: entry.muscle || '', name: entry.name || '',
-        // PR 기록은 원판 종목도 바 20kg 포함 총중량 그대로 보여주고 저장한다 (신규 기본 대표운동의 0 PR은 빈칸)
-        weight: (entry.pr && num(entry.pr.weight) > 0) ? entry.pr.weight : '',
-        reps: (entry.pr && num(entry.pr.reps) > 0) ? entry.pr.reps : ''
+        weight: '', reps: '' // 입력칸 없음 — 이 시트는 대표 종목(부위·이름)만 바꾼다
       };
     } else {
       sheetState = { type: 'lift', editIndex: null, editId: '', muscle: '', name: '', weight: '', reps: '' };
@@ -9995,50 +10387,28 @@
     toast('목표를 저장했어요 · ' + GOAL_TYPE_SHORT[v.goalType] + ' ' + fmtKg(tw) + 'kg / 하루 ' + kcalFmt(cal) + ' kcal');
   }
 
+  // 대표 종목 변경 저장 — 부위·이름만 바꾸고 초기 PR·history 는 그대로 보존한다(운동 기록 최고 e1RM은 liftPR 이 자동 반영)
   function handleLiftSubmit(form) {
     if (!guardEdit()) return;
     var fd = new FormData(form);
     var muscle = String(fd.get('muscle') || '').trim();
     var name = String(fd.get('name') || '').trim();
-    var wRaw = String(fd.get('weight') || '').trim();
-    var rRaw = String(fd.get('reps') || '').trim();
     if (!name) { toast('운동 이름을 입력해 주세요'); if (form.elements.name) form.elements.name.focus(); return; }
-    var wNum = Number(wRaw), rNum = Number(rRaw);
-    if (wRaw === '' || !isFinite(wNum) || wNum <= 0) { toast('PR 무게를 숫자로 입력해 주세요'); if (form.elements.weight) form.elements.weight.focus(); return; }
-    if (rRaw === '' || !isFinite(rNum) || rNum < 1) { toast('반복 횟수를 1회 이상 숫자로 입력해 주세요'); if (form.elements.reps) form.elements.reps.focus(); return; }
-    // PR 기록은 원판 종목도 바 20kg 포함 총중량 그대로 저장한다 (한쪽 원판 계산은 운동 탭 목표·세트에서만)
-    var weight = Math.round(wNum * 10) / 10;
-    var reps = Math.round(rNum);
-    var toastKg = fmtNum(weight) + 'kg';
     var list = prLifts();
-    if (sheetState.editIndex != null) {
-      var li = findLiftIndex(sheetState.editIndex, sheetState.editId);
-      if (li < 0) { toast('수정할 대표운동을 찾지 못했어요'); closeSheet(); render(); return; }
-      var item = list[li];
-      normalizeLiftHistory(item);
-      item.muscle = muscle;
-      item.name = name;
-      item.pr = Object.assign({}, item.pr || {}, { weight: weight, reps: reps });
-      if (!item.id) item.id = uid('lift');
-      pushLiftHistory(item, weight, reps);
-      item.updatedAt = nowIso();
-      prSelectedLiftId = item.id;
-      persistUser();
-      closeSheet();
-      render();
-      toast(name + ' PR 수정 · ' + toastKg + ' × ' + reps + '회');
-      return;
-    }
-    var entry = {
-      id: uid('lift'), muscle: muscle, name: name, pr: { weight: weight, reps: reps },
-      history: [{ date: todayStr(), weight: weight, reps: reps }], createdAt: nowIso()
-    };
-    list.push(entry);
-    prSelectedLiftId = entry.id;
+    if (sheetState.editIndex == null) { toast('대표 종목은 기존 타일의 종목 변경에서 바꿀 수 있어요'); return; }
+    var li = findLiftIndex(sheetState.editIndex, sheetState.editId);
+    if (li < 0) { toast('변경할 대표운동을 찾지 못했어요'); closeSheet(); render(); return; }
+    var item = list[li];
+    var prevName = item.name || '대표운동';
+    item.muscle = muscle;
+    item.name = name;
+    if (!item.id) item.id = uid('lift');
+    item.updatedAt = nowIso();
+    prSelectedLiftId = item.id;
     persistUser();
     closeSheet();
     render();
-    toast(name + ' PR 추가 · ' + toastKg + ' × ' + reps + '회', { type: 'multi-remove-lift', id: entry.id });
+    toast(prevName + ' → ' + name + ' 대표 종목을 바꿨어요 · PR은 운동 기록으로 자동 계산');
   }
 
   function deleteLift(idx, id) {
@@ -10370,6 +10740,32 @@
       return;
     }
     var action = el.dataset.action;
+    if (action === 'apply-tdee') {
+      // 실측 TDEE 추천 섭취 적용 — 사용자가 누를 때만 목표 칼로리·탄단지를 추천값으로 바꿔 저장한다(자동 덮어쓰기 금지)
+      if (!sheetState || sheetState.type !== 'goal') return;
+      if (viewingUser) { toast('읽기 전용 열람 중에는 수정할 수 없어요'); return; }
+      var tr = adaptiveTdeeNow();
+      if (!tr.ok || tr.stage !== 'stable') return;
+      var agf = document.getElementById('goal-form');
+      if (!agf) return;
+      var agCurW = numOrNull(formValue(agf, 'currentWeightKg')) || 0;
+      var agType = sheetState.goalType || 'loss';
+      var agMacro = sheetState.goalMacro || GOAL_MACRO_DEFAULT;
+      var agPcts = null;
+      if (agMacro === 'custom') {
+        agPcts = { c: numOrNull(formValue(agf, 'macroCarbsPct')), p: numOrNull(formValue(agf, 'macroProteinPct')), f: numOrNull(formValue(agf, 'macroFatPct')) };
+      }
+      var agM = goalMacrosForKcal(tr.recommended, agCurW, agType, agMacro, agPcts);
+      if (agf.elements.calories) agf.elements.calories.value = String(tr.recommended);
+      if (agf.elements.carbs) agf.elements.carbs.value = String(agM.carbs);
+      if (agf.elements.protein) agf.elements.protein.value = String(agM.protein);
+      if (agf.elements.fat) agf.elements.fat.value = String(agM.fat);
+      if (agf.elements.sugarLimit) agf.elements.sugarLimit.value = String(agM.sugarLimit);
+      sheetState.goalManual = true;
+      updateGoalPreview(false);
+      handleGoalSubmit(agf);
+      return;
+    }
     if (action === 'journey-reset') {
       var jcard = el.closest('.goal-journey-card');
       var jsvg = jcard && jcard.querySelector('svg.inb-journey-lens');
@@ -10454,7 +10850,10 @@
       render();
       var gcard = document.querySelector('#panel-pr .pr-growth');
       if (gcard) {
-        var gtop = gcard.getBoundingClientRect().top + window.pageYOffset - 118;
+        // PR 탭은 날짜 바가 없어 상단바가 낮다 — 상단바 실제 높이만큼만 여백으로 빼고 그래프 카드 맨 위로
+        var topbarEl = document.querySelector('.topbar');
+        var topbarH = topbarEl ? topbarEl.getBoundingClientRect().height : 44;
+        var gtop = gcard.getBoundingClientRect().top + window.pageYOffset - (topbarH + 10);
         try { window.scrollTo({ top: Math.max(0, gtop), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, gtop)); }
       }
       return;
