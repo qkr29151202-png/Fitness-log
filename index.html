@@ -7,17 +7,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="득근득근">
-<meta name="theme-color" content="#000000">
-<script>try { if (localStorage.getItem('fitness_theme') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#F2F2F7'); } } catch (e) {}</script>
+<meta name="theme-color" content="#FFFFFF">
+<script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=blacklime3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=blacklime3">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,600;1,700;1,800&display=swap">
 <!-- AI Assistant Guide (v7): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v7이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261225-1005">
+<meta name="app-version" content="20261225-1100">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2090,13 +2093,598 @@
     width: 40px; height: 40px; flex: 0 0 40px; border-radius: 8px; display: grid; place-items: center;
     background: var(--text); color: var(--ground); font-size: 18px; font-weight: 900;
   }
+
+  /* ============================================================
+     NRC WHITE · BLACK · ORANGE — SPORT MINIMAL (2026-12-25 전면 버전업)
+     기본 테마 = NRC 화이트. 다크는 내 공간 메뉴 토글(html[data-theme="dark"])로만.
+     기존 클래스·기능은 그대로 두고 색·타이포·구분선·코너만 NRC 톤으로 덮어쓴다.
+     ============================================================ */
+  :root {
+    --ground: #FFFFFF;
+    --card: #FFFFFF;
+    --card2: #F5F5F7;
+    --fill: #F1F1F3;
+    --fill2: #E6E6EA;
+    --line: #E8E8EC;
+    --line-strong: #CFCFD5;
+    --text: #111111;
+    --quiet: #54545B;
+    --faint: #787880;
+    --key: #111111;
+    --on-key: #FFFFFF;
+    --accent: #FF5A1F;
+    --on-accent: #FFFFFF;
+    --accent-soft: rgba(255, 90, 31, .10);
+    --volt: #FF5A1F;
+    --volt-ink: #FFFFFF;
+    --signal: #FF5A1F;
+    --signal-soft: rgba(255, 90, 31, .12);
+    --good: #111111;
+    --good-soft: #EFEFF2;
+    --warn: #FF5A1F;
+    --warn-soft: rgba(255, 90, 31, .12);
+    --over: #FF5A1F;
+    --over-soft: rgba(255, 90, 31, .12);
+    --carb: #111111;
+    --carb-soft: #EFEFF2;
+    --carb-text: #54545B;
+    --protein: #111111;
+    --protein-soft: #EFEFF2;
+    --protein-text: #111111;
+    --fat: #787880;
+    --fat-soft: #EFEFF2;
+    --fat-text: #54545B;
+    --sugar: #FF5A1F;
+    --sugar-soft: rgba(255, 90, 31, .10);
+    --sugar-text: #FF5A1F;
+    --pace: #FF5A1F;
+    --hero-a: #111111;
+    --hero-b: #111111;
+    --radius: 4px;
+    --chip-bg: #FFFFFF;
+    --chip-line: var(--line);
+    --ring-kcal: #111111;
+    --ring-kcal-ink: #111111;
+    --ring-protein: #111111;
+    --ring-protein-ink: #111111;
+    --ring-carb: #111111;
+    --ring-carb-ink: #111111;
+    --ring-fat: #111111;
+    --ring-fat-ink: #111111;
+    --fit-lime: #FF5A1F;
+    --fit-cyan: #111111;
+    --fit-purple: #787880;
+    --fit-orange: #FF5A1F;
+    --inb-am: #FF5A1F;
+    --inb-am-strong: #E04A12;
+    --inb-am-soft: rgba(255, 90, 31, .10);
+    --inb-am-line: rgba(255, 90, 31, .45);
+    --inb-am-on: #FFFFFF;
+    --inb-pm: #111111;
+    --inb-pm-strong: #111111;
+    --inb-pm-soft: rgba(17, 17, 17, .07);
+    --inb-pm-line: rgba(17, 17, 17, .35);
+    --inb-pm-on: #FFFFFF;
+    --lane-weight: #111111;
+    --lane-muscle: #FF5A1F;
+    --lane-fat: #787880;
+    --tile-ink: #111111;
+    --lime-accent: #FF5A1F;
+    --tab-bg: #FFFFFF;
+    --tab-active-bg: transparent;
+    --wc-zero: #B4B4BA;
+    --font-num: 'Barlow Condensed', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  html[data-theme="dark"] {
+    --ground: #0A0A0A;
+    --card: #0A0A0A;
+    --card2: #161618;
+    --fill: #1C1C1F;
+    --fill2: #2A2A2E;
+    --line: #242428;
+    --line-strong: #3C3C42;
+    --text: #F5F5F7;
+    --quiet: #B4B4BC;
+    --faint: #8A8A93;
+    --key: #F5F5F7;
+    --on-key: #0A0A0A;
+    --accent: #FF5A1F;
+    --on-accent: #FFFFFF;
+    --accent-soft: rgba(255, 90, 31, .14);
+    --volt: #FF5A1F;
+    --volt-ink: #FFFFFF;
+    --signal: #FF5A1F;
+    --signal-soft: rgba(255, 90, 31, .16);
+    --good: #F5F5F7;
+    --good-soft: #1E1E21;
+    --warn: #FF5A1F;
+    --warn-soft: rgba(255, 90, 31, .16);
+    --over: #FF5A1F;
+    --over-soft: rgba(255, 90, 31, .16);
+    --carb: #F5F5F7;
+    --carb-soft: #1E1E21;
+    --carb-text: #B4B4BC;
+    --protein: #F5F5F7;
+    --protein-soft: #1E1E21;
+    --protein-text: #F5F5F7;
+    --fat: #8A8A93;
+    --fat-soft: #1E1E21;
+    --fat-text: #B4B4BC;
+    --sugar: #FF5A1F;
+    --sugar-soft: rgba(255, 90, 31, .14);
+    --sugar-text: #FF7A45;
+    --pace: #FF5A1F;
+    --hero-a: #111111;
+    --hero-b: #111111;
+    --ring-kcal: #F5F5F7;
+    --ring-kcal-ink: #F5F5F7;
+    --ring-protein: #F5F5F7;
+    --ring-protein-ink: #F5F5F7;
+    --ring-carb: #F5F5F7;
+    --ring-carb-ink: #F5F5F7;
+    --ring-fat: #F5F5F7;
+    --ring-fat-ink: #F5F5F7;
+    --fit-lime: #FF5A1F;
+    --fit-cyan: #F5F5F7;
+    --fit-purple: #8A8A93;
+    --fit-orange: #FF5A1F;
+    --inb-am: #FF5A1F;
+    --inb-am-strong: #FF7A45;
+    --inb-am-soft: rgba(255, 90, 31, .16);
+    --inb-am-line: rgba(255, 90, 31, .5);
+    --inb-am-on: #FFFFFF;
+    --inb-pm: #F5F5F7;
+    --inb-pm-strong: #FFFFFF;
+    --inb-pm-soft: rgba(245, 245, 247, .10);
+    --inb-pm-line: rgba(245, 245, 247, .4);
+    --inb-pm-on: #0A0A0A;
+    --lane-weight: #F5F5F7;
+    --lane-muscle: #FF5A1F;
+    --lane-fat: #8A8A93;
+    --tile-ink: #F5F5F7;
+    --lime-accent: #FF5A1F;
+    --tab-bg: #0A0A0A;
+    --tab-active-bg: transparent;
+    --wc-zero: #5A5A62;
+    --chip-bg: #0A0A0A;
+    --chip-line: var(--line);
+  }
+
+  /* ---------- base · 타자 ---------- */
+  html, body { background: var(--ground); color: var(--text); }
+  .topbar {
+    padding: calc(env(safe-area-inset-top) + 10px) 18px 2px;
+    background: var(--ground);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner { max-width: 720px; }
+  .topbar-row { align-items: center; gap: 8px; }
+  .app-title { font-size: 28px; font-weight: 900; letter-spacing: -0.05em; line-height: 1.05; }
+  .topbar-actions { gap: 2px; }
+  .refresh-btn, .install-btn, .user-chip {
+    height: 30px; border: 0; border-radius: 4px; padding: 0 8px;
+    background: transparent; color: var(--quiet);
+    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+    font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em;
+  }
+  .refresh-btn { gap: 4px; }
+  .refresh-btn:active, .user-chip:active, .install-btn:active { background: var(--fill); transform: none; }
+  .user-chip { background: var(--fill); color: var(--text); font-weight: 800; padding: 0 11px; border-radius: 999px; }
+  .install-btn { border: 1px solid var(--line); color: var(--quiet); }
+  .install-btn .install-emoji { font-size: 12px; }
+  .datebar { margin-top: 0; gap: 0; }
+  .nav-arrow { width: 26px; height: 26px; flex: 0 0 26px; font-size: 20px; color: var(--faint); border-radius: 4px; padding-bottom: 2px; }
+  .date-btn { flex: 0 1 auto; height: 26px; justify-content: flex-start; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--quiet); gap: 5px; padding-left: 4px; }
+  .today-pill { font-size: 9px; font-weight: 800; letter-spacing: .06em; padding: 1px 5px; border-radius: 2px; background: var(--accent); color: #fff; }
+  .go-today { margin-left: auto; height: 26px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 3px; font-size: 11px; font-weight: 800; color: var(--text); }
+  .wrap { padding: 2px 18px calc(96px + env(safe-area-inset-bottom)); }
+  .panel { gap: 0; }
+  .card {
+    background: transparent; border: 0; border-top: 1px solid var(--line);
+    border-radius: 0; box-shadow: none; padding: 16px 0; gap: 10px;
+  }
+  .panel > .card:first-child { border-top: 0; padding-top: 4px; }
+  .sec-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+  .sec-sub { font-size: 11px; color: var(--faint); font-weight: 600; letter-spacing: 0; }
+  .mini-note { font-size: 10.5px; color: var(--faint); }
+  .help-dot { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; color: var(--quiet); font-size: 11px; font-weight: 800; }
+  .empty-box { background: transparent; border: 1px dashed var(--line-strong); border-radius: 2px; padding: 16px 12px; }
+  .edit-btn, .del-btn { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 3px; background: transparent; border: 1px solid var(--line); color: var(--quiet); font-size: 11px; }
+  .edit-btn:active { background: var(--fill); color: var(--text); }
+  .del-btn:active { background: var(--accent-soft); color: var(--accent); }
+  .foot-note { font-size: 10px; color: var(--faint); padding: 0 2px; }
+  .toast { background: var(--text); color: var(--ground); border: 0; border-radius: 3px; font-weight: 700; }
+  .toast button { border-radius: 2px; background: var(--accent); color: #fff; }
+
+  /* ---------- 하단 탭바: 플랫 풀폭 + 초미니멀 선 아이콘 + 오렌지 바 인디케이터 ---------- */
+  .tabbar-fade {
+    height: calc(70px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--ground) 62%, rgba(0, 0, 0, 0) 100%);
+  }
+  .tabbar {
+    left: 0; right: 0; bottom: 0; transform: none;
+    width: 100%; max-width: none; gap: 0;
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: var(--ground);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none;
+  }
+  .tabbar.scrubbing { border-color: var(--line); box-shadow: none; }
+  .tab-pill-indicator {
+    top: 0; bottom: auto; left: 0;
+    width: calc(100% / 5); height: 2.5px;
+    border-radius: 0; background: var(--accent); border: 0; box-shadow: none;
+    transform: translateX(var(--pill-x));
+    transition: transform .3s cubic-bezier(0.22, 1, 0.36, 1), opacity .16s ease;
+    transform-origin: center;
+  }
+  .tab-pill-indicator.scrubbing { transition: none; background: var(--accent); border-color: transparent; box-shadow: none; opacity: .65; }
+  .tab-pill-indicator.jelly { animation: none; }
+  .tab {
+    height: 56px; border-radius: 0; gap: 3px;
+    color: var(--faint); font-size: 10px; font-weight: 700; letter-spacing: 0;
+  }
+  .tab:active { background: transparent; }
+  .tab-ico { width: 22px; height: 22px; }
+  .tab-ico svg { width: 22px; height: 22px; stroke-width: 1.2; }
+  .tab.active { color: var(--text); font-weight: 800; }
+  .tab.active .tab-ico svg { stroke-width: 1.5; }
+  .tab.scrub-hot { color: var(--text); transform: none; }
+  .tab.scrub-hot .tab-ico { transform: none; }
+  .tab.scrub-hot .tab-ico svg { stroke-width: 1.5; }
+
+  /* ---------- 요약 탭: NRC 큰 수치 + 게이지 + 2×2 매크로 ---------- */
+  .sum-food { padding: 0 0 10px; gap: 0; }
+  .sf-diet { gap: 0; transition: none; }
+  .sf-diet:active, .sf-net:active { transform: none; }
+  .sum-food .sum-head { align-items: center; margin-bottom: 4px; }
+  .sum-food .sec-title { font-size: 14px; font-weight: 800; }
+  .sum-date { font-size: 11px; font-weight: 600; letter-spacing: 0; }
+  .nrc-kcal-l { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); letter-spacing: -0.01em; }
+  .nrc-kcal-v { display: inline-flex; align-items: baseline; gap: 5px; line-height: 0.86; margin: 0 0 4px; }
+  .nrc-kcal-v b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 60px; letter-spacing: -0.01em; color: var(--text); }
+  .nrc-kcal-v i { font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 20px; color: var(--text); letter-spacing: 0; }
+  .nrc-kcal-v.over b, .nrc-kcal-v.over i { color: var(--accent); }
+  .nrc-kcal-row { display: flex; align-items: baseline; margin: 2px 0 6px; }
+  .nrc-kcal-goal { display: inline-flex; align-items: baseline; gap: 3px; font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 26px; color: var(--quiet); letter-spacing: 0; }
+  .nrc-kcal-goal i { font-size: 15px; }
+  .nrc-gauge { position: relative; display: block; height: 7px; background: var(--fill2); border-radius: 1px; margin: 2px 0 6px; }
+  .nrc-gauge i { display: block; height: 100%; background: var(--text); border-radius: 1px; }
+  .nrc-gauge em { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2.5px var(--ground); }
+  .nrc-kcal-sub { display: block; font-size: 11.5px; font-weight: 600; color: var(--faint); letter-spacing: -0.01em; }
+  .nrc-kcal-subrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 2px; font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .nrc-kcal-rem b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 15px; color: var(--text); letter-spacing: 0; }
+  .nrc-kcal-rem.over b { color: var(--accent); }
+  .nrc-kcal-ate { font-size: 11px; color: var(--faint); }
+  .nrc-macros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 8px; padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--line); }
+  .sf-tile { background: transparent; border-radius: 0; padding: 0; gap: 2px; }
+  .sf-l { display: block; font-size: 13px; font-weight: 700; color: var(--quiet); letter-spacing: -0.01em; line-height: 1.2; }
+  .sf-l .ring-dot { display: none; }
+  .sf-vrow { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; min-width: 0; }
+  .sf-v { display: inline-flex; align-items: baseline; gap: 3px; line-height: 1; white-space: nowrap; }
+  .sf-v b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 28px; letter-spacing: 0; color: var(--text); }
+  .sf-v .of { font-size: 12px; font-weight: 600; color: var(--quiet); letter-spacing: -0.01em; }
+  .sf-v .u { font-size: 10px; font-weight: 600; color: var(--faint); letter-spacing: 0; }
+  .sf-n { font-size: 11px; font-weight: 500; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+  .sf-tile.over .sf-n { color: var(--accent); font-weight: 700; }
+  .sf-tile.over .sf-v b { color: var(--accent); }
+  .nrc-bar { display: block; height: 4px; margin-top: 5px; background: var(--fill2); border-radius: 1px; overflow: hidden; }
+  .nrc-bar i { display: block; height: 100%; background: var(--text); border-radius: 1px; }
+  .sf-tile.over .nrc-bar i { background: var(--accent); }
+
+  /* 오늘 순 밸런스 + 이번 주 누적 적자 */
+  .sf-net { padding: 10px 0 0; margin: 8px 0 0; border-top: 1px solid var(--line); gap: 1px; }
+  .sf-net-head { display: flex; align-items: center; gap: 6px; }
+  .sf-net-title { font-size: 12.5px; font-weight: 700; color: var(--quiet); letter-spacing: -0.01em; }
+  .sf-net .net-badge { padding: 2px 6px; border-radius: 2px; font-size: 10px; font-weight: 800; background: var(--fill); color: var(--quiet); }
+  .sf-net .net-badge.deficit { background: var(--accent-soft); color: var(--accent); }
+  .sf-net .net-badge.surplus { background: var(--accent); color: #fff; }
+  .sf-net-chev { margin-left: auto; flex: 0 0 auto; width: auto; height: auto; background: transparent; border-radius: 0; font-size: 15px; color: var(--faint); }
+  .sf-net-v { margin-left: 0; display: inline-flex; align-items: baseline; gap: 4px; line-height: 0.9; }
+  .sf-net-v b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 36px; color: var(--text); letter-spacing: -0.01em; }
+  .sf-net-v.deficit b { color: var(--text); }
+  .sf-net-v.surplus b { color: var(--accent); }
+  .sf-net-v .u { font-size: 13px; font-weight: 700; color: var(--quiet); margin-left: 2px; }
+  .sf-week { margin-top: 4px; align-items: baseline; justify-content: space-between; }
+  .sf-week-t { font-size: 11px; font-weight: 600; color: var(--quiet); }
+  .sf-week-v { font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 13.5px; color: var(--quiet); letter-spacing: 0; }
+  .sf-week-v b { color: var(--text); font-weight: 800; }
+  .sf-week-v.idle b { color: var(--faint); }
+  .sf-week-v.surplus b { color: var(--accent); }
+  .sf-week-v em { font-style: normal; margin-left: 5px; font-size: 11px; font-weight: 700; color: var(--quiet); }
+  .net-week-bar { display: block; height: 3px; border-radius: 1px; background: var(--fill2); overflow: hidden; margin-top: 5px; }
+  .net-week-bar i { display: block; height: 100%; background: var(--text); border-radius: 1px; }
+  .net-week-bar i.surplus { background: var(--accent); }
+
+  /* 목표 체중 여정 */
+  .goal-journey-card { padding: 10px 0 2px; gap: 2px; }
+  .inb-jband { opacity: .035; }
+  .inb-jarea { opacity: .05; }
+  .goal-journey-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; gap: 6px; }
+  .goal-journey-title svg { width: 16px; height: 16px; stroke: var(--accent); stroke-width: 1.6; }
+  .goal-journey-sub { font-size: 11.5px; font-weight: 600; color: var(--faint); }
+  .goal-set-btn { height: 24px; padding: 0 2px; background: transparent; color: var(--accent); font-size: 12px; font-weight: 800; border-radius: 0; }
+  .goal-journey-main { gap: 2px; transition: none; }
+  .goal-journey-main:active { transform: none; }
+  .goal-journey-main .inb-chart { margin-top: 2px; }
+  .goal-lens-reset { top: 34px; right: 0; height: 22px; padding: 0 8px; border-radius: 2px; border: 1px solid rgba(255, 90, 31, .4); background: var(--accent-soft); color: var(--accent); font-size: 10px; font-weight: 800; line-height: 20px; }
+  .inb-jlegend { margin: 0 2px; font-size: 10px; gap: 2px 10px; color: var(--quiet); }
+  .inb-jlegend .inb-lg-sw { width: 12px; }
+  .inb-jlegend .inb-lg.pace { color: var(--accent); }
+  .inb-jhint { font-size: 9.5px; margin: 1px 2px 0; }
+
+  /* ---------- 식단 탭 ---------- */
+  .diet-sum { padding: 2px 0 12px; gap: 0; }
+  .diet-sum .sum-head { align-items: center; margin-bottom: 2px; }
+  .diet-sum .sec-title { font-size: 14px; font-weight: 800; }
+  .diet-guide { background: transparent; border: 0; border-left: 3px solid var(--accent); border-radius: 0; padding: 2px 0 2px 12px; gap: 8px; margin: 4px 0; }
+  .diet-guide-title { font-size: 13px; font-weight: 800; }
+  .diet-guide-sub { font-size: 11px; }
+  .meal-card { padding: 0; gap: 0; border-radius: 0; background: transparent; overflow: hidden; }
+  .meal-head { padding: 13px 0 12px; gap: 6px; }
+  .meal-head[aria-expanded="true"] { padding-bottom: 8px; }
+  .meal-title { font-size: 13px; font-weight: 800; letter-spacing: 0; }
+  .meal-emoji { font-size: 10px; letter-spacing: .06em; color: var(--faint); }
+  .meal-kcal { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 18px; letter-spacing: 0; }
+  .meal-macros { font-size: 10.5px; color: var(--faint); }
+  .food { padding: 11px 0; gap: 8px; border-top: 1px solid var(--line); }
+  .food-name { font-size: 14px; font-weight: 600; }
+  .food-amt { font-size: 11.5px; font-weight: 500; color: var(--quiet); }
+  .food-macro { font-size: 10.5px; color: var(--faint); }
+  .food-kcal { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 22px; letter-spacing: 0; }
+  .food-kcal small { font-family: var(--font-sans); font-style: normal; font-size: 9px; font-weight: 600; }
+  .empty { border-top: 1px solid var(--line); padding: 10px 0 12px; }
+
+  /* ---------- 운동 탭 ---------- */
+  .cycle-card { padding: 4px 0 14px; border-top: 0; gap: 6px; border-radius: 0; background: transparent; }
+  .cycle-range { font-size: 11px; font-weight: 700; letter-spacing: .02em; color: var(--faint); }
+  .cycle-chip { font-size: 10px; font-weight: 800; letter-spacing: .02em; color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; padding: 2px 6px; }
+  .cycle-main { font-size: 26px; font-weight: 900; letter-spacing: -0.04em; }
+  .cycle-sub { font-size: 12px; color: var(--quiet); }
+  .cycle-steps { gap: 4px; margin-top: 6px; }
+  .cycle-step { font-size: 10.5px; font-weight: 700; padding: 7px 2px 6px; border-radius: 2px; border: 1px solid var(--line); color: var(--faint); }
+  .cycle-step.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 800; }
+  .week-card { padding: 14px 0; }
+  .week-strip { gap: 4px; }
+  .wd { border-radius: 2px; background: transparent; border: 1px solid var(--line); }
+  .wd.today { border-color: var(--accent); background: var(--accent-soft); }
+  .wd.today .wd-day { color: var(--accent); }
+  .week-summary { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 14px; letter-spacing: 0; }
+  .nike-hero { border-radius: 0; border: 0; border-top: 1px solid var(--line); background: transparent; padding: 14px 0 12px; gap: 10px; }
+  .nike-hero-now { background: var(--accent); color: #fff; border-radius: 2px; font-size: 10.5px; padding: 4px 8px; letter-spacing: .06em; font-weight: 800; }
+  .nike-hero-kcal { font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 13px; color: var(--quiet); }
+  .nike-hero-title { font-size: 25px; font-weight: 800; letter-spacing: -0.03em; }
+  .hero-part-chips { gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 0; }
+  .hero-part-chip { border-radius: 0; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: transparent; height: 40px; color: var(--quiet); font-size: 13px; font-weight: 700; }
+  .hero-part-chip.on { background: var(--text); color: var(--ground); font-weight: 800; }
+  .nike-hero-main { border-top: 1px solid var(--line); padding-top: 6px; font-family: var(--font-sans); }
+  .nike-hero-main .wo-cols { gap: 0; }
+  .wo-col { background: transparent; border-radius: 0; padding: 8px 0 4px; }
+  .wo-col-plan { padding-right: 12px; }
+  .wo-col-actual { padding-left: 12px; border-left: 1px solid var(--line); }
+  .wo-tag { background: transparent; border: 1px solid var(--line-strong); color: var(--quiet); border-radius: 2px; padding: 1px 5px; font-size: 9.5px; font-weight: 800; letter-spacing: .02em; }
+  .wo-tag.actual { background: transparent; border-color: var(--accent); color: var(--accent); }
+  .wo-sum-pill { background: var(--fill); color: var(--quiet); border-radius: 2px; font-size: 10.5px; font-weight: 700; padding: 2px 6px; }
+  .wo-sum-pill.plate { background: var(--accent); color: #fff; border-radius: 2px; font-size: 12px; font-weight: 800; padding: 2px 8px; }
+  .wo-lines { gap: 3px; }
+  .nike-hero-main .wo-lines li { padding-left: 14px; font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 20px; line-height: 1.4; letter-spacing: 0; color: var(--text); }
+  .nike-hero-main .wo-lines li::before { width: 4px; height: 4px; left: 2px; top: .58em; background: var(--text); border-radius: 0; }
+  .nike-hero-main .wo-lines.plan li { font-weight: 700; color: var(--text); }
+  .wo-lines li { padding-left: 14px; }
+  .wo-lines li::before { width: 4px; height: 4px; left: 2px; top: .58em; border-radius: 0; }
+  .wo-empty { font-size: 14px; font-weight: 600; color: var(--faint); }
+  .wo-note { font-size: 11px; color: var(--faint); padding: 0; }
+  .nike-hero-start { height: 46px; border-radius: 2px; background: var(--text); color: var(--ground); font-size: 14px; font-weight: 800; letter-spacing: .04em; gap: 8px; }
+  .nhs-ico { color: var(--accent); font-size: 10px; }
+  .week-count-card { padding: 14px 0; gap: 6px; }
+  .wc-title { font-size: 15px; }
+  .wc-total { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 17px; color: var(--text); letter-spacing: 0; }
+  .wc-rows { gap: 0; }
+  .wc-row { gap: 0; }
+  .wc-tile { border-radius: 0; background: transparent; border: 0; border-top: 1px solid var(--line); padding: 10px 2px 8px; color: var(--faint); align-items: flex-start; }
+  .wc-tile.one { background: transparent; border-color: var(--line); color: var(--text); }
+  .wc-tile.many { background: transparent; border-color: var(--line); color: var(--accent); }
+  .wc-label { font-size: 12.5px; font-weight: 700; }
+  .wc-count b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 22px; letter-spacing: 0; }
+  .wc-count small { font-size: 10px; font-weight: 600; }
+  .wc-hint { font-size: 10px; color: var(--faint); }
+
+  /* ---------- PR 탭 ---------- */
+  .pr-mode-row { margin: 2px 0 8px; }
+  .pr-mode-lab { font-size: 11px; font-weight: 700; color: var(--quiet); }
+  .mode-seg { border-radius: 2px; padding: 0; background: var(--fill); gap: 0; }
+  .mode-btn { border-radius: 2px; height: 28px; font-size: 11.5px; font-weight: 800; color: var(--quiet); }
+  .mode-btn.on { background: var(--text); color: var(--ground); }
+  .mode-pill { border-radius: 2px; background: var(--accent-soft); color: var(--accent); }
+  .mode-hint { font-family: var(--font-num); font-style: italic; font-size: 12.5px; font-weight: 700; }
+  .pr-grid { gap: 0 18px; }
+  .pr-tile { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 13px 0 12px; min-height: 0; gap: 5px; }
+  .pr-tile.sel { background: transparent; }
+  .pr-tile.sel .pr-tile-name { color: var(--accent); }
+  .pr-tile .pill { border-radius: 2px; background: transparent; border: 1px solid var(--line-strong); color: var(--quiet); font-size: 10px; font-weight: 700; padding: 2px 6px; }
+  .pr-tile-name { font-size: 15px; font-weight: 800; }
+  .pr-tile-kg { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 27px; letter-spacing: 0; }
+  .pr-tile-kg small { font-family: var(--font-sans); font-style: normal; font-size: 11px; font-weight: 600; color: var(--quiet); }
+  .pr-tile-kg .hi { color: var(--accent); }
+  .pr-tile-e1rm { font-size: 11px; color: var(--quiet); }
+  .pr-tile-e1rm span { font-size: 9px; letter-spacing: .04em; color: var(--faint); }
+  .pr-tile-e1rm b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 14px; color: var(--text); }
+  .lift-acts { gap: 4px; margin-top: 2px; }
+  .pr-growth { padding: 14px 0; }
+  .pg-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--faint); }
+  .pg-chip { border-radius: 2px; border: 1px solid var(--line); background: transparent; height: 30px; font-size: 11.5px; font-weight: 700; }
+  .pg-chip b { font-family: var(--font-num); font-style: italic; font-weight: 800; }
+  .pg-chip.on { background: var(--text); border-color: var(--text); color: var(--ground); }
+  .pg-hero { gap: 8px; }
+  .pg-delta { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 54px; letter-spacing: 0; line-height: .86; }
+  .pg-delta.up { color: var(--text); }
+  .pg-delta.down { color: var(--accent); }
+  .pg-delta.flat { color: var(--text); }
+  .pg-delta span { font-family: var(--font-sans); font-style: normal; font-size: 14px; font-weight: 600; color: var(--quiet); }
+  .pg-pct { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 14px; border-radius: 2px; background: var(--accent); color: #fff; padding: 3px 6px; }
+  .pg-legend i { border: 2px solid var(--text); background: var(--card); }
+  .pg-legend i.solid { background: var(--text); border-color: var(--text); }
+  .pg-legend b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 12px; }
+  .pg-tag { background: var(--text); color: var(--ground); border-radius: 2px; }
+  .pg-meta b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 13px; }
+
+  /* ---------- 체성분 탭 ---------- */
+  .inb-head { padding-top: 2px; }
+  .inb-head-l { gap: 3px; }
+  .inb-head-sub { font-size: 11px; font-weight: 600; color: var(--faint); }
+  .inb-shape { border-radius: 2px; height: 26px; font-size: 11px; font-weight: 800; }
+  .inb-shape.t-dstrong, .inb-shape.t-dbulk, .inb-shape.t-itan, .inb-shape.t-istd, .inb-shape.t-cskinny, .inb-shape.t-cdiet, .inb-shape.t-slim {
+    --tc: var(--text); --tbg: var(--fill); --tbd: var(--line-strong);
+  }
+  .goal-btn { height: 26px; border-radius: 2px; border: 1px solid var(--line-strong); font-size: 11px; font-weight: 700; }
+  .inb-bars { background: transparent; border-radius: 0; padding: 2px 0 4px; gap: 10px; }
+  .inb-br-zones { font-size: 9px; }
+  .inb-br-name { font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .inb-br-val { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 25px; letter-spacing: 0; }
+  .inb-br-val small { font-family: var(--font-sans); font-style: normal; font-size: 10px; font-weight: 600; color: var(--faint); }
+  .inb-br-delta { font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 12.5px; }
+  .inb-br-delta.good { color: var(--text); }
+  .inb-br-delta.bad { color: var(--accent); }
+  .inb-br-delta.flat { color: var(--faint); }
+  .inb-br-chip { border-radius: 2px; font-size: 10px; font-weight: 700; padding: 3px 6px; }
+  .inb-br-chip.std { background: var(--fill); color: var(--text); }
+  .inb-br-chip.high, .inb-br-chip.low-warn { background: var(--accent-soft); color: var(--accent); }
+  .inb-br-chip.high-good { background: var(--fill); color: var(--text); }
+  .inb-br-track { height: 8px; }
+  .inb-br-zone { background: var(--fill); }
+  .inb-br-zone.z1 { border-radius: 1px 0 0 1px; }
+  .inb-br-zone.z2 { background: var(--fill2); }
+  .inb-br-zone.z3 { border-radius: 0 1px 1px 0; }
+  .inb-br-fill { border-radius: 1px; opacity: 1; }
+  .inb-br-knob { border-radius: 50%; border: 2px solid var(--ground); }
+  .inb-goal-line { border-top: 1px solid var(--line); padding-top: 10px; font-size: 11.5px; color: var(--quiet); font-weight: 600; }
+  .inb-goal-line b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 14px; color: var(--text); letter-spacing: 0; }
+  .eb-card { padding: 14px 0; gap: 10px; }
+  .eb-grid { gap: 0; }
+  .eb-tile { background: transparent; border-radius: 0; padding: 2px 6px 4px; border-left: 1px solid var(--line); }
+  .eb-tile:first-child { border-left: 0; padding-left: 0; }
+  .eb-tile:last-child { padding-right: 0; }
+  .eb-label { font-size: 11px; font-weight: 600; letter-spacing: 0; color: var(--quiet); }
+  .eb-val { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 30px; letter-spacing: 0; line-height: 1; }
+  .eb-val span { font-family: var(--font-sans); font-style: normal; font-size: 9.5px; font-weight: 600; color: var(--faint); margin-left: 2px; }
+  .eb-val.deficit { color: var(--text); }
+  .eb-val.surplus { color: var(--accent); }
+  .eb-sub { font-size: 10px; color: var(--faint); }
+  .eb-week { background: transparent; border-radius: 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
+  .eb-week-title { font-size: 12px; font-weight: 700; }
+  .eb-week-title small { font-family: var(--font-num); font-style: italic; font-weight: 600; font-size: 11px; }
+  .eb-week-val { font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 13px; }
+  .eb-week-val b { color: var(--text); font-weight: 800; }
+  .eb-week-bar { height: 4px; border-radius: 1px; background: var(--fill2); }
+  .eb-week-fill { border-radius: 1px; background: var(--text); }
+  .eb-week-fill.surplus { background: var(--accent); }
+  .eb-c-val { font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 11px; letter-spacing: 0; }
+  .eb-c-val.deficit { color: var(--text); }
+  .eb-c-val.surplus { color: var(--accent); }
+  .eb-c-bar { border-radius: 1px; }
+  .eb-c-bar.deficit { background: var(--text); }
+  .eb-c-bar.surplus { background: var(--accent); }
+  .eb-c-day.today { border-radius: 2px; background: var(--accent); color: #fff; padding: 2px 5px; }
+  .eb-base-lbl { background: var(--ground); border-radius: 0; font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 9px; }
+  .inb-chart-tools { gap: 6px; margin: 2px 0 8px; }
+  .inb-tcycle { border-radius: 2px; border: 1px solid var(--line-strong); background: transparent; height: 32px; font-size: 12px; font-weight: 800; }
+  .inb-tcycle .n { font-family: var(--font-num); font-style: italic; font-weight: 700; }
+  .inb-tcycle[data-state="morning"] { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: none; }
+  .inb-tcycle[data-state="evening"] { background: var(--text); border-color: var(--text); color: var(--ground); box-shadow: none; }
+  .inb-fitall { border-radius: 2px; border: 1px solid var(--line-strong); height: 32px; font-size: 11px; font-weight: 700; color: var(--quiet); }
+  .inb-fitall.on { background: var(--text); border-color: var(--text); color: var(--ground); }
+  .inb-selbar { border-radius: 2px; background: transparent; border: 1px solid var(--line); padding: 9px 10px; }
+  .inb-selbar.morning { background: var(--accent-soft); border-color: rgba(255, 90, 31, .35); }
+  .inb-selbar.evening { background: var(--fill); border-color: var(--line-strong); }
+  .inb-time-badge { border-radius: 2px; font-family: var(--font-num); font-style: italic; font-weight: 700; }
+  .inb-time-badge.morning { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .inb-time-badge.evening { background: var(--text); color: var(--ground); border-color: var(--text); }
+  .inb-selbar-head b { font-family: var(--font-num); font-style: italic; font-weight: 800; }
+  .inb-sb-val b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 15px; }
+  .inb-flag { border-radius: 2px; font-weight: 700; }
+  .inb-flag.latest { background: var(--accent); color: #fff; }
+  .inb-flag.minmax { background: var(--accent-soft); color: var(--accent); }
+  .inb-flag.sel { background: var(--accent-soft); color: var(--accent); }
+  .inb-lane-pill rect { fill: var(--fill); }
+  .inb-lane-pill text { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 11px; }
+  .inb-delta-tag { border-radius: 2px; font-weight: 700; }
+  .inb-delta b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 13.5px; }
+  .inb-delta b.good { color: var(--text); }
+  .inb-delta b.bad { color: var(--accent); }
+  .inb-acc-btn { padding: 2px 0; }
+  .inb-acc-hint { font-size: 10px; color: var(--faint); font-weight: 600; }
+  .inb-row { padding: 11px 0; }
+  .inb-row-date { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 14px; letter-spacing: 0; }
+  .inb-row-vals b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 14px; }
+  .inb-picked { background: transparent; border: 1px solid var(--line); border-radius: 2px; }
+  .inb-lg-line { border-top-width: 2px; }
+  .inb-lg-sw { border-top-width: 2px; }
+
+  /* ---------- 시트 · 모달 ---------- */
+  .sheet { border-radius: 6px 6px 0 0; background: var(--ground); border-top: 1px solid var(--line-strong); }
+  .sheet-close { border-radius: 4px; background: var(--fill); border: 0; box-shadow: none; color: var(--text); }
+  .grabber { border-radius: 1px; background: var(--fill2); }
+  .seg button { border-radius: 2px; background: var(--fill); }
+  .seg button.on { background: var(--text); color: var(--ground); }
+  .goal-seg button { border-radius: 2px; background: var(--fill); }
+  .goal-seg button.on { background: var(--text); color: var(--ground); }
+  .goal-seg.goal-type button.on, .seg.goal-type button.on { background: var(--accent); color: #fff; }
+  .goal-prev, .goal-speed, .goal-jstart, .goal-macro { border-radius: 2px; background: transparent; border: 1px solid var(--line); }
+  .goal-prev-tile, .due-tile { background: var(--fill); border-radius: 2px; }
+  .goal-prev-ex { background: var(--fill); border-radius: 2px; }
+  .due-card { border-radius: 2px; background: var(--fill); }
+  .gsp, .gmp { border-radius: 2px; background: transparent; border: 1px solid var(--line); }
+  .gsp.on, .gmp.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .gsp b, .gmp b, .gp-big b, .due-tile .due-v, .gs-live b, .gm-live b, .gjs-date { font-family: var(--font-num); font-style: italic; font-weight: 800; }
+  .gs-custom input, .gm-cell input { border-radius: 2px; background: var(--fill); }
+  .preset { border-radius: 2px; background: transparent; border: 1px solid var(--line); }
+  .sec-label, .goal-seg-label { font-size: 11px; letter-spacing: .04em; font-weight: 700; }
+  .field input, .field select, .field textarea { background: var(--fill); border: 1px solid var(--line); border-radius: 3px; }
+  .btn-primary { border-radius: 2px; background: var(--text); color: var(--ground); height: 46px; font-size: 14px; font-weight: 800; letter-spacing: .02em; }
+  .btn-secondary { border-radius: 2px; background: transparent; border: 1px solid var(--line-strong); color: var(--text); }
+  .btn-admin { border-radius: 2px; background: var(--accent); color: #fff; height: 44px; font-size: 13.5px; font-weight: 800; }
+  .goal-seg button, .seg button { font-weight: 700; }
+  .goal-adv { border-top-color: var(--line); }
+  .goal-risk { border-radius: 2px; border-color: var(--line-strong); }
+  .goal-risk.r-ok { --gr-fg: var(--text); --gr-bg: var(--fill); border-color: var(--line-strong); }
+  .goal-risk.r-mid { --gr-fg: var(--accent); --gr-bg: var(--accent-soft); border-color: rgba(255, 90, 31, .35); }
+  .goal-risk.r-warn { --gr-fg: var(--accent); --gr-bg: var(--accent-soft); border-color: rgba(255, 90, 31, .35); }
+  .goal-risk.r-high { --gr-fg: #fff; --gr-bg: var(--accent); border-color: var(--accent); }
+  /* 올인원 루틴 페이지 (운동 탭 위저드) */
+  .wzs-card { border-radius: 2px; background: transparent; border: 0; border-top: 1px solid var(--line); padding: 12px 0; gap: 2px; }
+  .wzs-card.main { background: var(--accent-soft); border-top: 0; padding: 12px 12px 14px; }
+  .wzs-hl { color: var(--accent); }
+  .wzs-week { border-radius: 2px; background: var(--fill); color: var(--text); }
+  .wzs-plate { border-radius: 2px; }
+  .wzs-inp { border-radius: 2px; background: var(--fill); border: 1px solid var(--line); }
+  .wzs-input, .wzc-clock, .wzfin-num b, .wzfin-numin { font-family: var(--font-num); font-style: italic; font-weight: 800; }
+  .wzs-finish { border-radius: 2px; }
+  .wzfin-card { border-radius: 6px 6px 0 0; }
+  .wzfin-step, .wzfin-chip { border-radius: 2px; }
+  .wz-page .wz-now-card { border-radius: 2px; }
+
+  /* ---------- 게이트(시작·잠금 화면) ---------- */
+  .gate-card { border-top: 0; padding: 28px 6px; gap: 12px; }
+  .gate-title { font-size: 26px; font-weight: 900; letter-spacing: -0.04em; }
+
+  /* ---------- 핵심 수치: Barlow Condensed 800 Italic 스포츠 이탤릭 숫자 ---------- */
+  .nrc-kcal-v b, .nrc-kcal-v i, .nrc-kcal-goal, .sf-v b, .sf-week-v, .sf-net-v b,
+  .food-kcal, .meal-kcal, .pr-tile-kg, .pr-tile-e1rm b, .wc-total, .wc-count b,
+  .inb-br-val, .eb-val, .eb-week-val, .eb-c-val, .inb-sb-val b, .inb-row-date, .inb-row-vals b, .inb-delta b,
+  .pg-delta, .pg-pct, .pg-meta b, .pg-legend b, .inb-goal-line b, .inb-selbar-head b,
+  .goal-bar-line b, .gs-live b, .gp-big b, .due-tile .due-v, .gjs-date,
+  .nike-hero-kcal, .week-summary, .g-right, .pg-chip b, .mode-hint,
+  .inb-lane-pill text, .inb-jlbl, .inb-jtick, .inb-jpaclbl, .inb-callout text
+  { font-family: var(--font-num); font-style: italic; font-weight: 800; }
+
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="topbar-row">
-      <h1 class="app-title">득근득근</h1>
+      <h1 class="app-title" id="page-title">요약</h1>
       <div class="topbar-actions">
         <button id="install-btn" class="install-btn" type="button" aria-label="홈 화면에 추가 (앱 설치)" hidden><span class="install-emoji" aria-hidden="true">📲</span><span class="install-btn-label">홈 추가</span></button>
         <button id="user-chip" class="user-chip" type="button" data-action="open-account" aria-label="내 공간 메뉴" hidden>내 공간</button>
@@ -2129,11 +2717,11 @@
 <div id="tabbar-fade" class="tabbar-fade" aria-hidden="true"></div>
 <nav id="tabbar" class="tabbar" aria-label="화면 전환">
   <span id="tab-pill" class="tab-pill-indicator" aria-hidden="true"></span>
-  <button class="tab active" type="button" data-tab="summary" aria-selected="true" aria-label="요약 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.8"/></svg></span><span class="tab-lab">요약</span></button>
-  <button class="tab" type="button" data-tab="diet" aria-selected="false" aria-label="식단 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3v6a2.5 2.5 0 0 0 5 0V3"/><path d="M7.5 3v18"/><path d="M16.5 3c-1.6 1.4-2.5 3.4-2.5 5.5 0 1.6.9 2.8 2.5 3.1V21"/><path d="M16.5 3v18"/></svg></span><span class="tab-lab">식단</span></button>
-  <button class="tab" type="button" data-tab="workout" aria-selected="false" aria-label="운동 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11"/><path d="M3 9.5v5"/><path d="M17.5 6.5v11"/><path d="M21 9.5v5"/><path d="M6.5 12h11"/></svg></span><span class="tab-lab">운동</span></button>
-  <button class="tab" type="button" data-tab="pr" aria-selected="false" aria-label="PR 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10v4.5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13.5V19"/><path d="M8 20.5h8"/></svg></span><span class="tab-lab">PR</span></button>
-  <button class="tab" type="button" data-tab="inbody" aria-selected="false" aria-label="체성분 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6.5 4 13L16 12h5"/></svg></span><span class="tab-lab">체성분</span></button>
+  <button class="tab active" type="button" data-tab="summary" aria-selected="true" aria-label="요약 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.6" height="6.6" rx="0.8"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="0.8"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="0.8"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="0.8"/></svg></span><span class="tab-lab">요약</span></button>
+  <button class="tab" type="button" data-tab="diet" aria-selected="false" aria-label="식단 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 3v5.2a2.2 2.2 0 0 0 4.4 0V3"/><path d="M8.7 3v18"/><path d="M17.6 21V3c-1.7 1.9-2.5 4.4-2.5 7.1 0 1.6.8 2.8 2.5 3.2"/></svg></span><span class="tab-lab">식단</span></button>
+  <button class="tab" type="button" data-tab="workout" aria-selected="false" aria-label="운동 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 7.5v9"/><path d="M3.5 9.5v5"/><path d="M17.5 7.5v9"/><path d="M20.5 9.5v5"/><path d="M6.5 12h11"/></svg></span><span class="tab-lab">운동</span></button>
+  <button class="tab" type="button" data-tab="pr" aria-selected="false" aria-label="PR 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.4l2.7 5.4 6 .9-4.3 4.2 1 5.9-5.4-2.8-5.4 2.8 1-5.9-4.3-4.2 6-.9z"/></svg></span><span class="tab-lab">PR</span></button>
+  <button class="tab" type="button" data-tab="inbody" aria-selected="false" aria-label="체성분 탭"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.4"/><path d="M7.8 15a4.3 4.3 0 0 1 8.4 0"/><path d="M12 15l2-3"/></svg></span><span class="tab-lab">체성분</span></button>
 </nav>
 
 <div id="workout-page" class="wz-page" hidden aria-label="루틴 운동 페이지">
@@ -2250,6 +2838,7 @@
   var unlockBusy = false;    // PIN 잠금 해제 확인 중
   var cacheApplied = false;  // 이번 실행에서 캐시 스냅샷으로 먼저 화면을 띄웠는지
   var TAB_ORDER = ['summary', 'diet', 'workout', 'pr', 'inbody'];
+  var TAB_TITLES = { summary: '요약', diet: '식단', workout: '운동', pr: 'PR', inbody: '체성분' };
   var lastRenderedTab = null;       // 방향성 탭 전환 애니메이션 — 실제로 탭이 바뀐 렌더에만 적용
   var tabScrubSuppressUntil = 0;    // 탭바 드래그(스크러빙) 직후 발생하는 클릭 무시
   var pillJellyTimer = null;
@@ -2435,15 +3024,17 @@
   }
   function clampPct(p) { return Math.max(0, Math.min(100, p)); }
   function nowIso() { return new Date().toISOString(); }
-  // ---------- 테마: 기본은 Apple Fitness 다크 · 라이트는 내 공간 메뉴 토글로만 전환 ----------
-  function isLightTheme() { return document.documentElement.getAttribute('data-theme') === 'light'; }
+  // ---------- 테마: 기본은 NRC 화이트(라이트) · 다크는 내 공간 메뉴 토글로만 전환 ----------
+  function isLightTheme() { return document.documentElement.getAttribute('data-theme') !== 'dark'; }
   function applyTheme(t) {
     var light = t === 'light';
-    if (light) document.documentElement.setAttribute('data-theme', 'light');
+    if (!light) document.documentElement.setAttribute('data-theme', 'dark');
     else document.documentElement.removeAttribute('data-theme');
     try { localStorage.setItem('fitness_theme', light ? 'light' : 'dark'); } catch (e) {}
     var mt = document.querySelector('meta[name="theme-color"]');
-    if (mt) mt.setAttribute('content', light ? '#F2F2F7' : '#000000');
+    if (mt) mt.setAttribute('content', light ? '#FFFFFF' : '#0A0A0A');
+    var sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if (sb) sb.setAttribute('content', light ? 'default' : 'black-translucent');
   }
   function numVal(v) { return (v === null || v === undefined || v === '') ? '' : String(v); }
   function slugifyUser(raw) {
@@ -3217,6 +3808,8 @@
   }
 
   function render() {
+    var ptEl = document.getElementById('page-title');
+    if (ptEl) ptEl.textContent = (MODE === 'multi' && currentScreen !== 'app') ? '득근득근' : (TAB_TITLES[activeTab] || '요약');
     var landingEl = document.getElementById('gate-landing');
     var lockEl = document.getElementById('gate-lock');
     var tabsEl = document.getElementById('tabbar');
@@ -3376,10 +3969,10 @@
   // ---------- multi-user: landing / lock screens ----------
   function gateMark(kind) {
     if (kind === 'brand') {
-      return '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="11" fill="#111111" stroke="rgba(255,255,255,.16)"/><path d="M12 32l7.5-17 5 10.5 4.5-6.5 6.5 13" fill="none" stroke="#D4FF00" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      return '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="11" fill="#111111" stroke="rgba(255,255,255,.16)"/><path d="M12 32l7.5-17 5 10.5 4.5-6.5 6.5 13" fill="none" stroke="#FF5A1F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     }
     if (kind === 'lock') {
-      return '<svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><rect x="10" y="21" width="28" height="21" rx="4" fill="currentColor"/><path d="M16 21v-6a8 8 0 0 1 16 0v6" fill="none" stroke="currentColor" stroke-width="3"/><rect x="22" y="28" width="4" height="8" rx="1" fill="#D4FF00"/></svg>';
+      return '<svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><rect x="10" y="21" width="28" height="21" rx="4" fill="currentColor"/><path d="M16 21v-6a8 8 0 0 1 16 0v6" fill="none" stroke="currentColor" stroke-width="3"/><rect x="22" y="28" width="4" height="8" rx="1" fill="#FF5A1F"/></svg>';
     }
     if (kind === 'search') {
       return '<svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><circle cx="21" cy="21" r="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M30 30l10 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -3700,6 +4293,7 @@
   // ---------- 식단 탭 ----------
   // Apple Fitness 활동 링 카드 — 요약 탭·식단 탭 공용 상단 카드
   // opts.link=true → 카드 전체가 식단 탭으로 이동
+  // 식단 탭 상단 카드 — NRC 화이트·블랙·오렌지: 큰 섭취 칼로리 수치 + 게이지바 + 2×2 매크로 게이지 (네온 4중 링 제거)
   function ringsCardHTML(opts) {
     opts = opts || {};
     var goals = DATA.goals || {};
@@ -3709,64 +4303,37 @@
     var sugarLimit = num(goals.sugarLimit);
     var remainKcal = round1(goalKcal - t.kcal);
     var overKcal = remainKcal < -0.5;
+    var kcalPct = goalKcal > 0 ? Math.min(100, Math.max(0, t.kcal / goalKcal * 100)) : 0;
 
-    function ringSVG(cls, r, val, goal) {
-      var C = 2 * Math.PI * r;
-      var pct = goal > 0 ? Math.min(100, Math.max(0, val / goal * 100)) : 0;
-      var dash = C * pct / 100;
-      var off = (C - dash).toFixed(2);
-      return '<circle class="ring-track ' + cls + '" cx="66" cy="66" r="' + r + '"/>'
-        + '<circle class="ring-prog ' + cls + (ringAnimNow ? ' anim' : '') + '" cx="66" cy="66" r="' + r + '" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + off + '" style="--ring-circ:' + C.toFixed(2) + 'px;--ring-off:' + off + 'px"/>';
-    }
-
-    var rows = [
-      { cls: 'kcal', label: '칼로리', val: kcalFmt(t.kcal), of: '/ ' + kcalFmt(goalKcal), unit: 'kcal',
-        note: overKcal ? ('목표 +' + kcalFmt(Math.abs(remainKcal)) + ' kcal 초과') : ('남은 ' + kcalFmt(Math.max(0, remainKcal)) + ' kcal'), over: overKcal },
-      { cls: 'protein', label: '단백질', val: fmtNum(t.protein), of: '/ ' + fmtNum(goalPro), unit: 'g',
-        note: t.protein > goalPro + 1e-9 ? ('+' + fmtNum(t.protein - goalPro) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalPro - t.protein)) + 'g'), over: t.protein > goalPro + 1e-9 },
-      { cls: 'carb', label: '탄수화물', val: fmtNum(t.carbs), of: '/ ' + fmtNum(goalCarb), unit: 'g',
-        note: t.carbs > goalCarb + 1e-9 ? ('+' + fmtNum(t.carbs - goalCarb) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalCarb - t.carbs)) + 'g'), over: t.carbs > goalCarb + 1e-9 },
-      { cls: 'fat', label: '지방', val: fmtNum(t.fat), of: '/ ' + fmtNum(goalFat), unit: 'g',
-        note: t.fat > goalFat + 1e-9 ? ('+' + fmtNum(t.fat - goalFat) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalFat - t.fat)) + 'g'), over: t.fat > goalFat + 1e-9 }
-    ];
-    var rowsHTML = rows.map(function (r) {
-      return '<div class="ring-row ' + r.cls + '">'
-        + '<div class="ring-row-label"><i class="ring-dot ' + r.cls + '"></i>' + r.label + '</div>'
-        + '<div class="ring-row-val"><b>' + r.val + '</b><span class="of">' + r.of + '</span><span class="u">' + r.unit + '</span></div>'
-        + '<div class="ring-row-note' + (r.over ? ' over' : '') + '">' + r.note + '</div>'
-        + '</div>';
-    }).join('');
-
-    var aria = '칼로리 ' + kcalFmt(t.kcal) + ' / ' + kcalFmt(goalKcal) + ' kcal, 단백질 ' + fmtNum(t.protein) + ' / ' + fmtNum(goalPro) + ' g, 탄수화물 ' + fmtNum(t.carbs) + ' / ' + fmtNum(goalCarb) + ' g, 지방 ' + fmtNum(t.fat) + ' / ' + fmtNum(goalFat) + ' g';
-    var svgHTML = '<svg class="rings-svg" viewBox="0 0 132 132" role="img" aria-label="오늘 활동 링 · ' + esc(aria) + '">'
-      + '<g transform="rotate(-90 66 66)">'
-      + ringSVG('kcal', 56, t.kcal, goalKcal)
-      + ringSVG('protein', 42.5, t.protein, goalPro)
-      + ringSVG('carb', 29, t.carbs, goalCarb)
-      + ringSVG('fat', 15.5, t.fat, goalFat)
-      + '</g></svg>';
-
-    // 보조 지표 타일: 당류 · 남은 칼로리 (Apple Fitness 하단 타일 스타일)
     var sugarOver = t.sugar > sugarLimit + 1e-9;
     var sugarLeft = round1(sugarLimit - t.sugar);
-    var tilesHTML = '<div class="ring-tiles">'
-      + '<div class="stat-tile sugar' + (sugarOver ? ' over' : '') + '"><div class="st-label"><i class="ring-dot sugar"></i>당류</div>'
-      + '<div class="st-val"><b>' + fmtNum(t.sugar) + '</b><span class="of">/ ' + fmtNum(sugarLimit) + '</span><span class="u">g</span></div>'
-      + '<div class="st-sub">' + (sugarOver ? '+' + fmtNum(t.sugar - sugarLimit) + 'g 초과' : '남은 ' + fmtNum(sugarLeft) + 'g') + '</div></div>'
-      + '<div class="stat-tile kcal' + (overKcal ? ' over' : '') + '"><div class="st-label"><i class="ring-dot kcal"></i>남은 칼로리</div>'
-      + '<div class="st-val"><b>' + (overKcal ? '−' : '') + kcalFmt(Math.abs(remainKcal)) + '</b><span class="u">kcal</span></div>'
-      + '<div class="st-sub">' + (overKcal ? '목표 초과' : '섭취 ' + kcalFmt(t.kcal) + ' kcal') + '</div></div>'
-      + '</div>';
+    var macroHTML = nrcMacroTile('protein', '단백질', fmtNum(t.protein), '/ ' + fmtNum(goalPro), 'g',
+        t.protein > goalPro + 1e-9 ? ('+' + fmtNum(t.protein - goalPro) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalPro - t.protein)) + 'g'),
+        t.protein > goalPro + 1e-9, goalPro > 0 ? t.protein / goalPro * 100 : 0)
+      + nrcMacroTile('carb', '탄수화물', fmtNum(t.carbs), '/ ' + fmtNum(goalCarb), 'g',
+        t.carbs > goalCarb + 1e-9 ? ('+' + fmtNum(t.carbs - goalCarb) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalCarb - t.carbs)) + 'g'),
+        t.carbs > goalCarb + 1e-9, goalCarb > 0 ? t.carbs / goalCarb * 100 : 0)
+      + nrcMacroTile('fat', '지방', fmtNum(t.fat), '/ ' + fmtNum(goalFat), 'g',
+        t.fat > goalFat + 1e-9 ? ('+' + fmtNum(t.fat - goalFat) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalFat - t.fat)) + 'g'),
+        t.fat > goalFat + 1e-9, goalFat > 0 ? t.fat / goalFat * 100 : 0)
+      + nrcMacroTile('sugar', '당류', fmtNum(t.sugar), '/ ' + fmtNum(sugarLimit), 'g',
+        sugarOver ? ('+' + fmtNum(t.sugar - sugarLimit) + 'g 초과') : ('남은 ' + fmtNum(sugarLeft) + 'g'),
+        sugarOver, sugarLimit > 0 ? t.sugar / sugarLimit * 100 : 0);
 
+    var aria = '칼로리 ' + kcalFmt(t.kcal) + ' / ' + kcalFmt(goalKcal) + ' kcal, 단백질 ' + fmtNum(t.protein) + ' / ' + fmtNum(goalPro) + ' g, 탄수화물 ' + fmtNum(t.carbs) + ' / ' + fmtNum(goalCarb) + ' g, 지방 ' + fmtNum(t.fat) + ' / ' + fmtNum(goalFat) + ' g';
     var dateTxt = fmtDateLong(selectedDate);
     var headRight = opts.link ? (dateTxt + ' · 식단 ›') : (selectedDate === todayStr() ? '오늘 · ' + dateTxt : dateTxt);
     var cardAttrs = opts.link
       ? ' role="button" tabindex="0" data-action="goto-tab" data-tab="diet" aria-label="오늘 식단 링 · ' + esc(aria) + ' · 탭하면 식단 탭으로 이동"'
       : '';
-    return '<section class="card summary sum-card' + (opts.link ? ' tappable' : '') + '"' + cardAttrs + '>'
+    return '<section class="card summary sum-card diet-sum' + (opts.link ? ' tappable' : '') + '"' + cardAttrs + '>'
       + '<div class="sum-head"><h2 class="sec-title">오늘 식단</h2><span class="sum-date">' + esc(headRight) + '</span></div>'
-      + '<div class="rings-top"><div class="rings-wrap">' + svgHTML + '</div><div class="ring-list">' + rowsHTML + '</div></div>'
-      + tilesHTML
+      + '<span class="nrc-kcal-l">칼로리</span>'
+      + '<div class="nrc-kcal-row"><span class="nrc-kcal-v' + (overKcal ? ' over' : '') + '"><b>' + kcalFmt(t.kcal) + '</b><span class="nrc-kcal-goal">/ ' + kcalFmt(goalKcal) + ' <i>kcal</i></span></span></div>'
+      + '<span class="nrc-gauge"><i style="width:' + kcalPct.toFixed(1) + '%"></i><em style="left:' + kcalPct.toFixed(1) + '%"></em></span>'
+      + '<div class="nrc-kcal-subrow"><span class="nrc-kcal-rem' + (overKcal ? ' over' : '') + '">' + (overKcal ? '목표 <b>+' + kcalFmt(Math.abs(remainKcal)) + ' kcal</b> 초과' : '남은 칼로리 <b>' + kcalFmt(Math.max(0, remainKcal)) + '</b> kcal') + '</span>'
+      + '<span class="nrc-kcal-ate">섭취 ' + kcalFmt(t.kcal) + ' kcal</span></div>'
+      + '<div class="sf-grid nrc-macros">' + macroHTML + '</div>'
       + '</section>';
   }
 
@@ -3909,6 +4476,20 @@
   }
   // 요약 탭 상단 통합 카드 — 오늘 식단(4중 링 + 2×2 매크로 + 당류·남은 칼로리) + 오늘 순 밸런스·이번 주 누적 적자.
   // 390×844 첫 화면에 목표 체중 여정 그래프와 함께 들어오도록 컴팩트하게 묶었다. (식단 탭 카드 ringsCardHTML 은 그대로)
+  // 요약 탭 상단 — 오늘 식단 + 오늘 순 밸런스 (NRC 화이트·블랙·오렌지: 남은 칼로리 큰 이탤릭 수치 + 게이지바 + 2×2 매크로 게이지)
+  // 기존 정보(칼로리·단백질·탄수화물·지방·당류·남은 칼로리·순 밸런스·이번 주 누적 적자)를 그대로 유지하고 표현만 NRC 스타일로 바꿨다. (식단 탭 카드 ringsCardHTML 도 같은 톤)
+  function nrcGaugeBar(pct) {
+    var p = Math.max(0, Math.min(100, num(pct)));
+    return '<span class="nrc-bar"><i style="width:' + p.toFixed(1) + '%"></i></span>';
+  }
+  // NRC 매크로 타일 — 라벨(단백질·탄수화물·지방·당류) + 현재 / 목표g + 남은(초과) + 얇은 회색 트랙·게이지바
+  function nrcMacroTile(cls, label, val, of, unit, note, over, pct) {
+    return '<span class="sf-tile ' + cls + (over ? ' over' : '') + '">'
+      + '<span class="sf-l">' + label + '</span>'
+      + '<span class="sf-vrow"><span class="sf-v"><b>' + val + '</b><span class="of">' + of + '</span><span class="u">' + unit + '</span></span>'
+      + '<span class="sf-n">' + note + '</span></span>'
+      + nrcGaugeBar(pct) + '</span>';
+  }
   function summaryFoodCardHTML() {
     var goals = DATA.goals || {};
     var day = getDay(selectedDate);
@@ -3917,55 +4498,36 @@
     var sugarLimit = num(goals.sugarLimit);
     var remainKcal = round1(goalKcal - t.kcal);
     var overKcal = remainKcal < -0.5;
+    var kcalPct = goalKcal > 0 ? Math.min(100, Math.max(0, t.kcal / goalKcal * 100)) : 0;
 
-    function ringSVG(cls, r, val, goal) {
-      var C = 2 * Math.PI * r;
-      var pct = goal > 0 ? Math.min(100, Math.max(0, val / goal * 100)) : 0;
-      var dash = C * pct / 100;
-      var off = (C - dash).toFixed(2);
-      return '<circle class="ring-track ' + cls + '" cx="66" cy="66" r="' + r + '"/>'
-        + '<circle class="ring-prog ' + cls + (ringAnimNow ? ' anim' : '') + '" cx="66" cy="66" r="' + r + '" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + off + '" style="--ring-circ:' + C.toFixed(2) + 'px;--ring-off:' + off + 'px"/>';
-    }
-
-    var macros = [
-      { cls: 'kcal', label: '칼로리', val: kcalFmt(t.kcal), of: '/ ' + kcalFmt(goalKcal), unit: 'kcal',
-        note: overKcal ? ('+' + kcalFmt(Math.abs(remainKcal)) + ' 초과') : ('남은 ' + kcalFmt(Math.max(0, remainKcal))), over: overKcal },
-      { cls: 'protein', label: '단백질', val: fmtNum(t.protein), of: '/ ' + fmtNum(goalPro), unit: 'g',
-        note: t.protein > goalPro + 1e-9 ? ('+' + fmtNum(t.protein - goalPro) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalPro - t.protein)) + 'g'), over: t.protein > goalPro + 1e-9 },
-      { cls: 'carb', label: '탄수화물', val: fmtNum(t.carbs), of: '/ ' + fmtNum(goalCarb), unit: 'g',
-        note: t.carbs > goalCarb + 1e-9 ? ('+' + fmtNum(t.carbs - goalCarb) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalCarb - t.carbs)) + 'g'), over: t.carbs > goalCarb + 1e-9 },
-      { cls: 'fat', label: '지방', val: fmtNum(t.fat), of: '/ ' + fmtNum(goalFat), unit: 'g',
-        note: t.fat > goalFat + 1e-9 ? ('+' + fmtNum(t.fat - goalFat) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalFat - t.fat)) + 'g'), over: t.fat > goalFat + 1e-9 }
-    ];
-    var tileHTML = macros.map(function (r) {
-      return '<span class="sf-tile ' + r.cls + (r.over ? ' over' : '') + '">'
-        + '<span class="sf-l"><i class="ring-dot ' + r.cls + '"></i>' + r.label + '</span>'
-        + '<span class="sf-v"><b>' + r.val + '</b><span class="of">' + r.of + '</span><span class="u">' + r.unit + '</span></span>'
-        + '<span class="sf-n">' + r.note + '</span></span>';
-    }).join('');
+    var tile = nrcMacroTile;
 
     var sugarOver = t.sugar > sugarLimit + 1e-9;
-    var extraHTML = '<span class="sf-extra">'
-      + '<span class="sf-ex sugar' + (sugarOver ? ' over' : '') + '"><i class="ring-dot sugar"></i>당류 <b>' + fmtNum(t.sugar) + '</b><span class="of">/ ' + fmtNum(sugarLimit) + ' g</span></span>'
-      + '<span class="sf-ex kcal' + (overKcal ? ' over' : '') + '"><i class="ring-dot kcal"></i>남은 칼로리 <b>' + (overKcal ? '−' : '') + kcalFmt(Math.abs(remainKcal)) + '</b><span class="u">kcal' + (overKcal ? ' 초과' : '') + '</span></span>'
-      + '</span>';
+    var sugarLeft = round1(sugarLimit - t.sugar);
+    var macroHTML = tile('protein', '단백질', fmtNum(t.protein), '/ ' + fmtNum(goalPro), 'g',
+        t.protein > goalPro + 1e-9 ? ('+' + fmtNum(t.protein - goalPro) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalPro - t.protein)) + 'g'),
+        t.protein > goalPro + 1e-9, goalPro > 0 ? t.protein / goalPro * 100 : 0)
+      + tile('carb', '탄수화물', fmtNum(t.carbs), '/ ' + fmtNum(goalCarb), 'g',
+        t.carbs > goalCarb + 1e-9 ? ('+' + fmtNum(t.carbs - goalCarb) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalCarb - t.carbs)) + 'g'),
+        t.carbs > goalCarb + 1e-9, goalCarb > 0 ? t.carbs / goalCarb * 100 : 0)
+      + tile('fat', '지방', fmtNum(t.fat), '/ ' + fmtNum(goalFat), 'g',
+        t.fat > goalFat + 1e-9 ? ('+' + fmtNum(t.fat - goalFat) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalFat - t.fat)) + 'g'),
+        t.fat > goalFat + 1e-9, goalFat > 0 ? t.fat / goalFat * 100 : 0)
+      + tile('sugar', '당류', fmtNum(t.sugar), '/ ' + fmtNum(sugarLimit), 'g',
+        sugarOver ? ('+' + fmtNum(t.sugar - sugarLimit) + 'g 초과') : ('남은 ' + fmtNum(sugarLeft) + 'g'),
+        sugarOver, sugarLimit > 0 ? t.sugar / sugarLimit * 100 : 0);
 
     var aria = '칼로리 ' + kcalFmt(t.kcal) + ' / ' + kcalFmt(goalKcal) + ' kcal, 단백질 ' + fmtNum(t.protein) + ' / ' + fmtNum(goalPro) + ' g, 탄수화물 ' + fmtNum(t.carbs) + ' / ' + fmtNum(goalCarb) + ' g, 지방 ' + fmtNum(t.fat) + ' / ' + fmtNum(goalFat) + ' g';
-    var svgHTML = '<svg class="rings-svg" viewBox="0 0 132 132" role="img" aria-label="오늘 활동 링 · ' + esc(aria) + '">'
-      + '<g transform="rotate(-90 66 66)">'
-      + ringSVG('kcal', 56, t.kcal, goalKcal)
-      + ringSVG('protein', 42.5, t.protein, goalPro)
-      + ringSVG('carb', 29, t.carbs, goalCarb)
-      + ringSVG('fat', 15.5, t.fat, goalFat)
-      + '</g></svg>';
-
     var dateTxt = fmtDateLong(selectedDate);
     var headRight = dateTxt + ' · 식단 ›';
     return '<section class="card summary sum-card sum-food">'
-      + '<button type="button" class="sf-diet" data-tab="diet" aria-label="오늘 식단 링 · ' + esc(aria) + ' · 당류 ' + fmtNum(t.sugar) + ' / ' + fmtNum(sugarLimit) + ' g · 탭하면 식단 탭으로 이동">'
+      + '<button type="button" class="sf-diet" data-tab="diet" aria-label="오늘 식단 링 · ' + esc(aria) + ' · 당류 ' + fmtNum(t.sugar) + ' / ' + fmtNum(sugarLimit) + ' g · 남은 칼로리 ' + (overKcal ? '−' + kcalFmt(Math.abs(remainKcal)) + ' kcal 초과' : kcalFmt(Math.max(0, remainKcal)) + ' kcal') + ' · 탭하면 식단 탭으로 이동">'
       + '<span class="sum-head"><span class="sec-title">오늘 식단</span><span class="sum-date">' + esc(headRight) + '</span></span>'
-      + '<span class="sf-top"><span class="sf-ring">' + svgHTML + '</span><span class="sf-grid">' + tileHTML + '</span></span>'
-      + extraHTML
+      + '<span class="nrc-kcal-l">남은 칼로리</span>'
+      + '<span class="nrc-kcal-v' + (overKcal ? ' over' : '') + '"><b>' + (overKcal ? '−' : '') + kcalFmt(Math.abs(remainKcal)) + '</b><i>kcal</i></span>'
+      + '<span class="nrc-gauge"><i style="width:' + kcalPct.toFixed(1) + '%"></i><em style="left:' + kcalPct.toFixed(1) + '%"></em></span>'
+      + '<span class="nrc-kcal-sub">' + (overKcal ? ('목표 +' + kcalFmt(Math.abs(remainKcal)) + ' kcal 초과 · ') : '') + '섭취 ' + kcalFmt(t.kcal) + ' / ' + kcalFmt(goalKcal) + ' kcal</span>'
+      + '<span class="sf-grid nrc-macros">' + macroHTML + '</span>'
       + '</button>'
       + netBalanceStripHTML()
       + '</section>';
@@ -5814,8 +6376,8 @@
       + ' · 체성분 탭 보기';
     return '<button type="button" class="sf-net" data-tab="inbody" aria-label="' + esc(aria) + '">'
       + '<span class="sf-net-head"><span class="sf-net-title">오늘 순 밸런스</span><span class="net-badge ' + badgeCls + '">' + badgeTxt + '</span>'
-      + '<span class="sf-net-v ' + stateCls + '"><b>' + netVal + '</b>' + netUnit + '</span>'
       + '<span class="sf-net-chev" aria-hidden="true">›</span></span>'
+      + '<span class="sf-net-v ' + stateCls + '"><b>' + netVal + '</b>' + netUnit + '</span>'
       + '<span class="sf-week"><span class="sf-week-t">' + weekLabel + '</span>'
       + '<span class="sf-week-v' + (s.weekCls ? ' ' + s.weekCls : '') + '">' + weekValHTML + '</span></span>'
       + '<span class="net-week-bar"><i class="' + (s.weekNet > 0 ? 'surplus' : '') + '" style="width:' + s.weekPct.toFixed(1) + '%"></i></span>'
@@ -6351,7 +6913,7 @@
     return out;
   }
   function journeyLensChartHTML(jPts, pace, std, wkTxt) {
-    var W = 340, H = 250, L = 40, R = 14, T = 40, B = 26;
+    var W = 340, H = 206, L = 40, R = 14, T = 34, B = 24;
     var plotW = W - L - R, plotH = H - T - B, baseY = T + plotH;
     var startDate = pace.startDate, endDate = pace.endDate;
     var lastDate = jPts[jPts.length - 1].date;
@@ -6418,7 +6980,7 @@
     var dotsHTML = g.pts.map(function (p, idx) {
       var anchor = (idx === 0 || idx === g.pts.length - 1);
       var show = p.inLens || anchor;
-      return '<circle class="inb-jdot" data-i="' + idx + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (anchor ? 4.6 : 3.2) + '" fill="var(--m-color)" stroke="var(--card)" stroke-width="' + (anchor ? 2 : 1.6) + '"' + (show ? '' : ' display="none"') + '/>';
+      return '<circle class="inb-jdot' + (idx === g.pts.length - 1 ? ' inb-jdot-latest' : '') + '" data-i="' + idx + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (anchor ? 4.6 : 3.2) + '" fill="' + (idx === g.pts.length - 1 ? 'var(--accent)' : 'var(--m-color)') + '" stroke="var(--card)" stroke-width="' + (anchor ? 2 : 1.6) + '"' + (show ? '' : ' display="none"') + '/>';
     }).join('');
     // 초점 하이라이트 링 + 라벨 슬롯 + 축 눈금 + 페이스 라벨
     var ringHTML = '<circle class="inb-jring" cx="' + g.pts[0].x.toFixed(1) + '" cy="' + g.pts[0].y.toFixed(1) + '" r="9" fill="none" stroke="var(--m-color)" stroke-width="1.8" opacity="0.75" display="none"/>';
