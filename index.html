@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261226-0850">
+<meta name="app-version" content="20261226-0855">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2755,6 +2755,10 @@
   .ag-title { margin: 0 0 5px; font-size: 13.5px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.35; color: var(--text); word-break: keep-all; }
   .ag-text { margin: 0; font-size: 12.5px; font-weight: 500; line-height: 1.62; letter-spacing: -0.01em; color: var(--quiet); word-break: keep-all; }
   .ag-text b { color: var(--text); font-weight: 800; }
+  .ag-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  .ag-list li { position: relative; padding-left: 11px; font-size: 12.5px; font-weight: 500; line-height: 1.55; letter-spacing: -0.01em; color: var(--quiet); word-break: keep-all; }
+  .ag-list li::before { content: ""; position: absolute; left: 1px; top: .65em; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+  .ag-list li b { color: var(--text); font-weight: 800; }
   .ag-hide { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; margin-top: 4px; padding: 4px 0; font-size: 12px; font-weight: 600; color: var(--quiet); cursor: pointer; }
   .ag-hide input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
   .inb-est-hint { font-size: 10.5px; font-weight: 700; color: var(--accent); line-height: 1.4; margin-top: -4px; letter-spacing: -0.01em; }
@@ -4532,7 +4536,7 @@
         + headEl + body + '</section>';
     }).join('');
 
-    // 상단 1줄 고정 안내 스트립이 기존 식단 안내 배너를 대신한다 (피클 채팅 자동 반영 + 7일 실측 TDEE)
+    // 상단 1줄 고정 안내 스트립이 기존 식단 안내 배너를 대신한다 (피클 채팅 자동 반영 + 7일 하루 소비 칼로리)
     return usageStripHTML('diet')
       + summaryHTML
       + mealBlocks;
@@ -4540,8 +4544,8 @@
 
   // ---------- 탭 상단 1줄 고정 안내 스트립 (닫히지 않고 상시 노출 · 핵심 사용법 망각 방지) ----------
   var USAGE_STRIPS = {
-    summary: '식단·체중은 피클에 말하면 자동 반영 · 7일 쌓이면 실측 TDEE 계산',
-    diet: '식단·체중은 피클에 말하면 자동 반영 · 7일 쌓이면 실측 TDEE 계산',
+    summary: '식단·체중은 피클에 말하면 자동 반영 · 7일 쌓이면 하루 소비 칼로리 계산',
+    diet: '식단·체중은 피클에 말하면 자동 반영 · 7일 쌓이면 하루 소비 칼로리 계산',
     workout: '하루 대표운동 1개만 기록 · 보조운동은 주차·디로딩 기준만 감으로',
     inbody: '인바디는 결과지 사진으로 피클에 반영 · 평소엔 체중만 입력해도 자동 추정'
   };
@@ -9671,22 +9675,29 @@
   }
 
   // 앱 사용 가이드 팝업 — 첫 진입 자동 노출(7일 동안 보지 않기 전까지) · 헤더 ? 로 언제든 다시 열기
-  // NRC 화이트·블랙·오렌지 미니멀: 맨 위 정체성 1줄 + 핵심 2개 카드(01·02) + 다시 보지 않기 + 확인
+  // NRC 화이트·블랙·오렌지 미니멀: 맨 위 강조 1줄 + 핵심 2개 카드(01·02 불릿) + 다시 보지 않기 + 확인
   function appGuideSheetHTML() {
     var hideChk = !!(sheetState && sheetState.hideNext);
-    function card(num, title, text) {
+    function card(num, title, items) {
       return '<div class="ag-card"><div class="ag-num" aria-hidden="true">' + num + '</div><div class="ag-body">'
-        + '<h3 class="ag-title">' + esc(title) + '</h3><p class="ag-text">' + text + '</p></div></div>';
+        + '<h3 class="ag-title">' + esc(title) + '</h3><ul class="ag-list">'
+        + items.map(function (t) { return '<li>' + t + '</li>'; }).join('')
+        + '</ul></div></div>';
     }
     return '<div class="grabber"></div>'
       + '<div class="sheet-head"><div><h2 class="sheet-title">사용 가이드</h2><div class="sheet-sub">처음 켜도 헷갈리지 않게 · 핵심만</div></div>'
       + '<button type="button" class="sheet-close" data-action="app-guide-close" aria-label="가이드 닫기">✕</button></div>'
       + '<div class="sheet-body">'
-      + '<div class="ag-lead">음식·체중 기록은 직접 입력할 필요 없이 <b>피클에 말하면 바로 반영</b>됩니다.</div>'
-      + card('01', '체중·식단 → 실측 TDEE 자동 계산',
-        '인바디는 처음 <b>1번만</b> 아무 곳에서나 측정해 기록해 두세요. 첫 인바디 <b>결과지 사진</b>을 피클에 올려주면 바로 반영됩니다. 평소엔 집 체중계로 <b>체중만</b> 재서 올려도 최근 기록을 바탕으로 <b>추정 인바디</b>가 자동 계산됩니다. 이렇게 체중·식단이 <b>7일 이상</b> 쌓이면 내 몸의 <b>실측 추정 TDEE</b>가 나오고, 감량 추세에 맞춰 <b>섭취 칼로리가 재조정</b>됩니다.')
-      + card('02', '운동 → 대표운동 1개만 기록',
-        '하루에 <b>대표운동 1개만</b> 기록하세요. 몸풀기와 나머지 보조운동은 헬스장·기구마다 무게감이 달라 추적 의미가 없으니 굳이 기록하지 않고 평소 감대로 하시면 됩니다. 다만 <b>주차별 무게 기준</b>(디로딩 주차엔 가볍게)과 <b>세트 수·횟수</b>는 어느 정도 따라 주세요.')
+      + '<div class="ag-lead"><b>음식·체중·인바디 사진 → 피클에 보내면 자동 반영</b></div>'
+      + card('01', '인바디 & 체중', [
+          '인바디 결과지 <b>첫 1번만</b> 사진 업로드',
+          '평소엔 집에서 <b>체중만</b> 기록 → 자동 추정 계산',
+          '<b>7일</b> 쌓이면 → <b>내 하루 소비 칼로리</b> · 목표 칼로리 자동 계산'
+        ])
+      + card('02', '운동 기록', [
+          '하루 <b>대표운동 1개만</b> 기록 (나머진 감으로!)',
+          '<b>주차별 무게·세트/횟수</b>(디로딩 가볍게)만 맞추기'
+        ])
       + '<label class="ag-hide"><input type="checkbox" id="app-guide-hide-chk"' + (hideChk ? ' checked' : '') + '><span>일주일 동안 보지 않기 (7일 뒤 다시 안내)</span></label>'
       + '<button type="button" class="btn-primary" data-action="app-guide-close" aria-label="가이드 확인하고 닫기">확인</button>'
       + '</div>';
