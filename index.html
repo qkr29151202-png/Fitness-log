@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261225-1315">
+<meta name="app-version" content="20261226-0840">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2729,6 +2729,36 @@
   .inb-callout text
   { font-family: var(--font-num); font-style: italic; font-weight: 800; }
 
+  /* ---------- 사용 가이드 팝업 · 탭 상단 1줄 고정 안내 (2026-12-26) ---------- */
+  .guide-btn {
+    width: 34px; height: 34px; flex: 0 0 34px; display: inline-flex; align-items: center; justify-content: center;
+    padding: 0; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--text);
+    font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 17px; line-height: 1; cursor: pointer;
+  }
+  .guide-btn:active { transform: scale(.96); background: var(--fill); }
+  .usage-strip {
+    display: flex; align-items: center; margin: 0; padding: 6px 10px 6px 8px; min-height: 28px;
+    border-left: 2px solid var(--accent); border-radius: 2px; background: var(--fill);
+  }
+  .usage-strip-t {
+    display: block; min-width: 0; font-size: clamp(9px, 2.75vw, 11px); font-weight: 600; color: var(--quiet);
+    letter-spacing: -0.035em; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ag-lead {
+    padding: 11px 12px; background: var(--accent-soft); border-left: 2px solid var(--accent); border-radius: 2px;
+    font-size: 13px; font-weight: 700; line-height: 1.5; letter-spacing: -0.02em; color: var(--text); word-break: keep-all;
+  }
+  .ag-lead b { color: var(--accent); font-weight: 800; }
+  .ag-card { display: flex; align-items: flex-start; gap: 11px; padding: 13px 0 3px; border-top: 1px solid var(--line); }
+  .ag-num { flex: 0 0 auto; width: 26px; font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 24px; line-height: 0.92; color: var(--accent); letter-spacing: -0.01em; }
+  .ag-body { min-width: 0; flex: 1 1 auto; }
+  .ag-title { margin: 0 0 5px; font-size: 13.5px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.35; color: var(--text); word-break: keep-all; }
+  .ag-text { margin: 0; font-size: 12.5px; font-weight: 500; line-height: 1.62; letter-spacing: -0.01em; color: var(--quiet); word-break: keep-all; }
+  .ag-text b { color: var(--text); font-weight: 800; }
+  .ag-hide { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; margin-top: 4px; padding: 4px 0; font-size: 12px; font-weight: 600; color: var(--quiet); cursor: pointer; }
+  .ag-hide input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+  .inb-est-hint { font-size: 10.5px; font-weight: 700; color: var(--accent); line-height: 1.4; margin-top: -4px; letter-spacing: -0.01em; }
+
 </style>
 </head>
 <body>
@@ -2740,6 +2770,7 @@
         <button id="install-btn" class="install-btn" type="button" aria-label="홈 화면에 추가 (앱 설치)" hidden><span class="install-emoji" aria-hidden="true"><svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="1.3" width="5.6" height="9.4" rx="1.2"/><path d="M5.2 8.7h1.6"/><path d="M6 3.6v2.5M4.75 4.85h2.5"/></svg></span><span class="install-btn-label">홈 추가</span></button>
         <button id="user-chip" class="user-chip" type="button" data-action="open-account" aria-label="내 공간 메뉴" hidden>내 공간</button>
         <button id="refresh-btn" class="refresh-btn" type="button" aria-label="새로고침"><span class="refresh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4v7h-7"/></svg></span><span>새로고침</span></button>
+        <button id="guide-btn" class="guide-btn" type="button" data-action="open-app-guide" aria-label="사용 가이드 보기">?</button>
       </div>
     </div>
     <div class="datebar">
@@ -3593,6 +3624,7 @@
         loading = false;
         if (manual && btn) { btn.classList.remove('spinning'); btn.disabled = false; }
         render();
+        maybeShowAppGuide(); // 개인 모드(data.json) 첫 진입 가이드
         if (manual) {
           if (!dataError && DATA) toast('최신 데이터를 불러왔어요 · ' + fmtUpdated(DATA.updatedAt));
           else if (dataSource === 'cache') toast('data.json을 불러오지 못해 저장된 데이터를 보여줘요');
@@ -3902,6 +3934,7 @@
         chip.hidden = true;
         if (datebarEl) datebarEl.hidden = true;
         var rbtnLock = document.getElementById('refresh-btn'); if (rbtnLock) rbtnLock.hidden = true;
+        var gbtnLock = document.getElementById('guide-btn'); if (gbtnLock) gbtnLock.hidden = true;
         landingEl.hidden = !(currentScreen === 'landing' || currentScreen === 'notfound' || currentScreen === 'loading');
         lockEl.hidden = currentScreen !== 'lock';
         if (!landingEl.hidden) landingEl.innerHTML = gateLandingHTML();
@@ -3912,6 +3945,7 @@
       if (tabFadeEl) tabFadeEl.hidden = false;
       if (datebarEl) datebarEl.hidden = !showDatebar;
       var rbtnApp = document.getElementById('refresh-btn'); if (rbtnApp) rbtnApp.hidden = false;
+      var gbtnApp = document.getElementById('guide-btn'); if (gbtnApp) gbtnApp.hidden = false;
       chip.hidden = !currentUser || !!viewingUser;
       if (currentUser) {
         var cname = currentUser.nickname || currentUser.userId;
@@ -4163,6 +4197,35 @@
     openGoalDueSheet();
   }
 
+  // ---------- 앱 사용 가이드 팝업 (첫 진입 자동 · 헤더 ? 로 언제든 다시 보기) ----------
+  // '다시 보지 않기'를 누른 사용자·기기에만 localStorage 로 자동 표시를 생략한다.
+  // 확인(닫기)만 누르면 저장하지 않으므로 다음 접속에 다시 뜬다. 한 번 불러온 동안은 한 번만 연다.
+  var appGuideShownThisLoad = false;
+  function appGuideHiddenKey(uid) { return 'fitness_app_guide_hidden_' + (uid || 'local'); }
+  function isAppGuideHidden(uid) { try { return localStorage.getItem(appGuideHiddenKey(uid)) === '1'; } catch (e) { return false; } }
+  function setAppGuideHidden(uid) { try { localStorage.setItem(appGuideHiddenKey(uid), '1'); } catch (e) {} }
+  function appGuideCurrentUid() { return (currentUser && currentUser.userId) || 'local'; }
+  function openAppGuideSheet() {
+    sheetState = { type: 'app-guide', hideNext: false };
+    renderSheet();
+  }
+  function appGuideClose() {
+    var chk = document.getElementById('app-guide-hide-chk');
+    if (chk && chk.checked) setAppGuideHidden(appGuideCurrentUid());
+    closeSheet();
+  }
+  // 앱 화면이 실제로 뜬 뒤 한 번만 — 로딩·잠금·타인 열람·다른 시트(목표일 결과 등)가 열려 있으면 건너뛴다
+  function maybeShowAppGuide() {
+    if (appGuideShownThisLoad) return;
+    if (sheetState) return;
+    if (!DATA) return;
+    if (MODE === 'multi' && (currentScreen !== 'app' || !currentUser)) return;
+    if (viewingUser) return;
+    if (isAppGuideHidden(appGuideCurrentUid())) return;
+    appGuideShownThisLoad = true;
+    openAppGuideSheet();
+  }
+
   function applyUserRecord(rec, unlocked) {
     viewingUser = null;
     currentUser = {
@@ -4194,6 +4257,7 @@
     heroPickPart = '';
     render();
     maybeShowGoalDue(); // 목표일이 도래했으면 진입 시 결과 요약 + 다음 목표 안내 시트를 자동으로
+    maybeShowAppGuide(); // 첫 진입 사용 가이드 자동 노출 (다시 보지 않기 전까지)
   }
   // 도협(관리자) 세션이 이 브라우저에 남아 있으면 타인 공간을 PIN 없이 읽기 전용으로 열어 준다
   function enterAdminReadOnly(targetRec) {
@@ -4458,9 +4522,23 @@
         + headEl + body + '</section>';
     }).join('');
 
-    return summaryHTML
-      + (canEditNow() ? dietGuideHTML() : '')
+    // 상단 1줄 고정 안내 스트립이 기존 식단 안내 배너를 대신한다 (피클 채팅 자동 반영 + 7일 실측 TDEE)
+    return usageStripHTML('diet')
+      + summaryHTML
       + mealBlocks;
+  }
+
+  // ---------- 탭 상단 1줄 고정 안내 스트립 (닫히지 않고 상시 노출 · 핵심 사용법 망각 방지) ----------
+  var USAGE_STRIPS = {
+    summary: '식단·체중은 피클에 말하면 자동 반영 · 7일 쌓이면 실측 TDEE 계산',
+    diet: '식단·체중은 피클에 말하면 자동 반영 · 7일 쌓이면 실측 TDEE 계산',
+    workout: '하루 대표운동 1개만 기록 · 보조운동은 주차·디로딩 기준만 감으로',
+    inbody: '인바디는 결과지 사진으로 피클에 반영 · 평소엔 체중만 입력해도 자동 추정'
+  };
+  function usageStripHTML(kind) {
+    var t = USAGE_STRIPS[kind];
+    if (!t) return '';
+    return '<div class="usage-strip usage-strip-' + kind + '" role="note" aria-label="' + esc(t) + '"><span class="usage-strip-t">' + esc(t) + '</span></div>';
   }
 
   // 식단 탭 안내 배너 — 식단은 피클 채팅으로 보내면 자동 등록되고, 앱에서는 수정·삭제만 한다
@@ -4641,8 +4719,9 @@
   }
 
   function summaryHTML() {
-    // 2단 구성: 상단 = 오늘 식단 + 오늘 순 밸런스 통합 카드 / 하단 = 목표 체중 여정 그래프 (가로 풀폭)
-    return summaryFoodCardHTML()
+    // 2단 구성: 상단 1줄 고정 안내 → 오늘 식단 + 오늘 순 밸런스 통합 카드 / 하단 = 목표 체중 여정 그래프 (가로 풀폭)
+    return usageStripHTML('summary')
+      + summaryFoodCardHTML()
       + goalJourneyCardHTML();
   }
 
@@ -6220,9 +6299,9 @@
 
     var planCard = todayPlanHTML();
 
-    // 운동 탭: 주차 개요(맨 위) → 오늘 예정 운동(히어로) → 이번 주 운동별 수행 횟수(부위 타일 탭 → 부위 기록 모달)
+    // 운동 탭: 상단 1줄 고정 안내 → 주차 개요 → 오늘 예정 운동(히어로) → 이번 주 운동별 수행 횟수(부위 타일 탭 → 부위 기록 모달)
     // (보조 운동 가이드·긴 이번 주 운동 기록 카드 제거 · 대표운동 PR 타일은 PR 탭으로 일원화 · 2026-12-24)
-    return banner + planCard + weekExerciseCountsHTML();
+    return usageStripHTML('workout') + banner + planCard + weekExerciseCountsHTML();
   }
 
   // 보조 운동 가이드 — 저장된 목표 유형(DATA.goals.goalType)에 따라 감량기 / 유지·증량기 기준을 자동 분기
@@ -6999,6 +7078,7 @@
         weightKg: numOrNull(r.weightKg),
         skeletalMuscleKg: numOrNull(r.skeletalMuscleKg),
         bodyFatPct: numOrNull(r.bodyFatPct),
+        estimated: r.estimated === true,
         score: numOrNull(r.inbodyScore != null ? r.inbodyScore : r.score),
         _local: !!r._local
       };
@@ -7009,6 +7089,49 @@
         return at < bt ? -1 : at > bt ? 1 : 0;
       });
   }
+
+  // ===== INBODY_ESTIMATE_PURE_START =====
+  // 체중만 입력했을 때 최근 실측 기록의 평균 비율로 골격근량·체지방률을 추정하는 순수 함수.
+  // - 기준 기록: estimated===true 인 자동 추정 기록은 제외하고, 체중·골격근량·체지방률이 모두 있는 기록만
+  // - 대상 날짜(beforeDate)가 있으면 그 이전 기록만 사용(없으면 전체 기간으로 폴백)
+  // - 최근 3건에 1:2:4 가중치(최신일수록 높게) → 골격근 비율(골격근량/체중) 평균×새 체중, 체지방률 평균
+  function estimateInbodyFromWeight(weightKg, list, opts) {
+    opts = opts || {};
+    var w = Number(weightKg);
+    if (!isFinite(w) || w <= 0) return null;
+    var excl = opts.excludeId || '';
+    function pick(beforeDate) {
+      return (Array.isArray(list) ? list : []).filter(function (r) {
+        if (!r || r.estimated === true) return false;
+        if (excl && r.id === excl) return false;
+        var rw = Number(r.weightKg), rm = Number(r.skeletalMuscleKg), rf = Number(r.bodyFatPct);
+        if (!(rw > 0) || !(rm > 0) || !(rf > 0)) return false;
+        if (beforeDate && String(r.date || '') >= beforeDate) return false;
+        return true;
+      });
+    }
+    var refs = pick(opts.beforeDate || '');
+    if (!refs.length && opts.beforeDate) refs = pick('');
+    if (!refs.length) return null;
+    refs.sort(function (a, b) {
+      var ad = String(a.date || '') + ' ' + String(a.time || ''), bd = String(b.date || '') + ' ' + String(b.time || '');
+      return ad < bd ? -1 : ad > bd ? 1 : 0;
+    });
+    var recent = refs.slice(-3);
+    var wsum = 0, sumRatio = 0, sumFat = 0;
+    for (var i = 0; i < recent.length; i++) {
+      var wt = Math.pow(2, i); // 오래된 기록 1 · 최신 쪽으로 2배씩
+      var rr = recent[i];
+      sumRatio += wt * (Number(rr.skeletalMuscleKg) / Number(rr.weightKg));
+      sumFat += wt * Number(rr.bodyFatPct);
+      wsum += wt;
+    }
+    var smm = Math.round(w * (sumRatio / wsum) * 10) / 10;
+    var bf = Math.round((sumFat / wsum) * 10) / 10;
+    if (!(smm > 0) || !(bf > 0) || bf > 100 || smm >= w) return null;
+    return { skeletalMuscleKg: smm, bodyFatPct: bf, refCount: recent.length, refDate: String(recent[recent.length - 1].date || '') };
+  }
+  // ===== INBODY_ESTIMATE_PURE_END =====
 
   function niceStep(raw) {
     if (!(raw > 0)) return 1;
@@ -8419,6 +8542,7 @@
       if (wMin != null && r.skeletalMuscleKg != null && r.weightKg === wMin) flags += '<span class="inb-flag minmax">기간 최저</span>';
       if (wMax != null && r.skeletalMuscleKg != null && r.weightKg === wMax) flags += '<span class="inb-flag minmax">기간 최고</span>';
       if (o.i === lastIdx) flags += '<span class="inb-flag latest">최신</span>';
+      if (r.estimated) flags += '<span class="inb-flag est" title="체중만 입력해 최근 기록 비율로 자동 추정한 값">추정</span>';
       if (r._local) flags += '<span class="tag-local">임시</span>';
       var canEdit = canEditNow();
       var edit = canEdit && r.id
@@ -8453,7 +8577,8 @@
     inbComboMeta = null;
     var allList = inbodyRecords();
     if (!allList.length) {
-      return '<section class="card"><div class="sec-head"><h2 class="sec-title">체성분</h2>'
+      return usageStripHTML('inbody')
+        + '<section class="card"><div class="sec-head"><h2 class="sec-title">체성분</h2>'
         + (canEditNow() ? '<button type="button" class="goal-btn" data-action="open-goal" aria-label="목표 설정">목표 설정</button>' : '')
         + '</div>'
         + '<div class="empty-box">체성분 기록이 아직 없어요</div>'
@@ -8466,7 +8591,8 @@
     var list = filterInbodyByTime(allList, tFilter);
     var listHTML = inbodyListCardHTML(allList);
     if (!list.length) {
-      return inbodySummaryEmptyHTML(tFilter)
+      return usageStripHTML('inbody')
+        + inbodySummaryEmptyHTML(tFilter)
         + energyBalanceHTML()
         + '<section class="card"><div class="sec-head"><h2 class="sec-title">추이</h2><span class="sec-sub">' + tLabel + ' 시간대</span></div>'
         + inbodyTimeFilterHTML(allList, tFilter)
@@ -8683,8 +8809,9 @@
       + deltaLineHTML
       + '</section>';
 
-    // 순서: 체성분 요약 → 오늘 에너지 밸런스 → 인바디 변화 그래프 → 측정 기록 아코디언 (+ 인바디 기록 버튼은 제거 — 인바디는 피클 채팅으로 등록)
-    return summaryHTML
+    // 순서: 상단 1줄 고정 안내 → 체성분 요약 → 오늘 에너지 밸런스 → 인바디 변화 그래프 → 측정 기록 아코디언 (+ 인바디 기록 버튼은 제거 — 인바디는 피클 채팅으로 등록)
+    return usageStripHTML('inbody')
+      + summaryHTML
       + energyBalanceHTML()
       + chartHTML
       + listHTML;
@@ -8886,6 +9013,7 @@
       + '<div></div>'
       + '</div>'
       + '<div class="inb-time-hint">04:00~11:59은 아침(공복) · 12:00~03:59는 저녁(밤)으로 분류돼요</div>'
+      + '<div class="inb-est-hint">체중만 입력하면 최근 기록을 바탕으로 골격근량·체지방률이 자동 추정돼요</div>'
       + '<button type="submit" class="btn-primary" aria-label="' + (isEdit ? '인바디 기록 수정 저장하기' : '인바디 기록 저장하기') + '">' + (isEdit ? '수정 저장하기' : '저장하기') + '</button>'
       + '</form>'
       + '</div>';
@@ -9532,6 +9660,28 @@
       + '</div>';
   }
 
+  // 앱 사용 가이드 팝업 — 첫 진입 자동 노출(다시 보지 않기 전까지) · 헤더 ? 로 언제든 다시 열기
+  // NRC 화이트·블랙·오렌지 미니멀: 맨 위 정체성 1줄 + 핵심 2개 카드(01·02) + 다시 보지 않기 + 확인
+  function appGuideSheetHTML() {
+    var hideChk = !!(sheetState && sheetState.hideNext);
+    function card(num, title, text) {
+      return '<div class="ag-card"><div class="ag-num" aria-hidden="true">' + num + '</div><div class="ag-body">'
+        + '<h3 class="ag-title">' + esc(title) + '</h3><p class="ag-text">' + text + '</p></div></div>';
+    }
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">사용 가이드</h2><div class="sheet-sub">처음 켜도 헷갈리지 않게 · 핵심만</div></div>'
+      + '<button type="button" class="sheet-close" data-action="app-guide-close" aria-label="가이드 닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<div class="ag-lead">음식·체중 기록은 직접 입력할 필요 없이 <b>피클에 말하면 바로 반영</b>됩니다.</div>'
+      + card('01', '체중·식단 → 실측 TDEE 자동 계산',
+        '인바디는 처음 <b>1번만</b> 아무 곳에서나 측정해 기록해 두세요. 첫 인바디 <b>결과지 사진</b>을 피클에 올려주면 바로 반영됩니다. 평소엔 집 체중계로 <b>체중만</b> 재서 올려도 최근 기록을 바탕으로 <b>추정 인바디</b>가 자동 계산됩니다. 이렇게 체중·식단이 <b>7일 이상</b> 쌓이면 내 몸의 <b>실측 추정 TDEE</b>가 나오고, 감량 추세에 맞춰 <b>섭취 칼로리가 재조정</b>됩니다.')
+      + card('02', '운동 → 대표운동 1개만 기록',
+        '하루에 <b>대표운동 1개만</b> 기록하세요. 몸풀기와 나머지 보조운동은 헬스장·기구마다 무게감이 달라 추적 의미가 없으니 굳이 기록하지 않고 평소 감대로 하시면 됩니다. 다만 <b>주차별 무게 기준</b>(디로딩 주차엔 가볍게)과 <b>세트 수·횟수</b>는 어느 정도 따라 주세요.')
+      + '<label class="ag-hide"><input type="checkbox" id="app-guide-hide-chk"' + (hideChk ? ' checked' : '') + '><span>다시 보지 않기 (다음부터 자동으로 안 뜸)</span></label>'
+      + '<button type="button" class="btn-primary" data-action="app-guide-close" aria-label="가이드 확인하고 닫기">확인</button>'
+      + '</div>';
+  }
+
   // 신규 사용자 시작 시트 — 접이식 4줄(가슴·등·하체·어깨 각 2종) 초기 대표운동 선택
   function createLiftPickerHTML() {
     var rows = CREATE_LIFT_PARTS.map(function (m) {
@@ -9733,6 +9883,7 @@
     if (st.type === 'inbody') return st.editId ? '인바디 기록 수정' : '인바디 기록 추가';
     if (st.type === 'goal') return goalConfiguredNow() ? '목표 수정' : '목표 설정';
     if (st.type === 'goal-due') return '목표일 결과';
+    if (st.type === 'app-guide') return '사용 가이드';
     if (st.type === 'create') return '내 기록 시작하기';
     if (st.type === 'load') return '기존 기록 불러오기';
     if (st.type === 'account') return '내 공간 메뉴';
@@ -9767,6 +9918,7 @@
       : sheetState.type === 'workout' ? workoutSheetHTML()
       : sheetState.type === 'goal' ? goalSheetHTML()
       : sheetState.type === 'goal-due' ? goalDueSheetHTML()
+      : sheetState.type === 'app-guide' ? appGuideSheetHTML()
       : sheetState.type === 'create' ? createSheetHTML()
       : sheetState.type === 'load' ? loadSheetHTML()
       : sheetState.type === 'calendar' ? calendarSheetHTML()
@@ -10252,8 +10404,19 @@
       time: tVal || null,
       weightKg: round1(Number(wRaw)),
       skeletalMuscleKg: mRaw === '' ? null : round1(Number(mRaw)),
-      bodyFatPct: fRaw === '' ? null : round1(Number(fRaw))
+      bodyFatPct: fRaw === '' ? null : round1(Number(fRaw)),
+      estimated: false
     };
+    // 체중만 입력했을 때: 최근 실측 기록(또는 최근 평균 비율) 기반으로 비어 있는 골격근량·체지방률을 자동 추정해 저장
+    if (mRaw === '' || fRaw === '') {
+      var est = estimateInbodyFromWeight(payload.weightKg, inbodyRecords(), { excludeId: sheetState.editId || '', beforeDate: date });
+      if (est) {
+        if (mRaw === '') payload.skeletalMuscleKg = est.skeletalMuscleKg;
+        if (fRaw === '') payload.bodyFatPct = est.bodyFatPct;
+        payload.estimated = true;
+      }
+    }
+    var estToastTxt = payload.estimated ? ' · 추정 인바디 자동 계산' : '';
     if (sheetState.editId) {
       payload.updatedAt = nowIso();
       if (MODE === 'multi') {
@@ -10269,7 +10432,7 @@
       }
       closeSheet();
       render();
-      toast('인바디 기록 수정 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')');
+      toast('인바디 기록 수정 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')' + estToastTxt);
       return;
     }
     var entry = Object.assign({ id: MODE === 'multi' ? 'ib-' + date.replace(/-/g, '') : uid('loc-inbody'), kind: 'inbody', createdAt: nowIso() }, payload);
@@ -10284,14 +10447,14 @@
         persistUser();
         closeSheet();
         render();
-        toast('기존 날짜 기록 업데이트 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')');
+        toast('기존 날짜 기록 업데이트 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')' + estToastTxt);
         return;
       }
       DATA.inbody.history.push(entry);
       persistUser();
       closeSheet();
       render();
-      toast('인바디 기록 추가 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')', { type: 'multi-remove-entry', id: entry.id });
+      toast('인바디 기록 추가 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')' + estToastTxt, { type: 'multi-remove-entry', id: entry.id });
       return;
     }
     localEntries.push(entry);
@@ -10834,8 +10997,11 @@
       if (dtd) setGoalDueDismissed(duid, dtd, todayStr());
       closeSheet();
       toast('나중에 다시 목표를 설정할 수 있어요');
+      setTimeout(function () { maybeShowAppGuide(); }, 260); // 목표일 시트를 닫은 뒤 이어서 첫 진입 가이드
       return;
     }
+    if (action === 'open-app-guide') { openAppGuideSheet(); return; }
+    if (action === 'app-guide-close') { appGuideClose(); return; }
     if (action === 'open-lift') { openLiftSheet(); return; }
     if (action === 'edit-lift') {
       var liftIdx = findLiftIndex(el.dataset.index, el.dataset.liftId || '');
@@ -11223,6 +11389,9 @@
       showRecovery = !!e.target.checked;
       render();
     }
+    if (e.target && e.target.id === 'app-guide-hide-chk' && sheetState && sheetState.type === 'app-guide') {
+      sheetState.hideNext = !!e.target.checked;
+    }
   });
 
   document.addEventListener('input', function (e) {
@@ -11341,12 +11510,17 @@
   });
 
   document.getElementById('sheet-overlay').addEventListener('click', function (e) {
-    if (e.target.id === 'sheet-overlay') closeSheet();
+    if (e.target.id === 'sheet-overlay') {
+      if (sheetState && sheetState.type === 'app-guide') { appGuideClose(); return; }
+      closeSheet();
+    }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       // 풀스크린 운동 페이지는 ← 나가기 버튼으로만 빠져나온다 (실수로 닫히지 않게 Esc 무시)
-      if (sheetState && sheetState.type !== 'part') closeSheet();
+      if (sheetState && sheetState.type !== 'part') {
+        if (sheetState.type === 'app-guide') appGuideClose(); else closeSheet();
+      }
     }
     if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute) {
       if (e.target.getAttribute('data-pt')) {
