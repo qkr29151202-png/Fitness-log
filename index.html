@@ -17,7 +17,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261224-2135">
+<meta name="app-version" content="20261225-1005">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -466,6 +466,59 @@
   .net-week-bar i { display: block; height: 100%; border-radius: 999px; background: var(--good); }
   .net-week-bar i.surplus { background: var(--signal); }
 
+  /* ---------- 요약 탭 상단 통합 카드: 오늘 식단(4중 링 + 2×2 매크로) + 오늘 순 밸런스 (2026-12-25 2단 압축) ---------- */
+  .sum-food { gap: 7px; padding: 12px 14px 9px; }
+  .sf-diet {
+    display: flex; flex-direction: column; gap: 7px; width: 100%; padding: 0; border: 0;
+    background: transparent; color: inherit; text-align: left; cursor: pointer; font-family: inherit;
+    transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sf-diet:active, .sf-net:active { transform: scale(.985); }
+  .sf-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .sf-ring { flex: 0 0 104px; width: 104px; height: 104px; }
+  .sf-ring .rings-svg { width: 104px; height: 104px; display: block; }
+  .sf-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .sf-tile { display: flex; flex-direction: column; gap: 0; min-width: 0; background: var(--card2); border-radius: 10px; padding: 5px 8px 5px; }
+  .sf-l { display: flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; color: var(--quiet); line-height: 1.25; letter-spacing: -0.01em; white-space: nowrap; }
+  .sf-v { display: flex; align-items: baseline; gap: 2px; white-space: nowrap; line-height: 1.1; letter-spacing: -0.04em; }
+  .sf-v b { font-size: 17px; font-weight: 900; letter-spacing: -0.05em; }
+  .sf-v .of { font-size: 9.5px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; }
+  .sf-v .u { margin-left: 1px; font-size: 8.5px; font-weight: 800; color: var(--faint); letter-spacing: 0; }
+  .sf-n { font-size: 9px; font-weight: 700; color: var(--faint); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sf-tile.kcal .sf-v b { color: var(--ring-kcal-ink); }
+  .sf-tile.protein .sf-v b { color: var(--ring-protein-ink); }
+  .sf-tile.carb .sf-v b { color: var(--ring-carb-ink); }
+  .sf-tile.fat .sf-v b { color: var(--ring-fat-ink); }
+  .sf-tile.over .sf-n { color: var(--over); font-weight: 900; }
+  .sf-extra { display: flex; align-items: center; gap: 12px; min-width: 0; overflow: hidden; padding-top: 1px; }
+  .sf-ex { display: inline-flex; align-items: baseline; gap: 3px; font-size: 10.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+  .sf-ex .ring-dot { align-self: center; }
+  .sf-ex b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 900; color: var(--text); letter-spacing: -0.03em; }
+  .sf-ex .of, .sf-ex .u { font-size: 9.5px; font-weight: 800; color: var(--faint); }
+  .sf-ex.over b { color: var(--over); }
+  .sf-net {
+    display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 8px 0 0; margin: 0;
+    border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--text);
+    font-family: inherit; text-align: left; cursor: pointer;
+    transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sf-net-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .sf-net-title { font-size: 12px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; }
+  .sf-net .net-badge { padding: 2px 7px; font-size: 9.5px; }
+  .sf-net-v { margin-left: auto; display: inline-flex; align-items: baseline; gap: 2px; white-space: nowrap; line-height: 1.0; letter-spacing: -0.05em; }
+  .sf-net-v b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 900; color: var(--faint); }
+  .sf-net-v.deficit b { color: var(--good); }
+  .sf-net-v.surplus b { color: var(--signal); }
+  .sf-net-v .u { margin-left: 1px; font-size: 9.5px; font-weight: 800; color: var(--faint); letter-spacing: 0; }
+  .sf-net-chev { flex: 0 0 18px; width: 18px; height: 18px; border-radius: 50%; background: var(--fill); color: var(--quiet); display: grid; place-items: center; font-size: 12px; font-weight: 900; line-height: 1; padding-bottom: 1px; }
+  .sf-week { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+  .sf-week-t { font-size: 10px; font-weight: 800; color: var(--quiet); line-height: 1.3; white-space: nowrap; }
+  .sf-week-v { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 10.5px; font-weight: 900; color: var(--quiet); letter-spacing: -0.02em; line-height: 1.3; white-space: nowrap; }
+  .sf-week-v b { font-weight: 900; color: var(--good); }
+  .sf-week-v.idle b { color: var(--faint); }
+  .sf-week-v.surplus b { color: var(--signal); }
+  .sf-week-v em { font-style: normal; margin-left: 4px; font-size: 10px; font-weight: 900; color: var(--quiet); }
+
   /* ---------- 요약 탭: 슬림 목표 설정 바 + 목표 체중 여정 카드 ---------- */
   .goal-bar {
     display: flex; align-items: center; gap: 8px; width: 100%;
@@ -492,7 +545,18 @@
     padding: 4px 8px; border-radius: 999px; background: var(--accent-soft); white-space: nowrap; line-height: 1.2;
   }
   html[data-theme="light"] .goal-bar-edit { color: var(--text); }
-  .goal-journey-card { position: relative; padding: 14px 14px 12px; gap: 8px; }
+  .goal-journey-card { position: relative; padding: 10px 12px 7px; gap: 2px; }
+  .goal-journey-open {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 0; border: 0;
+    background: transparent; color: inherit; text-align: left; cursor: pointer; font-family: inherit;
+  }
+  .goal-set-btn {
+    flex: 0 0 auto; height: 24px; padding: 0 9px; border-radius: 999px; border: 0;
+    background: var(--accent-soft); color: var(--fit-lime); font-family: inherit;
+    font-size: 10.5px; font-weight: 900; letter-spacing: -0.01em; cursor: pointer; line-height: 24px; white-space: nowrap;
+  }
+  html[data-theme="light"] .goal-set-btn { color: var(--text); }
+  .goal-set-btn:active { transform: scale(.96); }
   .goal-journey-main {
     display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 0; border: 0;
     background: transparent; color: inherit; text-align: left; cursor: pointer; font-family: inherit;
@@ -501,8 +565,8 @@
   }
   .goal-journey-main .inb-chart { pointer-events: none; }
   .goal-journey-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .goal-journey-title { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 16px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.25; }
-  .goal-journey-title svg { width: 18px; height: 18px; display: block; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .goal-journey-title { display: inline-flex; align-items: center; gap: 5px; margin: 0; font-size: 15px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.25; white-space: nowrap; }
+  .goal-journey-title svg { width: 17px; height: 17px; display: block; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   html[data-theme="light"] .goal-journey-title svg { stroke: var(--text); }
   .goal-journey-sub { margin-left: auto; font-size: 10.5px; font-weight: 700; color: var(--faint); letter-spacing: -0.01em; white-space: nowrap; }
   .goal-journey-go {
@@ -517,13 +581,15 @@
   }
   .goal-edit-btn:active { transform: scale(.975); background: var(--accent-soft); }
   .goal-lens-reset {
-    position: absolute; right: 14px; top: 54px; z-index: 3;
+    position: absolute; right: 12px; top: 40px; z-index: 3;
     height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line);
     background: var(--accent-soft); color: var(--accent); font-size: 10px; font-weight: 800;
     letter-spacing: -0.01em; cursor: pointer; font-family: inherit; line-height: 22px;
   }
   html[data-theme="light"] .goal-lens-reset { color: var(--text); }
-  .inb-jhint { margin: 3px 4px 0; font-size: 9.5px; font-weight: 600; color: var(--faint); line-height: 1.35; text-align: right; }
+  .inb-jhint { margin: 0 4px 0; font-size: 9px; font-weight: 600; color: var(--faint); line-height: 1.3; text-align: right; }
+  .inb-jlegend { margin: 0 4px 0; font-size: 9.5px; gap: 1px 10px; }
+  .inb-jlegend .inb-lg-sw { width: 13px; }
 
   /* ---------- 스마트 목표 설정 시트 ---------- */
   .goal-seg-row { display: flex; flex-direction: column; gap: 4px; }
@@ -3841,7 +3907,71 @@
       + '<span class="goal-bar-edit">설정 ›</span>'
       + '</button>';
   }
-  // 요약 탭 하단 풀-와이드 목표 체중 여정 카드 — 카드를 누르면 체성분 탭으로 이동, 목표 수정 버튼은 시트 열기
+  // 요약 탭 상단 통합 카드 — 오늘 식단(4중 링 + 2×2 매크로 + 당류·남은 칼로리) + 오늘 순 밸런스·이번 주 누적 적자.
+  // 390×844 첫 화면에 목표 체중 여정 그래프와 함께 들어오도록 컴팩트하게 묶었다. (식단 탭 카드 ringsCardHTML 은 그대로)
+  function summaryFoodCardHTML() {
+    var goals = DATA.goals || {};
+    var day = getDay(selectedDate);
+    var t = sumMeals(day.meals);
+    var goalKcal = num(goals.calories), goalPro = num(goals.protein), goalCarb = num(goals.carbs), goalFat = num(goals.fat);
+    var sugarLimit = num(goals.sugarLimit);
+    var remainKcal = round1(goalKcal - t.kcal);
+    var overKcal = remainKcal < -0.5;
+
+    function ringSVG(cls, r, val, goal) {
+      var C = 2 * Math.PI * r;
+      var pct = goal > 0 ? Math.min(100, Math.max(0, val / goal * 100)) : 0;
+      var dash = C * pct / 100;
+      var off = (C - dash).toFixed(2);
+      return '<circle class="ring-track ' + cls + '" cx="66" cy="66" r="' + r + '"/>'
+        + '<circle class="ring-prog ' + cls + (ringAnimNow ? ' anim' : '') + '" cx="66" cy="66" r="' + r + '" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + off + '" style="--ring-circ:' + C.toFixed(2) + 'px;--ring-off:' + off + 'px"/>';
+    }
+
+    var macros = [
+      { cls: 'kcal', label: '칼로리', val: kcalFmt(t.kcal), of: '/ ' + kcalFmt(goalKcal), unit: 'kcal',
+        note: overKcal ? ('+' + kcalFmt(Math.abs(remainKcal)) + ' 초과') : ('남은 ' + kcalFmt(Math.max(0, remainKcal))), over: overKcal },
+      { cls: 'protein', label: '단백질', val: fmtNum(t.protein), of: '/ ' + fmtNum(goalPro), unit: 'g',
+        note: t.protein > goalPro + 1e-9 ? ('+' + fmtNum(t.protein - goalPro) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalPro - t.protein)) + 'g'), over: t.protein > goalPro + 1e-9 },
+      { cls: 'carb', label: '탄수화물', val: fmtNum(t.carbs), of: '/ ' + fmtNum(goalCarb), unit: 'g',
+        note: t.carbs > goalCarb + 1e-9 ? ('+' + fmtNum(t.carbs - goalCarb) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalCarb - t.carbs)) + 'g'), over: t.carbs > goalCarb + 1e-9 },
+      { cls: 'fat', label: '지방', val: fmtNum(t.fat), of: '/ ' + fmtNum(goalFat), unit: 'g',
+        note: t.fat > goalFat + 1e-9 ? ('+' + fmtNum(t.fat - goalFat) + 'g 초과') : ('남은 ' + fmtNum(Math.max(0, goalFat - t.fat)) + 'g'), over: t.fat > goalFat + 1e-9 }
+    ];
+    var tileHTML = macros.map(function (r) {
+      return '<span class="sf-tile ' + r.cls + (r.over ? ' over' : '') + '">'
+        + '<span class="sf-l"><i class="ring-dot ' + r.cls + '"></i>' + r.label + '</span>'
+        + '<span class="sf-v"><b>' + r.val + '</b><span class="of">' + r.of + '</span><span class="u">' + r.unit + '</span></span>'
+        + '<span class="sf-n">' + r.note + '</span></span>';
+    }).join('');
+
+    var sugarOver = t.sugar > sugarLimit + 1e-9;
+    var extraHTML = '<span class="sf-extra">'
+      + '<span class="sf-ex sugar' + (sugarOver ? ' over' : '') + '"><i class="ring-dot sugar"></i>당류 <b>' + fmtNum(t.sugar) + '</b><span class="of">/ ' + fmtNum(sugarLimit) + ' g</span></span>'
+      + '<span class="sf-ex kcal' + (overKcal ? ' over' : '') + '"><i class="ring-dot kcal"></i>남은 칼로리 <b>' + (overKcal ? '−' : '') + kcalFmt(Math.abs(remainKcal)) + '</b><span class="u">kcal' + (overKcal ? ' 초과' : '') + '</span></span>'
+      + '</span>';
+
+    var aria = '칼로리 ' + kcalFmt(t.kcal) + ' / ' + kcalFmt(goalKcal) + ' kcal, 단백질 ' + fmtNum(t.protein) + ' / ' + fmtNum(goalPro) + ' g, 탄수화물 ' + fmtNum(t.carbs) + ' / ' + fmtNum(goalCarb) + ' g, 지방 ' + fmtNum(t.fat) + ' / ' + fmtNum(goalFat) + ' g';
+    var svgHTML = '<svg class="rings-svg" viewBox="0 0 132 132" role="img" aria-label="오늘 활동 링 · ' + esc(aria) + '">'
+      + '<g transform="rotate(-90 66 66)">'
+      + ringSVG('kcal', 56, t.kcal, goalKcal)
+      + ringSVG('protein', 42.5, t.protein, goalPro)
+      + ringSVG('carb', 29, t.carbs, goalCarb)
+      + ringSVG('fat', 15.5, t.fat, goalFat)
+      + '</g></svg>';
+
+    var dateTxt = fmtDateLong(selectedDate);
+    var headRight = dateTxt + ' · 식단 ›';
+    return '<section class="card summary sum-card sum-food">'
+      + '<button type="button" class="sf-diet" data-tab="diet" aria-label="오늘 식단 링 · ' + esc(aria) + ' · 당류 ' + fmtNum(t.sugar) + ' / ' + fmtNum(sugarLimit) + ' g · 탭하면 식단 탭으로 이동">'
+      + '<span class="sum-head"><span class="sec-title">오늘 식단</span><span class="sum-date">' + esc(headRight) + '</span></span>'
+      + '<span class="sf-top"><span class="sf-ring">' + svgHTML + '</span><span class="sf-grid">' + tileHTML + '</span></span>'
+      + extraHTML
+      + '</button>'
+      + netBalanceStripHTML()
+      + '</section>';
+  }
+
+  // 요약 탭 하단 풀-와이드 목표 체중 여정 카드 — 그래프를 누르면 체성분 탭으로 이동, 헤더의 설정 › 버튼은 목표 설정 시트 열기
   function goalJourneyCardHTML() {
     var ibList = inbodyRecords();
     var hasW = ibList.some(function (r) { return r.weightKg != null; });
@@ -3858,23 +3988,23 @@
     }
     var trendIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5.5-6 4 4L21 6"/><path d="M15 6h6v6"/></svg>';
     return '<section class="card goal-journey-card">'
-      + '<button type="button" class="goal-journey-main" data-tab="inbody" aria-label="목표 체중 여정 그래프 · 체성분 탭 보기">'
-      + '<span class="goal-journey-head"><span class="goal-journey-title">' + trendIco + '목표 체중 여정</span>'
+      + '<div class="goal-journey-head">'
+      + '<button type="button" class="goal-journey-open" data-tab="inbody" aria-label="목표 체중 여정 그래프 · 체성분 탭 보기">'
+      + '<span class="goal-journey-title">' + trendIco + '목표 체중 여정</span>'
       + '<span class="goal-journey-sub">' + esc(sub) + '</span>'
-      + '<span class="goal-journey-go" aria-hidden="true">›</span></span>'
+      + '</button>'
+      + (viewingUser ? '' : '<button type="button" class="goal-set-btn" data-action="open-goal" aria-label="목표 설정 열기">설정 ›</button>')
+      + '</div>'
+      + '<button type="button" class="goal-journey-main" data-tab="inbody" aria-label="목표 체중 여정 그래프 · 좌우로 밀면 그 구간이 확대돼요 · 체성분 탭 보기">'
       + chart
       + '</button>'
       + '<button type="button" class="goal-lens-reset" data-action="journey-reset" aria-label="최신 구간으로 돌아가기" hidden>최신으로</button>'
-      + (viewingUser ? '' : '<button type="button" class="goal-edit-btn" data-action="open-goal" aria-label="목표 수정">목표 수정</button>')
       + '</section>';
   }
 
   function summaryHTML() {
-    var ringCard = ringsCardHTML({ link: true });
-    // 순서: 목표 바 → 식단 4겹 링(당류·남은 칼로리 타일 포함) → 오늘 순 밸런스·이번 주 누적 적자 → 목표 체중 여정 그래프
-    return goalBarHTML()
-      + ringCard
-      + netBalanceCardHTML()
+    // 2단 구성: 상단 = 오늘 식단 + 오늘 순 밸런스 통합 카드 / 하단 = 목표 체중 여정 그래프 (가로 풀폭)
+    return summaryFoodCardHTML()
       + goalJourneyCardHTML();
   }
 
@@ -5664,9 +5794,9 @@
       + '</section>';
   }
 
-  // 요약 탭 — 오늘 순 밸런스 + 이번 주 누적 적자 요약 카드. ebStats() 값을 그대로 써서 체성분 탭 "오늘 에너지 밸런스"와 100% 일치.
-  // 카드를 탭하면 체성분 탭으로 이동. 적자(목표 순항·적자 진행 중)는 그린, 초과는 오렌지로 상태를 바로 읽히게 표시.
-  function netBalanceCardHTML() {
+  // 요약 탭 — 오늘 순 밸런스 + 이번 주 누적 적자 얇은 스트립(상단 통합 카드 하단). ebStats() 값을 그대로 써서 체성분 탭 "오늘 에너지 밸런스"와 100% 일치.
+  // 스트립을 탭하면 체성분 탭으로 이동. 적자(목표 순항·적자 진행 중)는 그린, 초과는 오렌지로 상태를 바로 읽히게 표시.
+  function netBalanceStripHTML() {
     var s = ebStats();
     var badgeTxt, badgeCls, stateCls;
     if (!s.hasBalance) { badgeTxt = '기록 없음'; badgeCls = 'idle'; stateCls = 'idle'; }
@@ -5682,16 +5812,13 @@
     var aria = '오늘 순 밸런스 ' + (s.hasBalance ? (s.net < 0 ? '−' : s.net > 0 ? '+' : '') + kcalFmt(Math.abs(s.net)) + ' kcal ' + badgeTxt + (s.netBasis ? ' · ' + s.netBasis : '') : '기록 없음')
       + ' · ' + weekLabel + ' ' + (s.weekLogged === 0 ? '기록 없음' : s.weekCurTxt + ' / −' + kcalFmt(s.weekGoal) + ' kcal ' + Math.round(s.weekPct) + '%')
       + ' · 체성분 탭 보기';
-    return '<button type="button" class="card net-card" data-tab="inbody" aria-label="' + esc(aria) + '">'
-      + '<span class="net-head"><span class="net-title">오늘 순 밸런스</span><span class="net-badge ' + badgeCls + '">' + badgeTxt + '</span>'
-      + '<span class="sum-tile-chev net-chev" aria-hidden="true">›</span></span>'
-      + '<span class="net-main ' + stateCls + '"><b>' + netVal + '</b>' + netUnit + '</span>'
-      + (s.netBasis ? '<span class="net-basis">' + s.netBasis + '</span>' : '')
-      + '<span class="net-week">'
-      + '<span class="net-week-head"><span class="net-week-title">' + weekLabel + '</span>'
-      + '<span class="net-week-val' + (s.weekCls ? ' ' + s.weekCls : '') + '">' + weekValHTML + '</span></span>'
+    return '<button type="button" class="sf-net" data-tab="inbody" aria-label="' + esc(aria) + '">'
+      + '<span class="sf-net-head"><span class="sf-net-title">오늘 순 밸런스</span><span class="net-badge ' + badgeCls + '">' + badgeTxt + '</span>'
+      + '<span class="sf-net-v ' + stateCls + '"><b>' + netVal + '</b>' + netUnit + '</span>'
+      + '<span class="sf-net-chev" aria-hidden="true">›</span></span>'
+      + '<span class="sf-week"><span class="sf-week-t">' + weekLabel + '</span>'
+      + '<span class="sf-week-v' + (s.weekCls ? ' ' + s.weekCls : '') + '">' + weekValHTML + '</span></span>'
       + '<span class="net-week-bar"><i class="' + (s.weekNet > 0 ? 'surplus' : '') + '" style="width:' + s.weekPct.toFixed(1) + '%"></i></span>'
-      + '</span>'
       + '</button>';
   }
 
@@ -6224,7 +6351,7 @@
     return out;
   }
   function journeyLensChartHTML(jPts, pace, std, wkTxt) {
-    var W = 340, H = 252, L = 40, R = 14, T = 50, B = 34;
+    var W = 340, H = 250, L = 40, R = 14, T = 40, B = 26;
     var plotW = W - L - R, plotH = H - T - B, baseY = T + plotH;
     var startDate = pace.startDate, endDate = pace.endDate;
     var lastDate = jPts[jPts.length - 1].date;
@@ -6315,6 +6442,17 @@
     return '<div class="inb-chart-wrap inb-m-weight inb-jwrap">' + svg + legendHTML
       + '<div class="inb-jhint"><span>← 좌우로 밀면 그 구간이 확대돼요</span></div>'
       + '</div>';
+  }
+  // 같은 날짜 기록이 여러 개면 여정 그래프에는 날짜당 대표 1개만 — 아침 공복(가장 이른 시간) 기록.
+  // 시간이 없는 기록은 정오(12:00)으로 간주해 아침·저녁 실측이 있으면 그쪽을 고른다. (체성분 탭 전체 이력은 그대로)
+  function journeyDailyPoints(pts) {
+    var byDate = {}, order = [];
+    pts.forEach(function (p) {
+      if (!byDate[p.date]) { byDate[p.date] = p; order.push(p.date); return; }
+      var pt = p.time || '12:00', ct = byDate[p.date].time || '12:00';
+      if (pt < ct) byDate[p.date] = p;
+    });
+    return order.map(function (d) { return byDate[d]; });
   }
   // 라벨 충돌 검사용 박스: SVG 텍스트는 body 의 tabular-nums 를 물려받아 숫자가 캔버스 추정보다 넓게 나온다 → 18% 여유
   function jlBox(lx, ly, anchor, txt, fs, weight) {
@@ -6411,9 +6549,11 @@
     var tStart = jlBox(cfg.L, cfg.H - 8, 'start', fmtDateShort(cfg.startDate), 10.5, 600);
     var tEnd = jlBox(cfg.W - cfg.R, cfg.H - 8, 'end', fmtDateShort(cfg.endDate), 10.5, 600);
     occupied.push(tStart); occupied.push(tEnd);
+    // 점 마커는 텍스트 충돌 박스와 따로 — 실제 점(반지름 4.6)보다 조금 큰 9×9만 막아 라벨이 점 바로 위에 붙을 수 있게
+    var dotBoxes = [];
     for (var k = 0; k < n; k++) {
       var pp = g.pts[k];
-      if (pp.inLens || k === 0 || k === n - 1) occupied.push({ x: pp.x - 6, y: pp.y - 6, w: 12, h: 12 });
+      if (pp.inLens || k === 0 || k === n - 1) dotBoxes.push({ x: pp.x - 4.5, y: pp.y - 4.5, w: 9, h: 9 });
     }
     // 페이스 선 충돌 검사용 세그먼트
     var paceSegs = [];
@@ -6475,7 +6615,8 @@
         ['end', ep.x - 9, ep.y + 3.5], ['start', ep.x + 9, ep.y + 3.5],
         ['middle', ep.x, ep.y - 23], ['middle', ep.x, ep.y + 31],
         ['start', ep.x + 10, ep.y + 4], ['end', ep.x - 10, ep.y + 4],
-        ['middle', ep.x, ep.y - 35], ['middle', ep.x, ep.y + 43]
+        ['middle', ep.x, ep.y - 35], ['middle', ep.x, ep.y + 43],
+        ['middle', ep.x, ep.y - 47], ['middle', ep.x, ep.y + 55]
       ];
       var best = null, bestHits = 1e9;
       for (var ci = 0; ci < cands.length; ci++) {
@@ -6483,14 +6624,15 @@
         var bx = jlBox(cd[1], cd[2], cd[0], en.txt, fs, 800);
         if (bx.x < cfg.L + 1 || bx.x + bx.w > cfg.W - 2 || bx.y < 2 || bx.y + bx.h > cfg.H - 4) continue;
         var hits = 0;
-        for (var oi2 = 0; oi2 < occupied.length; oi2++) if (boxesHit(bx, occupied[oi2], 4)) hits++;
-        for (var li = 0; li < placed.length; li++) if (boxesHit(bx, placed[li], 4)) hits++;
+        for (var oi2 = 0; oi2 < occupied.length; oi2++) if (boxesHit(bx, occupied[oi2], 3)) hits++;
+        for (var li = 0; li < placed.length; li++) if (boxesHit(bx, placed[li], 3)) hits++;
+        for (var dbi = 0; dbi < dotBoxes.length; dbi++) if (boxesHit(bx, dotBoxes[dbi], 0.5)) hits++;
         if (paceHits(bx)) hits++;
         if (hits === 0) { best = { anchor: cd[0], lx: cd[1], ly: cd[2], box: bx, hits: 0 }; break; }
         if (hits < bestHits) { bestHits = hits; best = { anchor: cd[0], lx: cd[1], ly: cd[2], box: bx, hits: hits }; }
       }
       if (!best) return;
-      if (en.prio < 8 && best.hits > 0) return;
+      if (best.hits > 0) return; // 겹치지 않는 자리만 쓴다 — 우선순위가 높아도 다른 라벨과 겹치면 생략한다(점·값은 마커로 남음)
       placed.push(best.box);
       shown[en.slot] = { txt: en.txt, pick: best };
     });
@@ -6662,8 +6804,8 @@
       }
     }
 
-    // 요약 탭 '목표 체중 여정' 카드 — 돋보기(어안 렌즈) 타임라인 차트로 렌더
-    if (journey && compact && pace) return journeyLensChartHTML(pts, pace, std, wkTxt);
+    // 요약 탭 '목표 체중 여정' 카드 — 돋보기(어안 렌즈) 타임라인 차트로 렌더 (날짜당 대표 1개만 연결)
+    if (journey && compact && pace) return journeyLensChartHTML(journeyDailyPoints(pts), pace, std, wkTxt);
     var lastDataDate = pts[pts.length - 1].date;
     var t0 = parseYMD(pts[0].date).getTime();
     var t1 = parseYMD(lastDataDate).getTime();
