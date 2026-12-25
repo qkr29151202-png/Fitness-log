@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261225-1100">
+<meta name="app-version" content="20261225-1120">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -99,6 +99,8 @@
     --lane-weight: #32ADE6;
     --lane-muscle: #A8FF04;
     --lane-fat: #BF5AF2;
+    --chart-grid: #1E1E22;
+    --chart-goal: #3C3C42;
     --tile-ink: #FFFFFF;
     --lime-accent: #A8FF04;
     --tab-bg: rgba(28, 28, 30, .82);
@@ -174,6 +176,8 @@
     --lane-weight: #008FCC;
     --lane-muscle: #3CA300;
     --lane-fat: #7B32D9;
+    --chart-grid: #F0F0F4;
+    --chart-goal: #C7C7CC;
     --tile-ink: #111111;
     --lime-accent: #5CE600;
     --tab-bg: rgba(255, 255, 255, .84);
@@ -1673,12 +1677,6 @@
   .inb-chart-scroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: none; overscroll-behavior-x: contain; padding-left: 12px; padding-right: 10px; box-sizing: border-box; }
   .inb-chart-scroll::-webkit-scrollbar { display: none; }
   .inb-chart.inb-combo { width: auto; height: auto; max-width: none; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; }
-  .inb-lane-pill rect { fill: var(--fill); }
-  .inb-lane-pill text { font-size: 9.5px; font-weight: 900; letter-spacing: -0.02em; font-family: var(--font-sans); }
-  .inb-lane-pill.weight text { fill: var(--lane-weight); }
-  .inb-lane-pill.muscle text { fill: var(--lane-muscle); }
-  .inb-lane-pill.fat text { fill: var(--lane-fat); }
-  .inb-lane-pill.dim { opacity: .42; }
   .inb-lg-line { display: inline-block; width: 14px; height: 0; border-top: 2.4px solid var(--text); border-radius: 2px; }
   .inb-lg-line.weight { border-top-color: var(--lane-weight); }
   .inb-lg-line.muscle { border-top-color: var(--lane-muscle); }
@@ -2168,6 +2166,8 @@
     --lane-weight: #111111;
     --lane-muscle: #FF5A1F;
     --lane-fat: #787880;
+    --chart-grid: #F0F0F4;
+    --chart-goal: #C7C7CC;
     --tile-ink: #111111;
     --lime-accent: #FF5A1F;
     --tab-bg: #FFFFFF;
@@ -2241,6 +2241,8 @@
     --lane-weight: #F5F5F7;
     --lane-muscle: #FF5A1F;
     --lane-fat: #8A8A93;
+    --chart-grid: #1E1E22;
+    --chart-goal: #3C3C42;
     --tile-ink: #F5F5F7;
     --lime-accent: #FF5A1F;
     --tab-bg: #0A0A0A;
@@ -2397,10 +2399,17 @@
   .net-week-bar i { display: block; height: 100%; background: var(--text); border-radius: 1px; }
   .net-week-bar i.surplus { background: var(--accent); }
 
-  /* 목표 체중 여정 */
+  /* 목표 체중 여정 — 초미니멀 NRC 곡선 (음영 박스·링 없음, 얇은 선과 작은 점만) */
   .goal-journey-card { padding: 10px 0 2px; gap: 2px; }
-  .inb-jband { opacity: .035; }
-  .inb-jarea { opacity: .05; }
+  .inb-jgrid { stroke: var(--chart-grid); stroke-width: 1; }
+  .inb-jgoal { stroke: var(--chart-goal); stroke-width: 1; stroke-dasharray: 3 3; }
+  .inb-jline { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .inb-jpace { fill: none; stroke: var(--pace); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 4 3; }
+  .inb-jdot { fill: var(--text); }
+  .inb-jdot-latest { fill: var(--accent); }
+  .inb-jgoal-dot { fill: var(--accent); }
+  .inb-journey-lens text { font-family: var(--font-sans); font-style: normal; }
+  .inb-jlbl[data-slot="latest"] { letter-spacing: -0.02em; }
   .goal-journey-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; gap: 6px; }
   .goal-journey-title svg { width: 16px; height: 16px; stroke: var(--accent); stroke-width: 1.6; }
   .goal-journey-sub { font-size: 11.5px; font-weight: 600; color: var(--faint); }
@@ -2606,8 +2615,13 @@
   .inb-flag.latest { background: var(--accent); color: #fff; }
   .inb-flag.minmax { background: var(--accent-soft); color: var(--accent); }
   .inb-flag.sel { background: var(--accent-soft); color: var(--accent); }
-  .inb-lane-pill rect { fill: var(--fill); }
-  .inb-lane-pill text { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 11px; }
+  .inb-lane-name { font-family: var(--font-sans); font-style: normal; font-weight: 700; font-size: 10.5px; letter-spacing: -0.02em; }
+  .inb-lane-name.weight { fill: var(--lane-weight); }
+  .inb-lane-name.muscle { fill: var(--lane-muscle); }
+  .inb-lane-name.fat { fill: var(--lane-fat); }
+  .inb-lane-base { stroke: var(--chart-grid); stroke-width: 1; }
+  svg.inb-combo text.inb-val { font-family: var(--font-sans); font-style: normal; letter-spacing: -0.01em; }
+  svg.inb-combo text.inb-axis-date { font-family: var(--font-sans); font-style: normal; }
   .inb-delta-tag { border-radius: 2px; font-weight: 700; }
   .inb-delta b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 13.5px; }
   .inb-delta b.good { color: var(--text); }
@@ -2675,7 +2689,7 @@
   .pg-delta, .pg-pct, .pg-meta b, .pg-legend b, .inb-goal-line b, .inb-selbar-head b,
   .goal-bar-line b, .gs-live b, .gp-big b, .due-tile .due-v, .gjs-date,
   .nike-hero-kcal, .week-summary, .g-right, .pg-chip b, .mode-hint,
-  .inb-lane-pill text, .inb-jlbl, .inb-jtick, .inb-jpaclbl, .inb-callout text
+  .inb-callout text
   { font-family: var(--font-num); font-style: italic; font-weight: 800; }
 
 </style>
@@ -6873,7 +6887,8 @@
   function jlLensParams(totalDays, elapsed) {
     // 돋보기 반폭 h일: 최근 1~2주(최대 14일)를 확대하되, 여정 초반에는 기록 간격이 벌어지도록 폭을 줄인다.
     var h = Math.max(1.5, Math.min(7, (Math.min(14, elapsed) + 2) / 2));
-    var defaultFocus = elapsed >= h ? (elapsed - h) : elapsed; // 기본 초점 = 최신 2주 구간의 가운데
+    // 기본 초점 = 최신 구간(최대 2h일)의 가운데 — 여정이 짧으면 경과일의 중간, 길면 최신 2주 가운데
+    var defaultFocus = elapsed >= 2 * h ? (elapsed - h) : (elapsed / 2);
     defaultFocus = Math.max(0, Math.min(totalDays, defaultFocus));
     function frac(K) {
       var lo = Math.max(0, defaultFocus - h), hi = Math.min(totalDays, defaultFocus + h);
@@ -6938,64 +6953,49 @@
     if (journeyLensFocus != null && isFinite(journeyLensFocus)) focus0 = Math.max(0, Math.min(totalDays, journeyLensFocus));
     var g = jlGeom(cfg, focus0);
 
-    // Y 눈금·그리드 (고정)
+    // Y 그리드 — 아주 연한 1px 선(#F0F0F4) + 작은 회색 눈금 (여백감)
     var grid = '';
     var step = niceStep((dMax - dMin) / 4);
     for (var tv = Math.ceil(dMin / step) * step; tv <= dMax + 1e-9; tv += step) {
       var gy = g.yOf(tv);
       if (gy < T - 0.5 || gy > T + plotH + 0.5) continue;
-      grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '" stroke="var(--fill2)" stroke-width="1"/>'
-        + '<text x="' + (L - 6) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--faint)">' + fmtTick(tv) + '</text>';
+      grid += '<line class="inb-jgrid" x1="' + L + '" x2="' + (W - R) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '"/>'
+        + '<text class="inb-jytick" x="' + (L - 8) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="500" fill="var(--faint)">' + fmtTick(tv) + '</text>';
     }
-    // 목표 가로 점선
+    // 목표 78.0kg 기준선 — #C7C7CC 1px 점선
     var stdHTML = '';
     if (std != null) {
       var sy = g.yOf(std);
-      stdHTML = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + sy.toFixed(1) + '" y2="' + sy.toFixed(1) + '" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="4 4"/>'
-        + '<text x="' + (L + 2).toFixed(1) + '" y="' + (sy + 17).toFixed(1) + '" text-anchor="start" font-size="10.5" font-weight="700" fill="var(--quiet)" class="inb-halo">목표 ' + fmtKg(std) + 'kg</text>';
+      stdHTML = '<line class="inb-jgoal" x1="' + L + '" x2="' + (W - R) + '" y1="' + sy.toFixed(1) + '" y2="' + sy.toFixed(1) + '"/>'
+        + '<text class="inb-halo" data-jgoal="1" x="' + (L + 3) + '" y="' + (sy + 15).toFixed(1) + '" text-anchor="start" font-size="10" font-weight="600" fill="var(--quiet)">목표 ' + fmtKg(std) + 'kg</text>';
     }
-    // 목표 페이스 점선 (시작~목표 전체를 돋보기 매핑 그대로 따라간다)
-    var paceHTML = '<path class="inb-jpace" d="' + jlPacePath(cfg, g) + '" fill="none" stroke="var(--pace)" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>';
-    // 목표 앵커(2/8 · 78.0kg)
+    // 목표 페이스 추세선 — #FF5A1F 1.5px 얇은 점선
+    var paceHTML = '<path class="inb-jpace" d="' + jlPacePath(cfg, g) + '"/>';
+    // 목표 앵커(2/8 · 78.4kg)
     var tx = W - R, ty = g.yOf(pace.endW);
-    var goalHTML = '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="9" fill="var(--pace)" opacity="0.16"/>'
-      + '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="4.6" fill="var(--card)" stroke="var(--pace)" stroke-width="2.8"/>'
-      + '<text class="inb-halo" x="' + tx.toFixed(1) + '" y="' + (ty + 19).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--pace)">' + fmtDateShort(endDate) + ' · ' + fmtKg(pace.endW) + 'kg</text>';
-    // 돋보기 밴드
-    var bx0 = g.xOf(Math.max(0, focus0 - lp.h)), bx1 = g.xOf(Math.min(totalDays, focus0 + lp.h));
-    var bandHTML = '<rect class="inb-jband" x="' + bx0.toFixed(1) + '" y="' + (T - 6) + '" width="' + Math.max(0, bx1 - bx0).toFixed(1) + '" height="' + (plotH + 12) + '" rx="10" fill="var(--m-color)" opacity="0.055"' + (lp.K <= 1.02 ? ' display="none"' : '') + '/>';
-    // 실제 체중선(전체 얇게 + 돋보기 안 굵게) + 돋보기 영역 아래 면
+    var goalHTML = '<circle class="inb-jgoal-dot" cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="3.4"/>'
+      + '<text class="inb-halo" data-jgoal="2" x="' + tx.toFixed(1) + '" y="' + (ty + 17).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--pace)">' + fmtDateShort(endDate) + ' · ' + fmtKg(pace.endW) + 'kg</text>';
+    // 실제 체중선 — 매끈한 단일 곡선 (#111111 · 2px)
     var allPts = g.pts.map(function (p) { return { x: p.x, y: p.y }; });
-    var allD = allPts.length > 1 ? smoothLineD(allPts, T, baseY) : '';
-    var fi0 = -1, fi1 = -1;
-    for (var ii = 0; ii < g.pts.length; ii++) if (g.pts[ii].inLens) { if (fi0 < 0) fi0 = ii; fi1 = ii; }
-    var fpts = [];
-    if (fi0 >= 0) for (var jj = Math.max(0, fi0 - 1); jj <= Math.min(g.pts.length - 1, fi1 + 1); jj++) fpts.push({ x: g.pts[jj].x, y: g.pts[jj].y });
-    var focusD = fpts.length > 1 ? smoothLineD(fpts, T, baseY) : '';
-    var areaD = fpts.length > 1 ? focusD + ' L' + fpts[fpts.length - 1].x.toFixed(1) + ' ' + baseY + ' L' + fpts[0].x.toFixed(1) + ' ' + baseY + ' Z' : '';
-    var lineHTML = (areaD ? '<path class="inb-jarea" d="' + areaD + '" fill="var(--m-color)" opacity="0.10"/>' : '')
-      + (allD ? '<path class="inb-jline-all" d="' + allD + '" fill="none" stroke="var(--m-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>' : '')
-      + (focusD ? '<path class="inb-jline-focus" d="' + focusD + '" fill="none" stroke="var(--m-color)" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>' : '');
-    // 점 마커 (표시 여부·반지름은 journeyLensApply 가 갱신)
+    var lineHTML = '<path class="inb-jline" d="' + (allPts.length > 1 ? smoothLineD(allPts, T + 2, baseY - 2) : '') + '"/>';
+    // 점 — 과거는 작은 점(2.4px), 최신만 오렌지 점 (링·음영 없음)
     var dotsHTML = g.pts.map(function (p, idx) {
-      var anchor = (idx === 0 || idx === g.pts.length - 1);
-      var show = p.inLens || anchor;
-      return '<circle class="inb-jdot' + (idx === g.pts.length - 1 ? ' inb-jdot-latest' : '') + '" data-i="' + idx + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (anchor ? 4.6 : 3.2) + '" fill="' + (idx === g.pts.length - 1 ? 'var(--accent)' : 'var(--m-color)') + '" stroke="var(--card)" stroke-width="' + (anchor ? 2 : 1.6) + '"' + (show ? '' : ' display="none"') + '/>';
+      var isLatest = idx === g.pts.length - 1;
+      var show = p.inLens || idx === 0 || isLatest;
+      return '<circle class="inb-jdot' + (isLatest ? ' inb-jdot-latest' : '') + '" data-i="' + idx + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (isLatest ? 4.4 : 2.4) + '"' + (show ? '' : ' display="none"') + '/>';
     }).join('');
-    // 초점 하이라이트 링 + 라벨 슬롯 + 축 눈금 + 페이스 라벨
-    var ringHTML = '<circle class="inb-jring" cx="' + g.pts[0].x.toFixed(1) + '" cy="' + g.pts[0].y.toFixed(1) + '" r="9" fill="none" stroke="var(--m-color)" stroke-width="1.8" opacity="0.75" display="none"/>';
+    // 값 라벨: 최신 82.4kg · 시작 83.7kg (자리는 journeyLensApply 가 겹침 없이 배치)
     var labelsHTML = '<g class="inb-jlabels">'
-      + ['start', 'latest', 'focus', 'min', 'max'].map(function (slot) {
-        return '<text class="inb-halo inb-jlbl" data-slot="' + slot + '" font-size="11.5" font-weight="800" fill="var(--text)" display="none"></text>';
-      }).join('')
+      + '<text class="inb-halo inb-jlbl" data-slot="latest" font-size="13" font-weight="800" fill="var(--text)" text-anchor="middle" display="none"></text>'
+      + '<text class="inb-halo inb-jlbl" data-slot="start" font-size="10.5" font-weight="700" fill="var(--quiet)" text-anchor="middle" display="none"></text>'
       + '</g>';
-    var ticksHTML = '<text class="inb-jtick" x="' + L + '" y="' + (H - 8) + '" text-anchor="start" font-size="10.5" font-weight="600" fill="var(--faint)">' + fmtDateShort(startDate) + '</text>'
-      + '<text class="inb-jtick" data-tick="focus" x="' + L + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--quiet)" display="none"></text>'
-      + '<text class="inb-jtick" x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--faint)">' + fmtDateShort(endDate) + '</text>';
-    var paceLblHTML = '<text class="inb-halo inb-jpaclbl" data-jpace="1" x="0" y="0" font-size="10.5" font-weight="800" fill="var(--pace)" display="none">목표 페이스</text>'
-      + '<text class="inb-halo inb-jpaclbl" data-jpace="2" x="0" y="0" font-size="10.5" font-weight="700" fill="var(--pace)" display="none">(주 ' + wkTxt + ')</text>';
+    var ticksHTML = '<text class="inb-jtick" x="' + L + '" y="' + (H - 8) + '" text-anchor="start" font-size="10" font-weight="600" fill="var(--faint)">' + fmtDateShort(startDate) + '</text>'
+      + '<text class="inb-jtick" data-tick="focus" x="' + L + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" font-weight="600" fill="var(--faint)" display="none"></text>'
+      + '<text class="inb-jtick" x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" font-size="10" font-weight="600" fill="var(--faint)">' + fmtDateShort(endDate) + '</text>';
+    var paceLblHTML = '<text class="inb-halo inb-jpaclbl" data-jpace="1" x="0" y="0" font-size="10" font-weight="700" fill="var(--pace)" display="none">목표 페이스</text>'
+      + '<text class="inb-halo inb-jpaclbl" data-jpace="2" x="0" y="0" font-size="9.5" font-weight="600" fill="var(--pace)" display="none">주 ' + wkTxt + '</text>';
     var svg = '<svg class="inb-chart inb-m-weight inb-journey-lens" data-jl="' + esc(JSON.stringify(cfg)) + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="목표 체중 여정 추이 차트 · 좌우로 밀면 그 구간이 돋보기처럼 확대돼요">'
-      + bandHTML + grid + stdHTML + paceHTML + lineHTML + dotsHTML + ringHTML + labelsHTML + paceLblHTML + goalHTML + ticksHTML + '</svg>';
+      + grid + stdHTML + paceHTML + lineHTML + dotsHTML + labelsHTML + paceLblHTML + goalHTML + ticksHTML + '</svg>';
     var legendHTML = '<div class="inb-legend inb-jlegend">'
       + '<span class="inb-lg"><i class="inb-lg-sw"></i>실제 체중</span>'
       + (std != null ? '<span class="inb-lg"><i class="inb-lg-sw sw-goal"></i>목표 ' + fmtKg(std) + 'kg</span>' : '')
@@ -7034,217 +7034,171 @@
     svg._jlFocus = focus;
     var g = jlGeom(cfg, focus);
     var n = g.pts.length;
-    var minIdx = 0, maxIdx = 0, nearIdx = 0, nearDist = Infinity;
-    for (var i = 0; i < n; i++) {
-      if (g.pts[i].w < g.pts[minIdx].w) minIdx = i;
-      if (g.pts[i].w > g.pts[maxIdx].w) maxIdx = i;
-      var dd = Math.abs(g.pts[i].d - focus);
-      if (dd < nearDist - 1e-9) { nearDist = dd; nearIdx = i; }
-    }
-    // 돋보기 밴드
-    var band = svg.querySelector('.inb-jband');
-    if (band) {
-      if (cfg.K <= 1.02) band.setAttribute('display', 'none');
-      else {
-        band.removeAttribute('display');
-        var bx0 = g.xOf(Math.max(0, focus - cfg.h)), bx1 = g.xOf(Math.min(cfg.totalDays, focus + cfg.h));
-        band.setAttribute('x', bx0.toFixed(1));
-        band.setAttribute('width', Math.max(0, bx1 - bx0).toFixed(1));
-      }
-    }
-    // 실제 체중선 — 전체(얇게) / 돋보기 안(굵게)
+
+    // 실제 체중선 — 매끈한 단일 곡선
     var allPts = g.pts.map(function (p) { return { x: p.x, y: p.y }; });
-    var pAll = svg.querySelector('.inb-jline-all');
-    if (pAll) pAll.setAttribute('d', allPts.length > 1 ? smoothLineD(allPts, cfg.T, cfg.baseY) : '');
-    var fi0 = -1, fi1 = -1;
-    for (var ii = 0; ii < n; ii++) if (g.pts[ii].inLens) { if (fi0 < 0) fi0 = ii; fi1 = ii; }
-    var fpts = [];
-    if (fi0 >= 0) for (var jj = Math.max(0, fi0 - 1); jj <= Math.min(n - 1, fi1 + 1); jj++) fpts.push({ x: g.pts[jj].x, y: g.pts[jj].y });
-    var pFocus = svg.querySelector('.inb-jline-focus'), pArea = svg.querySelector('.inb-jarea');
-    if (fpts.length > 1) {
-      var fd = smoothLineD(fpts, cfg.T, cfg.baseY);
-      if (pFocus) pFocus.setAttribute('d', fd);
-      if (pArea) pArea.setAttribute('d', fd + ' L' + fpts[fpts.length - 1].x.toFixed(1) + ' ' + cfg.baseY + ' L' + fpts[0].x.toFixed(1) + ' ' + cfg.baseY + ' Z');
-    } else {
-      if (pFocus) pFocus.setAttribute('d', '');
-      if (pArea) pArea.setAttribute('d', '');
-    }
-    // 목표 페이스선
+    var pLine = svg.querySelector('.inb-jline');
+    if (pLine) pLine.setAttribute('d', allPts.length > 1 ? smoothLineD(allPts, cfg.T + 2, cfg.baseY - 2) : '');
+
+    // 목표 페이스선 (돋보기 매핑 그대로)
     var pPace = svg.querySelector('.inb-jpace');
     if (pPace) pPace.setAttribute('d', jlPacePath(cfg, g));
-    // 점 마커
+
+    // 목표 앵커
+    var tx = cfg.W - cfg.R, ty = g.yOf(cfg.p1w);
+    var gDot = svg.querySelector('.inb-jgoal-dot');
+    if (gDot) { gDot.setAttribute('cx', tx.toFixed(1)); gDot.setAttribute('cy', ty.toFixed(1)); }
+    var gLbl = svg.querySelector('[data-jgoal="2"]');
+    if (gLbl) { gLbl.setAttribute('x', tx.toFixed(1)); gLbl.setAttribute('y', (ty + 17).toFixed(1)); }
+
+    // 점 마커 — 돋보기 안 + 시작 + 최신만
     var dots = svg.querySelectorAll('.inb-jdot');
     for (var di = 0; di < dots.length; di++) {
       var p = g.pts[di];
       if (!p) continue;
       var dot = dots[di];
-      var isAnchor = (di === 0 || di === n - 1);
-      if (!p.inLens && !isAnchor) { dot.setAttribute('display', 'none'); continue; }
+      var isLatest = di === n - 1;
+      if (!p.inLens && di !== 0 && !isLatest) { dot.setAttribute('display', 'none'); continue; }
       dot.removeAttribute('display');
       dot.setAttribute('cx', p.x.toFixed(1));
       dot.setAttribute('cy', p.y.toFixed(1));
-      var em = isAnchor || di === nearIdx || di === minIdx || di === maxIdx;
-      dot.setAttribute('r', em ? '4.6' : (n > 10 ? '2.4' : '3.8'));
-      dot.setAttribute('stroke-width', em ? '2' : '1.6');
     }
-    // 초점 하이라이트 링
-    var ring = svg.querySelector('.inb-jring');
-    if (ring) {
-      var np = g.pts[nearIdx];
-      ring.setAttribute('cx', np.x.toFixed(1));
-      ring.setAttribute('cy', np.y.toFixed(1));
-      if (nearDist <= cfg.h + 1e-6) ring.removeAttribute('display');
-      else ring.setAttribute('display', 'none');
-    }
-    // ---- 라벨 충돌 검사 준비 ----
+
+    // ---- 라벨 충돌 검사용 박스 ----
     var occupied = [];
     var step = niceStep((cfg.dMax - cfg.dMin) / 4);
     for (var tv = Math.ceil(cfg.dMin / step) * step; tv <= cfg.dMax + 1e-9; tv += step) {
       var gy = g.yOf(tv);
       if (gy < cfg.T - 0.5 || gy > cfg.T + cfg.plotH + 0.5) continue;
-      occupied.push(jlBox(cfg.L - 6, gy + 3.5, 'end', fmtTick(tv), 10.5, 600));
+      occupied.push(jlBox(cfg.L - 8, gy + 3.5, 'end', fmtTick(tv), 10, 500));
     }
-    if (cfg.std != null) occupied.push(jlBox(cfg.L + 2, g.yOf(cfg.std) + 17, 'start', '목표 ' + fmtKg(cfg.std) + 'kg', 10.5, 700));
-    var tx = cfg.W - cfg.R, ty = g.yOf(cfg.p1w);
-    occupied.push(jlBox(tx, ty + 19, 'end', fmtDateShort(cfg.endDate) + ' · ' + fmtKg(cfg.p1w) + 'kg', 10.5, 800));
-    occupied.push({ x: tx - 8, y: ty - 8, w: 16, h: 16 });
-    var tStart = jlBox(cfg.L, cfg.H - 8, 'start', fmtDateShort(cfg.startDate), 10.5, 600);
-    var tEnd = jlBox(cfg.W - cfg.R, cfg.H - 8, 'end', fmtDateShort(cfg.endDate), 10.5, 600);
+    if (cfg.std != null) occupied.push(jlBox(cfg.L + 3, g.yOf(cfg.std) + 15, 'start', '목표 ' + fmtKg(cfg.std) + 'kg', 10, 600));
+    occupied.push(jlBox(tx, ty + 17, 'end', fmtDateShort(cfg.endDate) + ' · ' + fmtKg(cfg.p1w) + 'kg', 10.5, 700));
+    occupied.push({ x: tx - 5, y: ty - 5, w: 10, h: 10 });
+    var tStart = jlBox(cfg.L, cfg.H - 8, 'start', fmtDateShort(cfg.startDate), 10, 600);
+    var tEnd = jlBox(cfg.W - cfg.R, cfg.H - 8, 'end', fmtDateShort(cfg.endDate), 10, 600);
     occupied.push(tStart); occupied.push(tEnd);
-    // 점 마커는 텍스트 충돌 박스와 따로 — 실제 점(반지름 4.6)보다 조금 큰 9×9만 막아 라벨이 점 바로 위에 붙을 수 있게
-    var dotBoxes = [];
-    for (var k = 0; k < n; k++) {
-      var pp = g.pts[k];
-      if (pp.inLens || k === 0 || k === n - 1) dotBoxes.push({ x: pp.x - 4.5, y: pp.y - 4.5, w: 9, h: 9 });
-    }
-    // 페이스 선 충돌 검사용 세그먼트
-    var paceSegs = [];
-    var nseg = 48;
-    for (var s = 0; s < nseg; s++) {
-      var d1 = cfg.totalDays * s / nseg, d2 = cfg.totalDays * (s + 1) / nseg;
-      paceSegs.push([g.xOf(d1), g.yOf(jlPaceW(cfg, d1)), g.xOf(d2), g.yOf(jlPaceW(cfg, d2))]);
-    }
-    function paceHits(box) {
-      for (var si = 0; si < paceSegs.length; si++) {
-        var sg = paceSegs[si];
-        if (box.x + box.w < Math.min(sg[0], sg[2]) - 2 || box.x > Math.max(sg[0], sg[2]) + 2) continue;
-        if (segHitsBox(sg[0], sg[1], sg[2], sg[3], box)) return true;
-      }
-      return false;
-    }
+
     // X축 초점 날짜 눈금
     var ft = svg.querySelector('[data-tick="focus"]');
     var focusDayR = Math.max(0, Math.min(cfg.totalDays, Math.round(focus)));
     var fTxt = fmtDateShort(addDays(cfg.startDate, focusDayR));
     var fx = g.xOf(focusDayR);
-    var fBox = jlBox(fx, cfg.H - 8, 'middle', fTxt, 10.5, 600);
-    var tickClash = boxesHit(fBox, tStart, 4) || boxesHit(fBox, tEnd, 4) || fTxt === fmtDateShort(cfg.startDate) || fTxt === fmtDateShort(cfg.endDate);
+    var fBox = jlBox(fx, cfg.H - 8, 'middle', fTxt, 10, 600);
+    var tickClash = boxesHit(fBox, tStart, 6) || boxesHit(fBox, tEnd, 6) || fTxt === fmtDateShort(cfg.startDate) || fTxt === fmtDateShort(cfg.endDate);
     if (ft) {
       if (tickClash) ft.setAttribute('display', 'none');
-      else {
-        ft.removeAttribute('display');
-        ft.setAttribute('x', fx.toFixed(1));
-        ft.textContent = fTxt;
-      }
+      else { ft.removeAttribute('display'); ft.setAttribute('x', fx.toFixed(1)); ft.textContent = fTxt; }
     }
     if (!tickClash) occupied.push(fBox);
-    // 점 라벨 슬롯
-    var startP = g.pts[0], lastP = g.pts[n - 1], minP = g.pts[minIdx], maxP = g.pts[maxIdx], nearP = g.pts[nearIdx];
-    var entries = [];
-    if (n === 1) {
-      entries.push({ slot: 'start', idx: 0, txt: fmtDateShort(startP.date) + ' · ' + fmtKg(startP.w) + 'kg · 최신', prio: 10 });
-    } else {
-      entries.push({ slot: 'start', idx: 0, txt: fmtDateShort(startP.date) + ' · ' + fmtKg(startP.w) + 'kg', prio: 10 });
-      var ltags = [];
-      if (minIdx === n - 1 && minIdx !== 0) ltags.push('여정 최저');
-      if (maxIdx === n - 1 && maxIdx !== 0) ltags.push('여정 최고');
-      ltags.push('최신');
-      entries.push({ slot: 'latest', idx: n - 1, txt: ltags.join('·') + ' ' + fmtKg(lastP.w) + 'kg', prio: 9 });
-      if (nearIdx !== 0 && nearIdx !== n - 1) entries.push({ slot: 'focus', idx: nearIdx, txt: fmtDateShort(nearP.date) + ' · ' + fmtKg(nearP.w) + 'kg', prio: 8 });
-      if (minIdx !== 0 && minIdx !== n - 1 && minIdx !== nearIdx && minP.inLens) entries.push({ slot: 'min', idx: minIdx, txt: '여정 최저 ' + fmtKg(minP.w) + 'kg', prio: 4 });
-      if (maxIdx !== 0 && maxIdx !== n - 1 && maxIdx !== nearIdx && maxIdx !== minIdx && maxP.inLens) entries.push({ slot: 'max', idx: maxIdx, txt: '여정 최고 ' + fmtKg(maxP.w) + 'kg', prio: 3 });
+
+    // 점 충돌 박스 (보이는 점만)
+    var dotBoxes = [];
+    for (var k = 0; k < n; k++) {
+      var pp = g.pts[k];
+      if (pp.inLens || k === 0 || k === n - 1) dotBoxes.push({ idx: k, x: pp.x - 4.5, y: pp.y - 4.5, w: 9, h: 9 });
     }
-    entries.sort(function (a, b) { return b.prio - a.prio; });
-    var slots = ['start', 'latest', 'focus', 'min', 'max'];
-    var slotEls = {}, placed = [], shown = {};
-    slots.forEach(function (sl) { slotEls[sl] = svg.querySelector('[data-slot="' + sl + '"]'); });
+    // 목표 페이스 선 충돌 검사용 세그먼트
+    var paceSegs = [];
+    var nseg = 48;
+    for (var ps = 0; ps < nseg; ps++) {
+      var pd1 = cfg.totalDays * ps / nseg, pd2 = cfg.totalDays * (ps + 1) / nseg;
+      paceSegs.push([g.xOf(pd1), g.yOf(jlPaceW(cfg, pd1)), g.xOf(pd2), g.yOf(jlPaceW(cfg, pd2))]);
+    }
+    function paceHits(box) {
+      for (var pj = 0; pj < paceSegs.length; pj++) {
+        var sg = paceSegs[pj];
+        if (box.x + box.w < Math.min(sg[0], sg[2]) - 1 || box.x > Math.max(sg[0], sg[2]) + 1) continue;
+        if (segHitsBox(sg[0], sg[1], sg[2], sg[3], box)) return true;
+      }
+      return false;
+    }
+
+    // 값 라벨 — 최신(82.4kg) → 시작(83.7kg) 순으로 배치
+    var lastP = g.pts[n - 1], startP = g.pts[0];
+    var entries = [];
+    if (n === 1) entries.push({ slot: 'latest', idx: 0, txt: fmtKg(lastP.w) + 'kg' });
+    else {
+      entries.push({ slot: 'latest', idx: n - 1, txt: fmtKg(lastP.w) + 'kg' });
+      entries.push({ slot: 'start', idx: 0, txt: fmtKg(startP.w) + 'kg' });
+    }
+    var slotEls = { latest: svg.querySelector('[data-slot="latest"]'), start: svg.querySelector('[data-slot="start"]') };
+    Object.keys(slotEls).forEach(function (sl) { if (slotEls[sl]) slotEls[sl].setAttribute('display', 'none'); });
+    var placed = [];
     entries.forEach(function (en) {
       var ep = g.pts[en.idx];
-      var fs = 11.5;
+      var isMain = en.slot === 'latest';
+      var fs = isMain ? 13 : 10.5, wgt = isMain ? 800 : 700;
       var cands = [
-        ['middle', ep.x, ep.y - 11], ['end', ep.x - 7, ep.y - 11], ['start', ep.x + 7, ep.y - 11],
-        ['middle', ep.x, ep.y + 19], ['end', ep.x - 7, ep.y + 19], ['start', ep.x + 7, ep.y + 19],
-        ['end', ep.x - 9, ep.y + 3.5], ['start', ep.x + 9, ep.y + 3.5],
-        ['middle', ep.x, ep.y - 23], ['middle', ep.x, ep.y + 31],
-        ['start', ep.x + 10, ep.y + 4], ['end', ep.x - 10, ep.y + 4],
-        ['middle', ep.x, ep.y - 35], ['middle', ep.x, ep.y + 43],
-        ['middle', ep.x, ep.y - 47], ['middle', ep.x, ep.y + 55]
+        ['middle', ep.x, ep.y - 9], ['middle', ep.x, ep.y - 17], ['middle', ep.x, ep.y - 24],
+        ['start', ep.x + 7, ep.y - 9], ['end', ep.x - 7, ep.y - 9],
+        ['middle', ep.x, ep.y + 17], ['middle', ep.x, ep.y + 25],
+        ['start', ep.x + 8, ep.y + 4], ['end', ep.x - 8, ep.y + 4],
+        ['start', ep.x + 6, ep.y + 17], ['end', ep.x - 6, ep.y + 17],
+        ['middle', ep.x, ep.y - 32]
       ];
       var best = null, bestHits = 1e9;
       for (var ci = 0; ci < cands.length; ci++) {
         var cd = cands[ci];
-        var bx = jlBox(cd[1], cd[2], cd[0], en.txt, fs, 800);
-        if (bx.x < cfg.L + 1 || bx.x + bx.w > cfg.W - 2 || bx.y < 2 || bx.y + bx.h > cfg.H - 4) continue;
+        var bx = jlBox(cd[1], cd[2], cd[0], en.txt, fs, wgt);
+        if (bx.x < cfg.L - 4 || bx.x + bx.w > cfg.W - 2 || bx.y < 2 || bx.y + bx.h > cfg.H - 14) continue;
         var hits = 0;
-        for (var oi2 = 0; oi2 < occupied.length; oi2++) if (boxesHit(bx, occupied[oi2], 3)) hits++;
-        for (var li = 0; li < placed.length; li++) if (boxesHit(bx, placed[li], 3)) hits++;
-        for (var dbi = 0; dbi < dotBoxes.length; dbi++) if (boxesHit(bx, dotBoxes[dbi], 0.5)) hits++;
+        for (var oi = 0; oi < occupied.length; oi++) if (boxesHit(bx, occupied[oi], 2)) hits++;
+        for (var li = 0; li < placed.length; li++) if (boxesHit(bx, placed[li], 2)) hits++;
+        for (var dbi = 0; dbi < dotBoxes.length; dbi++) {
+          if (dotBoxes[dbi].idx === en.idx) continue; // 자기 점은 무시
+          if (boxesHit(bx, dotBoxes[dbi], 0.5)) hits++;
+        }
         if (paceHits(bx)) hits++;
-        if (hits === 0) { best = { anchor: cd[0], lx: cd[1], ly: cd[2], box: bx, hits: 0 }; break; }
         if (hits < bestHits) { bestHits = hits; best = { anchor: cd[0], lx: cd[1], ly: cd[2], box: bx, hits: hits }; }
+        if (hits === 0) break;
       }
       if (!best) return;
-      if (best.hits > 0) return; // 겹치지 않는 자리만 쓴다 — 우선순위가 높아도 다른 라벨과 겹치면 생략한다(점·값은 마커로 남음)
+      if (best.hits > 0 && !isMain) return; // 시작 라벨은 겹치면 생략, 최신 라벨은 항상 표시
       placed.push(best.box);
-      shown[en.slot] = { txt: en.txt, pick: best };
-    });
-    // 목표 페이스 라벨 — 점 라벨(시작·최신·초점)을 먼저 배치한 뒤 남는 자리 중 초점에 가장 가까운 곳에 둔다
-    for (var pbi = 0; pbi < placed.length; pbi++) occupied.push(placed[pbi]);
-    // 목표 페이스 라벨
-    var pl1 = svg.querySelector('[data-jpace="1"]'), pl2 = svg.querySelector('[data-jpace="2"]');
-    var pTxt1 = '목표 페이스', pTxt2 = '(주 ' + cfg.wk + ')';
-    // 페이스 라벨 후보: 초점 근처부터 양옆·전체 구간 순으로 (빈 자리를 찾아 이동)
-    var pacePool = [];
-    for (var pdd = 0; pdd <= cfg.totalDays + 1e-6; pdd += 1.5) pacePool.push(Math.min(cfg.totalDays, pdd));
-    pacePool.sort(function (a, b) { return Math.abs(a - focus) - Math.abs(b - focus); });
-    var paceCands = pacePool.slice(0, 18);
-    var paceBest = null;
-    for (var pc = 0; pc < paceCands.length; pc++) {
-      var pd = paceCands[pc], px = g.xOf(pd), ply = g.yOf(jlPaceW(cfg, pd));
-      if (px < cfg.L + 30 || px > cfg.W - cfg.R - 30) continue;
-      var shifts = [-30, 28, -40, 38];
-      for (var sh = 0; sh < shifts.length; sh++) {
-        var ly1 = ply + shifts[sh], ly2 = ly1 + 12;
-        var b1 = jlBox(px, ly1, 'middle', pTxt1, 10.5, 800), b2 = jlBox(px, ly2, 'middle', pTxt2, 10.5, 700);
-        var bxc = { x: Math.min(b1.x, b2.x), y: b1.y, w: Math.max(b1.x + b1.w, b2.x + b2.w) - Math.min(b1.x, b2.x), h: (b2.y + b2.h) - b1.y };
-        if (bxc.x < 2 || bxc.x + bxc.w > cfg.W - 2 || bxc.y < 2 || bxc.y + bxc.h > cfg.H - 4) continue;
-        var hc = 0;
-        for (var oi = 0; oi < occupied.length; oi++) if (boxesHit(bxc, occupied[oi], 4)) hc++;
-        if (paceHits(bxc)) hc++;
-        if (!paceBest || hc < paceBest.hits) paceBest = { hits: hc, x: px, ly1: ly1, box: bxc };
-        if (hc === 0) break;
-      }
-      if (paceBest && paceBest.hits === 0) break;
-    }
-    if (paceBest && paceBest.hits > 0) paceBest = null; // 겹치는 자리밖에 없으면 라벨 생략(범례에 표시됨)
-    if (paceBest) {
-      if (pl1) { pl1.removeAttribute('display'); pl1.setAttribute('x', paceBest.x.toFixed(1)); pl1.setAttribute('y', paceBest.ly1.toFixed(1)); pl1.setAttribute('text-anchor', 'middle'); }
-      if (pl2) { pl2.removeAttribute('display'); pl2.setAttribute('x', paceBest.x.toFixed(1)); pl2.setAttribute('y', (paceBest.ly1 + 12).toFixed(1)); pl2.setAttribute('text-anchor', 'middle'); }
-      occupied.push(paceBest.box);
-    }
-    slots.forEach(function (sl) {
-      var el = slotEls[sl];
+      var el = slotEls[en.slot];
       if (!el) return;
-      var s = shown[sl];
-      if (!s) { el.setAttribute('display', 'none'); return; }
       el.removeAttribute('display');
-      el.textContent = s.txt;
-      el.setAttribute('x', s.pick.lx.toFixed(1));
-      el.setAttribute('y', s.pick.ly.toFixed(1));
-      el.setAttribute('text-anchor', s.pick.anchor);
-      el.setAttribute('font-weight', sl === 'focus' ? '900' : '800');
-      el.setAttribute('font-size', '11.5');
+      el.textContent = en.txt;
+      el.setAttribute('x', best.lx.toFixed(1));
+      el.setAttribute('y', best.ly.toFixed(1));
+      el.setAttribute('text-anchor', best.anchor);
+      el.setAttribute('font-size', fs);
+      el.setAttribute('font-weight', wgt);
     });
+
+    // 목표 페이스 안내 — 페이스 선 위/아래 빈 자리를 찾아 둔다
+    var pl1 = svg.querySelector('[data-jpace="1"]'), pl2 = svg.querySelector('[data-jpace="2"]');
+    if (pl1) pl1.setAttribute('display', 'none');
+    if (pl2) pl2.setAttribute('display', 'none');
+    var pTxt1 = '목표 페이스', pTxt2 = '주 ' + cfg.wk;
+    var occAll = occupied.concat(placed);
+    var bestP = null, bestScore = 1e9;
+    for (var si = 2; si <= 46; si++) {
+      var pd = cfg.totalDays * si / 48;
+      var px = g.xOf(pd), py = g.yOf(jlPaceW(cfg, pd));
+      var ups = [[-18, -6], [15, 27]]; // 두 줄 기준선 오프셋: 선 위 / 선 아래
+      for (var u = 0; u < ups.length; u++) {
+        var ly1 = py + ups[u][0], ly2 = py + ups[u][1];
+        var b1 = jlBox(px, ly1, 'middle', pTxt1, 10, 700);
+        var b2 = jlBox(px, ly2, 'middle', pTxt2, 9.5, 600);
+        var bxc = {
+          x: Math.min(b1.x, b2.x), y: Math.min(b1.y, b2.y),
+          w: Math.max(b1.x + b1.w, b2.x + b2.w) - Math.min(b1.x, b2.x),
+          h: Math.max(b1.y + b1.h, b2.y + b2.h) - Math.min(b1.y, b2.y)
+        };
+        if (bxc.x < cfg.L || bxc.x + bxc.w > cfg.W - 2 || bxc.y < 2 || bxc.y + bxc.h > cfg.H - 16) continue;
+        var hc = 0;
+        for (var oi3 = 0; oi3 < occAll.length; oi3++) if (boxesHit(bxc, occAll[oi3], 3)) hc++;
+        for (var dbi2 = 0; dbi2 < dotBoxes.length; dbi2++) if (boxesHit(bxc, dotBoxes[dbi2], 1)) hc++;
+        var score = hc * 200 + Math.abs(px - (cfg.L + cfg.plotW * 0.72)) - Math.abs(py - (ly1 + ly2) / 2) * 0.05;
+        if (score < bestScore) { bestScore = score; bestP = { hits: hc, x: px, ly1: ly1, ly2: ly2 }; }
+      }
+    }
+    if (bestP && bestP.hits === 0 && pl1 && pl2) {
+      pl1.removeAttribute('display'); pl1.setAttribute('x', bestP.x.toFixed(1)); pl1.setAttribute('y', bestP.ly1.toFixed(1)); pl1.setAttribute('text-anchor', 'middle');
+      pl2.removeAttribute('display'); pl2.setAttribute('x', bestP.x.toFixed(1)); pl2.setAttribute('y', bestP.ly2.toFixed(1)); pl2.setAttribute('text-anchor', 'middle');
+    }
   }
   function journeyLensBind(scope) {
     var svg = scope && scope.querySelector('svg.inb-journey-lens');
@@ -7813,20 +7767,22 @@
     laneGeo.forEach(function (g) { laneByKey[g.key] = g; });
 
     var parts = [];
+    // 레인 구분용 얇은 기준선(#F0F0F4 · 1px) — 회색 배경 띠 없이 흰 바탕에 선만
     laneGeo.forEach(function (g) {
-      parts.push('<rect x="6" y="' + (g.top + 2) + '" width="' + (W - 12) + '" height="' + (LANE_H - 4) + '" rx="12" fill="var(--fill)" opacity="0.34"/>');
+      parts.push('<line class="inb-lane-base" x1="' + L + '" x2="' + (W - R) + '" y1="' + g.plotBot.toFixed(1) + '" y2="' + g.plotBot.toFixed(1) + '"/>');
+    });
+    laneGeo.forEach(function (g) {
       var s = g.scale;
       if (!s) return;
-      // 꺾은선 — 값이 있는 기록끼리만 연결 (중간에 비어 있어도 끊지 않고 이어 그린다)
-      var d = '', pen = false, arr = series[g.key];
+      // 매끈한 스무스 곡선 — 값이 있는 기록끼리만 연결 (중간에 비어 있어도 끊지 않고 이어 그린다)
+      var coords = [], arr = series[g.key];
       for (var j = 0; j < n; j++) {
         var v = arr[j];
         if (v == null) continue;
-        d += (pen ? ' L' : ' M') + xs[j].toFixed(1) + ' ' + s.yOf(v).toFixed(1);
-        pen = true;
+        coords.push({ x: xs[j], y: s.yOf(v) });
       }
-      if (pen) {
-        parts.push('<path class="inb-lane-line lane-' + g.cls + '" data-lane="' + g.key + '" d="' + d + '" fill="none" stroke="var(--lane-' + g.cls + ')" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
+      if (coords.length > 1) {
+        parts.push('<path class="inb-lane-line lane-' + g.cls + '" data-lane="' + g.key + '" d="' + smoothLineD(coords, g.plotTop, g.plotBot) + '" fill="none" stroke="var(--lane-' + g.cls + ')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>');
       }
     });
 
@@ -7836,28 +7792,30 @@
     if (tg && tg.scale && opts.targetW != null) {
       var tgeo = inbTargetGeom(tg, tg.scale, opts.targetW);
       if (tgeo) {
-        targetLineHTML = '<line class="inb-target-line" x1="' + (L - 4) + '" x2="' + (W - R + 2) + '" y1="' + tgeo.y.toFixed(1) + '" y2="' + tgeo.y.toFixed(1) + '" stroke="var(--faint)" stroke-width="1.1" stroke-dasharray="4 4"/>'
-          + '<text class="inb-halo inb-target-label" x="' + (W - R - 2) + '" y="' + tgeo.labelY.toFixed(1) + '" text-anchor="end" font-size="8.5" font-weight="800" fill="var(--quiet)">목표 ' + fmtKg(opts.targetW) + '</text>';
+        targetLineHTML = '<line class="inb-target-line" x1="' + (L - 4) + '" x2="' + (W - R + 2) + '" y1="' + tgeo.y.toFixed(1) + '" y2="' + tgeo.y.toFixed(1) + '" stroke="var(--chart-goal)" stroke-width="1" stroke-dasharray="3 3"/>'
+          + '<text class="inb-halo inb-target-label" x="' + (W - R - 2) + '" y="' + tgeo.labelY.toFixed(1) + '" text-anchor="end" font-size="9" font-weight="600" fill="var(--quiet)">목표 ' + fmtKg(opts.targetW) + '</text>';
       }
     }
     parts.push(targetLineHTML);
 
-    // 점 + 수치 라벨 (한눈에 압축 시 간격이 좁으면 일정 간격·최신만 라벨)
-    var labelStep = (fitAll && stepX > 0 && stepX < 40) ? Math.ceil(40 / stepX) : 1;
+    // 점 + 수치 라벨 — 과거 점은 작은 점(2.2px), 최신 점만 또렷하게. 라벨은 최신 + 일정 간격만
+    var labelStep = fitAll
+      ? ((stepX > 0 && stepX < 40) ? Math.ceil(40 / stepX) : 1)
+      : Math.max(3, Math.ceil(n / 5));
     var dotsHTML = '', labelsHTML = '';
     records.forEach(function (r, i) {
-      var x = xs[i], col = ptColor(r);
+      var x = xs[i], col = ptColor(r), isLast = (i === n - 1);
       laneGeo.forEach(function (g) {
         var v = series[g.key][i];
         if (v == null || !g.scale) return;
         var y = g.scale.yOf(v);
-        dotsHTML += '<circle class="inb-dot lane-' + g.cls + '" data-lane="' + g.key + '" data-i="' + i + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.2" fill="' + col + '" stroke="var(--card)" stroke-width="1.8"/>';
-        var showLabel = labelStep === 1 || (i % labelStep === 0) || i === n - 1;
+        dotsHTML += '<circle class="inb-dot lane-' + g.cls + (isLast ? ' inb-dot-latest' : '') + '" data-lane="' + g.key + '" data-i="' + i + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (isLast ? 4 : 2.2) + '" fill="' + col + '"/>';
+        var showLabel = isLast || labelStep === 1 || (labelStep > 1 && i % labelStep === 0 && (n - 1 - i) >= Math.max(2, labelStep - 1));
         if (!showLabel) return;
         var lax = 'middle', lx = x;
         if (n > 1 && i === 0) { lax = 'start'; lx = Math.max(2, x - 5); }
         if (n > 1 && i === n - 1) { lax = 'end'; lx = Math.min(W - 2, x + 5); }
-        labelsHTML += '<text class="inb-halo inb-val" data-lane="' + g.key + '" data-i="' + i + '" x="' + lx.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="' + lax + '" font-size="9.5" font-weight="800" fill="var(--text)">' + inbodyLaneFmt(g, v) + '</text>';
+        labelsHTML += '<text class="inb-halo inb-val" data-lane="' + g.key + '" data-i="' + i + '" x="' + lx.toFixed(1) + '" y="' + (y - 7).toFixed(1) + '" text-anchor="' + lax + '" font-size="' + (isLast ? 10.5 : 9.5) + '" font-weight="' + (isLast ? 800 : 600) + '" fill="var(--text)">' + inbodyLaneFmt(g, v) + '</text>';
       });
     });
 
@@ -7924,8 +7882,7 @@
     var laneLabelsHTML = '<svg class="inb-lane-labels" width="56" height="' + H + '" viewBox="0 0 56 ' + H + '" aria-hidden="true">'
       + laneGeo.map(function (g) {
         var cy = g.top + LANE_H / 2;
-        return '<g class="inb-lane-pill ' + g.cls + '"><rect x="2" y="' + (cy - 10) + '" width="52" height="20" rx="10"/>'
-          + '<text x="28" y="' + (cy + 3.5) + '" text-anchor="middle">' + g.label + '</text></g>';
+        return '<text class="inb-lane-name ' + g.cls + '" x="50" y="' + (cy + 3.5).toFixed(1) + '" text-anchor="end">' + g.label + '</text>';
       }).join('') + '</svg>';
 
     var hintHTML = initSel >= 0 ? '' : '<g class="inb-tap-hint"><text x="' + (W / 2).toFixed(1) + '" y="27" text-anchor="middle" font-size="10" font-weight="700" fill="var(--faint)">탭하거나 좌우로 밀어 기록을 선택하세요</text></g>';
@@ -7998,13 +7955,12 @@
     for (i = 0; i < paths.length; i++) {
       el = paths[i]; ln = meta.laneByKey[el.getAttribute('data-lane')]; s = ln && scales[ln.key];
       if (!s) continue;
-      var arr = meta.series[ln.key], d = '', pen = false;
+      var arr = meta.series[ln.key], coords = [];
       for (j = 0; j < arr.length; j++) {
         v = arr[j]; if (v == null) continue;
-        d += (pen ? ' L' : ' M') + meta.xs[j].toFixed(1) + ' ' + s.yOf(v).toFixed(1);
-        pen = true;
+        coords.push({ x: meta.xs[j], y: s.yOf(v) });
       }
-      if (pen) el.setAttribute('d', d);
+      el.setAttribute('d', coords.length > 1 ? smoothLineD(coords, ln.plotTop, ln.plotBot) : '');
     }
     var dots = svg.querySelectorAll('circle.inb-dot, circle.inb-sel-halo');
     for (i = 0; i < dots.length; i++) {
@@ -8018,7 +7974,7 @@
       el = labs[i]; ln = meta.laneByKey[el.getAttribute('data-lane')]; s = ln && scales[ln.key];
       if (!s) continue;
       v = meta.series[ln.key][+el.getAttribute('data-i')];
-      if (v != null) el.setAttribute('y', (s.yOf(v) - 8).toFixed(1));
+      if (v != null) el.setAttribute('y', (s.yOf(v) - 7).toFixed(1));
     }
     if (meta.targetW != null) {
       var tg = meta.laneByKey['weightKg'], ts = scales['weightKg'];
