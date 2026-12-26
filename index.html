@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261226-0905">
+<meta name="app-version" content="20261226-1050">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2749,6 +2749,8 @@
     font-size: 13px; font-weight: 700; line-height: 1.5; letter-spacing: -0.02em; color: var(--text); word-break: keep-all;
   }
   .ag-lead b { color: var(--accent); font-weight: 800; }
+  .ag-lead-sub { display: block; margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--line); font-size: 11.5px; font-weight: 600; line-height: 1.45; letter-spacing: -0.01em; color: var(--quiet); }
+  .ag-lead-sub b { color: var(--text); font-weight: 800; }
   .ag-card { display: flex; align-items: flex-start; gap: 11px; padding: 13px 0 3px; border-top: 1px solid var(--line); }
   .ag-num { flex: 0 0 auto; width: 26px; font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 24px; line-height: 0.92; color: var(--accent); letter-spacing: -0.01em; }
   .ag-body { min-width: 0; flex: 1 1 auto; }
@@ -4603,10 +4605,10 @@
 
   // ---------- 탭 상단 1줄 고정 안내 스트립 (닫히지 않고 상시 노출 · 핵심 사용법 망각 방지) ----------
   var USAGE_STRIPS = {
-    summary: '식단·체중은 피클에 말하면 자동 반영 · 7일 쌓이면 하루 소비 칼로리 계산',
-    diet: '식단·체중은 피클에 말하면 자동 반영 · 7일 쌓이면 하루 소비 칼로리 계산',
+    summary: '식단·체중은 피클에 말·사진으로 자동 반영 · 7일 쌓이면 하루 소비 칼로리 계산',
+    diet: '식단·체중은 피클에 말·사진으로 자동 반영 · 7일 쌓이면 하루 소비 칼로리 계산',
     workout: '하루 대표운동 1개만 기록 · 보조운동은 주차·디로딩 기준만 감으로',
-    inbody: '인바디는 결과지 사진으로 피클에 반영 · 평소엔 체중만 입력해도 자동 추정'
+    inbody: '인바디는 사진·수치로 피클에 반영 · 평소엔 체중만 입력해도 자동 추정'
   };
   function usageStripHTML(kind) {
     var t = USAGE_STRIPS[kind];
@@ -9778,12 +9780,13 @@
         + '</ul></div></div>';
     }
     return '<div class="grabber"></div>'
-      + '<div class="sheet-head"><div><h2 class="sheet-title">사용 가이드</h2><div class="sheet-sub">처음 켜도 헷갈리지 않게 · 핵심만</div></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">사용 가이드</h2></div>'
       + '<button type="button" class="sheet-close" data-action="app-guide-close" aria-label="가이드 닫기">✕</button></div>'
       + '<div class="sheet-body">'
-      + '<div class="ag-lead"><b>음식·체중·인바디 사진 → 피클에 보내면 자동 반영</b></div>'
+      + '<div class="ag-lead"><b>사진 또는 말로 편하게 → 피클에 보내면 자동 반영</b>'
+      + '<span class="ag-lead-sub">사진 못 찍어도 OK · <b>“제육 한 접시”, “아몬드 한 주먹”, “81.9kg”</b>처럼 대충 말해도 알아들어요!</span></div>'
       + card('01', '인바디 & 체중', [
-          '인바디 결과지 <b>첫 1번만</b> 사진 업로드',
+          '인바디 결과지 <b>첫 1번만</b> 사진(또는 수치 말로) 기록',
           '평소엔 집에서 <b>체중만</b> 기록 → 자동 추정 계산',
           '<b>7일</b> 쌓이면 → <b>내 하루 소비 칼로리</b> · 목표 칼로리 자동 계산'
         ])
