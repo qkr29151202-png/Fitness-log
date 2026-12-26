@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261226-1051">
+<meta name="app-version" content="20261226-1150">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2608,6 +2608,29 @@
   .eb-tdee { display: flex; flex-direction: column; gap: 2px; padding: 9px 0 0; border-top: 1px solid var(--line); }
   .eb-tdee-main { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; line-height: 1.4; }
   .eb-tdee-sub { font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; letter-spacing: -0.01em; }
+  .eb-tdee-warn { margin-top: 3px; padding: 5px 7px; border-left: 2px solid var(--accent); background: var(--accent-soft); border-radius: 2px; color: var(--text); font-size: 10px; font-weight: 700; line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; }
+  .eb-tdee-warn b { color: var(--accent); font-weight: 800; }
+  /* 목표 칼로리 방식 선택 — 실측 TDEE 맞춤(추천) vs 고정 목표 */
+  .goal-mode { display: flex; flex-direction: column; gap: 7px; }
+  .goal-mode-opts { display: flex; flex-direction: column; gap: 6px; }
+  .gmo {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 2px; background: var(--card); color: var(--text); text-align: left;
+    cursor: pointer; transition: background .14s ease, box-shadow .14s ease, transform .1s ease;
+  }
+  .gmo:active { transform: scale(.985); }
+  .gmo.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .gmo-top { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
+  .gmo-badge { flex: 0 0 auto; padding: 2px 6px; border-radius: 2px; background: var(--accent); color: var(--on-accent); font-size: 9.5px; font-weight: 800; letter-spacing: .04em; line-height: 1.3; }
+  .gmo-name { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+  .gmo-sub { font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.4; letter-spacing: -0.01em; }
+  .gmo.on .gmo-sub { color: var(--text); }
+  .gmo-check { margin-left: auto; flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .goal-mode-warn {
+    display: flex; gap: 5px; padding: 6px 8px; border-left: 2px solid var(--accent); background: var(--accent-soft); border-radius: 2px;
+    color: var(--text); font-size: 10.5px; font-weight: 700; line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all;
+  }
+  .goal-mode-warn b { flex: 0 0 auto; color: var(--accent); font-weight: 800; }
   .goal-tdee { display: flex; flex-direction: column; gap: 5px; padding: 10px 11px; background: var(--card2); border: 1px solid var(--line); border-radius: 2px; }
   .gt-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
   .gt-title { font-size: 11px; font-weight: 800; color: var(--text); }
@@ -6584,6 +6607,8 @@
     KCAL_PER_KG: 7700, CLAMP_MIN: 1400, CLAMP_MAX: 4800,
     COLLECT_DAYS: 7, CONFIDENT_DAYS: 14, EARLY_MAX_VALID: 14, STABLE_MAX_VALID: 21, WEIGHT_RADIUS_DAYS: 2
   };
+  // 실측 TDEE 전제 조건 경고 — 실측 TDEE 카드(체성분 탭)와 목표 설정 모드 선택 양쪽에 같은 1줄 문구로 표시한다
+  var ADAPTIVE_TDEE_WARN = '대충이라도 하루 먹은 음식을 빠짐없이 다 기록해야 정확해요 (간식·야식 누락 시 소비 칼로리가 낮게 잡힐 수 있음)';
   function adaptiveTdeeAddDays(ds, n) {
     var p = String(ds).split('-');
     var d = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])) + n * 86400000);
@@ -6736,14 +6761,15 @@
     if (r.stage === 'early') {
       return {
         main: '실측 추정 TDEE ' + adaptiveTdeeFmtKcal(r.tdee) + ' kcal · 초기 추정 (' + r.n + '일)',
-        sub: '추천 섭취 ' + adaptiveTdeeFmtKcal(r.recommended) + ' kcal · 목표 적자 ' + adaptiveTdeeSigned(r.dailyTarget) + ' kcal/일'
+        sub: '추천 섭취 ' + adaptiveTdeeFmtKcal(r.recommended) + ' kcal · 목표 적자 ' + adaptiveTdeeSigned(r.dailyTarget) + ' kcal/일',
+        applyLabel: '목표 설정 적용 · ' + adaptiveTdeeFmtKcal(r.recommended) + ' kcal (초기 추정)'
       };
     }
     if (r.stage === 'stable') {
       return {
         main: '실측 TDEE ' + adaptiveTdeeFmtKcal(r.tdee) + ' kcal · 신뢰도 높음 (' + r.n + '일)',
         sub: '추천 섭취 ' + adaptiveTdeeFmtKcal(r.recommended) + ' kcal · 목표 적자 ' + adaptiveTdeeSigned(r.dailyTarget) + ' kcal/일',
-        applyLabel: '추천 섭취 ' + adaptiveTdeeFmtKcal(r.recommended) + ' kcal (적용)'
+        applyLabel: '목표 설정 적용 · ' + adaptiveTdeeFmtKcal(r.recommended) + ' kcal'
       };
     }
     return {
@@ -6798,9 +6824,10 @@
   // 체성분 탭 '오늘 에너지 밸런스' 카드 안 — 적응형 실측 추정 TDEE 1~2줄
   function energyBalanceTdeeHTML() {
     var t = adaptiveTdeeTexts(adaptiveTdeeNow());
-    return '<div class="eb-tdee" role="status" aria-label="' + esc(t.main + ' · ' + t.sub) + '">'
+    return '<div class="eb-tdee" role="status" aria-label="' + esc(t.main + ' · ' + t.sub + ' · 전제 조건: ' + ADAPTIVE_TDEE_WARN) + '">'
       + '<div class="eb-tdee-main">' + esc(t.main) + '</div>'
       + '<div class="eb-tdee-sub">' + esc(t.sub) + '</div>'
+      + '<div class="eb-tdee-warn" role="note"><b>전제 조건</b> · ' + esc(ADAPTIVE_TDEE_WARN) + '</div>'
       + '</div>';
   }
 
@@ -9267,31 +9294,55 @@
     }
     return { carbs: carbs, protein: protein, fat: fat, sugarLimit: Math.round(k * 0.1 / 4) };
   }
-  // 목표 설정 모달 안 — 실측 추정 TDEE 참고/적용 블록 (14일 차 이상에서만 '적용' 버튼, 누를 때만 목표 칼로리를 바꾼다)
+  // 목표 설정 모달 안 — 목표 칼로리 방식 선택(실측 TDEE 맞춤 · 추천 vs 고정 목표) + 전제 조건 경고 1줄
+  //  · 실측 TDEE 맞춤: 7일 이상 식단·체중 기록으로 계산한 추천 칼로리를 목표에 반영 (감량·증량 효과가 더 좋음 → 추천)
+  //  · 고정 목표: 저장된 목표 칼로리를 그대로 유지 (매일 다 적기 부담스러울 때)
+  function goalModeOptHTML(mode) {
+    var tdeeOn = mode === 'tdee', fixedOn = mode !== 'tdee';
+    return '<div class="goal-mode" id="goal-mode">'
+      + '<div class="goal-seg-label">목표 칼로리 방식</div>'
+      + '<div class="goal-mode-opts" id="goal-mode-opts" role="radiogroup" aria-label="목표 칼로리 방식">'
+      + '<button type="button" class="gmo rec' + (tdeeOn ? ' on' : '') + '" data-goal-mode="tdee" role="radio" aria-checked="' + (tdeeOn ? 'true' : 'false') + '" aria-label="실측 TDEE 맞춤 · 추천 — 내 몸 변화에 맞춰 감량·증량 효과가 더 좋아요">'
+      + '<span class="gmo-top"><span class="gmo-badge">추천</span><b class="gmo-name">실측 TDEE 맞춤</b>' + (tdeeOn ? '<span class="gmo-check">선택됨 ✓</span>' : '') + '</span>'
+      + '<span class="gmo-sub">내 몸 변화에 맞춰 감량·증량 효과가 더 좋아요</span>'
+      + '</button>'
+      + '<button type="button" class="gmo' + (fixedOn ? ' on' : '') + '" data-goal-mode="fixed" role="radio" aria-checked="' + (fixedOn ? 'true' : 'false') + '" aria-label="고정 목표 — 다 적기 부담스러울 때 · 지금 목표 칼로리 그대로 유지">'
+      + '<span class="gmo-top"><b class="gmo-name">고정 목표</b>' + (fixedOn ? '<span class="gmo-check">선택됨 ✓</span>' : '') + '</span>'
+      + '<span class="gmo-sub">다 적기 부담스러울 때 · 지금 목표 칼로리 그대로 유지</span>'
+      + '</button>'
+      + '</div>'
+      + '<div class="goal-mode-warn" id="goal-mode-warn" role="note"><b>전제 조건</b><span>' + esc(ADAPTIVE_TDEE_WARN) + '</span></div>'
+      + '</div>';
+  }
+  // 목표 설정 모달 안 — 모드 선택 + 실측 추정 TDEE 참고/적용 블록 (적용 버튼은 누를 때만 목표 칼로리를 바꾼다)
   function goalTdeeRefHTML() {
+    var st = sheetState || {};
+    var mode = st.goalMode === 'tdee' ? 'tdee' : 'fixed';
     var r = adaptiveTdeeNow();
     var t = adaptiveTdeeTexts(r);
+    var html = goalModeOptHTML(mode);
     if (r.stage === 'collecting' || r.stage === 'insufficient_weight') {
-      return '<div class="goal-tdee" id="goal-tdee">'
-        + '<div class="gt-head"><span class="gt-title">실측 추정 TDEE</span><span class="gt-sub">수집 중 (' + r.n + '/7일)</span></div>'
+      return html + '<div class="goal-tdee" id="goal-tdee">'
+        + '<div class="gt-head"><span class="gt-title">실측 TDEE</span><span class="gt-sub">수집 중 (' + r.n + '/7일)</span></div>'
         + '<div class="gt-text">' + esc(t.main) + '</div>'
         + '<div class="gt-note">' + esc(t.sub) + '</div>'
+        + (mode === 'tdee' ? '<div class="gt-note">아직 기록이 7일이 안 모여서 지금 목표 칼로리를 유지해요 · 7일이 되면 추천 칼로리가 채워져요</div>' : '')
         + '</div>';
     }
-    if (r.stage === 'early') {
-      return '<div class="goal-tdee" id="goal-tdee">'
-        + '<div class="gt-head"><span class="gt-title">실측 추정 TDEE</span><span class="gt-sub">초기 추정 (' + r.n + '일)</span></div>'
-        + '<div class="gt-text">' + esc(t.main) + '</div>'
-        + '<div class="gt-text">' + esc(t.sub) + ' · 참고 값이에요</div>'
-        + '<div class="gt-note">14일 이상 쌓이면 목표 칼로리에 적용할 수 있어요</div>'
-        + '</div>';
-    }
-    return '<div class="goal-tdee" id="goal-tdee">'
-      + '<div class="gt-head"><span class="gt-title">실측 TDEE</span><span class="gt-sub">신뢰도 높음 (' + r.n + '일)</span></div>'
+    var subTag = r.stage === 'stable' ? '신뢰도 높음 (' + r.n + '일)' : '초기 추정 (' + r.n + '일)';
+    return html + '<div class="goal-tdee" id="goal-tdee">'
+      + '<div class="gt-head"><span class="gt-title">실측 TDEE</span><span class="gt-sub">' + subTag + '</span></div>'
       + '<div class="gt-text">' + esc(t.main) + '</div>'
+      + '<div class="gt-text">' + esc(t.sub) + '</div>'
       + '<button type="button" class="gt-apply" id="goal-tdee-apply" data-action="apply-tdee" aria-label="' + esc(t.applyLabel) + ' · 누르면 목표 칼로리와 탄단지를 추천값으로 바꿔 저장해요">' + esc(t.applyLabel) + '</button>'
-      + '<div class="gt-note">누를 때만 목표 칼로리를 바꿔요 · 자동 덮어쓰기 없음</div>'
+      + '<div class="gt-note">' + (mode === 'tdee' ? '실측 TDEE 맞춤 선택됨 · ' : '') + '누를 때만 목표 칼로리를 바꿔요 · 자동 덮어쓰기 없음'
+      + (r.stage === 'early' ? ' · 14일 이상 쌓이면 더 정확해져요' : '') + '</div>'
       + '</div>';
+  }
+  // 모드 선택 상태를 모달 안에 다시 그린다 (시트 전체를 다시 그리면 입력값이 초기화되므로 이 블록만 갈아끼움)
+  function refreshGoalModeUI() {
+    var wrap = document.getElementById('goal-mode-wrap');
+    if (wrap) wrap.innerHTML = goalTdeeRefHTML();
   }
 
   // 현재 저장된 목표 유형(미설정이면 ''). goals.goalType이 없으면 기존처럼 체중으로 추론한다.
@@ -9355,6 +9406,15 @@
     if (wrap) wrap.hidden = !view.canReset;
   }
 
+  // 목표 수정 시트를 연 순간의 저장 목표 칼로리·탄단지 스냅샷 — '고정 목표'로 되돌릴 때 그대로 복원한다
+  function goalFixedSnapshotFromData() {
+    var g = (DATA && DATA.goals) || {};
+    return {
+      kcal: numOrNull(g.calories),
+      carbs: numOrNull(g.carbs), protein: numOrNull(g.protein), fat: numOrNull(g.fat), sugarLimit: numOrNull(g.sugarLimit)
+    };
+  }
+
   function goalSheetInit() {
     var p = (DATA && DATA.profile) || {};
     var g = (DATA && DATA.goals) || {};
@@ -9402,6 +9462,9 @@
     return {
       type: 'goal', onboarding: false,
       goalType: type, goalSex: sex, goalActivity: act, goalManual: false, goalSimple: simple,
+      // 목표 칼로리 방식: 저장된 calorieMode가 'tdee'일 때만 실측 TDEE 맞춤, 그 외에는 고정 목표(기존 목표 칼로리 유지)
+      goalMode: g.calorieMode === 'tdee' ? 'tdee' : 'fixed',
+      goalFixed: goalFixedSnapshotFromData(), goalPristine: true, goalUserEdited: false, goalMacroDirty: false,
       goalMacro: macroKey, goalCustomPct: { c: cPct, p: pPct, f: fPct },
       curW: curW, heightCm: height, targetWeightKg: targetW, targetDate: targetDate,
       goalStartDate: savedStart, goalSavedType: savedType, goalInferredStart: inferredStart, goalResetJourney: false
@@ -9517,7 +9580,7 @@
       + goalJourneyStartHTML(st)
       + goalMacroHTML()
       + '<div class="goal-prev" id="goal-preview" aria-live="polite"></div>'
-      + goalTdeeRefHTML()
+      + '<div class="goal-mode-wrap" id="goal-mode-wrap">' + goalTdeeRefHTML() + '</div>'
       + '<details class="goal-adv" id="goal-adv"><summary>칼로리·탄단지 직접 조정</summary>'
       + '<div class="field-row">'
       + '<label class="field"><span>하루 칼로리 (kcal)</span><input name="calories" type="number" inputmode="numeric" min="800" step="1" value="' + numVal(g.calories) + '" aria-label="일일 목표 칼로리 (kcal)" required></label>'
@@ -9560,6 +9623,7 @@
     // 간소화 모달은 목표 유형 선택이 없으므로 체중으로 감량/유지/증량을 자동 판단한다
     var gtype = st.goalSimple ? inferGoalType(curW, tw, null) : (st.goalType || 'loss');
     return {
+      goalMode: st.goalMode === 'tdee' ? 'tdee' : 'fixed',
       currentWeightKg: curW, heightCm: numOrNull(formValue(form, 'heightCm')),
       sex: st.goalSex || 'male', activityLevel: st.goalActivity || 'medium', goalType: gtype,
       targetWeightKg: tw, targetDate: formValue(form, 'targetDate').trim(),
@@ -9638,13 +9702,38 @@
     var actHint = document.getElementById('goal-act-hint');
     if (actHint) actHint.textContent = '운동 제외 평소 움직임 기준 · ' + (ACTIVITY_DESC[st.goalActivity] || ACTIVITY_DESC.medium);
     if (plan.ok) {
-      if (resetManual) st.goalManual = false;
-      if (!st.goalManual) {
-        if (form.elements.calories) form.elements.calories.value = String(plan.kcal);
-        if (form.elements.carbs) form.elements.carbs.value = String(plan.carbs);
-        if (form.elements.protein) form.elements.protein.value = String(plan.protein);
-        if (form.elements.fat) form.elements.fat.value = String(plan.fat);
-        if (form.elements.sugarLimit) form.elements.sugarLimit.value = String(plan.sugarLimit);
+      // 시트를 연 직후 첫 미리보기에서는 저장된 목표값을 그대로 둔다 (모드를 만지거나 적용을 누를 때만 바뀜)
+      var firstOpen = !!st.goalPristine;
+      st.goalPristine = false;
+      if (resetManual) { st.goalManual = false; st.goalUserEdited = false; }
+      if (!st.goalSimple && !st.goalManual && !firstOpen) {
+        // 목표 칼로리 방식별 채우기 — 고정 목표: 저장된 목표 칼로리 그대로 / 실측 TDEE 맞춤: 실측 추천 칼로리
+        var fx = st.goalFixed || {};
+        var fill = null;
+        if (st.goalMode === 'tdee') {
+          var tr = adaptiveTdeeNow();
+          if (tr && tr.ok) {
+            fill = goalMacrosForKcal(tr.recommended, v.currentWeightKg, v.goalType, v.macroKey,
+              v.macroKey === 'custom' ? { c: v.carbsPct, p: v.proteinPct, f: v.fatPct } : null);
+            fill.kcal = Math.round(tr.recommended);
+          } else if (numOrNull(fx.kcal) != null) {
+            fill = { kcal: Math.round(fx.kcal), carbs: fx.carbs, protein: fx.protein, fat: fx.fat, sugarLimit: fx.sugarLimit };
+          }
+        } else if (numOrNull(fx.kcal) != null) {
+          if (st.goalMacroDirty) {
+            fill = goalMacrosForKcal(fx.kcal, v.currentWeightKg, v.goalType, v.macroKey,
+              v.macroKey === 'custom' ? { c: v.carbsPct, p: v.proteinPct, f: v.fatPct } : null);
+            fill.kcal = Math.round(fx.kcal);
+          } else {
+            fill = { kcal: Math.round(fx.kcal), carbs: fx.carbs, protein: fx.protein, fat: fx.fat, sugarLimit: fx.sugarLimit };
+          }
+        }
+        if (!fill) fill = { kcal: plan.kcal, carbs: plan.carbs, protein: plan.protein, fat: plan.fat, sugarLimit: plan.sugarLimit };
+        if (form.elements.calories) form.elements.calories.value = String(fill.kcal);
+        if (form.elements.carbs && numOrNull(fill.carbs) != null) form.elements.carbs.value = String(Math.round(fill.carbs));
+        if (form.elements.protein && numOrNull(fill.protein) != null) form.elements.protein.value = String(Math.round(fill.protein));
+        if (form.elements.fat && numOrNull(fill.fat) != null) form.elements.fat.value = String(Math.round(fill.fat));
+        if (form.elements.sugarLimit && numOrNull(fill.sugarLimit) != null) form.elements.sugarLimit.value = String(Math.round(fill.sugarLimit));
       }
       var kcal = numOrNull(formValue(form, 'calories')) || plan.kcal;
       // 간소화 모달에는 칼로리·탄단지 입력칸이 없으므로 추천값을 그대로 표시한다
@@ -9652,10 +9741,13 @@
       var carbs = hasMacroIn ? (numOrNull(formValue(form, 'carbs')) || 0) : plan.carbs;
       var protein = hasMacroIn ? (numOrNull(formValue(form, 'protein')) || 0) : plan.protein;
       var fat = hasMacroIn ? (numOrNull(formValue(form, 'fat')) || 0) : plan.fat;
+      var srcLabel = st.goalSimple ? (st.goalManual ? '직접 조정' : '추천')
+        : st.goalUserEdited ? '직접 조정'
+        : (st.goalMode === 'tdee' ? '실측 TDEE 맞춤' : '고정 목표');
       box.innerHTML = ''
         + '<div class="goal-prev-sum" id="gp-sum">' + esc(plan.summaryText) + '</div>'
         + '<div class="goal-prev-grid">'
-        + '<div class="goal-prev-tile"><div class="gp-label">하루 섭취량 · ' + (st.goalManual ? '직접 조정' : '추천') + '</div>'
+        + '<div class="goal-prev-tile"><div class="gp-label">하루 섭취량 · ' + srcLabel + '</div>'
         + '<div class="gp-big"><b id="gp-kcal">' + kcalFmt(kcal) + '</b><span>kcal</span></div>'
         + '<div class="gp-macros" id="gp-macros">탄 ' + fmtNum(carbs) + 'g · 단 ' + fmtNum(protein) + 'g · 지 ' + fmtNum(fat) + 'g</div></div>'
         + '<div class="goal-prev-tile"><div class="gp-label">유지 칼로리 (운동 제외)</div>'
@@ -9788,7 +9880,7 @@
       + card('01', '인바디 & 체중', [
           '인바디 결과지 <b>첫 1번만</b> 사진(또는 수치 말로) 기록',
           '평소엔 집에서 <b>체중만</b> 기록 → 자동 추정 계산',
-          '<b>7일</b> 쌓이면 → <b>내 하루 소비 칼로리</b> · 목표 칼로리 자동 계산'
+          '<b>고정 목표</b> 유지 또는 <b>7일</b> 식단 다 적으면 <b>내 하루 소비 칼로리</b> 계산'
         ])
       + card('02', '운동 기록', [
           '하루 <b>대표운동 1개만</b> 기록 (나머진 감으로!)',
@@ -10725,6 +10817,7 @@
     DATA.goals.proteinPct = plan.proteinPct;
     DATA.goals.fatPct = plan.fatPct;
     DATA.goals.goalType = v.goalType;
+    DATA.goals.calorieMode = (v.goalMode === 'tdee') ? 'tdee' : 'fixed'; // 고정 목표 | 실측 TDEE 맞춤
     DATA.goals.goalConfigured = true;
     DATA.goals.goalUpdatedAt = nowIso();
     DATA.goals.baseTdee = plan.tdee;
@@ -11055,7 +11148,22 @@
         if (fIn) fIn.value = goalMacroFmtPct(cfv);
       }
       sheetState.goalMacro = mk;
+      sheetState.goalMacroDirty = true; // 고정 목표 모드에서도 비율을 바꿨을 때만 고정 칼로리 기준으로 탄단지를 다시 계산
       updateGoalPreview(true);
+      return;
+    }
+    if (el.dataset.goalMode) {
+      // 목표 칼로리 방식 선택 — 실측 TDEE 맞춤(추천) / 고정 목표
+      if (!sheetState || sheetState.type !== 'goal') return;
+      if (viewingUser) { toast('읽기 전용 열람 중에는 수정할 수 없어요'); return; }
+      var gmode = el.dataset.goalMode === 'tdee' ? 'tdee' : 'fixed';
+      sheetState.goalMode = gmode;
+      sheetState.goalManual = false;
+      sheetState.goalUserEdited = false;
+      sheetState.goalMacroDirty = false;
+      sheetState.goalPristine = false;
+      updateGoalPreview(true);
+      refreshGoalModeUI();
       return;
     }
     if (el.dataset.goalType) {
@@ -11100,7 +11208,8 @@
       if (!sheetState || sheetState.type !== 'goal') return;
       if (viewingUser) { toast('읽기 전용 열람 중에는 수정할 수 없어요'); return; }
       var tr = adaptiveTdeeNow();
-      if (!tr.ok || tr.stage !== 'stable') return;
+      if (!tr.ok || (tr.stage !== 'stable' && tr.stage !== 'early')) return;
+      sheetState.goalMode = 'tdee';
       var agf = document.getElementById('goal-form');
       if (!agf) return;
       var agCurW = numOrNull(formValue(agf, 'currentWeightKg')) || 0;
@@ -11677,11 +11786,13 @@
           p: numOrNull(formValue(gmForm, 'macroProteinPct')),
           f: numOrNull(formValue(gmForm, 'macroFatPct'))
         };
+        sheetState.goalMacroDirty = true;
         updateGoalPreview(true);
         return;
       }
       if (gnm === 'calories' || gnm === 'carbs' || gnm === 'protein' || gnm === 'fat' || gnm === 'sugarLimit') {
         sheetState.goalManual = true;
+        sheetState.goalUserEdited = true;
         updateGoalPreview(false);
       } else {
         updateGoalPreview(true); // 입력값이 바뀌면 추천값을 실시간으로 다시 계산해 자동 반영
