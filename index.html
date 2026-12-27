@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261226-1820">
+<meta name="app-version" content="20261228-0637">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -6745,8 +6745,10 @@
   //  · 시작·끝 체중은 기준일 전후 ±2일 평균(데이터가 적으면 해당일 값)
   //  · 1~6일 차: 수집 중 / 7~13일 차: 최근 최대 14유효일 / 14일 차 이상: 최근 최대 21유효일 창으로 안정화
   //  · TDEE = 평균 섭취 − ((끝 체중 − 초 체중) × 7,700 ÷ 경과 일수), 1,400~4,800 kcal 클램프
+  //  · inp.startDate(YYYY-MM-DD, 선택)가 있으면 그 이전 기록은 식단·운동·체중 모두 제외
+  //  · 7~13일 차(early)는 기본 추정(baselineEstimate) ±600 안으로 한 번 더 클램프(14일 이상 stable 은 1,400~4,800 유지)
   var ADAPTIVE_TDEE = {
-    KCAL_PER_KG: 7700, CLAMP_MIN: 1400, CLAMP_MAX: 4800,
+    KCAL_PER_KG: 7700, CLAMP_MIN: 1400, CLAMP_MAX: 4800, EARLY_CLAMP_PAD: 600,
     COLLECT_DAYS: 7, CONFIDENT_DAYS: 14, EARLY_MAX_VALID: 14, STABLE_MAX_VALID: 21, WEIGHT_RADIUS_DAYS: 2
   };
   // 실측 TDEE 전제 조건 경고 — 실측 TDEE 카드(체성분 탭)와 목표 설정 모드 선택 양쪽에 같은 1줄 문구로 표시한다
@@ -6823,6 +6825,8 @@
   function computeAdaptiveTdee(inp) {
     inp = inp || {};
     var today = /^\d{4}-\d{2}-\d{2}$/.test(String(inp.today || '')) ? String(inp.today) : '';
+    // 기준일(선택) — 유효한 YYYY-MM-DD 이면 그 이전 기록(초기 수분 감량 구간 등)을 식단·운동·체중 모두에서 제외
+    var startDate = /^\d{4}-\d{2}-\d{2}$/.test(String(inp.startDate || '')) ? String(inp.startDate) : '';
     var baseTdee = Number(inp.baseTdee);
     if (!(baseTdee > 0)) baseTdee = 0;
     // 1) 식단 유효 일수(하루 총 섭취 > 0) — 날짜별 1개로 합치고 오늘 이하만
@@ -6833,6 +6837,7 @@
       var k = Number(x.kcal);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !(k > 0)) return;
       if (today && d > today) return;
+      if (startDate && d < startDate) return;
       kcalByDate[d] = (kcalByDate[d] || 0) + k;
     });
     var allDays = Object.keys(kcalByDate).sort().map(function (d) { return { date: d, kcal: Math.round(kcalByDate[d] * 10) / 10 }; });
@@ -6844,6 +6849,7 @@
       var d = String(w.date || '').slice(0, 10);
       var b = Number(w.burnedKcal);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !(b > 0)) return;
+      if (startDate && d < startDate) return;
       burnByDate[d] = (burnByDate[d] || 0) + b;
     });
     var baseDays = allDays.slice(Math.max(0, totalN - ADAPTIVE_TDEE.STABLE_MAX_VALID));
@@ -6872,7 +6878,7 @@
     res.windowFirst = firstDate; res.windowLast = lastDate;
     res.avgIntake = Math.round(avgIntake * 10) / 10;
     // 3) 체중: 아침 공복·가장 이른 시각 → 날짜별 대표값 → 시작·끝 전후 ±2일 평균
-    var daily = adaptiveTdeeDailyWeights(inp.weights).filter(function (w) { return !today || w.date <= today; });
+    var daily = adaptiveTdeeDailyWeights(inp.weights).filter(function (w) { return (!today || w.date <= today) && (!startDate || w.date >= startDate); });
     var sw = adaptiveTdeeAvgWeightNear(daily, firstDate, ADAPTIVE_TDEE.WEIGHT_RADIUS_DAYS);
     var ew = adaptiveTdeeAvgWeightNear(daily, lastDate, ADAPTIVE_TDEE.WEIGHT_RADIUS_DAYS);
     if (!sw || !ew) { res.stage = 'insufficient_weight'; return res; }
@@ -6881,7 +6887,13 @@
     res.startWeight = sw.weightKg; res.endWeight = ew.weightKg; res.elapsedDays = elapsed;
     var weightDelta = Math.round((ew.weightKg - sw.weightKg) * 100) / 100;
     var raw = avgIntake - (weightDelta * ADAPTIVE_TDEE.KCAL_PER_KG / elapsed);
-    var clamped = Math.max(ADAPTIVE_TDEE.CLAMP_MIN, Math.min(ADAPTIVE_TDEE.CLAMP_MAX, raw));
+    // 초기 7~13일(early) 구간은 수분 변동으로 튀기 쉬워 기본 추정 ±600 안으로 한 번 더 제한(14일 이상 stable 은 기존 1400~4800)
+    var clampLo = ADAPTIVE_TDEE.CLAMP_MIN, clampHi = ADAPTIVE_TDEE.CLAMP_MAX;
+    if (res.stage === 'early' && baselineEstimate > 0) {
+      clampLo = Math.max(ADAPTIVE_TDEE.CLAMP_MIN, baselineEstimate - ADAPTIVE_TDEE.EARLY_CLAMP_PAD);
+      clampHi = Math.min(ADAPTIVE_TDEE.CLAMP_MAX, baselineEstimate + ADAPTIVE_TDEE.EARLY_CLAMP_PAD);
+    }
+    var clamped = Math.max(clampLo, Math.min(clampHi, raw));
     res.weightDelta = weightDelta;
     res.rawTdee = Math.round(raw * 10) / 10;
     res.tdee = Math.round(clamped);
@@ -6942,6 +6954,7 @@
     var bt = numOrNull(profile.baseTdee);
     return {
       today: todayStr(), intakeDays: intakeDays, weights: weights, workouts: workouts,
+      startDate: profile.tdeeStartDate || '',
       baseTdee: bt != null ? bt : 2400,
       targetWeeklyKg: numOrNull(profile.targetWeeklyKg),
       sex: profile.sex === 'female' ? 'female' : 'male'
