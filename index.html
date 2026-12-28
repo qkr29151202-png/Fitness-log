@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261228-2100">
+<meta name="app-version" content="20261228-2110">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -10453,9 +10453,9 @@
   //   · 개발자 API 키는 이 파일에 절대 넣지 않는다.
   //   · 연결 우선순위: AI 설정에서 넣은 내 Gemini API 키(BYOK · localStorage) → Cloudflare Workers 프록시(WORKER_URL).
   //   · 사진은 브라우저에서 먼저 긴 변 768px(고화질 토글 1024px) · JPEG 0.82로 압축해 보낸다.
-  //   · 하루 20회 제한: 이 기기(localStorage)에서 세고, 프록시가 응답 헤더 X-AI-Remaining을 주면 그 값에 맞춘다.
+  //   · 하루 50회 제한: 이 기기(localStorage)에서 세고, 프록시가 응답 헤더 X-AI-Remaining을 주면 그 값에 맞춘다.
   // ============================================================
-  var AI_DAILY_LIMIT = 20;
+  var AI_DAILY_LIMIT = 50;
   // ▼ Cloudflare Workers 프록시(worker/gemini-proxy.js)를 배포한 뒤 그 주소를 여기에 꽂으면 키 없이 바로 동작한다.
   //   예: var WORKER_URL = 'https://fitness-gemini-proxy.<서브도메인>.workers.dev'; (비어 있으면 BYOK만 동작)
   var WORKER_URL = '';
@@ -10487,7 +10487,7 @@
     return pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes());
   }
 
-  // ---------- 일일 20회 제한 (이 기기 카운터 · 날짜는 한국시간 기준) ----------
+  // ---------- 일일 50회 제한 (이 기기 카운터 · 날짜는 한국시간 기준) ----------
   function aiQuotaKey() { return LS_AI_QUOTA_PREFIX + appGuideCurrentUid(); }
   function aiQuotaRead() {
     try {
@@ -10995,7 +10995,7 @@
       + (key ? '<button type="button" class="btn-secondary" data-action="ai-key-clear" aria-label="저장된 내 Gemini API 키 삭제">저장된 키 삭제</button>' : '')
       + '<button type="button" class="btn-secondary" data-action="open-ai-chat" aria-label="AI 기록으로 돌아가기">AI 기록으로 돌아가기</button>'
       + '</div>'
-      + '<p class="sheet-note">키는 이 기기 <b>localStorage</b>에만 저장되고 앱 코드·Firestore·서버로 올라가지 않아요. 공용 기기에서는 쓰지 마세요. 하루 <b>20회</b> 제한은 이 기기와 프록시에서 함께 셉니다.</p>'
+      + '<p class="sheet-note">키는 이 기기 <b>localStorage</b>에만 저장되고 앱 코드·Firestore·서버로 올라가지 않아요. 공용 기기에서는 쓰지 마세요. 하루 <b>50회</b> 제한은 이 기기와 프록시에서 함께 셉니다.</p>'
       + '</div>';
   }
   function openAiChat() {
@@ -11228,7 +11228,7 @@
       toast('AI 설정에서 내 Gemini API 키를 넣어 주세요');
       return;
     }
-    if (aiQuotaRemaining() <= 0) { toast('오늘 AI 횟수를 다 썼어요 (20/20) · 내일 다시 쓸 수 있어요'); return; }
+    if (aiQuotaRemaining() <= 0) { toast('오늘 AI 횟수를 다 썼어요 (50/50) · 내일 다시 쓸 수 있어요'); return; }
     // 수정 중이던 카드가 있으면 입력값을 먼저 카드에 반영한다
     aiChat.messages.forEach(function (m, i) { if (m && m.role === 'ai' && m.editing && !m.saved) aiSyncCardEdits(i); });
     var body = aiRequestBody(text, img);
@@ -11268,7 +11268,7 @@
           var isDaily = (r.json && r.json.error === 'daily_limit') || /daily_limit|오늘 AI 횟수/.test(msg);
           if (isDaily) {
             aiQuotaWrite(AI_DAILY_LIMIT);
-            throw new Error('오늘 AI 횟수를 다 썼어요 (20/20) · 내일 다시 쓸 수 있어요');
+            throw new Error('오늘 AI 횟수를 다 썼어요 (50/50) · 내일 다시 쓸 수 있어요');
           }
           aiQuotaWrite(Math.max(0, aiQuotaRead() - 1));
           throw new Error('Gemini 사용량 한도에 걸렸어요 · 잠시 뒤 다시 보내 주세요 (' + msg + ')');

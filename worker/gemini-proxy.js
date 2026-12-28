@@ -2,7 +2,7 @@
  * 득근득근 — Gemini Flash 프록시 (Cloudflare Workers · 무료 플랜)
  * ------------------------------------------------------------------
  * 브라우저(index.html)에는 API 키를 절대 넣지 않는다. 이 워커가 env.GEMINI_API_KEY 시크릿으로
- * Google Gemini generateContent를 중계하고, 사용자(user)별 하루 20회 한도를 강제한다.
+ * Google Gemini generateContent를 중계하고, 사용자(user)별 하루 50회 한도를 강제한다.
  *
  * 요청  : POST /  { "user": "도협", "model": "gemini-3.5-flash-lite", "body": <Gemini generateContent JSON> }
  * 응답  : Google 응답 본문 그대로 + 헤더 X-AI-Limit / X-AI-Remaining
@@ -11,7 +11,7 @@
  */
 
 const ALLOWED_ORIGINS = ['https://qkr29151202-png.github.io'];
-const DAILY_LIMIT = 20;
+const DAILY_LIMIT = 50;
 // 기본은 첫 항목(gemini-3.5-flash-lite). 구버전 캐시 클라이언트가 보내는 gemini-2.5-flash도 계속 허용
 const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -97,7 +97,7 @@ export default {
     const used = await readCount(env, key);
     if (used >= DAILY_LIMIT) {
       const h = Object.assign({}, cors, { 'X-AI-Limit': String(DAILY_LIMIT), 'X-AI-Remaining': '0' });
-      return jsonRes({ error: 'daily_limit', message: '오늘 AI 횟수를 다 썼어요 (20/20)', remaining: 0 }, 429, h);
+      return jsonRes({ error: 'daily_limit', message: '오늘 AI 횟수를 다 썼어요 (50/50)', remaining: 0 }, 429, h);
     }
 
     // 먼저 1회 예약하고 → Gemini가 실패(429 한도 초과 포함)하면 되돌린다
