@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261228-2200">
+<meta name="app-version" content="20261228-2230">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2889,6 +2889,14 @@
   .ai-inb span { display: block; font-size: 10.5px; font-weight: 700; color: var(--quiet); }
   .ai-inb b { display: block; margin-top: 1px; font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 20px; line-height: 1.05; white-space: nowrap; }
   .ai-inb b i { font-style: italic; font-size: 10.5px; color: var(--quiet); margin-left: 2px; font-weight: 700; }
+  .ai-goal { margin-top: 10px; border-top: 1px solid var(--line); }
+  .ai-goal-row { display: flex; align-items: baseline; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .ai-goal-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .ai-goal-row > span { flex: 0 0 72px; font-size: 11px; font-weight: 700; color: var(--quiet); }
+  .ai-goal-row > b { margin-left: auto; display: inline-flex; align-items: baseline; gap: 4px; font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 16px; line-height: 1.1; white-space: nowrap; }
+  .ai-goal-row > b u { text-decoration: none; font-style: italic; font-size: 10.5px; font-weight: 700; color: var(--quiet); margin-left: 1px; }
+  .ai-goal-row > b em { font-style: normal; font-weight: 700; font-size: 11px; color: var(--faint); }
+  .ai-goal-old { font-style: italic; font-size: 12px; font-weight: 700; color: var(--faint); }
   .ai-comment { margin-top: 9px; font-size: 12.5px; font-weight: 600; color: var(--text); line-height: 1.5; letter-spacing: -0.01em; white-space: pre-wrap; word-break: break-word; }
   .ai-actions { display: flex; gap: 6px; margin-top: 11px; }
   .ai-actions button { height: 40px; border-radius: 2px; font-size: 13px; font-weight: 800; cursor: pointer; letter-spacing: -0.01em; }
@@ -3872,6 +3880,8 @@
     d.inbody.history.forEach(function (r) {
       if (r && r.date && !r.id) r.id = 'ib-' + String(r.date).replace(/-/g, '');
     });
+    // AI 개인 기억(자주 기록한 음식·운동 · 최대 20개) — 예전 데이터에는 없으므로 빈 배열로 시작
+    d.aiMemory = Array.isArray(d.aiMemory) ? d.aiMemory.filter(function (m) { return m && typeof m === 'object' && String(m.name || '').trim(); }).slice(0, 20) : [];
     var prog = (d.program && typeof d.program === 'object') ? d.program : {};
     if (!Array.isArray(prog.cycles) || !prog.cycles.length) prog.cycles = defaultCycles();
     if (!prog.currentWeek || !prog.currentWeek.start) prog.currentWeek = { start: todayStr(), cycleWeek: 1 };
@@ -10531,6 +10541,9 @@
   var AI_IMG_MAX = 4;
   var AI_IMG_MAX_SIDE = 1024;
   var AI_IMG_QUALITY = 0.85;
+  var AI_RETRY_DELAYS = [1200, 2500]; // 503·서버 붐빔 자동 재시도 대기(ms) — 최대 2회 재시도(총 3번 시도)
+  var AI_RETRY_TEXT = 'AI 서버가 잠시 붐벼 다시 시도 중...';
+  var AI_MEMORY_MAX = 20; // AI 개인 기억(자주 기록한 음식·운동) 최대 항목 수
   // ▼ Cloudflare Workers 프록시(worker/gemini-proxy.js) — 2026-12-28 배포 완료(fitness-gemini-proxy · RATE_KV 한도 · GEMINI_API_KEY 시크릿).
   //   이 주소가 있으면 키 없이 프록시로 동작하고, AI 설정에서 내 키를 넣으면 내 키(BYOK)로 먼저 연결한다.
   var WORKER_URL = 'https://fitness-gemini-proxy.qkr29151202.workers.dev';
@@ -10539,13 +10552,13 @@
   var GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
   var LS_AI_KEY = 'fitness_ai_gemini_key';
   var LS_AI_QUOTA_PREFIX = 'fitness_ai_quota_';
-  var aiChat = { uid: '', messages: [], input: '', pendingImages: [], imgsBusy: 0, busy: false, forceMeal: '' };
+  var aiChat = { uid: '', messages: [], input: '', pendingImages: [], imgsBusy: 0, busy: false, forceMeal: '', retryText: '' };
   var aiMsgSeq = 0;
   // 하단 'AI 식단·체중 입력' 바 상태 — open: 펼침 여부 · meal: 끼니 칩('자동' 또는 아침/점심/저녁/간식)
   var aiQuick = { open: false, meal: '자동' };
 
   function aiFreshChat(uidStr) {
-    return { uid: uidStr || '', messages: [], input: '', pendingImages: [], imgsBusy: 0, busy: false, forceMeal: '' };
+    return { uid: uidStr || '', messages: [], input: '', pendingImages: [], imgsBusy: 0, busy: false, forceMeal: '', retryText: '' };
   }
   function aiKstToday() {
     try {
@@ -10710,7 +10723,105 @@
     });
   }
 
+  // ---------- AI 개인 기억 (자주 기록한 음식·운동 자동 학습 · 최대 20개) ----------
+  function aiMemoryList() {
+    if (!DATA) return [];
+    if (!Array.isArray(DATA.aiMemory)) DATA.aiMemory = [];
+    return DATA.aiMemory;
+  }
+  // [기록 반영]한 식단 품목·운동을 이름 기준으로 누적한다 — 같은 이름이면 최신 분량·영양값으로 갱신하고 count+1
+  function aiMemoryLearn(items) {
+    if (!DATA) return;
+    var list = aiMemoryList();
+    var now = nowIso();
+    (Array.isArray(items) ? items : []).forEach(function (it) {
+      if (!it) return;
+      var name = String(it.name || '').trim();
+      if (!name) return;
+      var key = name.toLowerCase().replace(/\s+/g, ' ');
+      var ent = null;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && String(list[i].name || '').toLowerCase().replace(/\s+/g, ' ') === key && (list[i].kind === 'workout') === (it.kind === 'workout')) { ent = list[i]; break; }
+      }
+      if (ent) {
+        ent.name = name;
+        ent.serving = String(it.serving || '').trim() || ent.serving || '1 인분';
+        ent.kcal = Math.max(0, Math.round(num(it.kcal)));
+        ent.protein = round1(num(it.protein)); ent.carbs = round1(num(it.carbs)); ent.fat = round1(num(it.fat));
+        ent.kind = it.kind === 'workout' ? 'workout' : 'meal';
+        ent.count = Math.max(1, Math.round(num(ent.count))) + 1;
+        ent.lastAt = now;
+      } else {
+        list.push({
+          name: name, serving: String(it.serving || '').trim() || '1 인분',
+          kcal: Math.max(0, Math.round(num(it.kcal))), protein: round1(num(it.protein)), carbs: round1(num(it.carbs)), fat: round1(num(it.fat)),
+          kind: it.kind === 'workout' ? 'workout' : 'meal', count: 1, lastAt: now
+        });
+      }
+    });
+    // 빈도 우선 → 최근 순으로 정렬하고 상위 AI_MEMORY_MAX개만 남긴다
+    list.sort(function (a, b) {
+      var d = num(b && b.count) - num(a && a.count);
+      if (d) return d;
+      var at = String((a && a.lastAt) || ''), bt = String((b && b.lastAt) || '');
+      return at < bt ? 1 : at > bt ? -1 : 0;
+    });
+    if (list.length > AI_MEMORY_MAX) list.length = AI_MEMORY_MAX;
+    DATA.aiMemory = list;
+  }
+  function aiMemoryPrompt() {
+    var list = aiMemoryList().slice(0, AI_MEMORY_MAX);
+    if (!list.length) return '자주 기록한 음식·운동(개인 기억): 아직 없음';
+    return '자주 기록한 음식·운동(개인 기억 · 사용자가 "아침 그거"·"더단백"·"평소 프로틴"처럼 짧게 말하면 아래 항목을 우선 매칭):\n'
+      + list.map(function (m, i) {
+        var n = Math.max(1, Math.round(num(m.count)));
+        if (m.kind === 'workout') return (i + 1) + '. [운동] ' + m.name + ' — ' + (m.serving || '1회') + ' · ' + Math.round(num(m.kcal)) + ' kcal · ' + n + '회 기록';
+        return (i + 1) + '. [식단] ' + m.name + ' — ' + (m.serving || '1 인분') + ' · ' + Math.round(num(m.kcal)) + ' kcal · 탄 ' + fmtNum(m.carbs) + 'g · 단 ' + fmtNum(m.protein) + 'g · 지 ' + fmtNum(m.fat) + 'g · ' + n + '회 기록';
+      }).join('\n');
+  }
+  function aiMemoryClear() {
+    if (viewingUser) { toast('읽기 전용 열람 중에는 바꿀 수 없어요'); return; }
+    if (!DATA) return;
+    DATA.aiMemory = [];
+    if (MODE === 'multi' && currentUser) persistUser(); else saveLocal();
+    if (sheetState && sheetState.type === 'ai-settings') renderSheet();
+    toast('AI 개인 기억을 초기화했어요');
+  }
+
   // ---------- Gemini 요청 · 문맥 ----------
+  function aiCurrentWeightKg() {
+    var last = latestInbodyWeight();
+    if (last && num(last.weightKg) > 0) return num(last.weightKg);
+    var p = (DATA && DATA.profile) || {};
+    var w = numOrNull(p.weightKg);
+    return w != null && w > 0 ? w : 0;
+  }
+  // 일반 활동 기반 추정 TDEE — Mifflin-St Jeor BMR × 활동계수 (목표 설정 모달의 같은 식)
+  function aiGeneralTdeeInfo() {
+    var g = (DATA && DATA.goals) || {};
+    var prof = (DATA && DATA.profile) || {};
+    var curW = aiCurrentWeightKg();
+    var h = numOrNull(prof.heightCm) != null ? numOrNull(prof.heightCm) : numOrNull(g.heightCm);
+    var sex = (g.sex === 'female' || prof.sex === 'female') ? 'female' : 'male';
+    var act = (g.activityLevel && ACTIVITY_FACTORS[g.activityLevel]) ? g.activityLevel : ((prof.activityLevel && ACTIVITY_FACTORS[prof.activityLevel]) ? prof.activityLevel : '');
+    var bmr = (curW > 0 && h > 0) ? Math.round(10 * curW + 6.25 * h - 5 * GOAL_AGE + (sex === 'female' ? -161 : 5)) : 0;
+    var factor = act ? ACTIVITY_FACTORS[act] : 0;
+    var tdee = (bmr > 0 && factor > 0) ? Math.round(bmr * factor) : 0;
+    if (!(tdee > 0)) {
+      var bt = numOrNull(prof.baseTdee) != null ? numOrNull(prof.baseTdee) : numOrNull(g.baseTdee);
+      if (bt && bt > 0) tdee = Math.round(bt);
+    }
+    return { bmr: bmr, factor: factor, act: act, tdee: tdee };
+  }
+  // 현재 실측 추정 TDEE(computeAdaptiveTdee) 결과 — 데이터가 부족하면 ok:false(null로 다룬다)
+  function aiAdaptiveTdeeInfo() {
+    try {
+      var r = adaptiveTdeeNow();
+      if (!r) return null;
+      if (!r.ok || (r.stage !== 'early' && r.stage !== 'stable')) return { ok: false, stage: r.stage || 'collecting', n: Math.round(num(r.n)), baselineEstimate: Math.round(num(r.baselineEstimate)) };
+      return { ok: true, stage: r.stage, tdee: Math.round(num(r.tdee)), recommended: Math.round(num(r.recommended)), n: Math.round(num(r.n)), dailyTarget: Math.round(num(r.dailyTarget)) };
+    } catch (e) { return null; }
+  }
   function aiBuildContext() {
     var d = DATA || {};
     var today = aiKstToday();
@@ -10726,12 +10837,30 @@
     var weights = inbodyRecords().filter(function (r) { return r.weightKg > 0; }).slice(-3).map(function (r) {
       return r.date + ' ' + fmtKg(r.weightKg) + 'kg' + (r.skeletalMuscleKg ? ' 골격근 ' + fmtKg(r.skeletalMuscleKg) + 'kg ' + fmtKg(r.bodyFatPct) + '%' : '');
     }).join(' / ') || '없음';
+    var latestIb = inbodyRecords().filter(function (r) { return r.weightKg > 0; }).slice(-1)[0];
+    var latestW = latestIb ? fmtKg(latestIb.weightKg) : (numOrNull(prof.weightKg) != null ? fmtKg(prof.weightKg) : '—');
+    var gType = (goals.goalType === 'loss' || goals.goalType === 'maintain' || goals.goalType === 'gain') ? goals.goalType : savedGoalTypeNow();
+    var targetW = numOrNull(prof.targetWeightKg) != null ? numOrNull(prof.targetWeightKg) : numOrNull(goals.targetWeightKg);
+    var targetD = String(prof.targetDate || goals.targetDate || '');
+    var actKey = (goals.activityLevel && ACTIVITY_FACTORS[goals.activityLevel]) ? goals.activityLevel : ((prof.activityLevel && ACTIVITY_FACTORS[prof.activityLevel]) ? prof.activityLevel : '');
+    var at = aiAdaptiveTdeeInfo();
+    var gen = aiGeneralTdeeInfo();
+    var atLine = (at && at.ok)
+      ? ('실측 추정 TDEE: ' + at.tdee + ' kcal (' + (at.stage === 'stable' ? '안정' : '초기 추정') + ', ' + at.n + '일) · 권장 섭취 ' + at.recommended + ' kcal · 목표 적자/증량 ' + (at.dailyTarget > 0 ? '+' : '') + at.dailyTarget + ' kcal/일')
+      : ('실측 추정 TDEE: null (아직 데이터 부족 · ' + (at ? at.stage + ' ' + at.n + '/7일' : '계산 불가') + ')');
+    var genLine = '일반 활동 기반 추정 TDEE(BMR×활동계수): ' + (gen.tdee > 0 ? (gen.tdee + ' kcal (BMR ' + gen.bmr + ' × ' + gen.factor + ' · 활동량 ' + (ACTIVITY_LABELS[gen.act] || '미설정') + ')') : '계산 불가');
+    var calMode = goals.calorieMode === 'tdee' ? '실측 TDEE 맞춤' : '고정 목표';
     return '지금: ' + today + ' (' + WD_KO[dow(today)] + ') ' + aiKstHM() + ' KST\n'
-      + '사용자: ' + (prof.name || (currentUser && currentUser.nickname) || '본인') + (prof.weightKg ? ' · 최근 체중 ' + fmtKg(prof.weightKg) + 'kg' : '') + (prof.targetWeightKg ? ' · 목표 ' + fmtKg(prof.targetWeightKg) + 'kg' : '') + '\n'
-      + '하루 목표: ' + Math.round(num(goals.calories)) + ' kcal · 탄 ' + Math.round(num(goals.carbs)) + 'g · 단 ' + Math.round(num(goals.protein)) + 'g · 지 ' + Math.round(num(goals.fat)) + 'g · 당 상한 ' + Math.round(num(goals.sugarLimit)) + 'g\n'
+      + '사용자: ' + (prof.name || (currentUser && currentUser.nickname) || '본인') + (prof.weightKg ? ' · 최근 체중 ' + fmtKg(prof.weightKg) + 'kg' : '') + (targetW ? ' · 목표 ' + fmtKg(targetW) + 'kg' : '') + '\n'
+      + '하루 목표: ' + Math.round(num(goals.calories)) + ' kcal · 탄 ' + Math.round(num(goals.carbs)) + 'g · 단 ' + Math.round(num(goals.protein)) + 'g · 지 ' + Math.round(num(goals.fat)) + 'g · 당 상한 ' + Math.round(num(goals.sugarLimit)) + 'g · 방식 ' + calMode + '\n'
+      + '목표 설정: ' + (gType ? GOAL_TYPE_LABELS[gType] : '미설정') + (targetW ? ' · 목표 체중 ' + fmtKg(targetW) + 'kg' : '') + (targetD ? ' · 목표일 ' + targetD : '') + ' · 활동량 ' + (ACTIVITY_LABELS[actKey] || '미설정') + ' · TDEE 기준일 ' + (prof.tdeeStartDate || '없음') + '\n'
+      + atLine + '\n'
+      + genLine + '\n'
+      + '최신 체중/인바디: ' + latestW + 'kg\n'
       + '오늘 식단(합계 ' + Math.round(mK) + ' kcal · 탄 ' + Math.round(mC) + 'g · 단 ' + Math.round(mP) + 'g · 지 ' + Math.round(mF) + 'g): ' + mealLines + '\n'
       + '오늘 운동: ' + woLines + '\n'
-      + '최근 체중/인바디: ' + weights;
+      + '최근 체중/인바디: ' + weights + '\n'
+      + aiMemoryPrompt();
   }
   function aiSystemPrompt() {
     return [
@@ -10740,7 +10869,9 @@
       aiBuildContext(),
       '',
       '반환 JSON 규칙:',
-      '- 공통 키: "type" ("meal" | "workout" | "inbody" | "chat" 중 하나), "comment" (한국어 1~2문장 짧고 친근하게, 추정값은 추정이라고 밝힘). 사용자가 날짜를 명시했을 때만 "date":"YYYY-MM-DD"를 추가한다.',
+      '- 공통 키: "type" ("meal" | "workout" | "inbody" | "goal" | "chat" 중 하나), "comment" (한국어 1~2문장 짧고 친근하게, 추정값은 추정이라고 밝힘). 사용자가 날짜를 명시했을 때만 "date":"YYYY-MM-DD"를 추가한다.',
+      '- 사용자 문맥의 날짜·목표·실측 추정 TDEE·일반 활동 기반 추정 TDEE·오늘 누적 섭취·최신 체중/인바디는 지금 앱 데이터다. "오늘 기준 추정 TDEE"·"권장 칼로리"를 물으면 아래 수치를 그대로 근거로 쓴다(임의로 다시 계산하지 않는다).',
+      '- "자주 기록한 음식·운동(개인 기억)"에 있는 항목은 사용자가 "아침 그거"·"더단백"·"평소 프로틴"처럼 짧게 말해도 그 항목의 정확한 이름·분량·영양값을 우선 매칭한다.',
       '1) 식단: {"type":"meal","mealType":"아침|점심|저녁|간식","items":[{"name":"쌀밥","unit":"공기","servings":1,"baseKcal":310,"baseCarb":68,"baseProtein":6,"baseFat":1,"baseSugar":0}],"comment":"..."}',
       '   - 음식마다 items 항목 1개. 사진·라벨·사용자가 말한 수치를 우선하고, 나머지는 일반적인 1단위 기준으로 추정. 숫자만(단위 없이).',
       '   - unit은 반드시 한국 생활 단위만 쓴다: 공기, 인분, 컵, 개, 조각, 팩, 봉, 장, 줄, 잔, 그릇, 접시, 병, 알, 마리, 숟가락, 스푼, 주먹 중 하나. "g", "ml", "100g" 같은 중량·부피 단독 표기는 절대 금지(사용자가 150g처럼 말하면 자연스러운 생활 단위 예: 1인분 = 1, 0.5 인분으로 바꿔 표현).',
@@ -10757,8 +10888,15 @@
       '   - weight(체중 kg)는 필수. muscle(골격근량 kg)·fatPct(체지방률 %)는 말이나 사진에 있을 때만 숫자로, 없으면 null. 추정하지 않는다.',
       '   - 인바디 결과지 사진이면 체중·골격근량·체지방률 숫자를 사진에서 그대로 읽는다. 흐리거나 안 보이면 null. 점수(예: 80점·InBody Score)가 보이면 score에 넣는다.',
       '   - 사진이 여러 장이면(예: 인바디 결과지 앞·뒤, 식단 사진 여러 장) 모두 합쳐서 한 번에 기록한다. 식단 사진이 여러 장이면 모든 사진의 음식을 items에 합친다. 사진과 텍스트가 함께 있으면 둘 다 반영한다.',
-      '4) 일반 질문·조언·잡담: {"type":"chat","comment":"..."}',
-      '- 기록 요청이면 반드시 meal/workout/inbody 중 적절한 type으로. 질문·조언만 있으면 chat.',
+      '4) 목표 칼로리 변경: {"type":"goal","mode":"tdee|fixed","calories":0,"comment":"..."}',
+      '   - AI가 바꿀 수 있는 것은 하루 목표 칼로리(mode·calories)와, 사용자가 직접 말한 경우에만 탄단지(carbs·protein·fat g 또는 "macroRatio" 비율)뿐이다.',
+      '   - 사용자가 "추정 TDEE로 맞춰줘"·"권장 칼로리로"·"오늘 기준 추정 TDEE로"라고 하면 {"type":"goal","mode":"tdee"}만 반환한다(앱이 현재 실측 추정 TDEE의 권장 섭취 칼로리를 직접 적용하므로 calories는 넣지 않는다).',
+      '   - "하루 2500 kcal로"처럼 고정 숫자를 말하면 {"type":"goal","mode":"fixed","calories":2500}.',
+      '   - 같은 요청에서 탄단지 g을 직접 말하면 carbs·protein·fat에 숫자 g을 넣고, "탄단지 4:3:3으로"처럼 비율을 말하면 "macroRatio":"4:3:3"만 넣는다(앱이 칼로리와 비율로 g을 계산). 말하지 않으면 넣지 않는다(앱이 기존 목표 비율로 비례 재계산).',
+      '   - 목표 체중·목표일·목표 유형(감량/유지/증량)·활동량·당 상한은 AI로 절대 바꿀 수 없다. 그런 요청은 {"type":"chat"}으로 답하고 "목표 체중·목표일·목표 유형은 AI로는 바꿀 수 없어요. 목표 설정에서 직접 바꿔 주세요"라고 안내한다. 절대 goal에 targetWeightKg·targetDate·goalType·activityLevel·sugarLimit을 넣지 않는다.',
+      '   - 실측 추정 TDEE가 null(수집 중)이면 tdee 모드를 쓰지 말고 chat으로 "식단·체중 기록이 7일 쌓이면 실측 추정 TDEE로 바꿀 수 있어요 (n/7일)"라고 안내한다.',
+      '5) 일반 질문·조언·잡담: {"type":"chat","comment":"..."}',
+      '- 기록·변경 요청이면 반드시 meal/workout/inbody/goal 중 적절한 type으로. 질문·조언만 있으면 chat.',
       '- JSON 외의 텍스트(코드펜스 포함)는 절대 출력하지 않는다.'
     ].join('\n');
   }
@@ -10820,6 +10958,63 @@
     if (n == null || n < 0) return fallback;
     return Math.round(n * 10) / 10;
   }
+  // ---------- 목표 칼로리 변경 계산 도우미 (허용: mode·calories + 요청 시에만 탄단지 / 목표 체중·목표일·목표 유형·활동량·당 상한은 잠금) ----------
+  function aiNumInRange(v, lo, hi) {
+    var n = numOrNull(v);
+    if (n == null || n < lo || n > hi) return null;
+    return n;
+  }
+  // 탄단지 비율 문자열('4:3:3' 등) → 백분율 {c,p,f} + 정규화 표기
+  function aiParseRatio(v) {
+    var s = String(v == null ? '' : v).trim().replace(/\s+/g, '');
+    var m = s.match(/^(\d+(?:\.\d+)?)[:\/：](\d+(?:\.\d+)?)[:\/：](\d+(?:\.\d+)?)$/);
+    if (!m) return null;
+    var c = Number(m[1]), p = Number(m[2]), f = Number(m[3]);
+    if (!(c >= 0 && p >= 0 && f >= 0) || !((c + p + f) > 0)) return null;
+    var sum = c + p + f;
+    var pct = { c: Math.round(c / sum * 1000) / 10, p: Math.round(p / sum * 1000) / 10, f: Math.round(f / sum * 1000) / 10 };
+    return { pcts: pct, txt: goalMacroRatioTxt(pct.c, pct.p, pct.f) };
+  }
+  function aiMacroGrams(kcal, pcts) {
+    var k = Math.round(num(kcal));
+    var cp = Math.max(0, num(pcts && pcts.c)), pp = Math.max(0, num(pcts && pcts.p)), fp = Math.max(0, num(pcts && pcts.f));
+    var sum = cp + pp + fp;
+    if (!(sum > 0)) { cp = 50; pp = 20; fp = 30; sum = 100; }
+    return { carbs: Math.round(k * (cp / sum) / 4), protein: Math.round(k * (pp / sum) / 4), fat: Math.round(k * (fp / sum) / 9) };
+  }
+  function aiMatchMacroPreset(cp, pp, fp) {
+    for (var i = 0; i < GOAL_MACRO_PRESETS.length; i++) {
+      var m = GOAL_MACRO_PRESETS[i];
+      if (m.mode !== 'pct') continue;
+      if (Math.abs(num(m.c) - num(cp)) < 0.06 && Math.abs(num(m.p) - num(pp)) < 0.06 && Math.abs(num(m.f) - num(fp)) < 0.06) return m.key;
+    }
+    return 'custom';
+  }
+  function aiCurrentMacroCfg() {
+    var p = (DATA && DATA.profile) || {}, g = (DATA && DATA.goals) || {};
+    var mode = (p.macroMode === 'weight' || g.macroMode === 'weight') ? 'weight' : 'pct';
+    var cPct = numOrNull(p.carbsPct) != null ? numOrNull(p.carbsPct) : numOrNull(g.carbsPct);
+    var pPct = numOrNull(p.proteinPct) != null ? numOrNull(p.proteinPct) : numOrNull(g.proteinPct);
+    var fPct = numOrNull(p.fatPct) != null ? numOrNull(p.fatPct) : numOrNull(g.fatPct);
+    if (!(num(cPct) + num(pPct) + num(fPct) > 0)) { cPct = 50; pPct = 20; fPct = 30; }
+    return { mode: mode, pcts: { c: num(cPct), p: num(pPct), f: num(fPct) } };
+  }
+  // 지금 앱 목표 비율(또는 체중 기준)로 칼로리만 바뀔 때 탄단지 g을 비례 재계산
+  function aiMacrosFromCurrentConfig(kcal) {
+    var cfg = aiCurrentMacroCfg();
+    if (cfg.mode === 'weight') {
+      var r = goalMacrosForKcal(kcal, aiCurrentWeightKg(), savedGoalTypeNow() || 'loss', 'weight', null);
+      return { carbs: r.carbs, protein: r.protein, fat: r.fat };
+    }
+    return aiMacroGrams(kcal, cfg.pcts);
+  }
+  function aiGoalBefore() {
+    var g = (DATA && DATA.goals) || {};
+    return {
+      calories: Math.round(num(g.calories)), carbs: Math.round(num(g.carbs)), protein: Math.round(num(g.protein)), fat: Math.round(num(g.fat)),
+      mode: g.calorieMode === 'tdee' ? 'tdee' : 'fixed'
+    };
+  }
   function aiParseResponse(text) {
     var s = String(text || '').trim();
     if (!s) return null;
@@ -10831,7 +11026,7 @@
     }
     if (!obj || typeof obj !== 'object') return null;
     var type = String(obj.type || 'chat').toLowerCase();
-    if (['meal', 'workout', 'inbody'].indexOf(type) < 0) type = 'chat';
+    if (['meal', 'workout', 'inbody', 'goal'].indexOf(type) < 0) type = 'chat';
     var comment = String(obj.comment || '').trim();
     var date = /^\d{4}-\d{2}-\d{2}$/.test(String(obj.date || '')) ? String(obj.date) : '';
     if (type === 'meal') {
@@ -10883,6 +11078,40 @@
         fatPct: fp > 0 && fp <= 100 ? round1(fp) : null, score: sc != null && sc >= 0 && sc <= 100 ? Math.round(sc) : null,
         comment: comment, date: date
       };
+    }
+    if (type === 'goal') {
+      // 허용 필드: mode('tdee'|'fixed')·calories + 사용자가 직접 말한 탄단지(g/비율)만. targetWeightKg·targetDate·goalType·activityLevel·sugarLimit는 응답에 있어도 무시(잠금).
+      var gmode = (obj.mode === 'tdee' || obj.mode === 'auto_tdee' || obj.mode === 'adaptive') ? 'tdee' : 'fixed';
+      var goalOut = { type: 'goal', mode: gmode, comment: comment, date: date };
+      if (gmode === 'tdee') {
+        var tinfo = aiAdaptiveTdeeInfo();
+        if (!tinfo || !tinfo.ok) {
+          return { type: 'chat', comment: '실측 추정 TDEE는 아직 계산할 수 없어요 · 식단·체중 기록이 7일 쌓이면 권장 섭취 칼로리로 바꿀 수 있어요 (' + (tinfo && tinfo.n != null ? tinfo.n : 0) + '/7일)', date: date };
+        }
+        goalOut.calories = tinfo.recommended;
+      } else {
+        var gcal = numOrNull(obj.calories);
+        if (!(gcal != null && gcal >= 800 && gcal <= 6000)) return { type: 'chat', comment: comment || '목표 칼로리를 800~6,000 kcal 사이 숫자로 말해 주세요.', date: date };
+        goalOut.calories = Math.round(gcal);
+      }
+      var ratioInfo = aiParseRatio(obj.macroRatio != null ? obj.macroRatio : obj.ratio);
+      var gcar = aiNumInRange(obj.carbs, 0, 1000), gpro = aiNumInRange(obj.protein, 0, 1000), gfat = aiNumInRange(obj.fat, 0, 1000);
+      var anyMacro = gcar != null || gpro != null || gfat != null;
+      if (ratioInfo) {
+        var rm = aiMacroGrams(goalOut.calories, ratioInfo.pcts);
+        goalOut.carbs = rm.carbs; goalOut.protein = rm.protein; goalOut.fat = rm.fat;
+        goalOut.ratioPcts = ratioInfo.pcts; goalOut.ratioTxt = ratioInfo.txt; goalOut.ratioApplied = true;
+      } else if (anyMacro) {
+        if (gcar != null) goalOut.carbs = Math.round(gcar);
+        if (gpro != null) goalOut.protein = Math.round(gpro);
+        if (gfat != null) goalOut.fat = Math.round(gfat);
+      } else {
+        var am = aiMacrosFromCurrentConfig(goalOut.calories);
+        goalOut.carbs = am.carbs; goalOut.protein = am.protein; goalOut.fat = am.fat;
+        goalOut.autoMacros = true;
+      }
+      goalOut.before = aiGoalBefore();
+      return goalOut;
     }
     return { type: 'chat', comment: comment || '답변을 비웠어요. 다시 보내 주세요.', date: date };
   }
@@ -10968,6 +11197,26 @@
       + '<div><span>체지방률</span><b>' + (p.fatPct > 0 ? fmtKg(p.fatPct) : '—') + '<i>%</i></b></div>'
       + '</div>';
   }
+  // 목표 칼로리 변경 카드 — 바뀐 값만 앞(→) 값과 함께 보여 준다 (목표 체중·목표일·목표 유형 등은 다루지 않는다)
+  function aiGoalBodyHTML(p) {
+    var b = p.before || {};
+    var rows = [];
+    function addRow(label, key, unit, fmt) {
+      if (p[key] == null || p[key] === '') return;
+      var nv = fmt ? fmt(p[key]) : String(p[key]);
+      var ov = b[key];
+      var oldTxt = (ov != null && ov !== '' && String(ov) !== String(p[key])) ? (fmt ? fmt(ov) : String(ov)) : '';
+      rows.push('<div class="ai-goal-row"><span>' + label + '</span><b>'
+        + (oldTxt ? '<i class="ai-goal-old">' + esc(oldTxt) + '</i><em aria-hidden="true">→</em>' : '')
+        + esc(nv) + (unit ? '<u>' + unit + '</u>' : '') + '</b></div>');
+    }
+    addRow('하루 칼로리', 'calories', 'kcal', function (v) { return kcalFmt(v); });
+    addRow('목표 방식', 'mode', '', function (v) { return v === 'tdee' ? '실측 TDEE 맞춤' : '고정 목표'; });
+    addRow('탄수화물', 'carbs', 'g', null);
+    addRow('단백질', 'protein', 'g', null);
+    addRow('지방', 'fat', 'g', null);
+    return '<div class="ai-goal">' + rows.join('') + '</div>';
+  }
   function aiCardEditHTML(p) {
     if (p.type === 'meal') {
       var opts = MEALS.map(function (m) { return '<option value="' + m + '"' + (p.mealType === m ? ' selected' : '') + '>' + m + '</option>'; }).join('');
@@ -10999,6 +11248,16 @@
         + '<label><span>시간(분)</span><input type="number" inputmode="numeric" data-ai-field="durationMin" value="' + esc(p.durationMin || 0) + '"></label></div>'
         + '</div>';
     }
+    if (p.type === 'goal') {
+      return '<div class="ai-ed">'
+        + '<div class="ai-ed-grid2"><label><span>하루 칼로리 (kcal)</span><input type="number" inputmode="numeric" data-ai-field="calories" value="' + esc(p.calories != null ? p.calories : '') + '"></label>'
+        + '<label><span>목표 방식</span><input type="text" value="' + esc(p.mode === 'tdee' ? '실측 TDEE 맞춤' : '고정 목표') + '" disabled></label></div>'
+        + '<div class="ai-ed-grid3">'
+        + '<label><span>탄 (g)</span><input type="number" inputmode="decimal" data-ai-field="carbs" value="' + esc(p.carbs != null ? p.carbs : '') + '"></label>'
+        + '<label><span>단 (g)</span><input type="number" inputmode="decimal" data-ai-field="protein" value="' + esc(p.protein != null ? p.protein : '') + '"></label>'
+        + '<label><span>지 (g)</span><input type="number" inputmode="decimal" data-ai-field="fat" value="' + esc(p.fat != null ? p.fat : '') + '"></label>'
+        + '</div></div>';
+    }
     return '<div class="ai-ed">'
       + '<div class="ai-ed-grid3">'
       + '<label><span>체중(kg)</span><input type="number" inputmode="decimal" data-ai-field="weight" value="' + esc(p.weight != null ? p.weight : '') + '"></label>'
@@ -11017,11 +11276,12 @@
         + '</div></div>';
     }
     var editing = !!m.editing && !m.saved;
-    var typeLabel = p.type === 'meal' ? '식단' : p.type === 'workout' ? '운동' : '체성분';
+    var typeLabel = p.type === 'meal' ? '식단' : p.type === 'workout' ? '운동' : p.type === 'goal' ? '목표' : '체성분';
     var dateTxt = aiValidDate(p.date) ? fmtMD(p.date) : '오늘';
     var head = '<div class="ai-res-head"><span class="ai-badge">' + typeLabel + '</span>'
       + (p.type === 'meal' ? '<span class="ai-res-tag">' + esc(p.mealType || '') + '</span>' : '')
       + (p.type === 'workout' ? '<span class="ai-res-tag">' + esc(p.part || '') + '</span>' : '')
+      + (p.type === 'goal' ? '<span class="ai-res-tag">' + esc(p.mode === 'tdee' ? '실측 TDEE 맞춤' : '고정 목표') + '</span>' : '')
       + '<span class="ai-res-date">' + esc(dateTxt) + '</span>'
       + (p.type === 'meal' ? '<span class="ai-res-kcal">' + kcalFmt(aiMealTotalKcal(p)) + '<i> kcal</i></span>' : '')
       + '</div>';
@@ -11029,6 +11289,7 @@
     if (editing) body = aiCardEditHTML(p);
     else if (p.type === 'meal') body = aiMealBodyHTML(p, idx, !m.saved);
     else if (p.type === 'workout') body = aiWorkoutBodyHTML(p);
+    else if (p.type === 'goal') body = aiGoalBodyHTML(p);
     else body = aiInbodyBodyHTML(p);
     var comment = (!editing && p.comment) ? '<div class="ai-comment">' + esc(p.comment) + '</div>' : '';
     var actions = '';
@@ -11051,9 +11312,9 @@
       return '<div class="ai-empty">'
         + '<div class="ai-empty-ico" aria-hidden="true">' + lineIco('spark', 18) + '</div>'
         + '<div class="ai-empty-title">말이나 사진으로 기록해요</div>'
-        + '<div class="ai-empty-sub">먹은 것·운동·체중을 말하거나 인바디 결과지·식단 사진으로 보내면 AI가 정리해서 카드로 보여줘요.<br>[기록 반영] 한 번 누르면 저장 끝.</div>'
+        + '<div class="ai-empty-sub">먹은 것·운동·체중·목표 칼로리를 말하거나 인바디 결과지·식단 사진으로 보내면 AI가 정리해서 카드로 보여줘요.<br>[기록 반영] 한 번 누르면 저장 끝.</div>'
         + '<div class="ai-suggest">'
-        + ['아침 더단백 다크초코 1개', '방금 벤치 100kg 5회 3세트', '오늘 아침 81.9kg'].map(function (t) {
+        + ['아침 더단백 다크초코 1개', '방금 벤치 100kg 5회 3세트', '오늘 아침 81.9kg', '오늘 추정 TDEE로 목표 칼로리 맞춰줘'].map(function (t) {
             return '<button type="button" class="ai-sug" data-action="ai-suggest" data-text="' + esc(t) + '">' + esc(t) + '</button>';
           }).join('')
         + '</div></div>';
@@ -11083,7 +11344,7 @@
       }
     });
     if (aiChat.busy) {
-      out += '<div class="ai-msg ai-msg-ai"><div class="ai-typing">' + lineIco('spark', 12) + '<span>사진·내용을 읽는 중…</span></div></div>';
+      out += '<div class="ai-msg ai-msg-ai"><div class="ai-typing">' + lineIco('spark', 12) + '<span>' + esc(aiChat.retryText || '사진·내용을 읽는 중…') + '</span></div></div>';
     }
     return out;
   }
@@ -11112,6 +11373,7 @@
     var wurl = aiWorkerUrl();
     var mode = aiConnMode();
     var mask = key ? key.slice(0, 4) + '…' + key.slice(-4) : '';
+    var memN = aiMemoryList().length;
     return '<div class="grabber"></div>'
       + '<div class="sheet-head"><div><h2 class="sheet-title">AI 설정</h2><div class="sheet-sub">Gemini Flash 연결 방식 · 키는 이 브라우저에만 저장</div></div>'
       + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
@@ -11120,6 +11382,7 @@
       + '<div class="ai-set-row"><span>지금 연결</span><b>' + (mode === 'byok' ? '내 Gemini 키 (직접)' : mode === 'worker' ? 'Cloudflare Workers 프록시' : '설정 안 됨') + '</b></div>'
       + '<div class="ai-set-row"><span>프록시</span><b>' + (wurl ? '연결됨' : '미배포 · WORKER_URL 비어 있음') + '</b></div>'
       + '<div class="ai-set-row"><span>오늘 사용</span><b>' + esc(aiQuotaText()) + '</b></div>'
+      + '<div class="ai-set-row"><span>개인 기억 (음식·운동)</span><b id="ai-mem-count">' + memN + '개</b></div>'
       + '</div>'
       + '<p class="sheet-note">' + (wurl ? '기본은 프록시로 연결돼요. 아래에 내 키를 넣으면 내 키로 먼저 연결해요.' : '프록시가 아직 배포되지 않았어요. <b>내 Gemini API 키</b>를 넣으면 워커 없이도 바로 쓸 수 있어요. 추후 <b>WORKER_URL</b> 상수에 배포 주소만 꽂으면 키 없이 동작해요.') + '</p>'
       + '<label class="field"><span>내 Gemini API 키 (선택 · localStorage에만 저장)</span>'
@@ -11128,8 +11391,10 @@
       + '<div class="sheet-actions">'
       + '<button type="button" class="btn-primary" data-action="ai-key-save" aria-label="내 Gemini API 키 저장">키 저장</button>'
       + (key ? '<button type="button" class="btn-secondary" data-action="ai-key-clear" aria-label="저장된 내 Gemini API 키 삭제">저장된 키 삭제</button>' : '')
+      + (memN > 0 ? '<button type="button" class="btn-secondary" data-action="ai-memory-clear" aria-label="AI 개인 기억 초기화">기억 초기화 (' + memN + '개)</button>' : '')
       + '<button type="button" class="btn-secondary" data-action="open-ai-chat" aria-label="AI 기록으로 돌아가기">AI 기록으로 돌아가기</button>'
       + '</div>'
+      + '<p class="sheet-note">AI 개인 기억: [기록 반영]한 음식·운동을 이름 기준으로 최대 <b>20개</b>까지 이 계정에 기억해 두고, 짧게 말해도 같은 제품·분량·영양값으로 먼저 매칭해요. 위 <b>기억 초기화</b>로 지울 수 있어요.</p>'
       + '<p class="sheet-note">키는 이 기기 <b>localStorage</b>에만 저장되고 앱 코드·Firestore·서버로 올라가지 않아요. 공용 기기에서는 쓰지 마세요. 하루 <b>50회</b> 제한은 이 기기와 프록시에서 함께 셉니다.</p>'
       + '</div>';
   }
@@ -11249,6 +11514,8 @@
       if (f === 'mealType') { if (MEALS.indexOf(v) >= 0) p.mealType = v; return; }
       if (f === 'part' || f === 'title' || f === 'summary' || f === 'detail') { p[f] = v; return; }
       if (f === 'kcal' || f === 'durationMin') { p[f] = n != null && n >= 0 ? Math.round(n) : 0; return; }
+      if (f === 'calories') { if (n != null && n >= 800 && n <= 6000) p.calories = Math.round(n); return; }
+      if (f === 'carbs' || f === 'protein' || f === 'fat') { if (n != null && n >= 0) { p[f] = Math.round(n); p.ratioApplied = false; p.autoMacros = false; } return; }
       if (f === 'weight') { if (n && n > 0) p.weight = round1(n); return; }
       if (f === 'muscle') { p.muscle = n && n > 0 ? round1(n) : null; return; }
       if (f === 'fatPct') { p.fatPct = n && n > 0 && n <= 100 ? round1(n) : null; return; }
@@ -11296,6 +11563,9 @@
         });
         kcalSum += kcal; names.push(String(it.name).trim());
       });
+      aiMemoryLearn(items.map(function (it) {
+        return { kind: 'meal', name: String(it.name).trim(), serving: String(it.amount || aiAmountLabel(it)).trim(), kcal: num(it.kcal), protein: num(it.protein), carbs: num(it.carb), fat: num(it.fat) };
+      }));
       openMeals[meal] = true;
       persistUser();
       render();
@@ -11308,6 +11578,9 @@
         kcal: Math.max(0, Math.round(num(it.kcal))), carbs: round1(num(it.carb)), protein: round1(num(it.protein)), fat: round1(num(it.fat)), sugar: round1(num(it.sugar)), createdAt: now
       });
     });
+    aiMemoryLearn(items.map(function (it) {
+      return { kind: 'meal', name: String(it.name).trim(), serving: String(it.amount || aiAmountLabel(it)).trim(), kcal: num(it.kcal), protein: num(it.protein), carbs: num(it.carb), fat: num(it.fat) };
+    }));
     saveLocal(); openMeals[meal] = true; render();
     toast(namesSummaryForToast(items) + ' · ' + meal + '에 추가 (+' + kcalFmt(items.reduce(function (s, it) { return s + num(it.kcal); }, 0)) + ' kcal)');
     return true;
@@ -11341,6 +11614,7 @@
       durationMin: num(p.durationMin) > 0 ? Math.round(num(p.durationMin)) : null,
       updatedAt: nowIso()
     };
+    aiMemoryLearn([{ kind: 'workout', name: title, serving: detail || (payload.durationMin > 0 ? (payload.durationMin + '분') : '1회'), kcal: num(payload.burnedKcal), protein: 0, carbs: 0, fat: 0 }]);
     var now = nowIso();
     if (MODE === 'multi' && currentUser && !viewingUser) {
       var day = ensureDay(date);
@@ -11403,6 +11677,44 @@
     toast('체중 기록 추가 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')');
     return true;
   }
+  // 목표 칼로리만 반영 — 허용: goals.calories·calorieMode('tdee'|'fixed') + 요청 시 탄단지(비율·g)만.
+  // 목표 체중·목표일·목표 유형·활동량·당 상한·목표 시작일 등 나머지 프로필/설정 필드는 여기서 절대 건드리지 않는다(잠금).
+  function aiSaveGoal(p) {
+    if (!DATA) return false;
+    if (!DATA.goals) DATA.goals = {};
+    if (!DATA.profile) DATA.profile = {};
+    var g = DATA.goals, prof = DATA.profile;
+    var kcal = Math.round(num(p.calories));
+    if (!(kcal >= 800 && kcal <= 6000)) { toast('목표 칼로리를 확인해 주세요 (800~6,000 kcal)'); return false; }
+    var mode = p.mode === 'tdee' ? 'tdee' : 'fixed';
+    g.calories = kcal;
+    g.dailyKcal = kcal;
+    g.calorieMode = mode;
+    var mcar = numOrNull(p.carbs), mpro = numOrNull(p.protein), mfat = numOrNull(p.fat);
+    var hasAny = mcar != null || mpro != null || mfat != null;
+    if (p.ratioApplied && p.ratioPcts && mcar != null && mpro != null && mfat != null) {
+      var pc = round1(p.ratioPcts.c), pp = round1(p.ratioPcts.p), pf = round1(p.ratioPcts.f);
+      g.carbs = Math.round(mcar); g.protein = Math.round(mpro); g.fat = Math.round(mfat);
+      g.macroMode = 'pct'; prof.macroMode = 'pct';
+      g.carbsPct = pc; g.proteinPct = pp; g.fatPct = pf;
+      prof.carbsPct = pc; prof.proteinPct = pp; prof.fatPct = pf;
+      g.macroPreset = aiMatchMacroPreset(pc, pp, pf); prof.macroPreset = g.macroPreset;
+      g.macroRatio = goalMacroRatioTxt(pc, pp, pf); prof.macroRatio = g.macroRatio;
+    } else if (hasAny) {
+      if (mcar != null) g.carbs = Math.round(mcar);
+      if (mpro != null) g.protein = Math.round(mpro);
+      if (mfat != null) g.fat = Math.round(mfat);
+    } else {
+      var am = aiMacrosFromCurrentConfig(kcal);
+      g.carbs = am.carbs; g.protein = am.protein; g.fat = am.fat;
+    }
+    g.carbsG = num(g.carbs); g.proteinG = num(g.protein); g.fatG = num(g.fat);
+    g.goalUpdatedAt = nowIso();
+    if (MODE === 'multi') persistUser();
+    render();
+    toast('목표 칼로리를 바꿨어요 · 하루 ' + kcalFmt(g.calories) + ' kcal (' + (mode === 'tdee' ? '실측 TDEE 맞춤' : '고정 목표') + ')');
+    return true;
+  }
   function aiApplyRecord(idx) {
     var m = aiChat.messages[idx];
     if (!m || m.role !== 'ai' || !m.parsed || m.saved) return;
@@ -11413,12 +11725,50 @@
     if (p.type === 'meal') ok = aiSaveMeal(p);
     else if (p.type === 'workout') ok = aiSaveWorkout(p);
     else if (p.type === 'inbody') ok = aiSaveInbody(p);
+    else if (p.type === 'goal') ok = aiSaveGoal(p);
     if (!ok) return;
     m.saved = true; m.editing = false; m.savedAt = aiKstToday();
     if (sheetState && sheetState.type === 'ai') renderSheet();
   }
 
   // ---------- 보내기 ----------
+  // ---------- 보내기 ----------
+  // 503·UNAVAILABLE·high demand(서버 붐빔) 응답은 짧게 기다렸다 최대 2회 자동 재시도한다 (1.2초 → 2.5초)
+  function aiShouldRetry(status, json) {
+    if (status === 503) return true;
+    var parts = [];
+    if (json && json.error) {
+      if (typeof json.error === 'string') parts.push(json.error);
+      else { parts.push(String(json.error.message || '')); parts.push(String(json.error.status || '')); }
+    }
+    if (json && typeof json.message === 'string') parts.push(json.message);
+    return /UNAVAILABLE|high demand|overloaded|Service Unavailable|over capacity/i.test(parts.join(' '));
+  }
+  function aiFetchGemini(mode, body) {
+    var req;
+    if (mode === 'byok') {
+      req = fetch(GEMINI_API_BASE + encodeURIComponent(GEMINI_MODEL) + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': aiGetKey() },
+        body: JSON.stringify(body)
+      });
+    } else {
+      req = fetch(aiWorkerUrl(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user: appGuideCurrentUid(), model: GEMINI_MODEL, body: body })
+      });
+    }
+    return req.then(function (res) {
+      var rem = res.headers && res.headers.get ? res.headers.get('X-AI-Remaining') : null;
+      if (rem != null && rem !== '' && isFinite(Number(rem))) aiQuotaWrite(AI_DAILY_LIMIT - Number(rem));
+      return res.text().then(function (raw) {
+        var json = null;
+        try { json = JSON.parse(raw); } catch (e) {}
+        return { ok: res.ok, status: res.status, json: json };
+      });
+    });
+  }
   function aiSend() {
     if (aiChat.busy) return;
     var text = String(aiChat.input || '').trim();
@@ -11444,32 +11794,27 @@
     aiChat.input = '';
     aiChat.pendingImages = [];
     aiChat.busy = true;
+    aiChat.retryText = '';
     aiQuotaWrite(aiQuotaRead() + 1);
     aiQuickRenderImages();
     if (sheetState && sheetState.type === 'ai') renderSheet();
-    var req;
-    if (mode === 'byok') {
-      req = fetch(GEMINI_API_BASE + encodeURIComponent(GEMINI_MODEL) + ':generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': aiGetKey() },
-        body: JSON.stringify(body)
+    var attemptNo = 0;
+    var runFetch = function () {
+      attemptNo += 1;
+      return aiFetchGemini(mode, body).then(function (r) {
+        if (!r.ok && attemptNo <= AI_RETRY_DELAYS.length && aiShouldRetry(r.status, r.json)) {
+          aiChat.retryText = AI_RETRY_TEXT;
+          if (sheetState && sheetState.type === 'ai') renderSheet();
+          var waitMs = AI_RETRY_DELAYS[attemptNo - 1];
+          return new Promise(function (resolve) { setTimeout(resolve, waitMs); }).then(function () {
+            aiChat.retryText = '';
+            return runFetch();
+          });
+        }
+        return r;
       });
-    } else {
-      req = fetch(aiWorkerUrl(), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user: appGuideCurrentUid(), model: GEMINI_MODEL, body: body })
-      });
-    }
-    req.then(function (res) {
-      var rem = res.headers && res.headers.get ? res.headers.get('X-AI-Remaining') : null;
-      if (rem != null && rem !== '' && isFinite(Number(rem))) aiQuotaWrite(AI_DAILY_LIMIT - Number(rem));
-      return res.text().then(function (raw) {
-        var json = null;
-        try { json = JSON.parse(raw); } catch (e) {}
-        return { ok: res.ok, status: res.status, json: json };
-      });
-    }).then(function (r) {
+    };
+    runFetch().then(function (r) {
       if (!r.ok) {
         var msg = aiErrMessage(r.json) || ('HTTP ' + r.status);
         if (r.status === 429) {
@@ -11499,6 +11844,7 @@
       aiChat.messages.push({ id: ++aiMsgSeq, role: 'error', text: String((err && err.message) || err || 'AI 요청에 실패했어요') });
     }).then(function () {
       aiChat.busy = false;
+      aiChat.retryText = '';
       if (sheetState && sheetState.type === 'ai') renderSheet();
     });
   }
@@ -12831,6 +13177,7 @@
       if (sheetState && sheetState.type === 'ai-settings') renderSheet();
       return;
     }
+    if (action === 'ai-memory-clear') { aiMemoryClear(); return; }
     if (action === 'toggle-theme') {
       applyTheme(isLightTheme() ? 'dark' : 'light');
       renderSheet();
