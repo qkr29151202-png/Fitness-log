@@ -44,7 +44,7 @@
 
 ## 앱 안 AI 기록 (Gemini Flash)
 
-- 상단 `AI 기록` 버튼(또는 요약·식단·운동·체성분 탭 맨 위 안내 스트립)을 누르면 **AI 기록 채팅 시트**가 열린다. 말이나 사진(카메라·앨범)으로 먹은 것·운동·체중을 보내면 Gemini Flash(`gemini-2.5-flash`, `responseMimeType: application/json`)가 `{ type: "meal" | "workout" | "inbody" | "chat", ... }` JSON으로 정리해 카드로 보여주고, **`[기록 반영]` 한 번**으로 Firestore `fitness_users/{user}`에 저장돼 화면이 바로 갱신된다. 반영 전 `수정`으로 값을 고칠 수 있다.
+- 상단 `AI 기록` 버튼(또는 요약·식단·운동·체성분 탭 맨 위 안내 스트립)을 누르면 **AI 기록 채팅 시트**가 열린다. 말이나 사진(카메라·앨범)으로 먹은 것·운동·체중을 보내면 Gemini 3.5 Flash Lite(`gemini-3.5-flash-lite`, `responseMimeType: application/json`, `thinkingConfig: { thinkingLevel: 'minimal' }`)가 `{ type: "meal" | "workout" | "inbody" | "chat", ... }` JSON으로 정리해 카드로 보여주고, **`[기록 반영]` 한 번**으로 Firestore `fitness_users/{user}`에 저장돼 화면이 바로 갱신된다. 반영 전 `수정`으로 값을 고칠 수 있다.
 - 사진은 전송 전 브라우저 `<canvas>`에서 **긴 변 768px · JPEG 0.82**로 자동 압축한다(`고화질 1024px` 토글 제공).
 - 식단은 **생활 단위**만 쓴다(`공기·인분·컵·개·조각·주먹·접시·팩·봉·장·줄·잔` 등, `g`/`ml` 단독 표기 금지). 나물·김치·무침 같은 반찬류는 `주먹`(예: 콩나물무침 1 주먹, 김치 0.5 주먹) 또는 `접시`를 우선 쓰고, 스팸·두부·계란말이는 `조각`, 소시지는 `알`로 센다. Gemini는 항목마다 `unit`·`servings`·`baseKcal`·`baseCarb`·`baseProtein`·`baseFat`·`baseSugar`(1단위 기준)를 반환하고, 카드에는 `쌀밥 · 0.5 공기 (155 kcal)`처럼 표시된다. `×0.3 / ×0.5 / ×0.7 / ×1 / ×1.5 / ×2` 칩과 `− / +`(0.25 단위)로 `servings`를 바꾸면 `base × servings`로 kcal·탄단지·당류가 자동 재계산된다(`수정`에서 단위·수량·kcal 직접 입력도 가능).
 - 하루 **20회/사용자** 제한(`오늘 남은 AI 횟수: N / 20회`). 이 기기 `localStorage`에서 세고, 프록시 응답 헤더 `X-AI-Remaining`이 있으면 그 값에 맞춘다.

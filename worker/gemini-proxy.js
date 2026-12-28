@@ -4,7 +4,7 @@
  * 브라우저(index.html)에는 API 키를 절대 넣지 않는다. 이 워커가 env.GEMINI_API_KEY 시크릿으로
  * Google Gemini generateContent를 중계하고, 사용자(user)별 하루 20회 한도를 강제한다.
  *
- * 요청  : POST /  { "user": "도협", "model": "gemini-2.5-flash", "body": <Gemini generateContent JSON> }
+ * 요청  : POST /  { "user": "도협", "model": "gemini-3.5-flash-lite", "body": <Gemini generateContent JSON> }
  * 응답  : Google 응답 본문 그대로 + 헤더 X-AI-Limit / X-AI-Remaining
  * CORS  : https://qkr29151202-png.github.io 만 허용
  * 한도  : RATE_KV 바인딩(있으면) · 없으면 워커 인스턴스 메모리 (날짜는 한국시간 KST)
@@ -12,7 +12,8 @@
 
 const ALLOWED_ORIGINS = ['https://qkr29151202-png.github.io'];
 const DAILY_LIMIT = 20;
-const ALLOWED_MODELS = ['gemini-2.5-flash'];
+// 기본은 첫 항목(gemini-3.5-flash-lite). 구버전 캐시 클라이언트가 보내는 gemini-2.5-flash도 계속 허용
+const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const MAX_BODY_CHARS = 4500000; // 사진 1장(768px JPEG ≈ 100~300KB base64) + 텍스트 여유
 

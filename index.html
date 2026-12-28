@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261228-2050">
+<meta name="app-version" content="20261228-2100">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -10459,7 +10459,8 @@
   // ▼ Cloudflare Workers 프록시(worker/gemini-proxy.js)를 배포한 뒤 그 주소를 여기에 꽂으면 키 없이 바로 동작한다.
   //   예: var WORKER_URL = 'https://fitness-gemini-proxy.<서브도메인>.workers.dev'; (비어 있으면 BYOK만 동작)
   var WORKER_URL = '';
-  var GEMINI_MODEL = 'gemini-2.5-flash';
+  // 2026-12-28 모델 교체: gemini-3.5-flash-lite (실 API 검증 — thinkingBudget 0은 400 INVALID_ARGUMENT, thinkingLevel 'minimal'은 200)
+  var GEMINI_MODEL = 'gemini-3.5-flash-lite';
   var GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
   var LS_AI_KEY = 'fitness_ai_gemini_key';
   var LS_AI_QUOTA_PREFIX = 'fitness_ai_quota_';
@@ -10663,7 +10664,7 @@
     return {
       systemInstruction: { parts: [{ text: aiSystemPrompt() }] },
       contents: aiBuildContents(text, image),
-      generationConfig: { temperature: 0.2, responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } }
+      generationConfig: { temperature: 0.2, responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'minimal' } }
     };
   }
   function aiExtractText(json) {
