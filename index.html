@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261228-2110">
+<meta name="app-version" content="20261228-2120">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2951,6 +2951,55 @@
   .ai-set-row b { color: var(--text); font-weight: 800; text-align: right; }
   .ai-key-on { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; color: var(--accent); }
 
+  /* ---------- AI 식단 입력 바 — 요약·식단 탭 하단(탭 바 바로 위) 접이식 텍스트 전용 입력 (2026-12-28) ---------- */
+  .ai-quick {
+    position: fixed; left: 0; right: 0; bottom: calc(57px + env(safe-area-inset-bottom)); z-index: 28;
+    background: var(--ground); border-top: 1px solid var(--line);
+  }
+  .ai-quick-inner { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .ai-quick-bar {
+    width: 100%; height: 44px; padding: 0; border: 0; background: transparent; color: var(--text);
+    display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; font: inherit;
+  }
+  .ai-quick-bar:active { background: transparent; }
+  .ai-quick-ico { flex: 0 0 18px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; color: var(--accent); }
+  .ai-quick-ico svg { width: 15px; height: 15px; display: block; }
+  .ai-quick-lab { flex: 0 0 auto; font-size: 13px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+  .ai-quick-hint { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font-size: 11.5px; font-weight: 500; letter-spacing: -0.01em; color: var(--faint); }
+  .ai-quick.open .ai-quick-hint { visibility: hidden; }
+  .ai-quick-chev { flex: 0 0 auto; width: 14px; height: 14px; display: inline-flex; align-items: center; justify-content: center; color: var(--quiet); transition: transform .18s cubic-bezier(.22, 1, .36, 1); }
+  .ai-quick-chev svg { width: 13px; height: 13px; display: block; }
+  .ai-quick.open .ai-quick-chev { transform: rotate(180deg); }
+  .ai-quick-panel { padding: 0 0 12px; animation: aiQuickIn .18s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes aiQuickIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .ai-quick-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 8px; }
+  .ai-quick-chips::-webkit-scrollbar { display: none; }
+  .ai-qchip {
+    flex: 0 0 auto; height: 28px; padding: 0 12px; border: 1px solid var(--line); border-radius: 2px;
+    background: transparent; color: var(--quiet); font-size: 12px; font-weight: 700; letter-spacing: -0.01em; line-height: 1; cursor: pointer;
+  }
+  .ai-qchip:active { background: var(--fill); }
+  .ai-qchip.on { border-color: var(--text); background: var(--text); color: var(--ground); font-weight: 800; }
+  .ai-quick-row { display: flex; align-items: stretch; gap: 6px; }
+  .ai-quick-input {
+    flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 2px;
+    background: var(--card2); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
+    -webkit-appearance: none; appearance: none;
+  }
+  .ai-quick-input::placeholder { color: var(--faint); font-weight: 500; }
+  .ai-quick-input:focus { outline: none; border-color: var(--text); background: var(--ground); }
+  .ai-quick-send {
+    flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 2px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent); color: var(--on-accent); cursor: pointer;
+  }
+  .ai-quick-send:active { filter: brightness(.94); }
+  .ai-quick-send svg { width: 16px; height: 16px; display: block; }
+  /* 요약·식단 탭에서만 바가 뜨므로 그 두 탭의 마지막 내용이 가리지 않게 여백을 늘린다 */
+  body.ai-quick-on .wrap { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+  body.ai-quick-on.ai-quick-open .wrap { padding-bottom: calc(226px + env(safe-area-inset-bottom)); }
+
 </style>
 </head>
 <body>
@@ -2988,6 +3037,30 @@
   <section id="panel-inbody" class="panel" data-panel="inbody" hidden></section>
   <div id="foot-note" class="foot-note"></div>
 </main>
+
+<div id="ai-quick" class="ai-quick" hidden aria-label="AI 식단 입력">
+  <div class="ai-quick-inner">
+    <button type="button" class="ai-quick-bar" id="ai-quick-toggle" data-action="ai-quick-toggle" aria-expanded="false" aria-controls="ai-quick-panel">
+      <span class="ai-quick-ico" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.2l1.25 3.35L10.6 5.8 7.25 7.05 6 10.4 4.75 7.05 1.4 5.8l3.35-1.25z"/></svg></span>
+      <span class="ai-quick-lab">AI 식단 입력</span>
+      <span class="ai-quick-hint">예: 현미밥 반 공기, 계란 2개</span>
+      <span class="ai-quick-chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 7.6L6 4l3.6 3.6"/></svg></span>
+    </button>
+    <div class="ai-quick-panel" id="ai-quick-panel" hidden>
+      <div class="ai-quick-chips" role="group" aria-label="끼니 선택">
+        <button type="button" class="ai-qchip on" data-action="ai-quick-meal" data-meal="자동" aria-pressed="true">자동</button>
+        <button type="button" class="ai-qchip" data-action="ai-quick-meal" data-meal="아침" aria-pressed="false">아침</button>
+        <button type="button" class="ai-qchip" data-action="ai-quick-meal" data-meal="점심" aria-pressed="false">점심</button>
+        <button type="button" class="ai-qchip" data-action="ai-quick-meal" data-meal="저녁" aria-pressed="false">저녁</button>
+        <button type="button" class="ai-qchip" data-action="ai-quick-meal" data-meal="간식" aria-pressed="false">간식</button>
+      </div>
+      <div class="ai-quick-row">
+        <input type="text" id="ai-quick-input" class="ai-quick-input" placeholder="예: 현미밥 반 공기, 계란 2개" aria-label="먹은 것을 텍스트로 입력" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <button type="button" class="ai-quick-send" id="ai-quick-send" data-action="ai-quick-send" aria-label="AI에게 보내기"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 6l8.4-4.4L7.6 10.2 6 7.5z"/><path d="M2.4 5.9l3.6 1.6"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div id="tabbar-fade" class="tabbar-fade" aria-hidden="true"></div>
 <nav id="tabbar" class="tabbar" aria-label="화면 전환">
@@ -4281,6 +4354,7 @@
         lockEl.hidden = currentScreen !== 'lock';
         if (!landingEl.hidden) landingEl.innerHTML = gateLandingHTML();
         if (!lockEl.hidden) lockEl.innerHTML = gateLockHTML();
+        aiQuickSync();
         return;
       }
       landingEl.hidden = true; lockEl.hidden = true; tabsEl.hidden = false;
@@ -4367,6 +4441,7 @@
       pillInd.classList.remove('scrubbing');
     }
     renderFoot();
+    aiQuickSync();
   }
 
   function renderFoot() {
@@ -10456,19 +10531,21 @@
   //   · 하루 50회 제한: 이 기기(localStorage)에서 세고, 프록시가 응답 헤더 X-AI-Remaining을 주면 그 값에 맞춘다.
   // ============================================================
   var AI_DAILY_LIMIT = 50;
-  // ▼ Cloudflare Workers 프록시(worker/gemini-proxy.js)를 배포한 뒤 그 주소를 여기에 꽂으면 키 없이 바로 동작한다.
-  //   예: var WORKER_URL = 'https://fitness-gemini-proxy.<서브도메인>.workers.dev'; (비어 있으면 BYOK만 동작)
-  var WORKER_URL = '';
+  // ▼ Cloudflare Workers 프록시(worker/gemini-proxy.js) — 2026-12-28 배포 완료(fitness-gemini-proxy · RATE_KV 한도 · GEMINI_API_KEY 시크릿).
+  //   이 주소가 있으면 키 없이 프록시로 동작하고, AI 설정에서 내 키를 넣으면 내 키(BYOK)로 먼저 연결한다.
+  var WORKER_URL = 'https://fitness-gemini-proxy.qkr29151202.workers.dev';
   // 2026-12-28 모델 교체: gemini-3.5-flash-lite (실 API 검증 — thinkingBudget 0은 400 INVALID_ARGUMENT, thinkingLevel 'minimal'은 200)
   var GEMINI_MODEL = 'gemini-3.5-flash-lite';
   var GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
   var LS_AI_KEY = 'fitness_ai_gemini_key';
   var LS_AI_QUOTA_PREFIX = 'fitness_ai_quota_';
-  var aiChat = { uid: '', messages: [], input: '', pendingImage: null, hq: false, busy: false };
+  var aiChat = { uid: '', messages: [], input: '', pendingImage: null, hq: false, busy: false, forceMeal: '' };
   var aiMsgSeq = 0;
+  // 하단 'AI 식단 입력' 바 상태 — open: 펼침 여부 · meal: 끼니 칩('자동' 또는 아침/점심/저녁/간식)
+  var aiQuick = { open: false, meal: '자동' };
 
   function aiFreshChat(uidStr) {
-    return { uid: uidStr || '', messages: [], input: '', pendingImage: null, hq: false, busy: false };
+    return { uid: uidStr || '', messages: [], input: '', pendingImage: null, hq: false, busy: false, forceMeal: '' };
   }
   function aiKstToday() {
     try {
@@ -10660,9 +10737,15 @@
     out.push({ role: 'user', parts: cur });
     return out;
   }
-  function aiRequestBody(text, image) {
+  function aiRequestBody(text, image, forceMeal) {
+    var fm = MEALS.indexOf(forceMeal) >= 0 ? forceMeal : '';
+    var sys = aiSystemPrompt();
+    if (fm) {
+      sys += '\n\n이번 요청의 지정 끼니(사용자가 방금 하단 AI 식단 입력 바에서 직접 고른 끼니): "' + fm + '"\n'
+        + '- 식단 기록이면 mealType을 반드시 "' + fm + '"으로 반환한다. 지금 시각이 다른 끼니 시간대여도 절대 바꾸지 않는다(예: 밤에 미뤄 적는 점심).';
+    }
     return {
-      systemInstruction: { parts: [{ text: aiSystemPrompt() }] },
+      systemInstruction: { parts: [{ text: sys }] },
       contents: aiBuildContents(text, image),
       generationConfig: { temperature: 0.2, responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'minimal' } }
     };
@@ -11007,6 +11090,70 @@
     renderSheet();
   }
 
+  // ---------- 하단 접이식 'AI 식단 입력' 바 (요약·식단 탭 · 텍스트 전용 · 2026-12-28) ----------
+  function aiQuickVisible() {
+    if (!DATA) return false;
+    if (activeTab !== 'summary' && activeTab !== 'diet') return false;
+    if (viewingUser) return false;
+    if (MODE === 'multi' && (currentScreen !== 'app' || !currentUser)) return false;
+    return true;
+  }
+  function aiQuickApply() {
+    var el = document.getElementById('ai-quick');
+    if (!el) return;
+    var open = !!aiQuick.open;
+    el.classList.toggle('open', open);
+    var panel = document.getElementById('ai-quick-panel');
+    if (panel) panel.hidden = !open;
+    var tgl = document.getElementById('ai-quick-toggle');
+    if (tgl) tgl.setAttribute('aria-expanded', open ? 'true' : 'false');
+    el.querySelectorAll('.ai-qchip').forEach(function (b) {
+      var on = b.getAttribute('data-meal') === aiQuick.meal;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.body.classList.toggle('ai-quick-open', open);
+  }
+  function aiQuickSync() {
+    var el = document.getElementById('ai-quick');
+    if (!el) return;
+    var show = aiQuickVisible();
+    if (el.hidden === show) el.hidden = !show;
+    if (!show && aiQuick.open) aiQuick.open = false;
+    document.body.classList.toggle('ai-quick-on', show);
+    aiQuickApply();
+  }
+  function aiQuickToggle(force) {
+    aiQuick.open = force === true ? true : force === false ? false : !aiQuick.open;
+    aiQuickApply();
+    if (aiQuick.open) {
+      var inp = document.getElementById('ai-quick-input');
+      if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30);
+    }
+  }
+  function aiQuickMeal(meal) {
+    aiQuick.meal = (meal === '자동' || MEALS.indexOf(meal) >= 0) ? meal : '자동';
+    aiQuickApply();
+  }
+  function aiQuickSend() {
+    var inp = document.getElementById('ai-quick-input');
+    var text = String((inp && inp.value) || '').trim();
+    if (!text) { toast('먹은 것을 적어 주세요'); if (inp) inp.focus(); return; }
+    if (viewingUser) { toast('읽기 전용 열람 중에는 AI 기록을 쓸 수 없어요'); return; }
+    if (MODE === 'multi' && !currentUser) { toast('내 공간을 먼저 열어 주세요'); return; }
+    if (aiQuotaRemaining() <= 0) { toast('오늘 AI 횟수를 다 썼어요 (50/50) · 내일 다시 쓸 수 있어요'); return; }
+    var forceMeal = MEALS.indexOf(aiQuick.meal) >= 0 ? aiQuick.meal : '';
+    if (inp) inp.value = '';
+    aiQuick.meal = '자동'; // 다음 입력은 다시 기본 '자동'으로
+    aiQuick.open = false;
+    aiQuickApply();
+    openAiChat(); // AI 기록 시트를 열고
+    if (!sheetState || sheetState.type !== 'ai') return;
+    aiChat.input = text;
+    aiChat.forceMeal = forceMeal;
+    aiSend(); // 바로 전송 → 계산 카드 → [기록 반영] 1탭
+  }
+
   // ---------- 카드 수정값 읽기 ----------
   function aiSyncCardEdits(idx) {
     var m = aiChat.messages[idx];
@@ -11231,7 +11378,10 @@
     if (aiQuotaRemaining() <= 0) { toast('오늘 AI 횟수를 다 썼어요 (50/50) · 내일 다시 쓸 수 있어요'); return; }
     // 수정 중이던 카드가 있으면 입력값을 먼저 카드에 반영한다
     aiChat.messages.forEach(function (m, i) { if (m && m.role === 'ai' && m.editing && !m.saved) aiSyncCardEdits(i); });
-    var body = aiRequestBody(text, img);
+    // 하단 AI 식단 입력 바에서 끼니를 직접 골랐으면 이번 요청에만 강제한다(프롬프트 + 응답 mealType 보정)
+    var forceMeal = MEALS.indexOf(aiChat.forceMeal) >= 0 ? aiChat.forceMeal : '';
+    aiChat.forceMeal = '';
+    var body = aiRequestBody(text, img, forceMeal);
     var userMsg = { id: ++aiMsgSeq, role: 'user', text: text, image: img ? { dataUrl: img.dataUrl, label: img.label } : null };
     aiChat.messages.push(userMsg);
     aiChat.input = '';
@@ -11284,6 +11434,7 @@
       var outText = aiExtractText(r.json);
       var parsed = aiParseResponse(outText);
       if (!parsed) throw new Error('AI 응답을 해석하지 못했어요 · 다시 한 번 보내 주세요');
+      if (parsed.type === 'meal' && forceMeal) parsed.mealType = forceMeal;
       aiChat.messages.push({ id: ++aiMsgSeq, role: 'ai', parsed: parsed, saved: false, editing: false });
     }).catch(function (err) {
       if (err && err.name === 'TypeError') aiQuotaWrite(Math.max(0, aiQuotaRead() - 1));
@@ -12559,6 +12710,9 @@
     if (action === 'open-load') { openLoadSheet(''); return; }
     if (action === 'open-account') { openAccountSheet(); return; }
     if (action === 'open-ai-chat') { openAiChat(); return; }
+    if (action === 'ai-quick-toggle') { aiQuickToggle(); return; }
+    if (action === 'ai-quick-meal') { aiQuickMeal(el.getAttribute('data-meal') || '자동'); return; }
+    if (action === 'ai-quick-send') { aiQuickSend(); return; }
     if (action === 'open-ai-settings') { sheetState = { type: 'ai-settings' }; renderSheet(); return; }
     if (action === 'ai-suggest') {
       aiChat.input = el.dataset.text || '';
@@ -13112,6 +13266,11 @@
     if (e.target && e.target.id === 'ai-text' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       aiSend();
+      return;
+    }
+    if (e.target && e.target.id === 'ai-quick-input' && e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      aiQuickSend();
       return;
     }
     if (e.key === 'Escape') {
