@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261228-2250">
+<meta name="app-version" content="20261228-2310">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2461,6 +2461,17 @@
   .food-kcal small { font-family: var(--font-sans); font-style: normal; font-size: 9px; font-weight: 600; }
   .empty { border-top: 1px solid var(--line); padding: 10px 0 12px; }
 
+  /* ---------- 요약 탭 하단: 관리자(도협) 전용 공용 AI 사용량 게이지 (2026-12-28) ---------- */
+  .ai-usage { display: flex; flex-direction: column; gap: 6px; padding: 13px 2px 4px; margin-top: 4px; border-top: 1px solid var(--line); }
+  .ai-usage-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+  .ai-usage-l { font-size: 11.5px; font-weight: 700; color: var(--quiet); letter-spacing: -0.01em; line-height: 1.3; white-space: nowrap; }
+  .ai-usage-v { font-size: 11px; font-weight: 600; color: var(--faint); letter-spacing: -0.01em; line-height: 1.3; white-space: nowrap; }
+  .ai-usage-v b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 16px; color: var(--text); letter-spacing: 0; margin: 0 1px; }
+  .ai-usage-bar { display: block; height: 3px; border-radius: 1px; background: var(--fill2); overflow: hidden; }
+  .ai-usage-bar i { display: block; height: 100%; border-radius: 1px; background: var(--text); transition: width .35s cubic-bezier(0.22, 1, 0.36, 1); }
+  .ai-usage.hot .ai-usage-v b { color: var(--accent); }
+  .ai-usage.hot .ai-usage-bar i { background: var(--accent); }
+
   /* ---------- 운동 탭 ---------- */
   .cycle-card { padding: 10px 0 16px; border-top: 0; gap: 8px; border-radius: 0; background: transparent; }
   /* 운동·PR 탭은 상단 날짜 바를 숨긴다 — 첫 카드가 제목 줄에 답답하게 붙지 않게 위 여백을 준다 */
@@ -4400,6 +4411,7 @@
 
   function render() {
     invalidateLiftAutoPr(); // 데이터·운동 기록이 바뀐 뒤 PR 자동 계산 캐시를 다시 만든다
+    var usageEntered = activeTab === 'summary' && lastRenderedTab !== 'summary'; // 요약 탭으로 새로 들어온 렌더 → 사용량 강제 갱신
     var ptEl = document.getElementById('page-title');
     if (ptEl) ptEl.textContent = (MODE === 'multi' && currentScreen !== 'app') ? '득근득근' : (TAB_TITLES[activeTab] || '요약');
     var landingEl = document.getElementById('gate-landing');
@@ -4510,6 +4522,8 @@
       pillInd.classList.remove('scrubbing');
     }
     renderFoot();
+    // 관리자(도협) 요약 탭: 공용 AI 사용량 게이지 — 앱 진입·요약 탭 열람 때 갱신(같은 탭 재렌더는 12초 스로틀)
+    if (activeTab === 'summary' && isAdminUser()) aiUsageRefresh(usageEntered);
     aiQuickSync();
   }
 
@@ -5257,7 +5271,8 @@
     // 2단 구성: 상단 1줄 고정 안내 → 오늘 식단 + 오늘 순 밸런스 통합 카드 / 하단 = 목표 체중 여정 그래프 (가로 풀폭)
     return usageStripHTML('summary')
       + summaryFoodCardHTML()
-      + goalJourneyCardHTML();
+      + goalJourneyCardHTML()
+      + aiUsageGaugeHTML(); // 관리자(도협) 본인 요약 화면에만 렌더 · 다른 사용자·열람 모드에서는 빈 문자열(DOM 없음)
   }
 
   // ---------- 운동 탭 ----------
@@ -11918,6 +11933,81 @@
     aiSend(); // 바로 전송 → 계산 카드 → [기록 반영] 1탭
   }
 
+  // ---------- 공용 AI 사용량 게이지 (관리자 도협 본인 요약 화면 전용 · 2026-12-28) ----------
+  // Worker GET /usage → { date, total, dailyBudget, byUser }. 도협 계정으로 로그인했을 때만 DOM에 렌더한다
+  // (성학 등 다른 사용자·타인 열람 모드·단일 모드에서는 아예 그리지 않음). 네트워크 실패 시 조용히 '—' 처리.
+  var AI_USAGE_TTL_MS = 12000;
+  var aiUsage = { total: null, dailyBudget: 500, byUser: {}, date: '', lastAt: 0, loading: false, pending: false };
+  function aiUsageAriaLabel(has, budget) {
+    var s = '공용 AI 사용량 · 오늘 ' + (has ? aiUsage.total : '—') + ' / ' + budget + '회';
+    var by = aiUsage.byUser && typeof aiUsage.byUser === 'object' ? aiUsage.byUser : {};
+    var names = Object.keys(by).sort(function (a, b) { return num(by[b]) - num(by[a]); });
+    if (names.length) {
+      s += ' · ' + names.map(function (n) { return n + ' ' + num(by[n]) + '회'; }).join(', ');
+    }
+    return s;
+  }
+  function aiUsageGaugeHTML() {
+    if (!isAdminUser()) return '';
+    var has = typeof aiUsage.total === 'number' && isFinite(aiUsage.total);
+    var budget = aiUsage.dailyBudget > 0 ? aiUsage.dailyBudget : 500;
+    var pct = has ? Math.max(0, Math.min(100, aiUsage.total / budget * 100)) : 0;
+    var val = '오늘 <b>' + (has ? fmtNum(aiUsage.total) : '—') + '</b> / ' + fmtNum(budget) + '회';
+    return '<section class="ai-usage' + (has && pct >= 80 ? ' hot' : '') + '" id="ai-usage" aria-label="' + esc(aiUsageAriaLabel(has, budget)) + '" data-total="' + (has ? String(aiUsage.total) : '') + '">'
+      + '<div class="ai-usage-row"><span class="ai-usage-l">공용 AI 사용량</span><span class="ai-usage-v" id="ai-usage-val">' + val + '</span></div>'
+      + '<span class="ai-usage-bar" aria-hidden="true"><i id="ai-usage-fill" style="width:' + pct.toFixed(1) + '%"></i></span>'
+      + '</section>';
+  }
+  function aiUsageRender() {
+    var el = document.getElementById('ai-usage');
+    if (!el) return;
+    if (!isAdminUser()) { if (el.parentNode) el.parentNode.removeChild(el); return; }
+    var has = typeof aiUsage.total === 'number' && isFinite(aiUsage.total);
+    var budget = aiUsage.dailyBudget > 0 ? aiUsage.dailyBudget : 500;
+    var pct = has ? Math.max(0, Math.min(100, aiUsage.total / budget * 100)) : 0;
+    var valEl = document.getElementById('ai-usage-val');
+    if (valEl) valEl.innerHTML = '오늘 <b>' + (has ? fmtNum(aiUsage.total) : '—') + '</b> / ' + fmtNum(budget) + '회';
+    var fill = document.getElementById('ai-usage-fill');
+    if (fill) fill.style.width = pct.toFixed(1) + '%';
+    el.classList.toggle('hot', has && pct >= 80);
+    el.setAttribute('aria-label', aiUsageAriaLabel(has, budget));
+    el.setAttribute('data-total', has ? String(aiUsage.total) : '');
+  }
+  function aiUsageNoteHeaders(res) {
+    if (!res || !res.headers || !res.headers.get) return;
+    var tot = res.headers.get('X-AI-Total');
+    if (tot == null || tot === '' || !isFinite(Number(tot))) return;
+    aiUsage.total = Math.max(0, Math.round(Number(tot)));
+    var bud = res.headers.get('X-AI-Budget');
+    if (bud != null && bud !== '' && isFinite(Number(bud)) && Number(bud) > 0) aiUsage.dailyBudget = Math.round(Number(bud));
+    aiUsageRender();
+  }
+  function aiUsageRefresh(force) {
+    if (!isAdminUser()) return;
+    var base = aiWorkerUrl();
+    if (!base) return;
+    if (aiUsage.loading) { if (force) aiUsage.pending = true; return; }
+    var now = Date.now();
+    if (!force && aiUsage.lastAt && now - aiUsage.lastAt < AI_USAGE_TTL_MS) return;
+    aiUsage.loading = true;
+    aiUsage.lastAt = now;
+    fetch(base.replace(/\/+$/, '') + '/usage', { method: 'GET', cache: 'no-store' })
+      .then(function (res) { return res && res.ok ? res.json() : null; })
+      .then(function (j) {
+        if (!j || typeof j.total !== 'number' || !isFinite(j.total)) return;
+        aiUsage.total = Math.max(0, Math.round(j.total));
+        aiUsage.dailyBudget = (typeof j.dailyBudget === 'number' && j.dailyBudget > 0) ? Math.round(j.dailyBudget) : 500;
+        aiUsage.byUser = (j.byUser && typeof j.byUser === 'object' && !Array.isArray(j.byUser)) ? j.byUser : {};
+        aiUsage.date = String(j.date || '');
+      })
+      .catch(function () { /* 네트워크 실패 → 조용히 이전 값 유지 · 없으면 — */ })
+      .then(function () {
+        aiUsage.loading = false;
+        aiUsageRender();
+        if (aiUsage.pending) { aiUsage.pending = false; aiUsageRefresh(true); }
+      });
+  }
+
   // ---------- 카드 수정값 읽기 ----------
   function aiSyncCardEdits(idx) {
     var m = aiChat.messages[idx];
@@ -12205,6 +12295,7 @@
     return req.then(function (res) {
       var rem = res.headers && res.headers.get ? res.headers.get('X-AI-Remaining') : null;
       if (rem != null && rem !== '' && isFinite(Number(rem))) aiQuotaWrite(AI_DAILY_LIMIT - Number(rem));
+      aiUsageNoteHeaders(res); // 워커가 준 X-AI-Total/X-AI-Budget로 공용 사용량 게이지를 즉시 반영
       return res.text().then(function (raw) {
         var json = null;
         try { json = JSON.parse(raw); } catch (e) {}
@@ -12289,6 +12380,7 @@
       aiChat.busy = false;
       aiChat.retryText = '';
       if (sheetState && sheetState.type === 'ai') renderSheet();
+      aiUsageRefresh(true); // AI 호출 직후 공용 사용량 게이지 갱신 (관리자 도협만)
     });
   }
 

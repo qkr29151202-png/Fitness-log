@@ -3,9 +3,11 @@ main = "gemini-proxy.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
-# 하루 50회/사용자 한도를 워커 인스턴스가 바뀌어도 유지하기 위한 KV 바인딩 (2026-12-28 생성 · 2일 TTL)
+# 하루 50회/사용자 한도와 전체 합산 하루 500회(dailyBudget)를 워커 인스턴스가 바뀌어도 유지하는 KV 바인딩 (2026-12-28 생성 · 2일 TTL)
+# 키: ai:{YYYY-MM-DD}:{user} · total:{YYYY-MM-DD}
 [[kv_namespaces]]
 binding = "RATE_KV"
 id = "3c4c2a9811d34205a7abae4498a4067f"
 
 # 시크릿(저장소에 쓰지 않는다): npx wrangler secret put GEMINI_API_KEY
+# 사용량 조회: GET /usage (또는 GET /?usage=1) → { date, total, dailyBudget: 500, byUser }
