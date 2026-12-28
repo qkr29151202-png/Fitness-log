@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261228-0637">
+<meta name="app-version" content="20261228-0935">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2609,6 +2609,8 @@
   .eb-tdee { display: flex; flex-direction: column; gap: 2px; padding: 9px 0 0; border-top: 1px solid var(--line); }
   .eb-tdee-main { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; line-height: 1.4; }
   .eb-tdee-sub { font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; letter-spacing: -0.01em; }
+  .eb-tdee-model { font-size: 10px; font-weight: 700; color: var(--quiet); line-height: 1.4; letter-spacing: -0.01em; }
+  .eb-tdee-ref { margin-top: 1px; font-size: 9.5px; font-weight: 600; color: var(--faint); line-height: 1.35; letter-spacing: -0.01em; }
   .eb-tdee-warn { margin-top: 3px; padding: 5px 7px; border-left: 2px solid var(--accent); background: var(--accent-soft); border-radius: 2px; color: var(--text); font-size: 10px; font-weight: 700; line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; }
   .eb-tdee-warn b { color: var(--accent); font-weight: 800; }
   /* 목표 칼로리 방식 선택 — 실측 TDEE 맞춤(추천) vs 고정 목표 */
@@ -2641,6 +2643,8 @@
   .gt-apply { margin-top: 2px; height: 36px; border: 1px solid var(--accent); border-radius: 2px; background: var(--accent); color: var(--on-accent); font-size: 12.5px; font-weight: 800; cursor: pointer; }
   .gt-apply:active { transform: scale(.98); }
   .gt-note { font-size: 10px; font-weight: 600; color: var(--faint); line-height: 1.4; }
+  .gt-model { font-size: 10px; font-weight: 700; color: var(--quiet); line-height: 1.4; letter-spacing: -0.01em; }
+  .gt-ref { font-size: 9.5px; font-weight: 600; color: var(--faint); line-height: 1.35; letter-spacing: -0.01em; }
   .eb-week { background: transparent; border-radius: 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
   .eb-week-title { font-size: 12px; font-weight: 700; }
   .eb-week-title small { font-family: var(--font-num); font-style: italic; font-weight: 600; font-size: 11px; }
@@ -6744,15 +6748,33 @@
   //  · 체중은 날짜별 1개: 아침 공복(04:00~11:59) 우선, 없으면 그날 가장 이른 시각(시각 없으면 그날 평균)
   //  · 시작·끝 체중은 기준일 전후 ±2일 평균(데이터가 적으면 해당일 값)
   //  · 1~6일 차: 수집 중 / 7~13일 차: 최근 최대 14유효일 / 14일 차 이상: 최근 최대 21유효일 창으로 안정화
-  //  · TDEE = 평균 섭취 − ((끝 체중 − 초 체중) × 7,700 ÷ 경과 일수), 1,400~4,800 kcal 클램프
+  //  · TDEE = 평균 섭취 − ((끝 체중 − 초 체중) × kcalPerKg ÷ 경과 일수), 1,400~4,800 kcal 클램프
+  //  · kcalPerKg 는 NIH Kevin Hall 체중 변화 모델 기반 주차별 수분 보정 계수(기록 경과일 spanDays 기준):
+  //      1~10일 3,200 / 11~20일 5,200 / 21일 이상 7,000 → 35일 7,700 kcal/kg (선형 보간) — 초기 1~2주는 글리코겐·수분이 먼저 빠진다
+  //      (Hall KD et al., Quantification of the effect of energy imbalance on bodyweight. Lancet 2011;378(826–837))
   //  · inp.startDate(YYYY-MM-DD, 선택)가 있으면 그 이전 기록은 식단·운동·체중 모두 제외
   //  · 7~13일 차(early)는 기본 추정(baselineEstimate) ±600 안으로 한 번 더 클램프(14일 이상 stable 은 1,400~4,800 유지)
   var ADAPTIVE_TDEE = {
     KCAL_PER_KG: 7700, CLAMP_MIN: 1400, CLAMP_MAX: 4800, EARLY_CLAMP_PAD: 600,
-    COLLECT_DAYS: 7, CONFIDENT_DAYS: 14, EARLY_MAX_VALID: 14, STABLE_MAX_VALID: 21, WEIGHT_RADIUS_DAYS: 2
+    COLLECT_DAYS: 7, CONFIDENT_DAYS: 14, EARLY_MAX_VALID: 14, STABLE_MAX_VALID: 21, WEIGHT_RADIUS_DAYS: 2,
+    KCAL_PER_KG_EARLY: 3200, KCAL_PER_KG_TRANS: 5200, KCAL_PER_KG_STABLE: 7000,
+    WATER_EARLY_DAYS: 10, WATER_TRANS_DAYS: 20, WATER_STABLE_DAYS: 21, KCAL_PER_KG_FULL_DAYS: 35
   };
+  // 실측 TDEE 계산 근거 레퍼런스 — 체성분 카드·목표 설정 모달의 작은 출처 줄에 그대로 표시
+  var ADAPTIVE_TDEE_REF = 'Hall et al., The Lancet 2011 · NIH 체중 변화 모델';
   // 실측 TDEE 전제 조건 경고 — 실측 TDEE 카드(체성분 탭)와 목표 설정 모드 선택 양쪽에 같은 1줄 문구로 표시한다
   var ADAPTIVE_TDEE_WARN = '대충이라도 하루 먹은 음식을 빠짐없이 다 기록해야 정확해요 (간식·야식 누락 시 소비 칼로리가 낮게 잡힐 수 있음)';
+  // 기록 경과일(spanDays) → 1kg 체중 변화의 에너지 환산 계수(kcal/kg)
+  //  · 다이어트 초기에는 글리코겐+수분이 먼저 빠져 1kg 변화가 지방 7,700 kcal 전체가 아니므로 구간별로 낮춰 잡는다
+  function adaptiveTdeeKcalPerKg(spanDays) {
+    var d = Number(spanDays) || 0;
+    if (d <= ADAPTIVE_TDEE.WATER_EARLY_DAYS) return ADAPTIVE_TDEE.KCAL_PER_KG_EARLY;   // 1~10일 초기 수분 변동 구간
+    if (d <= ADAPTIVE_TDEE.WATER_TRANS_DAYS) return ADAPTIVE_TDEE.KCAL_PER_KG_TRANS;  // 11~20일 전환기
+    if (d >= ADAPTIVE_TDEE.KCAL_PER_KG_FULL_DAYS) return ADAPTIVE_TDEE.KCAL_PER_KG;   // 35일 이상 안정기 7,700
+    // 21~34일 안정기: 7,000 → 7,700 선형 보간
+    var t = (d - ADAPTIVE_TDEE.WATER_STABLE_DAYS) / (ADAPTIVE_TDEE.KCAL_PER_KG_FULL_DAYS - ADAPTIVE_TDEE.WATER_STABLE_DAYS);
+    return Math.round(ADAPTIVE_TDEE.KCAL_PER_KG_STABLE + (ADAPTIVE_TDEE.KCAL_PER_KG - ADAPTIVE_TDEE.KCAL_PER_KG_STABLE) * t);
+  }
   function adaptiveTdeeAddDays(ds, n) {
     var p = String(ds).split('-');
     var d = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])) + n * 86400000);
@@ -6886,7 +6908,12 @@
     if (!(elapsed > 0)) { res.stage = 'insufficient_weight'; return res; }
     res.startWeight = sw.weightKg; res.endWeight = ew.weightKg; res.elapsedDays = elapsed;
     var weightDelta = Math.round((ew.weightKg - sw.weightKg) * 100) / 100;
-    var raw = avgIntake - (weightDelta * ADAPTIVE_TDEE.KCAL_PER_KG / elapsed);
+    // 기록 경과일(첫 식단 기록일 ~ 창 끝일, 포함 일수) 기준 수분 보정 환산 계수 — 초기일수록 글리코겐·수분이 섞여 낮다
+    var spanDays = adaptiveTdeeDayDiff(allDays[0].date, lastDate) + 1;
+    if (!(spanDays > 0)) spanDays = elapsed + 1;
+    var kcalPerKg = adaptiveTdeeKcalPerKg(spanDays);
+    res.spanDays = spanDays; res.kcalPerKg = kcalPerKg;
+    var raw = avgIntake - (weightDelta * kcalPerKg / elapsed);
     // 초기 7~13일(early) 구간은 수분 변동으로 튀기 쉬워 기본 추정 ±600 안으로 한 번 더 제한(14일 이상 stable 은 기존 1400~4800)
     var clampLo = ADAPTIVE_TDEE.CLAMP_MIN, clampHi = ADAPTIVE_TDEE.CLAMP_MAX;
     if (res.stage === 'early' && baselineEstimate > 0) {
@@ -6915,6 +6942,7 @@
     if (r.stage === 'early') {
       return {
         main: '실측 추정 TDEE ' + adaptiveTdeeFmtKcal(r.tdee) + ' kcal · 초기 추정 (' + r.n + '일)',
+        model: '초기 수분 감안(NIH 모델) · 최근 7~14일 기반',
         sub: '추천 섭취 ' + adaptiveTdeeFmtKcal(r.recommended) + ' kcal · 목표 적자 ' + adaptiveTdeeSigned(r.dailyTarget) + ' kcal/일',
         applyLabel: '목표 설정 적용 · ' + adaptiveTdeeFmtKcal(r.recommended) + ' kcal (초기 추정)'
       };
@@ -6922,12 +6950,14 @@
     if (r.stage === 'stable') {
       return {
         main: '실측 TDEE ' + adaptiveTdeeFmtKcal(r.tdee) + ' kcal · 신뢰도 높음 (' + r.n + '일)',
+        model: '수분 보정(NIH 모델) · 최근 14~21일 기반',
         sub: '추천 섭취 ' + adaptiveTdeeFmtKcal(r.recommended) + ' kcal · 목표 적자 ' + adaptiveTdeeSigned(r.dailyTarget) + ' kcal/일',
         applyLabel: '목표 설정 적용 · ' + adaptiveTdeeFmtKcal(r.recommended) + ' kcal'
       };
     }
     return {
       main: '실측 추정 TDEE 대기 (' + r.n + '일)',
+      model: '',
       sub: '시작·끝 체중 기록이 있어야 계산돼요'
     };
   }
@@ -6979,10 +7009,12 @@
   // 체성분 탭 '오늘 에너지 밸런스' 카드 안 — 적응형 실측 추정 TDEE 1~2줄
   function energyBalanceTdeeHTML() {
     var t = adaptiveTdeeTexts(adaptiveTdeeNow());
-    return '<div class="eb-tdee" role="status" aria-label="' + esc(t.main + ' · ' + t.sub + ' · 전제 조건: ' + ADAPTIVE_TDEE_WARN) + '">'
+    return '<div class="eb-tdee" role="status" aria-label="' + esc(t.main + (t.model ? ' · ' + t.model : '') + ' · ' + t.sub + ' · 전제 조건: ' + ADAPTIVE_TDEE_WARN + ' · 계산 근거: ' + ADAPTIVE_TDEE_REF) + '">'
       + '<div class="eb-tdee-main">' + esc(t.main) + '</div>'
+      + (t.model ? '<div class="eb-tdee-model">' + esc(t.model) + '</div>' : '')
       + '<div class="eb-tdee-sub">' + esc(t.sub) + '</div>'
       + '<div class="eb-tdee-warn" role="note"><b>전제 조건</b> · ' + esc(ADAPTIVE_TDEE_WARN) + '</div>'
+      + '<div class="eb-tdee-ref">' + esc(ADAPTIVE_TDEE_REF) + '</div>'
       + '</div>';
   }
 
@@ -9482,16 +9514,19 @@
         + '<div class="gt-text">' + esc(t.main) + '</div>'
         + '<div class="gt-note">' + esc(t.sub) + '</div>'
         + (mode === 'tdee' ? '<div class="gt-note">아직 기록이 7일이 안 모여서 지금 목표 칼로리를 유지해요 · 7일이 되면 추천 칼로리가 채워져요</div>' : '')
+        + '<div class="gt-ref">' + esc(ADAPTIVE_TDEE_REF) + '</div>'
         + '</div>';
     }
     var subTag = r.stage === 'stable' ? '신뢰도 높음 (' + r.n + '일)' : '초기 추정 (' + r.n + '일)';
     return html + '<div class="goal-tdee" id="goal-tdee">'
       + '<div class="gt-head"><span class="gt-title">실측 TDEE</span><span class="gt-sub">' + subTag + '</span></div>'
       + '<div class="gt-text">' + esc(t.main) + '</div>'
+      + (t.model ? '<div class="gt-model">' + esc(t.model) + '</div>' : '')
       + '<div class="gt-text">' + esc(t.sub) + '</div>'
       + '<button type="button" class="gt-apply" id="goal-tdee-apply" data-action="apply-tdee" aria-label="' + esc(t.applyLabel) + ' · 누르면 목표 칼로리와 탄단지를 추천값으로 바꿔 저장해요">' + esc(t.applyLabel) + '</button>'
       + '<div class="gt-note">' + (mode === 'tdee' ? '실측 TDEE 맞춤 선택됨 · ' : '') + '누를 때만 목표 칼로리를 바꿔요 · 자동 덮어쓰기 없음'
       + (r.stage === 'early' ? ' · 14일 이상 쌓이면 더 정확해져요' : '') + '</div>'
+      + '<div class="gt-ref">' + esc(ADAPTIVE_TDEE_REF) + '</div>'
       + '</div>';
   }
   // 모드 선택 상태를 모달 안에 다시 그린다 (시트 전체를 다시 그리면 입력값이 초기화되므로 이 블록만 갈아끼움)
