@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261228-0935">
+<meta name="app-version" content="20261228-2045">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2278,7 +2278,7 @@
   }
   .topbar-inner { max-width: 720px; }
   .topbar-row { align-items: center; gap: 8px; }
-  .app-title { font-size: 28px; font-weight: 900; letter-spacing: -0.05em; line-height: 1.05; }
+  .app-title { font-size: 28px; font-weight: 900; letter-spacing: -0.05em; line-height: 1.05; white-space: nowrap; flex: 0 0 auto; }
   .topbar-actions { gap: 2px; }
   .refresh-btn, .install-btn, .user-chip {
     height: 30px; border: 0; border-radius: 4px; padding: 0 8px;
@@ -2812,6 +2812,145 @@
   .yw-field input::placeholder { font-size: 20px; font-style: italic; }
   .yw-skip { width: 100%; }
 
+  /* ---------- AI 기록 채팅 시트 (Gemini Flash · 사진 자동 압축 · 2026-12-28) ---------- */
+  .ai-btn {
+    display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 9px;
+    border: 1px solid var(--accent); border-radius: 999px; background: transparent;
+    color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+  }
+  .ai-btn:active { background: var(--accent-soft); }
+  .ai-btn-ico { display: inline-flex; width: 12px; height: 12px; }
+  .ai-btn-ico svg { width: 12px; height: 12px; display: block; }
+  .usage-strip { width: 100%; border: 0; border-left: 2px solid var(--accent); text-align: left; cursor: pointer; color: inherit; font: inherit; }
+  .usage-strip:active { background: var(--fill2); }
+  .usage-strip-t { flex: 1 1 auto; }
+  .usage-strip-go { display: inline-flex; flex: 0 0 auto; margin-left: 4px; align-items: center; color: var(--accent); }
+
+  .sheet.sheet-ai { display: flex; flex-direction: column; height: 88vh; max-height: 88vh; overflow: hidden; padding-bottom: 0; }
+  .ai-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .ai-head-l { min-width: 0; }
+  .ai-head-r { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .ai-set-btn {
+    height: 32px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 3px; background: transparent;
+    color: var(--text); font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .ai-set-btn:active { background: var(--fill); }
+  .ai-setup-tip {
+    display: flex; align-items: center; gap: 7px; margin-top: 10px; padding: 8px 10px;
+    border-left: 2px solid var(--accent); background: var(--fill); border-radius: 2px;
+    font-size: 11px; font-weight: 700; color: var(--quiet); line-height: 1.4; letter-spacing: -0.02em;
+  }
+  .ai-setup-tip > span { flex: 1 1 auto; min-width: 0; }
+  .ai-setup-tip button { flex: 0 0 auto; height: 26px; padding: 0 9px; border: 1px solid var(--accent); border-radius: 2px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; }
+
+  .ai-msgs { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 12px; padding: 14px 0 10px; }
+  .ai-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 0 4px; }
+  .ai-empty-ico { display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--accent); }
+  .ai-empty-title { font-size: 16px; font-weight: 900; letter-spacing: -0.03em; }
+  .ai-empty-sub { font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.55; letter-spacing: -0.01em; }
+  .ai-suggest { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 4px; }
+  .ai-sug { width: 100%; text-align: left; min-height: 40px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .ai-sug:active { background: var(--fill); }
+  .ai-sug::after { content: "\2192"; float: right; color: var(--accent); font-weight: 800; }
+
+  .ai-msg { display: flex; }
+  .ai-msg-user { justify-content: flex-end; }
+  .ai-bubble { max-width: 84%; background: var(--text); color: var(--ground); border-radius: 4px 4px 0 4px; padding: 9px 11px; font-size: 13px; font-weight: 600; line-height: 1.5; letter-spacing: -0.01em; white-space: pre-wrap; word-break: break-word; }
+  .ai-bubble img { display: block; max-width: 160px; width: 100%; height: auto; border-radius: 2px; margin-bottom: 6px; }
+  .ai-bubble-cap { display: block; font-size: 10px; font-weight: 700; opacity: .7; margin-top: 4px; }
+  .ai-msg-ai { justify-content: flex-start; }
+  .ai-result { width: 100%; border: 1px solid var(--line); border-top: 2px solid var(--text); border-radius: 2px; padding: 12px 12px 11px; background: var(--ground); }
+  .ai-res-head { display: flex; align-items: center; gap: 6px; }
+  .ai-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 2px; background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; }
+  .ai-badge-chat { background: var(--text); color: var(--ground); }
+  .ai-res-tag { font-size: 11.5px; font-weight: 800; color: var(--text); }
+  .ai-res-date { font-size: 10.5px; font-weight: 700; color: var(--faint); }
+  .ai-res-kcal { margin-left: auto; font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: 0; }
+  .ai-res-kcal i { font-style: italic; font-size: 11px; font-weight: 700; color: var(--quiet); margin-left: 2px; }
+  .ai-rows { display: flex; flex-direction: column; margin-top: 9px; border-top: 1px solid var(--line); }
+  .ai-row { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .ai-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .ai-row-main { display: flex; align-items: baseline; gap: 6px; }
+  .ai-row-name { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+  .ai-row-amt { font-size: 11px; font-weight: 600; color: var(--quiet); }
+  .ai-row-kcal { margin-left: auto; font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .ai-row-kcal i { font-style: italic; font-size: 10px; color: var(--quiet); margin-left: 1px; font-weight: 700; }
+  .ai-row-meta { margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--quiet); letter-spacing: -0.01em; }
+  .ai-mults { display: flex; align-items: center; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+  .ai-mult-chip { height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--quiet); font-family: var(--font-num); font-style: italic; font-size: 12px; font-weight: 800; letter-spacing: 0; cursor: pointer; }
+  .ai-mult-chip.on { border-color: var(--text); background: var(--text); color: var(--ground); }
+  .ai-mult-chip:active { background: var(--fill); }
+  .ai-mult-step { width: 30px; height: 28px; padding: 0; border: 1px solid var(--line-strong); border-radius: 2px; background: transparent; color: var(--text); font-size: 14px; font-weight: 800; line-height: 1; cursor: pointer; }
+  .ai-mult-step:active { background: var(--fill); }
+  .ai-row-sep { color: var(--faint); font-weight: 700; }
+  .ai-wt-title { margin-top: 10px; font-size: 15px; font-weight: 900; letter-spacing: -0.02em; }
+  .ai-wt-sum { margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+  .ai-wt-detail { margin-top: 6px; font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 16px; letter-spacing: 0; line-height: 1.35; color: var(--text); }
+  .ai-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .ai-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border: 1px solid var(--line); border-radius: 2px; font-size: 11px; font-weight: 700; color: var(--quiet); }
+  .ai-chip b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 13.5px; color: var(--text); margin-right: 3px; }
+  .ai-inb { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .ai-inb > div { padding: 9px 8px 9px 0; min-width: 0; }
+  .ai-inb > div + div { padding-left: 10px; border-left: 1px solid var(--line); }
+  .ai-inb span { display: block; font-size: 10.5px; font-weight: 700; color: var(--quiet); }
+  .ai-inb b { display: block; margin-top: 1px; font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 20px; line-height: 1.05; white-space: nowrap; }
+  .ai-inb b i { font-style: italic; font-size: 10.5px; color: var(--quiet); margin-left: 2px; font-weight: 700; }
+  .ai-comment { margin-top: 9px; font-size: 12.5px; font-weight: 600; color: var(--text); line-height: 1.5; letter-spacing: -0.01em; white-space: pre-wrap; word-break: break-word; }
+  .ai-actions { display: flex; gap: 6px; margin-top: 11px; }
+  .ai-actions button { height: 40px; border-radius: 2px; font-size: 13px; font-weight: 800; cursor: pointer; letter-spacing: -0.01em; }
+  .ai-apply { flex: 1 1 auto; border: 0; background: var(--text); color: var(--ground); }
+  .ai-apply:active { background: var(--accent); color: #fff; }
+  .ai-edit-btn { flex: 0 0 auto; min-width: 56px; padding: 0 12px; border: 1px solid var(--line-strong); background: transparent; color: var(--text); }
+  .ai-edit-btn:active { background: var(--fill); }
+  .ai-saved { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); font-size: 11.5px; font-weight: 800; color: var(--accent); letter-spacing: -0.01em; }
+  .ai-notice { width: 100%; border: 1px solid var(--line); border-left: 2px solid var(--accent); border-radius: 2px; padding: 12px; }
+  .ai-notice-title { font-size: 13.5px; font-weight: 900; }
+  .ai-notice-sub { margin-top: 4px; font-size: 11.5px; font-weight: 600; color: var(--quiet); line-height: 1.5; }
+  .ai-notice button { margin-top: 9px; width: 100%; height: 40px; border: 0; border-radius: 2px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .ai-error { width: 100%; border: 1px solid var(--line); border-left: 2px solid var(--accent); border-radius: 2px; padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.5; background: var(--fill); }
+  .ai-typing { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 2px; font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+  .ai-typing svg { color: var(--accent); animation: aiPulse 1.2s ease-in-out infinite; }
+  @keyframes aiPulse { 50% { opacity: .3; } }
+  .ai-ed { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .ai-ed label { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .ai-ed label > span { font-size: 10px; font-weight: 800; color: var(--quiet); letter-spacing: .02em; line-height: 1.3; }
+  .ai-ed input, .ai-ed select { width: 100%; height: 38px; padding: 0 8px; border: 1px solid var(--line); border-radius: 2px; background: var(--fill); color: var(--text); font-weight: 700; }
+  .ai-ed-grid2 { display: grid; grid-template-columns: 1fr 0.6fr; gap: 6px; }
+  .ai-ed-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ai-ed-grid5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .ai-ed-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .ai-ed-grid5 input { padding: 0 5px; }
+  .ai-ed-item { display: flex; flex-direction: column; gap: 6px; padding: 8px 0 2px; border-top: 1px dashed var(--line); }
+  .ai-ed label.ai-ed-row { flex-direction: row; align-items: center; gap: 8px; }
+  .ai-ed label.ai-ed-row > span { flex: 0 0 44px; }
+
+  .ai-compose { flex: 0 0 auto; border-top: 1px solid var(--line); padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 7px; background: var(--ground); }
+  .ai-preview { display: flex; align-items: center; gap: 9px; padding: 2px 0; }
+  .ai-preview img { width: 52px; height: 52px; object-fit: cover; border-radius: 2px; border: 1px solid var(--line); flex: 0 0 52px; }
+  .ai-preview-meta { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
+  .ai-preview-meta b { font-size: 11.5px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ai-preview-meta span { font-size: 10.5px; font-weight: 600; color: var(--quiet); }
+  .ai-preview-x { flex: 0 0 28px; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--quiet); font-size: 11px; font-weight: 800; cursor: pointer; }
+  .ai-tools { display: flex; align-items: center; gap: 6px; }
+  .ai-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+  .ai-tool { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer; }
+  .ai-tool:active { background: var(--fill); }
+  .ai-hq { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 11px; font-weight: 700; color: var(--quiet); cursor: pointer; }
+  .ai-hq input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+  .ai-input-row { display: flex; align-items: flex-end; gap: 6px; }
+  .ai-text { flex: 1 1 auto; min-width: 0; min-height: 44px; max-height: 96px; resize: none; padding: 11px 10px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--fill); color: var(--text); font-weight: 600; line-height: 1.4; letter-spacing: -0.01em; }
+  .ai-text::placeholder { color: var(--faint); font-weight: 500; }
+  .ai-send { flex: 0 0 44px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 2px; background: var(--accent); color: #fff; cursor: pointer; }
+  .ai-send:disabled { opacity: .45; }
+  .ai-send svg { width: 15px; height: 15px; }
+
+  .ai-set-card { border: 1px solid var(--line); border-radius: 2px; padding: 2px 11px; }
+  .ai-set-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .ai-set-row:last-child { border-bottom: 0; }
+  .ai-set-row span { color: var(--quiet); font-weight: 700; }
+  .ai-set-row b { color: var(--text); font-weight: 800; text-align: right; }
+  .ai-key-on { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; color: var(--accent); }
+
 </style>
 </head>
 <body>
@@ -2821,6 +2960,7 @@
       <h1 class="app-title" id="page-title">요약</h1>
       <div class="topbar-actions">
         <button id="install-btn" class="install-btn" type="button" aria-label="홈 화면에 추가 (앱 설치)" hidden><span class="install-emoji" aria-hidden="true"><svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="1.3" width="5.6" height="9.4" rx="1.2"/><path d="M5.2 8.7h1.6"/><path d="M6 3.6v2.5M4.75 4.85h2.5"/></svg></span><span class="install-btn-label">홈 추가</span></button>
+        <button id="ai-btn" class="ai-btn" type="button" data-action="open-ai-chat" aria-label="AI 기록 열기" hidden>AI 기록</button>
         <button id="user-chip" class="user-chip" type="button" data-action="open-account" aria-label="내 공간 메뉴" hidden>내 공간</button>
         <button id="refresh-btn" class="refresh-btn" type="button" aria-label="새로고침"><span class="refresh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4v7h-7"/></svg></span><span>새로고침</span></button>
         <button id="guide-btn" class="guide-btn" type="button" data-action="open-app-guide" aria-label="사용 가이드 보기">?</button>
@@ -3038,7 +3178,11 @@
     phone: '<rect x="3.2" y="1.3" width="5.6" height="9.4" rx="1.2"/><path d="M5.2 8.7h1.6"/><path d="M6 3.6v2.5M4.75 4.85h2.5"/>',
     clock: '<circle cx="6" cy="6" r="4.6"/><path d="M6 3.4V6l1.8 1.1"/>',
     calendar: '<rect x="1.6" y="2.4" width="8.8" height="8" rx="1.1"/><path d="M1.6 4.9h8.8M4 1.3v2M8 1.3v2"/>',
-    eye: '<path d="M1.2 6s1.8-3.1 4.8-3.1S10.8 6 10.8 6 9 9.1 6 9.1 1.2 6 1.2 6z"/><circle cx="6" cy="6" r="1.4"/>'
+    eye: '<path d="M1.2 6s1.8-3.1 4.8-3.1S10.8 6 10.8 6 9 9.1 6 9.1 1.2 6 1.2 6z"/><circle cx="6" cy="6" r="1.4"/>',
+    spark: '<path d="M6 1.2l1.25 3.35L10.6 5.8 7.25 7.05 6 10.4 4.75 7.05 1.4 5.8l3.35-1.25z"/>',
+    camera: '<path d="M1.4 4h2.1l.7-1.2h3.6l.7 1.2h2.1v5.7H1.4z"/><circle cx="6" cy="6.8" r="1.6"/>',
+    image: '<rect x="1.4" y="2" width="9.2" height="8" rx="1"/><circle cx="4.2" cy="4.7" r="0.8"/><path d="M2 8.9l2.4-2.2 1.7 1.4 2-1.8 2.5 2.4"/>',
+    send: '<path d="M1.8 6l8.4-4.4L7.6 10.2 6 7.5z"/><path d="M2.4 5.9l3.6 1.6"/>'
   };
   function lineIco(kind, size, cls) {
     var s = size || 12;
@@ -4132,6 +4276,7 @@
         if (datebarEl) datebarEl.hidden = true;
         var rbtnLock = document.getElementById('refresh-btn'); if (rbtnLock) rbtnLock.hidden = true;
         var gbtnLock = document.getElementById('guide-btn'); if (gbtnLock) gbtnLock.hidden = true;
+        var aiBtnLock = document.getElementById('ai-btn'); if (aiBtnLock) aiBtnLock.hidden = true;
         landingEl.hidden = !(currentScreen === 'landing' || currentScreen === 'notfound' || currentScreen === 'loading');
         lockEl.hidden = currentScreen !== 'lock';
         if (!landingEl.hidden) landingEl.innerHTML = gateLandingHTML();
@@ -4143,6 +4288,7 @@
       if (datebarEl) datebarEl.hidden = !showDatebar;
       var rbtnApp = document.getElementById('refresh-btn'); if (rbtnApp) rbtnApp.hidden = false;
       var gbtnApp = document.getElementById('guide-btn'); if (gbtnApp) gbtnApp.hidden = false;
+      var aiBtnApp = document.getElementById('ai-btn'); if (aiBtnApp) aiBtnApp.hidden = !!viewingUser || !currentUser;
       chip.hidden = !currentUser || !!viewingUser;
       if (currentUser) {
         var cname = currentUser.nickname || currentUser.userId;
@@ -4151,6 +4297,7 @@
       }
     } else {
       landingEl.hidden = true; lockEl.hidden = true; tabsEl.hidden = false; if (tabFadeEl) tabFadeEl.hidden = false; if (datebarEl) datebarEl.hidden = !showDatebar; chip.hidden = true;
+      var aiBtnP = document.getElementById('ai-btn'); if (aiBtnP) aiBtnP.hidden = false;
     }
     renderViewBanner();
     renderHeader();
@@ -4782,7 +4929,7 @@
   function usageStripHTML(kind) {
     var t = USAGE_STRIPS[kind];
     if (!t) return '';
-    return '<div class="usage-strip usage-strip-' + kind + '" role="note" aria-label="' + esc(t) + '"><span class="usage-strip-t">' + esc(t) + '</span></div>';
+    return '<button type="button" class="usage-strip usage-strip-' + kind + '" data-action="open-ai-chat" aria-label="' + esc(t) + ' · AI 기록 열기"><span class="usage-strip-t">' + esc(t) + '</span><span class="usage-strip-go" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.2L7.8 6 4 9.8"/></svg></span></button>';
   }
 
   // 식단 탭 안내 배너 — 식단은 피클 채팅으로 보내면 자동 등록되고, 앱에서는 수정·삭제만 한다
@@ -10301,6 +10448,848 @@
       + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
       + '<div class="sheet-body">' + intro531 + '<div class="guide">' + rows + '</div></div>';
   }
+  // ============================================================
+  // AI 기록 — Gemini Flash 채팅 · 사진 자동 압축 입력 (2026-12-28)
+  //   · 개발자 API 키는 이 파일에 절대 넣지 않는다.
+  //   · 연결 우선순위: AI 설정에서 넣은 내 Gemini API 키(BYOK · localStorage) → Cloudflare Workers 프록시(WORKER_URL).
+  //   · 사진은 브라우저에서 먼저 긴 변 768px(고화질 토글 1024px) · JPEG 0.82로 압축해 보낸다.
+  //   · 하루 20회 제한: 이 기기(localStorage)에서 세고, 프록시가 응답 헤더 X-AI-Remaining을 주면 그 값에 맞춘다.
+  // ============================================================
+  var AI_DAILY_LIMIT = 20;
+  // ▼ Cloudflare Workers 프록시(worker/gemini-proxy.js)를 배포한 뒤 그 주소를 여기에 꽂으면 키 없이 바로 동작한다.
+  //   예: var WORKER_URL = 'https://fitness-gemini-proxy.<서브도메인>.workers.dev'; (비어 있으면 BYOK만 동작)
+  var WORKER_URL = '';
+  var GEMINI_MODEL = 'gemini-2.5-flash';
+  var GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
+  var LS_AI_KEY = 'fitness_ai_gemini_key';
+  var LS_AI_QUOTA_PREFIX = 'fitness_ai_quota_';
+  var aiChat = { uid: '', messages: [], input: '', pendingImage: null, hq: false, busy: false };
+  var aiMsgSeq = 0;
+
+  function aiFreshChat(uidStr) {
+    return { uid: uidStr || '', messages: [], input: '', pendingImage: null, hq: false, busy: false };
+  }
+  function aiKstToday() {
+    try {
+      var s = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    } catch (e) {}
+    return todayStr();
+  }
+  function aiKstHM() {
+    try {
+      var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+      var h = '', m = '';
+      parts.forEach(function (p) { if (p.type === 'hour') h = p.value; if (p.type === 'minute') m = p.value; });
+      if (/^\d{1,2}$/.test(h) && /^\d{2}$/.test(m)) return ('0' + (h === '24' ? '00' : h)).slice(-2) + ':' + m;
+    } catch (e) {}
+    return pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes());
+  }
+
+  // ---------- 일일 20회 제한 (이 기기 카운터 · 날짜는 한국시간 기준) ----------
+  function aiQuotaKey() { return LS_AI_QUOTA_PREFIX + appGuideCurrentUid(); }
+  function aiQuotaRead() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(aiQuotaKey()) || 'null');
+      if (raw && raw.date === aiKstToday() && isFinite(Number(raw.used))) return Math.max(0, Math.min(AI_DAILY_LIMIT, Math.round(Number(raw.used))));
+    } catch (e) {}
+    return 0;
+  }
+  function aiQuotaWrite(used) {
+    var u = Math.max(0, Math.min(AI_DAILY_LIMIT, Math.round(Number(used) || 0)));
+    try { localStorage.setItem(aiQuotaKey(), JSON.stringify({ date: aiKstToday(), used: u })); } catch (e) {}
+    return u;
+  }
+  function aiQuotaRemaining() { return Math.max(0, AI_DAILY_LIMIT - aiQuotaRead()); }
+  function aiQuotaText() { return '오늘 남은 AI 횟수: ' + aiQuotaRemaining() + ' / ' + AI_DAILY_LIMIT + '회'; }
+
+  // ---------- 연결 방식: 내 키(BYOK, localStorage) 우선 → 워커 프록시 ----------
+  function aiGetKey() { try { return String(localStorage.getItem(LS_AI_KEY) || '').trim(); } catch (e) { return ''; } }
+  function aiSetKey(k) { try { localStorage.setItem(LS_AI_KEY, String(k || '').trim()); } catch (e) {} }
+  function aiClearKey() { try { localStorage.removeItem(LS_AI_KEY); } catch (e) {} }
+  function aiWorkerUrl() { var u = String(WORKER_URL || '').trim(); return /^https:\/\/[^\s]+$/i.test(u) ? u : ''; }
+  function aiConnMode() { return aiGetKey() ? 'byok' : (aiWorkerUrl() ? 'worker' : 'none'); }
+  function aiConnLabel() {
+    var m = aiConnMode();
+    return m === 'byok' ? '내 Gemini 키 연결됨' : m === 'worker' ? '프록시 연결됨' : 'AI 설정 필요';
+  }
+
+  // ---------- 이미지 클라이언트 자동 압축 (canvas · 긴 변 768px / 고화질 1024px · JPEG 0.82) ----------
+  function aiScaleDims(w, h, maxSide) {
+    var m = maxSide || 768;
+    var mx = Math.max(num(w), num(h));
+    if (!(mx > 0)) return { width: 0, height: 0 };
+    if (mx <= m) return { width: Math.max(1, Math.round(num(w))), height: Math.max(1, Math.round(num(h))) };
+    var r = m / mx;
+    return { width: Math.max(1, Math.round(num(w) * r)), height: Math.max(1, Math.round(num(h) * r)) };
+  }
+  function aiDataUrlBytes(dataUrl) {
+    var s = String(dataUrl || '');
+    var i = s.indexOf(',');
+    var b = i >= 0 ? s.slice(i + 1) : '';
+    return Math.round(b.length * 3 / 4);
+  }
+  function aiFmtBytes(n) {
+    n = Math.max(0, num(n));
+    if (n >= 1024 * 1024) return (Math.round(n / 1024 / 1024 * 10) / 10) + 'MB';
+    return Math.max(1, Math.round(n / 1024)) + 'KB';
+  }
+  function aiCompressDataUrl(srcUrl, opts) {
+    opts = opts || {};
+    var maxSide = opts.maxSide || 768;
+    var quality = opts.quality || 0.82;
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var ow = img.naturalWidth || img.width, oh = img.naturalHeight || img.height;
+          var dim = aiScaleDims(ow, oh, maxSide);
+          var cv = document.createElement('canvas');
+          cv.width = dim.width; cv.height = dim.height;
+          var cx = cv.getContext('2d');
+          cx.fillStyle = '#FFFFFF'; cx.fillRect(0, 0, dim.width, dim.height); // 투명 PNG → JPEG 흰 바탕
+          cx.drawImage(img, 0, 0, dim.width, dim.height);
+          var out = cv.toDataURL('image/jpeg', quality);
+          resolve({ dataUrl: out, width: dim.width, height: dim.height, origWidth: ow, origHeight: oh, quality: quality, maxSide: maxSide });
+        } catch (err) { reject(err); }
+      };
+      img.onerror = function () { reject(new Error('이미지를 불러오지 못했어요')); };
+      img.src = srcUrl;
+    });
+  }
+  function aiReadFileAsDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result || '')); };
+      fr.onerror = function () { reject(new Error('사진을 읽지 못했어요')); };
+      fr.readAsDataURL(file);
+    });
+  }
+  function aiHandleImageFile(file) {
+    if (!file) return;
+    if (!/^image\//i.test(file.type || '')) { toast('사진 파일만 올릴 수 있어요'); return; }
+    var maxSide = aiChat.hq ? 1024 : 768;
+    toast('사진 압축 중…');
+    aiReadFileAsDataUrl(file).then(function (src) {
+      return aiCompressDataUrl(src, { maxSide: maxSide, quality: 0.82 });
+    }).then(function (r) {
+      var bytes = aiDataUrlBytes(r.dataUrl);
+      aiChat.pendingImage = {
+        dataUrl: r.dataUrl, mimeType: 'image/jpeg', width: r.width, height: r.height, maxSide: r.maxSide,
+        bytes: bytes, origBytes: num(file.size), origWidth: r.origWidth, origHeight: r.origHeight,
+        label: r.width + '×' + r.height + ' · ' + aiFmtBytes(bytes) + (file.size && file.size > bytes ? ' (원본 ' + aiFmtBytes(file.size) + ')' : '')
+      };
+      if (sheetState && sheetState.type === 'ai') renderSheet();
+    }).catch(function (err) { toast('사진을 처리하지 못했어요: ' + String((err && err.message) || err)); });
+  }
+
+  // ---------- Gemini 요청 · 문맥 ----------
+  function aiBuildContext() {
+    var d = DATA || {};
+    var today = aiKstToday();
+    var goals = d.goals || {};
+    var prof = d.profile || {};
+    var day = (d.days && d.days[today]) || { meals: [], workouts: [] };
+    var meals = Array.isArray(day.meals) ? day.meals : [];
+    var wos = Array.isArray(day.workouts) ? day.workouts : [];
+    var mK = 0, mP = 0, mC = 0, mF = 0;
+    meals.forEach(function (m) { mK += num(m && m.kcal); mP += num(m && m.protein); mC += num(m && m.carbs); mF += num(m && m.fat); });
+    var mealLines = meals.slice(-8).map(function (m) { return (m.meal || '') + ' ' + (m.name || '') + ' ' + Math.round(num(m.kcal)) + 'kcal'; }).join(' / ') || '없음';
+    var woLines = wos.slice(-4).map(function (w) { return (w.focus || '') + ' ' + (w.title || '') + (w.detail ? ' [' + w.detail + ']' : '') + (w.status === 'planned' ? ' (예정)' : ' (완료)'); }).join(' / ') || '없음';
+    var weights = inbodyRecords().filter(function (r) { return r.weightKg > 0; }).slice(-3).map(function (r) {
+      return r.date + ' ' + fmtKg(r.weightKg) + 'kg' + (r.skeletalMuscleKg ? ' 골격근 ' + fmtKg(r.skeletalMuscleKg) + 'kg ' + fmtKg(r.bodyFatPct) + '%' : '');
+    }).join(' / ') || '없음';
+    return '지금: ' + today + ' (' + WD_KO[dow(today)] + ') ' + aiKstHM() + ' KST\n'
+      + '사용자: ' + (prof.name || (currentUser && currentUser.nickname) || '본인') + (prof.weightKg ? ' · 최근 체중 ' + fmtKg(prof.weightKg) + 'kg' : '') + (prof.targetWeightKg ? ' · 목표 ' + fmtKg(prof.targetWeightKg) + 'kg' : '') + '\n'
+      + '하루 목표: ' + Math.round(num(goals.calories)) + ' kcal · 탄 ' + Math.round(num(goals.carbs)) + 'g · 단 ' + Math.round(num(goals.protein)) + 'g · 지 ' + Math.round(num(goals.fat)) + 'g · 당 상한 ' + Math.round(num(goals.sugarLimit)) + 'g\n'
+      + '오늘 식단(합계 ' + Math.round(mK) + ' kcal · 탄 ' + Math.round(mC) + 'g · 단 ' + Math.round(mP) + 'g · 지 ' + Math.round(mF) + 'g): ' + mealLines + '\n'
+      + '오늘 운동: ' + woLines + '\n'
+      + '최근 체중/인바디: ' + weights;
+  }
+  function aiSystemPrompt() {
+    return [
+      "너는 운동·식단 기록 앱 '득근득근'의 AI 기록 도우미다. 사용자의 말이나 사진(음식, 영양표, 인바디 결과지, 운동 기록)을 읽고 JSON 객체 하나만 반환한다.",
+      '',
+      aiBuildContext(),
+      '',
+      '반환 JSON 규칙:',
+      '- 공통 키: "type" ("meal" | "workout" | "inbody" | "chat" 중 하나), "comment" (한국어 1~2문장 짧고 친근하게, 추정값은 추정이라고 밝힘). 사용자가 날짜를 명시했을 때만 "date":"YYYY-MM-DD"를 추가한다.',
+      '1) 식단: {"type":"meal","mealType":"아침|점심|저녁|간식","items":[{"name":"쌀밥","unit":"공기","servings":1,"baseKcal":310,"baseCarb":68,"baseProtein":6,"baseFat":1,"baseSugar":0}],"comment":"..."}',
+      '   - 음식마다 items 항목 1개. 사진·라벨·사용자가 말한 수치를 우선하고, 나머지는 일반적인 1단위 기준으로 추정. 숫자만(단위 없이).',
+      '   - unit은 반드시 한국 생활 단위만 쓴다: 공기, 인분, 컵, 개, 조각, 팩, 봉, 장, 줄, 잔, 그릇, 접시, 병, 알, 마리, 숟가락, 스푼 중 하나. "g", "ml", "100g" 같은 중량·부피 단독 표기는 절대 금지(사용자가 150g처럼 말하면 자연스러운 생활 단위 예: 1인분 = 1, 0.5 인분으로 바꿔 표현).',
+      '   - servings는 사용자가 말하거나 사진에서 확인한 생활 단위 수다(예: 반 공기 0.5, 한 공기 1, 한 그릇 반 1.5, 기본 1).',
+      '   - baseKcal·baseCarb·baseProtein·baseFat·baseSugar는 unit 1단위(1공기·1인분·1개) 기준 영양값이다. 총량은 앱이 base × servings로 계산하므로 base에는 1단위 값을 적는다(예: 쌀밥 반 공기 → unit "공기", servings 0.5, baseKcal 310).',
+      '   - mealType은 사용자가 말하지 않으면 지금 시각과 문맥으로 고른다.',
+      '2) 운동: {"type":"workout","part":"가슴|등|하체|어깨|이두|삼두|유산소|복근|전신","title":"종목명 또는 짧은 제목","summary":"사람이 읽는 요약","detail":"세트 기록","kcal":0,"durationMin":0,"comment":"..."}',
+      '   - detail은 앱 규격이다. 근력은 "무게kg×횟수회" 세트를 " · "로 잇는다(예: "40kg×5회 · 40kg×5회 · 40kg×5회"). 같은 세트를 반복한 경우 세트 수만큼 반복해서 적는다.',
+      '   - 바벨·스미스 등 원판 종목(벤치프레스·스쿼트·데드리프트·오버헤드프레스·바벨로우·밀리터리프레스 등)의 무게는 총중량이 아니라 한쪽 원판 무게 = (총중량-20kg)/2, 5kg 단위로 적는다. 예: 벤치프레스 총 100kg×5회 3세트 → "40kg×5회 · 40kg×5회 · 40kg×5회". 총중량이 20kg이면 "0kg×5회".',
+      '   - 덤벨·케이블·머신·맨몸 종목은 총중량을 그대로 적는다. 유산소는 "40분"처럼 시간만 적는다.',
+      '   - kcal·durationMin은 사용자가 말했거나 계산 근거가 있을 때만, 모르면 0. detail을 만들 수 없으면 빈 문자열.',
+      '3) 체중·인바디: {"type":"inbody","weight":0,"muscle":null,"fatPct":null,"comment":"..."} (점수가 보이면 "score":0~100 추가)',
+      '   - weight(체중 kg)는 필수. muscle(골격근량 kg)·fatPct(체지방률 %)는 사진·말에 있을 때만 숫자로, 없으면 null. 추정하지 않는다.',
+      '4) 일반 질문·조언·잡담: {"type":"chat","comment":"..."}',
+      '- 기록 요청이면 반드시 meal/workout/inbody 중 적절한 type으로. 질문·조언만 있으면 chat.',
+      '- JSON 외의 텍스트(코드펜스 포함)는 절대 출력하지 않는다.'
+    ].join('\n');
+  }
+  function aiBuildContents(text, image) {
+    var out = [];
+    var hist = (aiChat.messages || []).filter(function (m) { return m && (m.role === 'user' || (m.role === 'ai' && m.parsed)); }).slice(-6);
+    hist.forEach(function (m) {
+      if (m.role === 'user') {
+        var parts = [];
+        var t = String(m.text || '').trim();
+        if (t) parts.push({ text: '사용자: ' + t });
+        if (m.image) parts.push({ text: '(사진 첨부)' });
+        if (!parts.length) parts.push({ text: '사용자: (사진)' });
+        out.push({ role: 'user', parts: parts });
+      } else {
+        out.push({ role: 'model', parts: [{ text: JSON.stringify(m.parsed) }] });
+      }
+    });
+    var cur = [];
+    var txt = String(text || '').trim();
+    if (txt) cur.push({ text: txt });
+    if (image && image.dataUrl) {
+      var i = image.dataUrl.indexOf(',');
+      cur.push({ inlineData: { mimeType: 'image/jpeg', data: i >= 0 ? image.dataUrl.slice(i + 1) : image.dataUrl } });
+    }
+    if (!cur.length) cur.push({ text: '(내용 없음)' });
+    out.push({ role: 'user', parts: cur });
+    return out;
+  }
+  function aiRequestBody(text, image) {
+    return {
+      systemInstruction: { parts: [{ text: aiSystemPrompt() }] },
+      contents: aiBuildContents(text, image),
+      generationConfig: { temperature: 0.2, responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } }
+    };
+  }
+  function aiExtractText(json) {
+    try {
+      var parts = (json.candidates[0].content.parts) || [];
+      return parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim();
+    } catch (e) { return ''; }
+  }
+  function aiErrMessage(json) {
+    if (!json || !json.error) return '';
+    if (typeof json.error === 'string') return json.error;
+    return String(json.error.message || json.error.status || '');
+  }
+  function aiSanitizeNum(v, fallback) {
+    var n = numOrNull(v);
+    if (n == null || n < 0) return fallback;
+    return Math.round(n * 10) / 10;
+  }
+  function aiParseResponse(text) {
+    var s = String(text || '').trim();
+    if (!s) return null;
+    s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+    var obj = null;
+    try { obj = JSON.parse(s); } catch (e) {
+      var a = s.indexOf('{'), b = s.lastIndexOf('}');
+      if (a >= 0 && b > a) { try { obj = JSON.parse(s.slice(a, b + 1)); } catch (e2) {} }
+    }
+    if (!obj || typeof obj !== 'object') return null;
+    var type = String(obj.type || 'chat').toLowerCase();
+    if (['meal', 'workout', 'inbody'].indexOf(type) < 0) type = 'chat';
+    var comment = String(obj.comment || '').trim();
+    var date = /^\d{4}-\d{2}-\d{2}$/.test(String(obj.date || '')) ? String(obj.date) : '';
+    if (type === 'meal') {
+      var mt = MEALS.indexOf(obj.mealType) >= 0 ? obj.mealType : defaultMealForNow();
+      var items = (Array.isArray(obj.items) ? obj.items : []).map(function (it) {
+        if (!it || typeof it !== 'object') return null;
+        var name = String(it.name || '').trim();
+        if (!name) return null;
+        var unit = aiNormUnit(it.unit || it.unitLabel || '');
+        var sv = numOrNull(it.servings);
+        var servings = sv && sv > 0 ? Math.round(Math.min(20, sv) * 100) / 100 : 1;
+        var hasBase = it.baseKcal != null || it.baseCarb != null || it.baseProtein != null || it.baseFat != null || it.baseSugar != null;
+        var base;
+        if (hasBase) {
+          base = {
+            kcal: Math.max(0, aiSanitizeNum(it.baseKcal, 0)), carb: aiSanitizeNum(it.baseCarb, 0),
+            protein: aiSanitizeNum(it.baseProtein, 0), fat: aiSanitizeNum(it.baseFat, 0), sugar: aiSanitizeNum(it.baseSugar, 0)
+          };
+        } else {
+          // 구형 응답 호환 — 총량(kcal·탄단지)을 servings로 나눠 1단위 기준(base)으로 되돌린다
+          base = {
+            kcal: Math.max(0, num(it.kcal) / servings), carb: aiSanitizeNum(it.carb != null ? it.carb : it.carbs, 0) / servings,
+            protein: aiSanitizeNum(it.protein, 0) / servings, fat: aiSanitizeNum(it.fat, 0) / servings, sugar: aiSanitizeNum(it.sugar, 0) / servings
+          };
+        }
+        var item = { name: name, unit: unit, servings: servings, base: base, amount: '', kcal: 0, carb: 0, protein: 0, fat: 0, sugar: 0 };
+        aiRecalcFromBase(item, servings);
+        return item;
+      }).filter(Boolean);
+      if (!items.length) return { type: 'chat', comment: comment || '음식 항목을 읽지 못했어요. 다시 말이나 사진으로 보내 주세요.', date: date };
+      return { type: 'meal', mealType: mt, items: items, comment: comment, date: date };
+    }
+    if (type === 'workout') {
+      var part = String(obj.part || '').trim() || '전신';
+      var summary = String(obj.summary || '').trim();
+      var title = String(obj.title || '').trim() || summary || (part + ' 운동');
+      return {
+        type: 'workout', part: part, title: title, summary: summary || title,
+        detail: String(obj.detail || '').trim(), kcal: Math.max(0, Math.round(aiSanitizeNum(obj.kcal, 0))),
+        durationMin: Math.max(0, Math.round(aiSanitizeNum(obj.durationMin, 0))), comment: comment, date: date
+      };
+    }
+    if (type === 'inbody') {
+      var w = numOrNull(obj.weight);
+      if (!(w > 0)) return { type: 'chat', comment: comment || '체중을 읽지 못했어요. 숫자로 다시 보내 주세요.', date: date };
+      var mus = numOrNull(obj.muscle), fp = numOrNull(obj.fatPct), sc = numOrNull(obj.score);
+      return {
+        type: 'inbody', weight: round1(w), muscle: mus > 0 ? round1(mus) : null,
+        fatPct: fp > 0 && fp <= 100 ? round1(fp) : null, score: sc != null && sc >= 0 && sc <= 100 ? Math.round(sc) : null,
+        comment: comment, date: date
+      };
+    }
+    return { type: 'chat', comment: comment || '답변을 비웠어요. 다시 보내 주세요.', date: date };
+  }
+
+  // ---------- 카드 렌더 ----------
+  // 분량은 '생활 단위 × 이 숫자' — 칩과 −/+ 스텝퍼는 servings 자체를 바꾼다 (총량 = base × servings)
+  var AI_SERVING_CHIPS = [0.3, 0.5, 0.7, 1, 1.5, 2];
+  function aiFmtServing(n) { return String(Math.round(num(n) * 100) / 100); }
+  // 생활 단위 정리 — g·ml 단독 표기 금지, '1공기' 같은 숫자 접두는 떼고 '공기'만 남긴다
+  function aiNormUnit(u) {
+    var s = String(u == null ? '' : u).trim();
+    if (!s) return '인분';
+    var m = s.match(/^1\s*([가-힣a-zA-Z]+)$/);
+    if (m) s = m[1];
+    if (/^(g|kg|ml|l|그램|킬로그램|밀리리터|리터)$/i.test(s)) return '인분';
+    if (/[0-9]/.test(s)) return '인분';
+    if (/^(g|ml)$/i.test(s) || (/(g|ml)$/i.test(s) && !/[가-힣]/.test(s))) return '인분';
+    return s.slice(0, 6);
+  }
+  function aiAmountLabel(it) {
+    var s = num(it.servings) > 0 ? num(it.servings) : 1;
+    var unit = aiNormUnit(it.unit);
+    return aiFmtServing(s) + ' ' + unit;
+  }
+  function aiRecalcFromBase(it, sv) {
+    var v = Math.round(Math.min(20, Math.max(0.05, num(sv))) * 100) / 100;
+    var b = it.base || (it.base = { kcal: num(it.kcal), carb: num(it.carb), protein: num(it.protein), fat: num(it.fat), sugar: num(it.sugar) });
+    it.servings = v;
+    it.kcal = Math.round(num(b.kcal) * v);
+    it.carb = round1(num(b.carb) * v);
+    it.protein = round1(num(b.protein) * v);
+    it.fat = round1(num(b.fat) * v);
+    it.sugar = round1(num(b.sugar) * v);
+    it.unit = aiNormUnit(it.unit);
+    it.amount = aiAmountLabel(it);
+  }
+  function aiApplyServing(it, sv) {
+    if (!it || !(num(sv) > 0)) return;
+    aiRecalcFromBase(it, sv);
+  }
+  function aiMealTotalKcal(p) {
+    return (p && Array.isArray(p.items) ? p.items : []).reduce(function (s, it) { return s + num(it && it.kcal); }, 0);
+  }
+  function aiMealBodyHTML(p, idx, showChips) {
+    var rows = (p.items || []).map(function (it, i) {
+      var sv = num(it.servings) > 0 ? num(it.servings) : 1;
+      var chips = '';
+      if (showChips) {
+        chips = '<div class="ai-mults" role="group" aria-label="' + esc(it.name) + ' 분량(생활 단위 수량)">'
+          + AI_SERVING_CHIPS.map(function (mv) {
+              var on = Math.abs(mv - sv) < 0.001;
+              return '<button type="button" class="ai-mult-chip' + (on ? ' on' : '') + '" data-action="ai-serving" data-idx="' + idx + '" data-item="' + i + '" data-servings="' + mv + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(it.name) + ' ' + aiFmtServing(mv) + ' ' + esc(aiNormUnit(it.unit)) + '">×' + aiFmtServing(mv) + '</button>';
+            }).join('')
+          + '<button type="button" class="ai-mult-step" data-action="ai-serving-step" data-idx="' + idx + '" data-item="' + i + '" data-delta="-0.25" aria-label="' + esc(it.name) + ' 0.25 줄이기">−</button>'
+          + '<button type="button" class="ai-mult-step" data-action="ai-serving-step" data-idx="' + idx + '" data-item="' + i + '" data-delta="0.25" aria-label="' + esc(it.name) + ' 0.25 늘리기">+</button>'
+          + '</div>';
+      }
+      return '<div class="ai-row" data-ai-item="' + i + '"><div class="ai-row-main"><span class="ai-row-name">' + esc(it.name) + '</span>'
+        + '<span class="ai-row-sep" aria-hidden="true">·</span>'
+        + '<span class="ai-row-amt">' + esc(it.amount || aiAmountLabel(it)) + '</span>'
+        + '<span class="ai-row-kcal">' + kcalFmt(it.kcal) + '<i> kcal</i></span></div>'
+        + '<div class="ai-row-meta">탄 ' + fmtNum(it.carb) + ' · 단 ' + fmtNum(it.protein) + ' · 지 ' + fmtNum(it.fat) + ' · 당 ' + fmtNum(it.sugar) + 'g</div>'
+        + chips + '</div>';
+    }).join('');
+    return '<div class="ai-rows">' + rows + '</div>';
+  }
+  function aiWorkoutBodyHTML(p) {
+    var h = '<div class="ai-wt-title">' + esc(p.title || p.summary || '운동') + '</div>';
+    if (p.summary && p.summary !== p.title) h += '<div class="ai-wt-sum">' + esc(p.summary) + '</div>';
+    if (p.detail) h += '<div class="ai-wt-detail">' + esc(p.detail) + '</div>';
+    var chips = '';
+    if (num(p.kcal) > 0) chips += '<span class="ai-chip"><b>' + kcalFmt(p.kcal) + '</b>kcal</span>';
+    if (num(p.durationMin) > 0) chips += '<span class="ai-chip"><b>' + Math.round(num(p.durationMin)) + '</b>분</span>';
+    if (chips) h += '<div class="ai-chips">' + chips + '</div>';
+    return h;
+  }
+  function aiInbodyBodyHTML(p) {
+    return '<div class="ai-inb">'
+      + '<div><span>체중</span><b>' + (p.weight > 0 ? fmtKg(p.weight) : '—') + '<i>kg</i></b></div>'
+      + '<div><span>골격근</span><b>' + (p.muscle > 0 ? fmtKg(p.muscle) : '—') + '<i>kg</i></b></div>'
+      + '<div><span>체지방률</span><b>' + (p.fatPct > 0 ? fmtKg(p.fatPct) : '—') + '<i>%</i></b></div>'
+      + '</div>';
+  }
+  function aiCardEditHTML(p) {
+    if (p.type === 'meal') {
+      var opts = MEALS.map(function (m) { return '<option value="' + m + '"' + (p.mealType === m ? ' selected' : '') + '>' + m + '</option>'; }).join('');
+      var items = (p.items || []).map(function (it, i) {
+        return '<div class="ai-ed-item">'
+          + '<div class="ai-ed-grid2"><label><span>음식명</span><input type="text" data-ai-field="item:' + i + ':name" value="' + esc(it.name || '') + '"></label>'
+          + '<label><span>단위 (공기·인분·개…)</span><input type="text" data-ai-field="item:' + i + ':unit" value="' + esc(aiNormUnit(it.unit)) + '"></label></div>'
+          + '<div class="ai-ed-grid2"><label><span>수량 (' + esc(aiNormUnit(it.unit)) + ')</span><input type="number" step="0.25" min="0.25" inputmode="decimal" data-ai-field="item:' + i + ':servings" value="' + esc(it.servings != null ? it.servings : 1) + '"></label>'
+          + '<label><span>kcal (현재 수량)</span><input type="number" inputmode="decimal" data-ai-field="item:' + i + ':kcal" value="' + esc(it.kcal != null ? it.kcal : '') + '"></label></div>'
+          + '<div class="ai-ed-grid4">'
+          + '<label><span>탄</span><input type="number" inputmode="decimal" data-ai-field="item:' + i + ':carb" value="' + esc(it.carb != null ? it.carb : '') + '"></label>'
+          + '<label><span>단</span><input type="number" inputmode="decimal" data-ai-field="item:' + i + ':protein" value="' + esc(it.protein != null ? it.protein : '') + '"></label>'
+          + '<label><span>지</span><input type="number" inputmode="decimal" data-ai-field="item:' + i + ':fat" value="' + esc(it.fat != null ? it.fat : '') + '"></label>'
+          + '<label><span>당</span><input type="number" inputmode="decimal" data-ai-field="item:' + i + ':sugar" value="' + esc(it.sugar != null ? it.sugar : '') + '"></label>'
+          + '</div></div>';
+      }).join('');
+      return '<div class="ai-ed"><label class="ai-ed-row"><span>끼니</span><select data-ai-field="mealType">' + opts + '</select></label>' + items + '</div>';
+    }
+    if (p.type === 'workout') {
+      var parts = ['가슴', '등', '하체', '어깨', '이두', '삼두', '유산소', '복근', '전신'];
+      if (parts.indexOf(p.part) < 0 && p.part) parts.push(p.part);
+      var popts = parts.map(function (x) { return '<option value="' + esc(x) + '"' + (p.part === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('');
+      return '<div class="ai-ed">'
+        + '<div class="ai-ed-grid2"><label><span>부위</span><select data-ai-field="part">' + popts + '</select></label>'
+        + '<label><span>제목</span><input type="text" data-ai-field="title" value="' + esc(p.title || '') + '"></label></div>'
+        + '<label><span>요약</span><input type="text" data-ai-field="summary" value="' + esc(p.summary || '') + '"></label>'
+        + '<label><span>세트 (무게kg×횟수회 · 원판 종목은 한쪽 무게)</span><input type="text" data-ai-field="detail" value="' + esc(p.detail || '') + '"></label>'
+        + '<div class="ai-ed-grid2"><label><span>소모 kcal</span><input type="number" inputmode="numeric" data-ai-field="kcal" value="' + esc(p.kcal || 0) + '"></label>'
+        + '<label><span>시간(분)</span><input type="number" inputmode="numeric" data-ai-field="durationMin" value="' + esc(p.durationMin || 0) + '"></label></div>'
+        + '</div>';
+    }
+    return '<div class="ai-ed">'
+      + '<div class="ai-ed-grid3">'
+      + '<label><span>체중(kg)</span><input type="number" inputmode="decimal" data-ai-field="weight" value="' + esc(p.weight != null ? p.weight : '') + '"></label>'
+      + '<label><span>골격근(kg)</span><input type="number" inputmode="decimal" data-ai-field="muscle" value="' + esc(p.muscle != null ? p.muscle : '') + '" placeholder="—"></label>'
+      + '<label><span>체지방률(%)</span><input type="number" inputmode="decimal" data-ai-field="fatPct" value="' + esc(p.fatPct != null ? p.fatPct : '') + '" placeholder="—"></label>'
+      + '</div>'
+      + '<label class="ai-ed-row"><span>날짜</span><input type="date" data-ai-field="date" value="' + esc(aiValidDate(p.date) || aiKstToday()) + '"></label>'
+      + '</div>';
+  }
+  function aiCardHTML(m, idx) {
+    var p = m.parsed || {};
+    if (p.type === 'chat') {
+      return '<div class="ai-msg ai-msg-ai" id="ai-card-' + idx + '"><div class="ai-result">'
+        + '<div class="ai-res-head"><span class="ai-badge ai-badge-chat">답변</span><span class="ai-res-date">' + esc(aiValidDate(p.date) ? fmtMD(p.date) : '오늘') + '</span></div>'
+        + '<div class="ai-comment" style="margin-top:8px">' + esc(p.comment || '') + '</div>'
+        + '</div></div>';
+    }
+    var editing = !!m.editing && !m.saved;
+    var typeLabel = p.type === 'meal' ? '식단' : p.type === 'workout' ? '운동' : '체성분';
+    var dateTxt = aiValidDate(p.date) ? fmtMD(p.date) : '오늘';
+    var head = '<div class="ai-res-head"><span class="ai-badge">' + typeLabel + '</span>'
+      + (p.type === 'meal' ? '<span class="ai-res-tag">' + esc(p.mealType || '') + '</span>' : '')
+      + (p.type === 'workout' ? '<span class="ai-res-tag">' + esc(p.part || '') + '</span>' : '')
+      + '<span class="ai-res-date">' + esc(dateTxt) + '</span>'
+      + (p.type === 'meal' ? '<span class="ai-res-kcal">' + kcalFmt(aiMealTotalKcal(p)) + '<i> kcal</i></span>' : '')
+      + '</div>';
+    var body = '';
+    if (editing) body = aiCardEditHTML(p);
+    else if (p.type === 'meal') body = aiMealBodyHTML(p, idx, !m.saved);
+    else if (p.type === 'workout') body = aiWorkoutBodyHTML(p);
+    else body = aiInbodyBodyHTML(p);
+    var comment = (!editing && p.comment) ? '<div class="ai-comment">' + esc(p.comment) + '</div>' : '';
+    var actions = '';
+    if (m.saved) {
+      actions = '<div class="ai-saved">기록 반영됨' + (m.savedAt ? ' · ' + esc(fmtMD(m.savedAt)) : '') + '</div>';
+    } else {
+      actions = '<div class="ai-actions">'
+        + (editing
+          ? '<button type="button" class="ai-edit-btn" data-action="ai-edit-cancel" data-idx="' + idx + '" aria-label="수정 취소">취소</button>'
+          : '<button type="button" class="ai-edit-btn" data-action="ai-edit" data-idx="' + idx + '" aria-label="내용 수정">수정</button>')
+        + '<button type="button" class="ai-apply" data-action="ai-apply" data-idx="' + idx + '" aria-label="기록 반영">기록 반영</button>'
+        + '</div>';
+    }
+    return '<div class="ai-msg ai-msg-ai" id="ai-card-' + idx + '" data-ai-card="' + idx + '"><div class="ai-result">'
+      + head + body + comment + actions + '</div></div>';
+  }
+  function aiMessagesHTML() {
+    var msgs = aiChat.messages || [];
+    if (!msgs.length) {
+      return '<div class="ai-empty">'
+        + '<div class="ai-empty-ico" aria-hidden="true">' + lineIco('spark', 18) + '</div>'
+        + '<div class="ai-empty-title">말이나 사진으로 기록해요</div>'
+        + '<div class="ai-empty-sub">먹은 것·운동·체중을 보내면 AI가 정리해서 카드로 보여줘요.<br>[기록 반영] 한 번 누르면 저장 끝.</div>'
+        + '<div class="ai-suggest">'
+        + ['아침 더단백 다크초코 1개', '방금 벤치 100kg 5회 3세트', '오늘 아침 81.9kg'].map(function (t) {
+            return '<button type="button" class="ai-sug" data-action="ai-suggest" data-text="' + esc(t) + '">' + esc(t) + '</button>';
+          }).join('')
+        + '</div></div>';
+    }
+    var out = '';
+    msgs.forEach(function (m, i) {
+      if (!m) return;
+      if (m.role === 'user') {
+        out += '<div class="ai-msg ai-msg-user"><div class="ai-bubble">'
+          + (m.image ? '<img alt="첨부한 사진" src="' + m.image.dataUrl + '">' : '')
+          + (m.text ? esc(m.text) : '')
+          + (m.image && m.image.label ? '<span class="ai-bubble-cap">' + esc(m.image.label) + '</span>' : '')
+          + '</div></div>';
+      } else if (m.role === 'ai') {
+        out += aiCardHTML(m, i);
+      } else if (m.role === 'error') {
+        out += '<div class="ai-msg ai-msg-ai"><div class="ai-error">' + esc(m.text || 'AI 요청에 실패했어요') + '</div></div>';
+      } else if (m.role === 'notice' && m.kind === 'no-config') {
+        out += '<div class="ai-msg ai-msg-ai"><div class="ai-notice">'
+          + '<div class="ai-notice-title">AI 연결 설정이 필요해요</div>'
+          + '<div class="ai-notice-sub">AI 설정에서 내 Gemini API 키를 넣으면 워커 없이 바로 쓸 수 있어요. Cloudflare Workers 프록시를 배포했다면 WORKER_URL에 주소만 꽂으면 키 없이 동작해요.</div>'
+          + '<button type="button" data-action="open-ai-settings">AI 설정 열기</button></div></div>';
+      }
+    });
+    if (aiChat.busy) {
+      out += '<div class="ai-msg ai-msg-ai"><div class="ai-typing">' + lineIco('spark', 12) + '<span>사진·내용을 읽는 중…</span></div></div>';
+    }
+    return out;
+  }
+  function aiChatSheetHTML() {
+    var mode = aiConnMode();
+    var img = aiChat.pendingImage;
+    return '<div class="grabber"></div>'
+      + '<div class="ai-head">'
+      + '<div class="ai-head-l"><h2 class="sheet-title">AI 기록</h2>'
+      + '<div class="sheet-sub"><span id="ai-quota">' + esc(aiQuotaText()) + '</span> · <span id="ai-conn">' + esc(aiConnLabel()) + '</span></div></div>'
+      + '<div class="ai-head-r"><button type="button" class="ai-set-btn" data-action="open-ai-settings" aria-label="AI 설정">AI 설정</button>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div></div>'
+      + (mode === 'none' ? '<div class="ai-setup-tip">' + lineIco('spark', 12) + '<span>AI 설정에서 내 Gemini API 키를 넣으면 바로 쓸 수 있어요</span><button type="button" data-action="open-ai-settings">열기</button></div>' : '')
+      + '<div class="ai-msgs" id="ai-msgs">' + aiMessagesHTML() + '</div>'
+      + '<div class="ai-compose">'
+      + (img ? '<div class="ai-preview"><img id="ai-preview-img" alt="첨부 사진 미리보기" src="' + img.dataUrl + '"><div class="ai-preview-meta"><b>' + esc(img.label) + '</b><span>' + (aiChat.hq ? '고화질 1024px' : '기본 768px') + ' · JPEG 0.82</span></div>'
+        + '<button type="button" class="ai-preview-x" data-action="ai-remove-image" aria-label="첨부 사진 빼기">✕</button></div>' : '')
+      + '<div class="ai-tools">'
+      + '<label class="ai-tool" for="ai-file-cam" aria-label="카메라로 사진 찍기">' + lineIco('camera', 13) + '<span>카메라</span></label>'
+      + '<input id="ai-file-cam" type="file" accept="image/*" capture="environment" class="ai-file">'
+      + '<label class="ai-tool" for="ai-file-album" aria-label="앨범에서 사진 고르기">' + lineIco('image', 13) + '<span>앨범</span></label>'
+      + '<input id="ai-file-album" type="file" accept="image/*" class="ai-file">'
+      + '<label class="ai-hq"><input type="checkbox" id="ai-hq-toggle"' + (aiChat.hq ? ' checked' : '') + '><span>고화질 1024px</span></label>'
+      + '</div>'
+      + '<div class="ai-input-row">'
+      + '<textarea id="ai-text" class="ai-text" rows="1" placeholder="예: 아침 더단백 다크초코 1개" aria-label="AI에게 보낼 내용">' + esc(aiChat.input || '') + '</textarea>'
+      + '<button type="button" class="ai-send" data-action="ai-send" aria-label="AI에게 보내기"' + (aiChat.busy ? ' disabled' : '') + '>' + lineIco('send', 15) + '</button>'
+      + '</div></div>';
+  }
+  function aiSettingsSheetHTML() {
+    var key = aiGetKey();
+    var wurl = aiWorkerUrl();
+    var mode = aiConnMode();
+    var mask = key ? key.slice(0, 4) + '…' + key.slice(-4) : '';
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">AI 설정</h2><div class="sheet-sub">Gemini Flash 연결 방식 · 키는 이 브라우저에만 저장</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<div class="ai-set-card">'
+      + '<div class="ai-set-row"><span>지금 연결</span><b>' + (mode === 'byok' ? '내 Gemini 키 (직접)' : mode === 'worker' ? 'Cloudflare Workers 프록시' : '설정 안 됨') + '</b></div>'
+      + '<div class="ai-set-row"><span>프록시</span><b>' + (wurl ? '연결됨' : '미배포 · WORKER_URL 비어 있음') + '</b></div>'
+      + '<div class="ai-set-row"><span>오늘 사용</span><b>' + esc(aiQuotaText()) + '</b></div>'
+      + '</div>'
+      + '<p class="sheet-note">' + (wurl ? '기본은 프록시로 연결돼요. 아래에 내 키를 넣으면 내 키로 먼저 연결해요.' : '프록시가 아직 배포되지 않았어요. <b>내 Gemini API 키</b>를 넣으면 워커 없이도 바로 쓸 수 있어요. 추후 <b>WORKER_URL</b> 상수에 배포 주소만 꽂으면 키 없이 동작해요.') + '</p>'
+      + '<label class="field"><span>내 Gemini API 키 (선택 · localStorage에만 저장)</span>'
+      + '<input id="ai-key-input" name="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="' + (key ? '저장됨 · 새 키로 바꾸려면 입력' : 'AIza...') + '" aria-label="내 Gemini API 키"></label>'
+      + (key ? '<div class="ai-key-on" id="ai-key-on">' + lineIco('spark', 12) + '<span>내 키 저장됨 · ' + esc(mask) + '</span></div>' : '')
+      + '<div class="sheet-actions">'
+      + '<button type="button" class="btn-primary" data-action="ai-key-save" aria-label="내 Gemini API 키 저장">키 저장</button>'
+      + (key ? '<button type="button" class="btn-secondary" data-action="ai-key-clear" aria-label="저장된 내 Gemini API 키 삭제">저장된 키 삭제</button>' : '')
+      + '<button type="button" class="btn-secondary" data-action="open-ai-chat" aria-label="AI 기록으로 돌아가기">AI 기록으로 돌아가기</button>'
+      + '</div>'
+      + '<p class="sheet-note">키는 이 기기 <b>localStorage</b>에만 저장되고 앱 코드·Firestore·서버로 올라가지 않아요. 공용 기기에서는 쓰지 마세요. 하루 <b>20회</b> 제한은 이 기기와 프록시에서 함께 셉니다.</p>'
+      + '</div>';
+  }
+  function openAiChat() {
+    if (viewingUser) { toast('읽기 전용 열람 중에는 AI 기록을 쓸 수 없어요'); return; }
+    if (MODE === 'multi' && !currentUser) { toast('내 공간을 먼저 열어 주세요'); return; }
+    var uidNow = appGuideCurrentUid();
+    if (aiChat.uid !== uidNow) aiChat = aiFreshChat(uidNow);
+    sheetState = { type: 'ai' };
+    renderSheet();
+  }
+
+  // ---------- 카드 수정값 읽기 ----------
+  function aiSyncCardEdits(idx) {
+    var m = aiChat.messages[idx];
+    if (!m || m.role !== 'ai' || !m.parsed) return;
+    var card = document.getElementById('ai-card-' + idx);
+    if (!card || !card.querySelector('[data-ai-field]')) return; // 보기 모드에는 입력칸이 없다 — 그대로 둔다
+    var p = m.parsed;
+    if (p.type === 'meal' && Array.isArray(p.items)) {
+      p.items.forEach(function (it, i) {
+        var q = function (f) { var el = card.querySelector('[data-ai-field="item:' + i + ':' + f + '"]'); return el ? String(el.value == null ? '' : el.value).trim() : null; };
+        var oldCur = { kcal: num(it.kcal), carb: num(it.carb), protein: num(it.protein), fat: num(it.fat), sugar: num(it.sugar) };
+        var oldBase = it.base ? Object.assign({}, it.base) : oldCur;
+        var nameV = q('name'); if (nameV != null && nameV) it.name = nameV;
+        var unitV = q('unit'); if (unitV != null) it.unit = aiNormUnit(unitV);
+        var sv = numOrNull(q('servings'));
+        var newSv = sv && sv > 0 ? Math.round(Math.min(20, Math.max(0.05, sv)) * 100) / 100 : (num(it.servings) > 0 ? num(it.servings) : 1);
+        var keys = ['kcal', 'carb', 'protein', 'fat', 'sugar'];
+        var edited = {}, changed = false;
+        keys.forEach(function (k) {
+          var raw = q(k);
+          var v = raw != null && raw !== '' && numOrNull(raw) != null && numOrNull(raw) >= 0 ? numOrNull(raw) : 0;
+          edited[k] = v;
+          if (Math.abs(v - oldCur[k]) > 0.049) changed = true;
+        });
+        // 영양값을 직접 고쳤으면 그 현재값 ÷ 수량을 1단위 기준(base)으로 저장, 수량만 바꿨으면 base 유지
+        it.base = changed
+          ? { kcal: edited.kcal / newSv, carb: edited.carb / newSv, protein: edited.protein / newSv, fat: edited.fat / newSv, sugar: edited.sugar / newSv }
+          : oldBase;
+        aiRecalcFromBase(it, newSv);
+      });
+      return;
+    }
+    card.querySelectorAll('[data-ai-field]').forEach(function (el) {
+      var f = el.getAttribute('data-ai-field');
+      var v = String(el.value == null ? '' : el.value).trim();
+      var n = numOrNull(v);
+      if (f === 'mealType') { if (MEALS.indexOf(v) >= 0) p.mealType = v; return; }
+      if (f === 'part' || f === 'title' || f === 'summary' || f === 'detail') { p[f] = v; return; }
+      if (f === 'kcal' || f === 'durationMin') { p[f] = n != null && n >= 0 ? Math.round(n) : 0; return; }
+      if (f === 'weight') { if (n && n > 0) p.weight = round1(n); return; }
+      if (f === 'muscle') { p.muscle = n && n > 0 ? round1(n) : null; return; }
+      if (f === 'fatPct') { p.fatPct = n && n > 0 && n <= 100 ? round1(n) : null; return; }
+      if (f === 'score') { p.score = n != null && n >= 0 && n <= 100 ? Math.round(n) : null; return; }
+      if (f === 'date') { p.date = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; return; }
+    });
+  }
+  function aiGuardSave() {
+    if (viewingUser) { toast('읽기 전용 열람 중에는 저장할 수 없어요'); return false; }
+    if (MODE === 'multi' && !currentUser) { toast('내 공간을 먼저 열어 주세요'); return false; }
+    return true;
+  }
+  function aiValidDate(d) {
+    var s = String(d || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
+    var diff = daysBetween(aiKstToday(), s);
+    if (!isFinite(diff) || Math.abs(diff) > 31) return '';
+    return s;
+  }
+  function aiNextIdFn(prefix, list) {
+    var mx = 0;
+    (list || []).forEach(function (x) {
+      var id = String((x && x.id) || '');
+      if (id.indexOf(prefix) === 0) { var n = parseInt(id.slice(prefix.length), 10); if (isFinite(n) && n > mx) mx = n; }
+    });
+    return function () { mx += 1; return prefix + ('0' + mx).slice(-2); };
+  }
+  function aiSaveMeal(p) {
+    var date = aiValidDate(p.date) || aiKstToday();
+    var meal = MEALS.indexOf(p.mealType) >= 0 ? p.mealType : defaultMealForNow();
+    var items = (Array.isArray(p.items) ? p.items : []).filter(function (it) { return it && String(it.name || '').trim(); });
+    if (!items.length) { toast('저장할 음식 항목이 없어요'); return false; }
+    var hm = aiKstHM();
+    var now = nowIso();
+    if (MODE === 'multi' && currentUser && !viewingUser) {
+      var day = ensureDay(date);
+      var nextId = aiNextIdFn('m-' + date.replace(/-/g, '') + '-', day.meals);
+      var kcalSum = 0, names = [];
+      items.forEach(function (it) {
+        var kcal = Math.max(0, Math.round(num(it.kcal)));
+        day.meals.push({
+          id: nextId(), meal: meal, time: hm, name: String(it.name).trim(), amount: String(it.amount || '').trim(),
+          kcal: kcal, carbs: round1(num(it.carb)), protein: round1(num(it.protein)), fat: round1(num(it.fat)), sugar: round1(num(it.sugar)),
+          updatedAt: now
+        });
+        kcalSum += kcal; names.push(String(it.name).trim());
+      });
+      openMeals[meal] = true;
+      persistUser();
+      render();
+      toast(names[0] + (names.length > 1 ? ' 외 ' + (names.length - 1) + '개' : '') + ' · ' + meal + '에 추가 (+' + kcalFmt(kcalSum) + ' kcal)');
+      return true;
+    }
+    items.forEach(function (it) {
+      localEntries.push({
+        id: uid('loc-meal'), kind: 'meal', date: date, meal: meal, time: hm, name: String(it.name).trim(), amount: String(it.amount || '').trim(),
+        kcal: Math.max(0, Math.round(num(it.kcal))), carbs: round1(num(it.carb)), protein: round1(num(it.protein)), fat: round1(num(it.fat)), sugar: round1(num(it.sugar)), createdAt: now
+      });
+    });
+    saveLocal(); openMeals[meal] = true; render();
+    toast(namesSummaryForToast(items) + ' · ' + meal + '에 추가 (+' + kcalFmt(items.reduce(function (s, it) { return s + num(it.kcal); }, 0)) + ' kcal)');
+    return true;
+  }
+  function namesSummaryForToast(items) {
+    var first = String((items[0] && items[0].name) || '').trim();
+    return first + (items.length > 1 ? ' 외 ' + (items.length - 1) + '개' : '');
+  }
+  function aiSaveWorkout(p) {
+    var date = aiValidDate(p.date) || aiKstToday();
+    var focus = String(p.part || '전신').trim();
+    if (focus === '팔') focus = '이두';
+    if (focus === '코어') focus = '복근';
+    var title = String(p.title || p.summary || (focus + ' 운동')).trim();
+    var summary = String(p.summary || title).trim();
+    var detail = String(p.detail || '').trim();
+    var isCardio = isCardioWorkout({ focus: focus, title: title });
+    var isPlate = !isCardio && isPlateExercise(title);
+    var detailErr = detail ? validateWorkoutText(detail, { isCardio: isCardio, isPlate: isPlate }) : null;
+    var note = '';
+    if (detailErr) {
+      detail = '';
+    }
+    if (!detail) {
+      if (summary && title !== summary) title = summary;
+      note = detailErr ? ' · 세트 형식이 규칙과 달라 요약으로 저장했어요' : '';
+    }
+    var payload = {
+      time: aiKstHM(), focus: focus, title: title, plan: '', detail: detail, status: 'done',
+      burnedKcal: num(p.kcal) > 0 ? Math.round(num(p.kcal)) : null,
+      durationMin: num(p.durationMin) > 0 ? Math.round(num(p.durationMin)) : null,
+      updatedAt: nowIso()
+    };
+    var now = nowIso();
+    if (MODE === 'multi' && currentUser && !viewingUser) {
+      var day = ensureDay(date);
+      var nextId = aiNextIdFn('w-' + date.replace(/-/g, '') + '-', day.workouts);
+      day.workouts.push(Object.assign({ id: nextId(), createdAt: now }, payload));
+      persistUser();
+      render();
+      toast(title + ' · ' + fmtMD(date) + ' 운동에 추가' + note);
+      return true;
+    }
+    localEntries.push(Object.assign({ id: uid('loc-wo'), kind: 'workout', date: date, createdAt: now }, payload));
+    saveLocal(); render();
+    toast(title + ' · 운동에 추가' + note);
+    return true;
+  }
+  function aiSaveInbody(p) {
+    var date = aiValidDate(p.date) || aiKstToday();
+    var w = numOrNull(p.weight);
+    if (!(w >= 20 && w <= 300)) { toast('체중을 확인해 주세요 (20~300kg)'); return false; }
+    var hm = aiKstHM();
+    var isMulti = MODE === 'multi' && currentUser && !viewingUser;
+    var hist = null, hit = -1;
+    if (isMulti) {
+      if (!DATA.inbody) DATA.inbody = {};
+      if (!Array.isArray(DATA.inbody.history)) DATA.inbody.history = [];
+      hist = DATA.inbody.history;
+      for (var i = 0; i < hist.length; i++) if (hist[i] && hist[i].date === date) { hit = i; break; }
+    }
+    var payload = {
+      date: date, time: hm, weightKg: round1(w),
+      skeletalMuscleKg: num(p.muscle) > 0 ? round1(p.muscle) : null,
+      bodyFatPct: num(p.fatPct) > 0 ? round1(p.fatPct) : null,
+      estimated: false, note: 'AI 기록', updatedAt: nowIso()
+    };
+    if (p.score != null && numOrNull(p.score) != null) payload.score = Math.round(num(p.score));
+    if (payload.skeletalMuscleKg == null || payload.bodyFatPct == null) {
+      var est = estimateInbodyFromWeight(payload.weightKg, inbodyRecords(), { excludeId: hit >= 0 ? (hist[hit].id || '') : '', beforeDate: date });
+      if (est) {
+        if (payload.skeletalMuscleKg == null) payload.skeletalMuscleKg = est.skeletalMuscleKg;
+        if (payload.bodyFatPct == null) payload.bodyFatPct = est.bodyFatPct;
+        payload.estimated = true;
+      }
+    }
+    var estTxt = payload.estimated ? ' · 추정 인바디 자동 계산' : '';
+    if (isMulti) {
+      if (hit >= 0) {
+        var old = hist[hit];
+        hist[hit] = Object.assign({}, old, payload, { id: old.id || ('ib-' + date.replace(/-/g, '')) });
+        persistUser(); render();
+        toast('기존 날짜 기록 업데이트 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')' + estTxt);
+        return true;
+      }
+      hist.push(Object.assign({ id: 'ib-' + date.replace(/-/g, ''), createdAt: nowIso() }, payload));
+      persistUser(); render();
+      toast('인바디 기록 추가 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')' + estTxt);
+      return true;
+    }
+    localEntries.push(Object.assign({ id: uid('loc-inbody'), kind: 'inbody', createdAt: nowIso() }, payload));
+    saveLocal(); render();
+    toast('체중 기록 추가 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')');
+    return true;
+  }
+  function aiApplyRecord(idx) {
+    var m = aiChat.messages[idx];
+    if (!m || m.role !== 'ai' || !m.parsed || m.saved) return;
+    if (!aiGuardSave()) return;
+    aiSyncCardEdits(idx);
+    var p = m.parsed;
+    var ok = false;
+    if (p.type === 'meal') ok = aiSaveMeal(p);
+    else if (p.type === 'workout') ok = aiSaveWorkout(p);
+    else if (p.type === 'inbody') ok = aiSaveInbody(p);
+    if (!ok) return;
+    m.saved = true; m.editing = false; m.savedAt = aiKstToday();
+    if (sheetState && sheetState.type === 'ai') renderSheet();
+  }
+
+  // ---------- 보내기 ----------
+  function aiSend() {
+    if (aiChat.busy) return;
+    var text = String(aiChat.input || '').trim();
+    var img = aiChat.pendingImage;
+    if (!text && !img) { toast('먹은 것·운동·체중을 말하거나 사진을 올려 주세요'); return; }
+    var mode = aiConnMode();
+    if (mode === 'none') {
+      aiChat.messages.push({ id: ++aiMsgSeq, role: 'notice', kind: 'no-config' });
+      if (sheetState && sheetState.type === 'ai') renderSheet();
+      toast('AI 설정에서 내 Gemini API 키를 넣어 주세요');
+      return;
+    }
+    if (aiQuotaRemaining() <= 0) { toast('오늘 AI 횟수를 다 썼어요 (20/20) · 내일 다시 쓸 수 있어요'); return; }
+    // 수정 중이던 카드가 있으면 입력값을 먼저 카드에 반영한다
+    aiChat.messages.forEach(function (m, i) { if (m && m.role === 'ai' && m.editing && !m.saved) aiSyncCardEdits(i); });
+    var body = aiRequestBody(text, img);
+    var userMsg = { id: ++aiMsgSeq, role: 'user', text: text, image: img ? { dataUrl: img.dataUrl, label: img.label } : null };
+    aiChat.messages.push(userMsg);
+    aiChat.input = '';
+    aiChat.pendingImage = null;
+    aiChat.busy = true;
+    aiQuotaWrite(aiQuotaRead() + 1);
+    if (sheetState && sheetState.type === 'ai') renderSheet();
+    var req;
+    if (mode === 'byok') {
+      req = fetch(GEMINI_API_BASE + encodeURIComponent(GEMINI_MODEL) + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': aiGetKey() },
+        body: JSON.stringify(body)
+      });
+    } else {
+      req = fetch(aiWorkerUrl(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user: appGuideCurrentUid(), model: GEMINI_MODEL, body: body })
+      });
+    }
+    req.then(function (res) {
+      var rem = res.headers && res.headers.get ? res.headers.get('X-AI-Remaining') : null;
+      if (rem != null && rem !== '' && isFinite(Number(rem))) aiQuotaWrite(AI_DAILY_LIMIT - Number(rem));
+      return res.text().then(function (raw) {
+        var json = null;
+        try { json = JSON.parse(raw); } catch (e) {}
+        return { ok: res.ok, status: res.status, json: json };
+      });
+    }).then(function (r) {
+      if (!r.ok) {
+        var msg = aiErrMessage(r.json) || ('HTTP ' + r.status);
+        if (r.status === 429) {
+          var isDaily = (r.json && r.json.error === 'daily_limit') || /daily_limit|오늘 AI 횟수/.test(msg);
+          if (isDaily) {
+            aiQuotaWrite(AI_DAILY_LIMIT);
+            throw new Error('오늘 AI 횟수를 다 썼어요 (20/20) · 내일 다시 쓸 수 있어요');
+          }
+          aiQuotaWrite(Math.max(0, aiQuotaRead() - 1));
+          throw new Error('Gemini 사용량 한도에 걸렸어요 · 잠시 뒤 다시 보내 주세요 (' + msg + ')');
+        }
+        aiQuotaWrite(Math.max(0, aiQuotaRead() - 1));
+        if (r.status === 400 || r.status === 401 || r.status === 403) {
+          if (/API key|API_KEY|api key/i.test(msg)) msg = 'API 키가 올바르지 않거나 권한이 없어요 · AI 설정에서 키를 확인해 주세요';
+        } else if (r.status === 500 || r.status === 503) {
+          msg = 'AI 서버가 잠시 붐비고 있어요 · 잠시 뒤 다시 보내 주세요 (' + msg + ')';
+        }
+        throw new Error(msg);
+      }
+      var outText = aiExtractText(r.json);
+      var parsed = aiParseResponse(outText);
+      if (!parsed) throw new Error('AI 응답을 해석하지 못했어요 · 다시 한 번 보내 주세요');
+      aiChat.messages.push({ id: ++aiMsgSeq, role: 'ai', parsed: parsed, saved: false, editing: false });
+    }).catch(function (err) {
+      if (err && err.name === 'TypeError') aiQuotaWrite(Math.max(0, aiQuotaRead() - 1));
+      aiChat.messages.push({ id: ++aiMsgSeq, role: 'error', text: String((err && err.message) || err || 'AI 요청에 실패했어요') });
+    }).then(function () {
+      aiChat.busy = false;
+      if (sheetState && sheetState.type === 'ai') renderSheet();
+    });
+  }
+
   function sheetLabelFor(st) {
     if (!st) return '닫김';
     if (st.type === 'food') return st.editId ? '식단 수정' : '식단 추가';
@@ -10316,6 +11305,8 @@
     if (st.type === 'account') return '내 공간 메뉴';
     if (st.type === 'admin-users') return '전체 사용자 보기';
     if (st.type === 'calendar') return '날짜 선택';
+    if (st.type === 'ai') return 'AI 기록';
+    if (st.type === 'ai-settings') return 'AI 설정';
     if (st.type === 'guide') return '4주 주기화 가이드';
     if (st.type === 'week-part') return (st.label || '부위') + ' 운동 기록';
     if (st.type === 'part') return st.partKey === '유산소' ? '유산소' : ((st.partKey || st.label || '부위') + ' 루틴');
@@ -10329,6 +11320,7 @@
       wzStopTick();
       overlay.classList.remove('open');
       overlay.hidden = true;
+      sheet.classList.remove('sheet-ai');
       document.body.classList.remove('sheet-open');
       hideWorkoutPage();
       return;
@@ -10339,6 +11331,7 @@
     hideWorkoutPage();
     var keepScroll = 0;
     sheet.setAttribute('aria-label', sheetLabelFor(sheetState));
+    sheet.classList.toggle('sheet-ai', sheetState.type === 'ai');
     sheet.innerHTML = sheetState.type === 'food' ? foodSheetHTML()
       : sheetState.type === 'lift' ? liftSheetHTML()
       : sheetState.type === 'inbody' ? inbodySheetHTML()
@@ -10347,6 +11340,8 @@
       : sheetState.type === 'goal-due' ? goalDueSheetHTML()
       : sheetState.type === 'yest-weight' ? yestWeightSheetHTML()
       : sheetState.type === 'app-guide' ? appGuideSheetHTML()
+      : sheetState.type === 'ai' ? aiChatSheetHTML()
+      : sheetState.type === 'ai-settings' ? aiSettingsSheetHTML()
       : sheetState.type === 'create' ? createSheetHTML()
       : sheetState.type === 'load' ? loadSheetHTML()
       : sheetState.type === 'calendar' ? calendarSheetHTML()
@@ -10362,6 +11357,7 @@
     if (sheetState.type === 'goal') updateGoalPreview(true);
     if (sheetState.type === 'lift') updateLiftPlateUI();
     if (sheetState.type === 'workout') updateWorkoutHints();
+    if (sheetState.type === 'ai') { var aiMsgsEl = document.getElementById('ai-msgs'); if (aiMsgsEl) aiMsgsEl.scrollTop = aiMsgsEl.scrollHeight; }
   }
   function openFoodSheet(meal, entry) {
     if (!guardEdit()) return;
@@ -11558,6 +12554,60 @@
     if (action === 'open-create') { openCreateSheet(el.dataset.nickname || ''); return; }
     if (action === 'open-load') { openLoadSheet(''); return; }
     if (action === 'open-account') { openAccountSheet(); return; }
+    if (action === 'open-ai-chat') { openAiChat(); return; }
+    if (action === 'open-ai-settings') { sheetState = { type: 'ai-settings' }; renderSheet(); return; }
+    if (action === 'ai-suggest') {
+      aiChat.input = el.dataset.text || '';
+      if (sheetState && sheetState.type === 'ai') renderSheet();
+      var aiTxt = document.getElementById('ai-text'); if (aiTxt) aiTxt.focus();
+      return;
+    }
+    if (action === 'ai-remove-image') { aiChat.pendingImage = null; if (sheetState && sheetState.type === 'ai') renderSheet(); return; }
+    if (action === 'ai-send') { aiSend(); return; }
+    if (action === 'ai-serving' || action === 'ai-serving-step') {
+      var aiMmIdx = Number(el.dataset.idx), aiMmItem = Number(el.dataset.item);
+      var aiMm = aiChat.messages[aiMmIdx];
+      if (!aiMm || aiMm.role !== 'ai' || !aiMm.parsed || aiMm.saved || aiMm.parsed.type !== 'meal') return;
+      if (aiMm.editing) aiSyncCardEdits(aiMmIdx);
+      var aiIt = aiMm.parsed.items && aiMm.parsed.items[aiMmItem];
+      if (!aiIt) return;
+      var aiNextSv = action === 'ai-serving' ? Number(el.dataset.servings) : (num(aiIt.servings) > 0 ? num(aiIt.servings) : 1) + Number(el.dataset.delta);
+      aiApplyServing(aiIt, Math.round(Math.max(0.25, aiNextSv) * 100) / 100);
+      if (sheetState && sheetState.type === 'ai') renderSheet();
+      return;
+    }
+    if (action === 'ai-edit') {
+      var aiEm = aiChat.messages[Number(el.dataset.idx)];
+      if (aiEm && aiEm.role === 'ai' && !aiEm.saved) { aiEm.editing = true; if (sheetState && sheetState.type === 'ai') renderSheet(); }
+      return;
+    }
+    if (action === 'ai-edit-cancel') {
+      var aiCm = aiChat.messages[Number(el.dataset.idx)];
+      if (aiCm && aiCm.role === 'ai') { aiCm.editing = false; if (sheetState && sheetState.type === 'ai') renderSheet(); }
+      return;
+    }
+    if (action === 'ai-edit-done') {
+      var aiDmIdx = Number(el.dataset.idx);
+      var aiDm = aiChat.messages[aiDmIdx];
+      if (aiDm && aiDm.role === 'ai') { aiSyncCardEdits(aiDmIdx); aiDm.editing = false; if (sheetState && sheetState.type === 'ai') renderSheet(); }
+      return;
+    }
+    if (action === 'ai-apply') { aiApplyRecord(Number(el.dataset.idx)); return; }
+    if (action === 'ai-key-save') {
+      var aiKeyEl = document.getElementById('ai-key-input');
+      var aiKeyVal = String((aiKeyEl && aiKeyEl.value) || '').trim();
+      if (aiKeyVal.length < 20 || /\s/.test(aiKeyVal)) { toast('Gemini API 키를 붙여넣어 주세요 (AIza…)'); if (aiKeyEl) aiKeyEl.focus(); return; }
+      aiSetKey(aiKeyVal);
+      toast('내 Gemini API 키를 이 브라우저에만 저장했어요');
+      if (sheetState && sheetState.type === 'ai-settings') renderSheet();
+      return;
+    }
+    if (action === 'ai-key-clear') {
+      aiClearKey();
+      toast('저장된 내 Gemini 키를 지웠어요');
+      if (sheetState && sheetState.type === 'ai-settings') renderSheet();
+      return;
+    }
     if (action === 'toggle-theme') {
       applyTheme(isLightTheme() ? 'dark' : 'light');
       renderSheet();
@@ -11910,6 +12960,17 @@
   });
 
   document.addEventListener('change', function (e) {
+    if (e.target && (e.target.id === 'ai-file-cam' || e.target.id === 'ai-file-album')) {
+      var aiFile = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (aiFile) aiHandleImageFile(aiFile);
+      return;
+    }
+    if (e.target && e.target.id === 'ai-hq-toggle') {
+      aiChat.hq = !!e.target.checked;
+      toast(aiChat.hq ? '고화질(1024px)로 압축해요' : '기본(768px)로 압축해요');
+      return;
+    }
     if (e.target && e.target.id === 'dl-toggle') {
       showRecovery = !!e.target.checked;
       render();
@@ -11920,6 +12981,7 @@
   });
 
   document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'ai-text') { aiChat.input = e.target.value; return; }
     // 운동 시간 모달 — 큰 숫자 직접 입력(0~120분) → 예상 소모 kcal 즉시 재계산
     if (e.target && e.target.id === 'wz-finish-min-input') {
       var fst = sheetState;
@@ -12043,6 +13105,11 @@
     }
   });
   document.addEventListener('keydown', function (e) {
+    if (e.target && e.target.id === 'ai-text' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      aiSend();
+      return;
+    }
     if (e.key === 'Escape') {
       // 풀스크린 운동 페이지는 ← 나가기 버튼으로만 빠져나온다 (실수로 닫히지 않게 Esc 무시)
       if (sheetState && sheetState.type !== 'part') {

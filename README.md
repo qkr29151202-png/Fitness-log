@@ -42,6 +42,16 @@
 
 ---
 
+## 앱 안 AI 기록 (Gemini Flash)
+
+- 상단 `AI 기록` 버튼(또는 요약·식단·운동·체성분 탭 맨 위 안내 스트립)을 누르면 **AI 기록 채팅 시트**가 열린다. 말이나 사진(카메라·앨범)으로 먹은 것·운동·체중을 보내면 Gemini Flash(`gemini-2.5-flash`, `responseMimeType: application/json`)가 `{ type: "meal" | "workout" | "inbody" | "chat", ... }` JSON으로 정리해 카드로 보여주고, **`[기록 반영]` 한 번**으로 Firestore `fitness_users/{user}`에 저장돼 화면이 바로 갱신된다. 반영 전 `수정`으로 값을 고칠 수 있다.
+- 사진은 전송 전 브라우저 `<canvas>`에서 **긴 변 768px · JPEG 0.82**로 자동 압축한다(`고화질 1024px` 토글 제공).
+- 식단은 **생활 단위**만 쓴다(`공기·인분·컵·개·조각·팩·봉·장·줄·잔` 등, `g`/`ml` 단독 표기 금지). Gemini는 항목마다 `unit`·`servings`·`baseKcal`·`baseCarb`·`baseProtein`·`baseFat`·`baseSugar`(1단위 기준)를 반환하고, 카드에는 `쌀밥 · 0.5 공기 (155 kcal)`처럼 표시된다. `×0.3 / ×0.5 / ×0.7 / ×1 / ×1.5 / ×2` 칩과 `− / +`(0.25 단위)로 `servings`를 바꾸면 `base × servings`로 kcal·탄단지·당류가 자동 재계산된다(`수정`에서 단위·수량·kcal 직접 입력도 가능).
+- 하루 **20회/사용자** 제한(`오늘 남은 AI 횟수: N / 20회`). 이 기기 `localStorage`에서 세고, 프록시 응답 헤더 `X-AI-Remaining`이 있으면 그 값에 맞춘다.
+- **개발자 API 키는 `index.html`에 절대 넣지 않는다.** `AI 기록 → AI 설정`에서 **내 Gemini API 키**를 넣으면 워커 없이도 바로 동작한다(BYOK · `localStorage`에만 저장). 추후 [worker/](worker/README.md)의 Cloudflare Workers 프록시를 배포하고 `index.html`의 `WORKER_URL` 상수에 주소만 꽂으면 키 없이 동작한다(시크릿 `GEMINI_API_KEY` · CORS는 `https://qkr29151202-png.github.io`만).
+
+---
+
 ## AI·자동화로 기록하기
 
 AI 어시스턴트가 식단·운동을 대신 기록할 때는 **[AI_GUIDE.md](AI_GUIDE.md)** 를 먼저 읽는다. 핵심 규칙:
@@ -107,6 +117,7 @@ python3 scripts/fitness_quick.py --user {닉네임} delete-workout \
 | `index.html` | 앱 본체 (HTML/CSS/JS 단일 파일) |
 | `AI_GUIDE.md` | AI 어시스턴트용 퀵 스타트 · Firestore REST 규격 · 스키마 상세 |
 | `scripts/fitness_quick.py` | 범용 빠른 입력 스크립트 (`add-meal` / `complete-workout` / `add-workout` / `delete-meal` / `delete-workout`, `--user`, `--dry-run`) |
+| `worker/` | Cloudflare Workers Gemini Flash 프록시 (`gemini-proxy.js` · `wrangler.toml` · `README.md`) |
 | `data.json` | 빈 예시 템플릿 |
 | `manifest.json`, `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | PWA·홈 화면 아이콘 |
 

@@ -1,0 +1,13 @@
+name = "fitness-gemini-proxy"
+main = "gemini-proxy.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# 선택 — 하루 20회/사용자 한도를 워커 인스턴스가 바뀌어도 유지하려면 KV를 바인딩하세요.
+#   npx wrangler kv namespace create RATE_KV
+#   → 출력된 id를 아래 주석에 붙여넣고 주석을 푼 뒤 다시 배포
+# [[kv_namespaces]]
+# binding = "RATE_KV"
+# id = "<KV_NAMESPACE_ID>"
+#
+# 시크릿(저장소에 쓰지 않는다): npx wrangler secret put GEMINI_API_KEY
