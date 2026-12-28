@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261228-2310">
+<meta name="app-version" content="20261229-0640">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2754,29 +2754,26 @@
   .wzfin-step, .wzfin-chip { border-radius: 2px; }
   .wz-page .wz-now-card { border-radius: 2px; }
 
-  /* ---------- 메인 5/3/1 세트: RIR 강도 체크 · 추천 무게 (2026-12-28) ---------- */
-  .wzs-rir { display: flex; flex-direction: column; gap: 7px; margin-top: 3px; padding-top: 8px; border-top: 1px solid var(--line-strong); min-width: 0; }
-  .wzs-rir-toggle {
-    display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; padding: 3px 0;
-    border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  /* ---------- 메인 5/3/1 세트: 세트별 [완료] 버튼 · RIR 팝업 모달 · 주차별 목표 RIR (2026-12-29) ---------- */
+  .wzs-row-lab { flex: 0 0 46px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; line-height: 1.15; }
+  .wzs-row-lab-t { font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--quiet); white-space: nowrap; }
+  .wzs-row-lab-r { font-size: 9.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--accent); white-space: nowrap; line-height: 1.2; }
+  .wzs-done {
+    flex: 0 0 48px; height: 42px; min-width: 0; padding: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center;
+    border: 1.5px solid var(--line-strong); border-radius: 2px; background: var(--card); color: var(--text);
+    font: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; cursor: pointer;
     -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
   }
-  .wzs-rir-toggle:active { opacity: .68; }
-  .wzs-rir-toggle-t { flex: 0 0 auto; font-size: 13px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.3; white-space: nowrap; }
-  .wzs-rir-toggle-s { flex: 1 1 auto; min-width: 0; text-align: right; font-size: 10.5px; font-weight: 700; color: var(--quiet); letter-spacing: -0.01em; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wzs-rir-chev { flex: 0 0 auto; display: inline-flex; align-items: center; color: var(--quiet); transition: transform .18s ease; }
-  .wzs-rir-toggle[aria-expanded="true"] .wzs-rir-chev { transform: rotate(180deg); }
-  .wzs-rir-panel { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-  .wzs-rir-setrow { display: flex; align-items: center; gap: 7px; min-width: 0; }
-  .wzs-rir-setlab { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.01em; white-space: nowrap; }
-  .wzs-rir-setchips { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; min-width: 0; }
-  .wzs-rir-setchip {
-    height: 30px; padding: 0; border: 1px solid var(--line-strong); border-radius: 2px; background: transparent; color: var(--quiet);
-    font: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; cursor: pointer;
-    -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
-  }
-  .wzs-rir-setchip.on { background: var(--text); color: var(--ground); border-color: var(--text); }
-  .wzs-rir-setchip:active { opacity: .75; }
+  .wzs-done:active { opacity: .75; }
+  .wzs-done.done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .wzs-done svg { display: block; }
+  /* RIR 팝업 모달 (바텀시트) */
+  .wzk-card { gap: 11px; }
+  .wzk-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .wzk-title { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.3; color: var(--text); }
+  .wzk-sub { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 6px; min-width: 0; }
+  .wzk-goal { display: inline-block; max-width: 100%; padding: 3px 8px; border-radius: 2px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.4; word-break: keep-all; }
+  .wzk-sevinfo { font-size: 11.5px; font-weight: 700; color: var(--quiet); letter-spacing: -0.01em; line-height: 1.4; }
   .wzs-rir-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .wzs-rir-opt {
     display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
@@ -2789,6 +2786,16 @@
   .wzs-rir-opt-s { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 10px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; color: var(--quiet); white-space: nowrap; }
   .wzs-rir-opt.on { background: var(--text); color: var(--ground); border-color: var(--text); }
   .wzs-rir-opt.on .wzs-rir-opt-s { color: var(--ground); opacity: .68; }
+  .wzk-card .wzs-rir-opt { background: var(--ground); min-height: 58px; padding: 9px 11px; }
+  .wzk-card .wzs-rir-opt-l { font-size: 13.5px; }
+  .wzk-card .wzs-rir-opt-s { font-size: 10.5px; }
+  .wzk-skip {
+    width: 100%; height: 42px; padding: 0; margin: 0; border: 0; border-radius: 2px; background: transparent; color: var(--quiet);
+    font: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer;
+    -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
+  }
+  .wzk-skip:active { opacity: .65; }
+  /* RIR 판정 피드백 (메인 카드 안 · 마지막 선택 결과) */
   .wzs-rir-res {
     display: flex; flex-direction: column; gap: 4px; min-width: 0;
     padding: 9px 11px 10px; border-radius: 2px; border-left: 3px solid var(--accent); background: var(--card);
@@ -2808,12 +2815,6 @@
   .wzs-rir-res-pre { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; margin: 0 2px; }
   .wzs-rir-res-num { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 24px; letter-spacing: -0.02em; line-height: 1.05; }
   .wzs-rir-res-sub { font-size: 11.5px; font-weight: 600; line-height: 1.45; letter-spacing: -0.01em; color: var(--quiet); word-break: keep-all; overflow-wrap: anywhere; }
-  .wzs-rir-apply {
-    width: 100%; height: 40px; margin-top: 3px; padding: 0 12px; border: 0; border-radius: 2px;
-    background: var(--text); color: var(--ground); font: inherit; font-size: 13px; font-weight: 800; letter-spacing: -0.01em;
-    cursor: pointer; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
-  }
-  .wzs-rir-apply:active { opacity: .82; transform: scale(.99); }
 
   /* ---------- 게이트(시작·잠금 화면) ---------- */
   .gate-card { border-top: 0; padding: 28px 6px; gap: 12px; }
@@ -3336,7 +3337,8 @@
     spark: '<path d="M6 1.2l1.25 3.35L10.6 5.8 7.25 7.05 6 10.4 4.75 7.05 1.4 5.8l3.35-1.25z"/>',
     send: '<path d="M1.8 6l8.4-4.4L7.6 10.2 6 7.5z"/><path d="M2.4 5.9l3.6 1.6"/>',
     image: '<rect x="1.4" y="2" width="9.2" height="8" rx="1"/><circle cx="4.2" cy="4.7" r="0.8"/><path d="M2 8.9l2.4-2.2 1.7 1.4 2-1.8 2.5 2.4"/>',
-    chev: '<path d="M2.4 4.4L6 8l3.6-3.6"/>'
+    chev: '<path d="M2.4 4.4L6 8l3.6-3.6"/>',
+    check: '<path d="M2 6.2l2.6 2.6 5.4-5.6"/>'
   };
   function lineIco(kind, size, cls) {
     var s = size || 12;
@@ -6280,7 +6282,10 @@
     if (!key) return;
     try {
       var main = (st.sets && Array.isArray(st.sets.main)) ? st.sets.main.map(function (r) {
-        return { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '' };
+        var o = { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '' };
+        if (r && r.done) o.done = true; // 완료 표시·RIR 선택은 기록된 세트만 남긴다
+        if (r && r.rir) o.rir = String(r.rir);
+        return o;
       }) : null;
       localStorage.setItem(key, JSON.stringify({ v: 3, partKey: st.partKey || '', main: main, startedAt: st.startedAt || 0, savedAt: Date.now() }));
     } catch (e) {}
@@ -6302,7 +6307,10 @@
         var rows = [];
         for (var i = 0; i < 3; i++) {
           var r = src[i];
-          rows.push(r ? { weight: r.weight != null ? String(r.weight) : '', reps: r.reps != null ? String(r.reps) : '' } : null);
+          rows.push(r ? {
+            weight: r.weight != null ? String(r.weight) : '', reps: r.reps != null ? String(r.reps) : '',
+            done: !!r.done, rir: r.rir ? String(r.rir) : ''
+          } : null);
         }
         st.sets = { main: rows };
       }
@@ -6341,7 +6349,7 @@
     if (!st || st.type !== 'part' || !canEditNow()) return;
     wzClearProgress(st); // 초기화 = 임시저장 키 삭제 후 기본 목표값으로 새로 시작
     st.sets = null; st.finishOpen = false; st.finishMin = 0; st.startedAt = Date.now();
-    st.rirOpen = false; st.rirSet = -1; st.rirSetManual = false; st.rirChoice = ''; st.rirApplied = false; st.rirAppliedInfo = null; st.lastSetTouched = -1;
+    st.rirModalSet = -1; st.rirFeedback = null;
     st._skipSaveOnce = true; // 이번 렌더에서는 삭제 상태 유지 (다음 동작부터 새로 저장)
     st._keepScroll = true;
     renderSheet();
@@ -6363,7 +6371,9 @@
       var c = cur[i] || null;
       main.push({
         weight: (c && c.weight != null) ? String(c.weight) : dw,
-        reps: (c && c.reps != null) ? String(c.reps) : dr
+        reps: (c && c.reps != null) ? String(c.reps) : dr,
+        done: !!(c && c.done),
+        rir: (c && c.rir) ? String(c.rir) : ''
       });
     }
     st.sets = { main: main };
@@ -6839,30 +6849,47 @@
   }
   // ===== RIR_AUTOREG_PURE_END =====
 
-  // ---------- 메인 5/3/1 카드: RIR 강도 체크 · 추천 무게 (2026-12-28) ----------
+  // ---------- 메인 5/3/1 카드: 세트별 [완료] → RIR 팝업 모달 · 주차별 목표 RIR (2026-12-29) ----------
+  // 5/3/1 주차·세트별 목표 RIR — 1~3주차: 1세트 RIR 3+ (가볍게) · 2세트 RIR 2~3 · 3세트(탑세트/AMRAP) RIR 1~2 (여유 1~2개 남김)
+  // 4주차 디로딩: 전 세트 RIR 4+ · 가볍게
+  var WZ_TARGET_RIR = {
+    1: [
+      { short: 'RIR 3+', full: '목표 RIR 3+ (가볍게)' },
+      { short: 'RIR 2~3', full: '목표 RIR 2~3' },
+      { short: 'RIR 1~2', full: '목표 RIR 1~2 (탑세트 · 여유 1~2개 남김)' }
+    ],
+    2: [
+      { short: 'RIR 3+', full: '목표 RIR 3+ (가볍게)' },
+      { short: 'RIR 2~3', full: '목표 RIR 2~3' },
+      { short: 'RIR 1~2', full: '목표 RIR 1~2 (탑세트 · 여유 1~2개 남김)' }
+    ],
+    3: [
+      { short: 'RIR 3+', full: '목표 RIR 3+ (가볍게)' },
+      { short: 'RIR 2~3', full: '목표 RIR 2~3' },
+      { short: 'RIR 1~2', full: '목표 RIR 1~2 (탑세트 · 여유 1~2개 남김)' }
+    ],
+    4: [
+      { short: 'RIR 4+', full: '목표 RIR 4+ · 가볍게 (디로딩)' },
+      { short: 'RIR 4+', full: '목표 RIR 4+ · 가볍게 (디로딩)' },
+      { short: 'RIR 4+', full: '목표 RIR 4+ · 가볍게 (디로딩)' }
+    ]
+  };
+  function wzTargetRir(week, setIdx) {
+    var w = WZ_TARGET_RIR[week] || WZ_TARGET_RIR[1];
+    return w[setIdx] || w[0];
+  }
   function wzRirSetFilled(row) {
     if (!row) return false;
     var w = String(row.weight == null ? '' : row.weight).trim();
     var r = String(row.reps == null ? '' : row.reps).trim();
     return w !== '' && r !== '' && isFinite(Number(w.replace(/,/g, ''))) && isFinite(Number(r.replace(/,/g, '')));
   }
-  // 기본 평가 세트 = 마지막으로 입력/수정한 세트(없으면 1세트)
-  function wzDefaultRirSet(st) {
-    var lt = st && typeof st.lastSetTouched === 'number' ? st.lastSetTouched : -1;
-    if (lt >= 0 && lt <= 2) return lt;
-    return 0;
-  }
   function wzEnsureRirState(st) {
     if (!st) return;
-    if (typeof st.rirOpen !== 'boolean') st.rirOpen = false;
-    if (st.rirSet !== 0 && st.rirSet !== 1 && st.rirSet !== 2) {
-      st.rirSet = wzDefaultRirSet(st);
-      st.rirSetManual = false;
-    }
-    if (st.rirChoice == null) st.rirChoice = '';
-    if (!st.rirApplied) { st.rirApplied = false; st.rirAppliedInfo = null; }
+    if (st.rirModalSet !== 0 && st.rirModalSet !== 1 && st.rirModalSet !== 2) st.rirModalSet = -1;
+    if (st.rirFeedback === undefined) st.rirFeedback = null;
   }
-  function wzRirContext(st, lift, tg, week) {
+  function wzRirContext(st, lift, tg, week, setIdx, choice) {
     var plate = !!(lift && isPlateExercise(lift));
     var pcts = [], plusLast = false;
     if (programMode() === '531') {
@@ -6872,7 +6899,7 @@
     } else {
       pcts = (AUTO_PLAN_RATIOS[week] || AUTO_PLAN_RATIOS[1]).slice();
     }
-    var si = (st.rirSet === 1 || st.rirSet === 2) ? st.rirSet : 0;
+    var si = (setIdx === 1 || setIdx === 2) ? setIdx : 0;
     var row = (st.sets && st.sets.main && st.sets.main[si]) || {};
     var cw = [], pw = [];
     for (var i = 0; i < 3; i++) {
@@ -6881,136 +6908,147 @@
       pw.push((tg && tg[i] && tg[i].weight != null) ? numOrNull(tg[i].weight) : null);
     }
     return {
-      choice: st.rirChoice, setIdx: si, weight: row.weight, reps: row.reps,
+      choice: choice || '', setIdx: si, weight: row.weight, reps: row.reps,
       plate: plate, pcts: pcts, plusLast: plusLast, currentWeights: cw, plannedWeights: pw
     };
   }
-  function wzRirResultHTML(res, st) {
-    if (!res) return '';
-    if (st && st.rirApplied && st.rirAppliedInfo) {
-      var ai = st.rirAppliedInfo;
+  // RIR 판정·적용 피드백 (메인 카드 안 · 마지막으로 고른 세트 결과 한 조각)
+  function wzRirFeedbackHTML(st) {
+    var fb = st && st.rirFeedback;
+    if (!fb) return '';
+    if (fb.applied) {
       return '<div class="wzs-rir-res applied" id="wzs-rir-res" aria-live="polite">'
-        + '<div class="wzs-rir-res-head"><span class="wzs-rir-res-k">' + esc(ai.label || '적용 완료') + '</span><span class="wzs-rir-res-chip">✓ 적용됨</span></div>'
-        + '<div class="wzs-rir-res-big applied">' + esc(ai.text) + '</div>'
-        + '<div class="wzs-rir-res-sub">' + esc(ai.reason) + '</div>'
+        + '<div class="wzs-rir-res-head"><span class="wzs-rir-res-k">' + esc(fb.label || '적용 완료') + '</span><span class="wzs-rir-res-chip">✓ 적용됨</span></div>'
+        + '<div class="wzs-rir-res-big applied">' + esc(fb.big) + '</div>'
+        + '<div class="wzs-rir-res-sub">' + esc(fb.sub) + '</div>'
         + '</div>';
     }
-    if (!res.ok) {
-      return '<div class="wzs-rir-res invalid" id="wzs-rir-res" aria-live="polite">'
-        + '<div class="wzs-rir-res-sub">' + esc(res.reason || '세트 무게와 횟수를 먼저 입력해 주세요') + '</div>'
-        + '</div>';
-    }
-    var isChange = (res.level === 'increase' || res.level === 'decrease');
-    var bigHTML = isChange
-      ? '<div class="wzs-rir-res-big">' + (res.plate ? '<span class="wzs-rir-res-pre">한쪽 </span>' : '') + '<b class="wzs-rir-res-num">' + esc(rirFmt(res.recWeight)) + '</b><span class="wzs-rir-res-pre">kg</span></div>'
-      : '<div class="wzs-rir-res-big text">' + esc(res.big) + '</div>';
-    return '<div class="wzs-rir-res ' + esc(res.level) + '" id="wzs-rir-res" aria-live="polite">'
-      + '<div class="wzs-rir-res-head"><span class="wzs-rir-res-k">' + esc(res.label || '강도 판정') + '</span><span class="wzs-rir-res-chip">' + esc(res.chip || '') + '</span></div>'
-      + bigHTML
-      + '<div class="wzs-rir-res-sub">' + esc(res.reason) + '</div>'
-      + (res.showApply ? '<button type="button" class="wzs-rir-apply" data-action="wz-rir-apply">추천 무게 적용</button>' : '')
+    return '<div class="wzs-rir-res ' + esc(fb.level || 'maintain') + '" id="wzs-rir-res" aria-live="polite">'
+      + '<div class="wzs-rir-res-head"><span class="wzs-rir-res-k">' + esc(fb.label || '강도 판정') + '</span><span class="wzs-rir-res-chip">' + esc(fb.chip || '') + '</span></div>'
+      + '<div class="wzs-rir-res-big text">' + esc(fb.big) + '</div>'
+      + '<div class="wzs-rir-res-sub">' + esc(fb.sub) + '</div>'
       + '</div>';
   }
-  function wzRirSectionHTML(st, lift, tg, week) {
+  // [완료 ✓] → 바텀시트 팝업: "N세트 강도가 어땠나요?" + 목표 RIR 부제 + 기존 RIR 4버튼 + 건너뛰기
+  function wzRirModalHTML(st, lift, tg, week) {
     if (!canEditNow()) return '';
-    wzEnsureRirState(st);
-    var res = st.rirChoice ? rirRecommend(wzRirContext(st, lift, tg, week)) : null;
-    var picked = rirOption(st.rirChoice);
-    var subTxt = picked ? (picked.short + ' · ' + ((st.rirSet || 0) + 1) + '세트') : 'RIR · 다음 세트 무게 조절';
-    var h = '<div class="wzs-rir" id="wzs-rir">'
-      + '<button type="button" class="wzs-rir-toggle" data-action="wz-rir-toggle" aria-expanded="' + (st.rirOpen ? 'true' : 'false') + '" aria-controls="wzs-rir-panel">'
-      + '<span class="wzs-rir-toggle-t">강도가 어땠나요?</span>'
-      + '<span class="wzs-rir-toggle-s">' + esc(subTxt) + '</span>'
-      + '<span class="wzs-rir-chev" aria-hidden="true">' + lineIco('chev', 14) + '</span>'
-      + '</button>';
-    if (!st.rirOpen) return h + '</div>';
-    h += '<div class="wzs-rir-panel" id="wzs-rir-panel">';
-    h += '<div class="wzs-rir-setrow"><span class="wzs-rir-setlab">기준 세트</span>'
-      + '<div class="wzs-rir-setchips" role="group" aria-label="평가할 메인 세트 선택">';
-    for (var i = 0; i < 3; i++) {
-      var on = i === st.rirSet;
-      h += '<button type="button" class="wzs-rir-setchip' + (on ? ' on' : '') + '" data-action="wz-rir-set" data-idx="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + (i + 1) + '세트 기준으로 평가">' + (i + 1) + '세트</button>';
-    }
-    h += '</div></div>';
-    h += '<div class="wzs-rir-opts" role="group" aria-label="세트 강도가 어땠나요">';
-    for (var oi = 0; oi < RIR_OPTIONS.length; oi++) {
-      var o = RIR_OPTIONS[oi];
-      var oOn = st.rirChoice === o.id;
-      h += '<button type="button" class="wzs-rir-opt' + (oOn ? ' on' : '') + '" data-action="wz-rir-choice" data-choice="' + o.id + '" aria-pressed="' + (oOn ? 'true' : 'false') + '">'
+    var si = st.rirModalSet;
+    if (!(si === 0 || si === 1 || si === 2)) return '';
+    var row = (st.sets && st.sets.main && st.sets.main[si]) || {};
+    var plate = !!(lift && isPlateExercise(lift));
+    var tgt = wzTargetRir(week, si);
+    var wTxt = (row.weight === '' || row.weight == null) ? '—' : String(row.weight);
+    var rTxt = (row.reps === '' || row.reps == null) ? '—' : String(row.reps);
+    var liftName = (lift && lift.name) ? String(lift.name) : '';
+    var wk = MODE_531_WEEKS[week] || MODE_531_WEEKS[1];
+    var weekLbl = week + '주차 ' + wk.label;
+    var opts = '';
+    for (var i = 0; i < RIR_OPTIONS.length; i++) {
+      var o = RIR_OPTIONS[i];
+      var on = row.rir === o.id;
+      opts += '<button type="button" class="wzs-rir-opt' + (on ? ' on' : '') + '" data-action="wz-rir-pick" data-choice="' + o.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
         + '<span class="wzs-rir-opt-l">' + esc(o.label) + '</span><span class="wzs-rir-opt-s">' + esc(o.sub) + '</span></button>';
     }
-    h += '</div>';
-    if (res) h += wzRirResultHTML(res, st);
-    h += '</div></div>';
-    return h;
+    return '<div class="wzfin-overlay" id="wz-rir-modal">'
+      + '<div class="wzfin-back" data-action="wz-rir-skip" aria-hidden="true"></div>'
+      + '<div class="wzfin-card wzk-card" role="dialog" aria-modal="true" aria-labelledby="wz-rir-title">'
+      + '<div class="wzk-head"><div><h3 class="wzk-title" id="wz-rir-title">' + (si + 1) + '세트 강도가 어땠나요?</h3>'
+      + '<div class="wzk-sub"><span class="wzk-goal">' + esc(tgt.full) + '</span>'
+      + '<span class="wzk-sevinfo">' + esc(weekLbl + (liftName ? ' · ' + liftName : '') + ' · ' + (plate ? '한쪽 ' : '') + wTxt + 'kg × ' + rTxt + '회') + '</span></div></div>'
+      + '<button type="button" class="sheet-close" data-action="wz-rir-skip" aria-label="닫기">✕</button></div>'
+      + '<div class="wzs-rir-opts" role="group" aria-label="세트 강도 선택">' + opts + '</div>'
+      + '<button type="button" class="wzk-skip" data-action="wz-rir-skip">건너뛰기 · RIR 없이 완료</button>'
+      + '</div></div>';
   }
-  // RIR 결과 카드 DOM만 치우기 — 입력칸 포커스를 잃지 않게 전체 재렌더 없이 반영
-  function wzRirClearResultDOM() {
+  // 피드백 카드 DOM만 치우기 — 입력칸 포커스를 잃지 않게 전체 재렌더 없이 반영
+  function wzRirClearFeedbackDOM() {
     var res = document.getElementById('wzs-rir-res');
     if (res && res.parentNode) res.parentNode.removeChild(res);
-    var opts = document.querySelectorAll('#wzs-rir .wzs-rir-opt');
-    for (var i = 0; i < opts.length; i++) { opts[i].classList.remove('on'); opts[i].setAttribute('aria-pressed', 'false'); }
   }
-  function wzRirToggle() {
-    var st = sheetState;
-    if (!st || st.type !== 'part') return;
-    st.rirOpen = !st.rirOpen;
-    if (st.rirOpen && !st.rirSetManual) st.rirSet = wzDefaultRirSet(st);
-    st._keepScroll = true;
-    renderSheet();
-  }
-  function wzRirPickSet(idx) {
-    var st = sheetState;
-    if (!st || st.type !== 'part') return;
-    idx = Math.round(Number(idx));
-    if (idx !== 0 && idx !== 1 && idx !== 2) return;
-    st.rirSet = idx; st.rirSetManual = true;
-    st.rirChoice = ''; st.rirApplied = false; st.rirAppliedInfo = null;
-    st._keepScroll = true;
-    renderSheet();
-  }
-  function wzRirPickChoice(id) {
-    var st = sheetState;
-    if (!st || st.type !== 'part') return;
-    if (!rirOption(id)) return;
-    st.rirChoice = (st.rirChoice === id) ? '' : id;
-    st.rirApplied = false; st.rirAppliedInfo = null;
-    st._keepScroll = true;
-    renderSheet();
-  }
-  function wzRirApply() {
+  // [완료] 버튼 → 그 세트의 RIR 팝업 열기 (이미 완료된 세트면 기존 선택이 표시된 채 재선택)
+  function wzSetDone(idx) {
     if (!guardEdit()) return;
     var st = sheetState;
     if (!st || st.type !== 'part') return;
-    if (!st.rirChoice) return;
+    var i = Math.round(Number(idx));
+    if (i !== 0 && i !== 1 && i !== 2) return;
+    wzEnsureSets(st);
+    wzEnsureRirState(st);
+    var row = st.sets.main[i];
+    if (!wzRirSetFilled(row)) { toast((i + 1) + '세트 무게와 횟수를 먼저 입력해 주세요'); return; }
+    st.rirModalSet = i;
+    st._keepScroll = true;
+    renderSheet();
+  }
+  // RIR 버튼 탭 → 같은 규칙(rirRecommend)으로 남은 세트 무게 자동 조절 + 세트 완료 + 모달 닫기
+  function wzRirPick(choiceId) {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part') return;
+    wzEnsureRirState(st);
+    var si = st.rirModalSet;
+    if (!(si === 0 || si === 1 || si === 2)) return;
+    if (!rirOption(choiceId)) return;
     wzEnsureSets(st);
     var lift = routineLiftFor(st.partKey || '', st.liftId || '');
     var week = getCycleWeekForDate(selectedDate);
     if (!(week >= 1 && week <= 4)) week = 1;
     var tg = wzMainTargets(lift, week);
-    var res = rirRecommend(wzRirContext(st, lift, tg, week));
-    if (!res.ok || !res.showApply || !res.apply.length) { toast('지금은 바꿀 추천 무게가 없어요'); return; }
-    var uw = res.plate ? '한쪽 ' : '';
-    var names = [];
-    for (var i = 0; i < res.apply.length; i++) {
-      var a = res.apply[i];
-      st.sets.main[a.idx].weight = rirFmt(a.weight);
-      names.push((a.idx + 1) + '세트 ' + uw + rirFmt(a.weight) + 'kg');
-    }
-    var e1rmTxt = Math.round(res.e1rm), tmTxt = rirFmt(Math.round(res.tm * 10) / 10);
-    var isInc = res.level === 'increase';
-    st.rirApplied = true;
-    st.rirAppliedInfo = {
-      label: '적용 완료',
-      text: names.join(' · '),
-      reason: isInc
+    var res = rirRecommend(wzRirContext(st, lift, tg, week, si, choiceId));
+    if (!res.ok) { toast(res.reason || '세트 무게와 횟수를 먼저 입력해 주세요'); return; }
+    var row = st.sets.main[si];
+    row.done = true;
+    row.rir = choiceId;
+    var picked = rirOption(choiceId);
+    if (res.showApply && res.apply.length) {
+      var uw = res.plate ? '한쪽 ' : '';
+      var names = [];
+      for (var k = 0; k < res.apply.length; k++) {
+        var a = res.apply[k];
+        st.sets.main[a.idx].weight = rirFmt(a.weight);
+        st.sets.main[a.idx].done = false; // 무게가 바뀐 남은 세트는 다시 완료해야 한다
+        st.sets.main[a.idx].rir = '';
+        names.push((a.idx + 1) + '세트 ' + uw + rirFmt(a.weight) + 'kg');
+      }
+      var e1rmTxt = Math.round(res.e1rm), tmTxt = rirFmt(Math.round(res.tm * 10) / 10);
+      var isInc = res.level === 'increase';
+      var infoTxt = names.join(' · ');
+      var infoReason = isInc
         ? '남은 세트에 반영했어요 · 재추정 e1RM ' + e1rmTxt + 'kg · 다음 루틴 기준 TM ' + tmTxt + 'kg'
-        : '남은 세트에 안전 감량 반영 · 컨디션 회복되면 다음 루틴에서 조정하세요'
-    };
+        : '남은 세트에 안전 감량 -' + ((res.apply[0] && res.apply[0].pct) || 0) + '% 반영 · 컨디션 회복되면 다음 루틴에서 조정하세요';
+      st.rirFeedback = { setIdx: si, choice: choiceId, applied: true, level: res.level, label: (si + 1) + '세트 · ' + picked.short, chip: '✓ 적용됨', big: infoTxt, sub: infoReason };
+      st.rirModalSet = -1;
+      st._keepScroll = true;
+      wzSaveProgress(st);
+      renderSheet();
+      toast(infoTxt + '로 바꿨어요' + (isInc ? ' · 다음 루틴 기준 e1RM ' + e1rmTxt + 'kg·TM ' + tmTxt + 'kg' : ' · 안전 감량 적용'));
+      return;
+    }
+    // 유지 판정·마지막 3세트: RIR 기록 + 피드백 카드 (무게 변경 없음)
+    st.rirFeedback = { setIdx: si, choice: choiceId, applied: false, level: res.level, label: (si + 1) + '세트 · ' + picked.short, chip: res.chip, big: res.big, sub: res.reason };
+    st.rirModalSet = -1;
     st._keepScroll = true;
     wzSaveProgress(st);
     renderSheet();
-    toast(names.join(' · ') + '로 바꿨어요' + (isInc ? ' · 다음 루틴 기준 e1RM ' + e1rmTxt + 'kg·TM ' + tmTxt + 'kg' : ' · 안전 감량 적용'));
+    toast((si + 1) + '세트 완료 · ' + picked.short + ' · ' + res.big);
+  }
+  // 닫기(×·바깥)·건너뛰기 → RIR 기록 없이(또는 기존 기록 유지) 세트만 완료
+  function wzRirSkip() {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part') return;
+    wzEnsureRirState(st);
+    var si = st.rirModalSet;
+    if (!(si === 0 || si === 1 || si === 2)) return;
+    wzEnsureSets(st);
+    var row = st.sets.main[si];
+    row.done = true;
+    var hadRir = !!row.rir;
+    st.rirModalSet = -1;
+    st._keepScroll = true;
+    wzSaveProgress(st);
+    renderSheet();
+    toast((si + 1) + '세트 완료' + (hadRir ? '' : ' · RIR 없이'));
   }
 
   // 올인원 루틴 페이지 본문 — 상단 고정 헤더 · 단일 스크롤(웜업·메인 3세트·보조 1·2·3) · 하단 [✓ 운동 끝내기]
@@ -7063,27 +7101,30 @@
       return head + '<div class="wz-page-scroll" id="wz-page-scroll"><div class="rt-list">' + routineRowHTML(1, '메인', mainNameF, guideF, true) + '</div></div>';
     }
     wzEnsureSets(st);
+    wzEnsureRirState(st);
     var mainName = (lift && lift.name) ? String(lift.name) : ((lift && lift.muscle) || (partKey + ' 메인'));
     var modeLbl = programMode() === '531' ? '5/3/1' : '근비대';
     var plate = !!(lift && isPlateExercise(lift));
     var tg = wzMainTargets(lift, getCycleWeekForDate(selectedDate));
+    var week = getCycleWeekForDate(selectedDate);
+    if (!(week >= 1 && week <= 4)) week = 1;
     var dis = canEdit ? '' : ' readonly data-action="wz-need-edit" aria-readonly="true"';
     var mainRows = '';
     for (var i = 0; i < 3; i++) {
-      var s = st.sets.main[i] || { weight: '', reps: '' };
+      var s = st.sets.main[i] || { weight: '', reps: '', done: false, rir: '' };
       var t = (tg && tg[i]) ? tg[i] : null;
       var phW = t && t.weight != null ? String(t.weight) : '—';
       var phR = t ? String(wzRepsNum(t.reps)) : '—';
+      var tr = wzTargetRir(week, i);
       mainRows += '<div class="wzs-row" data-idx="' + i + '">'
-        + '<span class="wzs-row-lab">' + (i + 1) + '세트</span>'
+        + '<span class="wzs-row-lab"><span class="wzs-row-lab-t">' + (i + 1) + '세트</span><span class="wzs-row-lab-r">' + esc(tr.short) + '</span></span>'
         + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-wz-set="' + i + '" data-wz-field="weight" value="' + esc(s.weight) + '" placeholder="' + esc(phW) + '" aria-label="' + esc(mainName + ' ' + (i + 1) + '세트 무게 kg' + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '><span class="wzs-unit">kg</span></label>'
         + '<span class="wzs-x" aria-hidden="true">×</span>'
         + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="' + (i === 2 ? 'done' : 'next') + '" data-wz-set="' + i + '" data-wz-field="reps" value="' + esc(s.reps) + '" placeholder="' + esc(phR) + '" aria-label="' + esc(mainName + ' ' + (i + 1) + '세트 횟수 회' + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '><span class="wzs-unit">회</span></label>'
+        + (canEdit ? '<button type="button" class="wzs-done' + (s.done ? ' done' : '') + '" data-action="wz-set-done" data-idx="' + i + '" aria-pressed="' + (s.done ? 'true' : 'false') + '" aria-label="' + esc((i + 1) + '세트 완료 · ' + tr.full + (s.done ? ' · 완료됨, 다시 눌러 강도 수정' : '')) + '">' + (s.done ? lineIco('check', 15) : '완료') + '</button>' : '')
         + '</div>';
     }
-    var week = getCycleWeekForDate(selectedDate);
-    if (!(week >= 1 && week <= 4)) week = 1;
-    var rirHTML = canEdit ? wzRirSectionHTML(st, lift, tg, week) : '';
+    var rirFbHTML = canEdit ? wzRirFeedbackHTML(st) : '';
     var weekBadge = WZ_WEEK_BADGE[week] || WZ_WEEK_BADGE[1];
     var wg = wzWeekGuides(week);
     var assistNames = ['보조 1', '보조 2', '보조 3'];
@@ -7114,14 +7155,15 @@
       + (plate ? '<span class="wzs-plate">한쪽 원판</span>' : '')
       + '</div>'
       + '<div class="wzs-rows">' + mainRows + '</div>'
-      + rirHTML
+      + rirFbHTML
       + '</section>'
       + assistCards;
     var foot = '<div class="wzs-foot">'
       + '<button type="button" class="btn-primary wzs-finish" data-action="' + (canEdit ? 'wz-finish-open' : 'wz-need-edit') + '"' + (canEdit ? '' : ' aria-disabled="true"') + '>✓ 운동 끝내기</button>'
       + '</div>';
     var note = canEdit ? '' : '<div class="rt-foot">읽기 전용 열람 중 · 세트 기록은 저장되지 않아요</div>';
-    var modal = st.finishOpen ? wzFinishModalHTML(st) : '';
+    var modal = (st.finishOpen ? wzFinishModalHTML(st) : '')
+      + ((canEdit && st.rirModalSet >= 0) ? wzRirModalHTML(st, lift, tg, week) : '');
     return head + '<div class="wz-page-scroll wzs-scroll" id="wz-page-scroll">' + linkNote + cards + note + '</div>' + foot + modal;
   }
 
@@ -13576,7 +13618,7 @@
       return;
     }
     if (action === 'open-part-routine') {
-      sheetState = { type: 'part', partKey: el.dataset.partKey || '', liftId: el.dataset.liftId || '', label: el.dataset.label || '', sets: null, workoutId: el.dataset.workoutId || null, workoutTitle: el.dataset.workoutTitle || '', startedAt: 0, finishOpen: false, finishMin: 0, rirOpen: false, rirSet: -1, rirSetManual: false, rirChoice: '', rirApplied: false, rirAppliedInfo: null, lastSetTouched: -1 };
+      sheetState = { type: 'part', partKey: el.dataset.partKey || '', liftId: el.dataset.liftId || '', label: el.dataset.label || '', sets: null, workoutId: el.dataset.workoutId || null, workoutTitle: el.dataset.workoutTitle || '', startedAt: 0, finishOpen: false, finishMin: 0, rirModalSet: -1, rirFeedback: null };
       var restoredWz = wzLoadProgress(sheetState); // 하던 메인 3세트 입력값·경과 시간 복구
       if (!restoredWz) sheetState.startedAt = Date.now();
       renderSheet();
@@ -13586,10 +13628,9 @@
     if (action === 'wz-exit') { wzExit(); return; }
     if (action === 'wz-need-edit') { guardEdit(); return; }
     if (action === 'wz-reset') { wzResetProgress(); return; }
-    if (action === 'wz-rir-toggle') { wzRirToggle(); return; }
-    if (action === 'wz-rir-set') { wzRirPickSet(el.dataset.idx); return; }
-    if (action === 'wz-rir-choice') { wzRirPickChoice(el.dataset.choice || ''); return; }
-    if (action === 'wz-rir-apply') { wzRirApply(); return; }
+    if (action === 'wz-set-done') { wzSetDone(el.dataset.idx); return; }
+    if (action === 'wz-rir-pick') { wzRirPick(el.dataset.choice || ''); return; }
+    if (action === 'wz-rir-skip') { wzRirSkip(); return; }
     if (action === 'wz-finish-open') { wzFinishOpen(); return; }
     if (action === 'wz-finish-close') { wzFinishClose(); return; }
     if (action === 'wz-finish-step') { wzFinishStep(Number(el.dataset.delta)); return; }
@@ -14112,11 +14153,15 @@
         var wsf = e.target.getAttribute('data-wz-field');
         if (wsi >= 0 && wsi < 3 && wst.sets && wst.sets.main[wsi] && (wsf === 'weight' || wsf === 'reps')) {
           wst.sets.main[wsi][wsf] = e.target.value;
-          wst.lastSetTouched = wsi;
-          // 세트 값이 바뀌면 이전 RIR 판정·적용 카드는 더 이상 유효하지 않아 치운다 (전체 재렌더 없이 DOM만)
-          if (wst.rirChoice || wst.rirApplied) {
-            wst.rirChoice = ''; wst.rirApplied = false; wst.rirAppliedInfo = null;
-            wzRirClearResultDOM();
+          // 값이 바뀐 세트의 완료 표시·RIR 기록은 더 이상 유효하지 않아 푼다 (전체 재렌더 없이 DOM만)
+          if (wst.sets.main[wsi].done || wst.sets.main[wsi].rir) {
+            wst.sets.main[wsi].done = false; wst.sets.main[wsi].rir = '';
+            var dBtn = document.querySelector('#workout-page .wzs-done[data-idx="' + wsi + '"]');
+            if (dBtn) { dBtn.classList.remove('done'); dBtn.setAttribute('aria-pressed', 'false'); dBtn.textContent = '완료'; }
+          }
+          if (wst.rirFeedback && wst.rirFeedback.setIdx === wsi) {
+            wst.rirFeedback = null;
+            wzRirClearFeedbackDOM();
           }
           wzSaveProgress(wst);
         }
