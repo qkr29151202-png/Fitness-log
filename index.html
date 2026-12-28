@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261228-2045">
+<meta name="app-version" content="20261228-2050">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -10616,8 +10616,9 @@
       '- 공통 키: "type" ("meal" | "workout" | "inbody" | "chat" 중 하나), "comment" (한국어 1~2문장 짧고 친근하게, 추정값은 추정이라고 밝힘). 사용자가 날짜를 명시했을 때만 "date":"YYYY-MM-DD"를 추가한다.',
       '1) 식단: {"type":"meal","mealType":"아침|점심|저녁|간식","items":[{"name":"쌀밥","unit":"공기","servings":1,"baseKcal":310,"baseCarb":68,"baseProtein":6,"baseFat":1,"baseSugar":0}],"comment":"..."}',
       '   - 음식마다 items 항목 1개. 사진·라벨·사용자가 말한 수치를 우선하고, 나머지는 일반적인 1단위 기준으로 추정. 숫자만(단위 없이).',
-      '   - unit은 반드시 한국 생활 단위만 쓴다: 공기, 인분, 컵, 개, 조각, 팩, 봉, 장, 줄, 잔, 그릇, 접시, 병, 알, 마리, 숟가락, 스푼 중 하나. "g", "ml", "100g" 같은 중량·부피 단독 표기는 절대 금지(사용자가 150g처럼 말하면 자연스러운 생활 단위 예: 1인분 = 1, 0.5 인분으로 바꿔 표현).',
-      '   - servings는 사용자가 말하거나 사진에서 확인한 생활 단위 수다(예: 반 공기 0.5, 한 공기 1, 한 그릇 반 1.5, 기본 1).',
+      '   - unit은 반드시 한국 생활 단위만 쓴다: 공기, 인분, 컵, 개, 조각, 팩, 봉, 장, 줄, 잔, 그릇, 접시, 병, 알, 마리, 숟가락, 스푼, 주먹 중 하나. "g", "ml", "100g" 같은 중량·부피 단독 표기는 절대 금지(사용자가 150g처럼 말하면 자연스러운 생활 단위 예: 1인분 = 1, 0.5 인분으로 바꿔 표현).',
+      '   - 나물·김치·무침 등 반찬류는 "주먹"(예: 콩나물무침 1 주먹, 김치 0.5 주먹) 또는 "접시" 단위를 사용한다. 예: 나물·김치=주먹, 스팸·두부·계란말이=조각, 소시지=알.',
+      '   - servings는 사용자가 말하거나 사진에서 확인한 생활 단위 수다(예: 반 공기 0.5, 한 공기 1, 한 그릇 반 1.5, 한 주먹 1, 반 주먹 0.5, 기본 1).',
       '   - baseKcal·baseCarb·baseProtein·baseFat·baseSugar는 unit 1단위(1공기·1인분·1개) 기준 영양값이다. 총량은 앱이 base × servings로 계산하므로 base에는 1단위 값을 적는다(예: 쌀밥 반 공기 → unit "공기", servings 0.5, baseKcal 310).',
       '   - mealType은 사용자가 말하지 않으면 지금 시각과 문맥으로 고른다.',
       '2) 운동: {"type":"workout","part":"가슴|등|하체|어깨|이두|삼두|유산소|복근|전신","title":"종목명 또는 짧은 제목","summary":"사람이 읽는 요약","detail":"세트 기록","kcal":0,"durationMin":0,"comment":"..."}',
@@ -10756,6 +10757,8 @@
   function aiNormUnit(u) {
     var s = String(u == null ? '' : u).trim();
     if (!s) return '인분';
+    // 반찬류 '주먹' 단위는 그대로 유지한다 ('1주먹'·'한 주먹'·'0.5 주먹' 모두 '주먹'으로 정리)
+    if (/주먹$/.test(s)) return '주먹';
     var m = s.match(/^1\s*([가-힣a-zA-Z]+)$/);
     if (m) s = m[1];
     if (/^(g|kg|ml|l|그램|킬로그램|밀리리터|리터)$/i.test(s)) return '인분';
