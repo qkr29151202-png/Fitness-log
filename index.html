@@ -11,7 +11,7 @@
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261225-1140">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261225-1140">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=20261229-0720">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261229-0640">
+<meta name="app-version" content="20261229-0720">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -3080,6 +3080,48 @@
   body.ai-quick-on.ai-quick-open .wrap { padding-bottom: calc(236px + env(safe-area-inset-bottom)); }
   body.ai-quick-on.ai-quick-open.ai-quick-has-img .wrap { padding-bottom: calc(296px + env(safe-area-inset-bottom)); }
 
+  /* ---------- PWA: 인앱 브라우저 탈출 · 홈 화면 설치 배너 (2026-12-29, 브랜드 주황 #FF5C00) ---------- */
+  .pwa-banner { max-width: 720px; margin: 0 auto; padding: 8px 18px 0; }
+  .pwa-banner-card {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px;
+    padding: 9px 11px; border: 1px solid rgba(255, 92, 0, .55); border-radius: 12px;
+    background: #FF5C00; color: #FFFFFF; box-shadow: 0 8px 22px rgba(255, 92, 0, .24);
+  }
+  .pwa-banner-main {
+    flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px;
+    border: 0; background: transparent; color: inherit; text-align: left; padding: 0; cursor: pointer;
+  }
+  .pwa-banner-main:active { opacity: .86; }
+  .pwa-banner-ico {
+    flex: 0 0 34px; width: 34px; height: 34px; border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, .18); color: #FFFFFF;
+  }
+  .pwa-banner-ico svg { width: 18px; height: 18px; display: block; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .pwa-banner-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .pwa-banner-title { font-size: 13px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pwa-banner-sub { font-size: 10.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pwa-banner-cta {
+    flex: 0 0 auto; height: 32px; padding: 0 11px; border: 0; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #FFFFFF; color: #C74400; text-decoration: none; white-space: nowrap;
+    font-size: 11.5px; font-weight: 900; letter-spacing: -0.01em; cursor: pointer;
+  }
+  .pwa-banner-cta:active { opacity: .86; }
+  .pwa-banner-arrow { flex: 0 0 auto; font-size: 21px; line-height: 1; opacity: .92; }
+  .pwa-banner-x {
+    flex: 0 0 28px; width: 28px; height: 28px; border: 0; border-radius: 999px;
+    background: rgba(255, 255, 255, .18); color: #FFFFFF; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .pwa-banner-x:active { opacity: .82; }
+  .install-link-btn { display: flex; align-items: center; justify-content: center; width: 100%; text-decoration: none; }
+  html.pwa-standalone .install-btn, html.pwa-standalone [data-action="open-install-guide"] { display: none !important; }
+  @media (max-width: 350px) {
+    .pwa-banner-sub { display: none; }
+    .pwa-banner-card { padding: 9px 10px; gap: 8px; }
+    .pwa-banner-ico { flex-basis: 30px; width: 30px; height: 30px; }
+  }
+
 </style>
 </head>
 <body>
@@ -3105,6 +3147,30 @@
     <div id="view-banner" class="view-banner" hidden></div>
   </div>
 </header>
+
+<!-- 인앱 브라우저(카톡·네이버·인스타 등) 탈출 배너: 안드로이드는 크롬 intent:// 자동 시도 + 버튼 폴백, iOS는 Safari 안내 -->
+<div id="inapp-escape" class="pwa-banner inapp-escape" hidden>
+  <div class="pwa-banner-card" role="region" aria-label="브라우저에서 열기 안내">
+    <span class="pwa-banner-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18h3"/><path d="M12 7.5v4.5M9.75 9.75h4.5"/></svg></span>
+    <div class="pwa-banner-copy">
+      <div class="pwa-banner-title" id="inapp-banner-title">브라우저에서 열어 주세요</div>
+      <div class="pwa-banner-sub" id="inapp-banner-sub">홈 화면에 추가하려면 브라우저가 필요해요</div>
+    </div>
+    <a id="inapp-open-btn" class="pwa-banner-cta" href="#" aria-label="크롬으로 열기">크롬으로 열기</a>
+  </div>
+</div>
+
+<!-- 홈 화면에 앱 설치 배너: beforeinstallprompt 잡히면 한 탭 설치, iOS 등은 안내 시트 -->
+<div id="install-banner" class="pwa-banner install-banner" hidden>
+  <div class="pwa-banner-card" role="region" aria-label="홈 화면에 앱 설치">
+    <button type="button" id="install-banner-main" class="pwa-banner-main" aria-label="홈 화면에 앱 설치">
+      <span class="pwa-banner-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18h3"/><path d="M12 7.5v4.5M9.75 9.75h4.5"/></svg></span>
+      <span class="pwa-banner-copy"><span class="pwa-banner-title">홈 화면에 앱 설치</span><span class="pwa-banner-sub" id="install-banner-sub">앱처럼 전체 화면으로 열려요</span></span>
+      <span class="pwa-banner-arrow" aria-hidden="true">›</span>
+    </button>
+    <button type="button" id="install-banner-close" class="pwa-banner-x" aria-label="설치 배너 닫기">✕</button>
+  </div>
+</div>
 
 <main class="wrap">
   <section id="gate-landing" class="panel" aria-label="시작 화면" hidden></section>
@@ -10888,6 +10954,7 @@
       + (isAdminUser() ? '<button type="button" class="btn-admin" data-action="open-admin-users" aria-label="전체 사용자 보기">전체 사용자 보기</button>' : '')
       + '<button type="button" class="btn-secondary" data-action="open-goal" aria-label="목표 설정">목표 설정</button>'
       + '<button type="button" class="btn-secondary" data-action="toggle-theme" aria-label="' + (isLightTheme() ? '다크 모드로 전환' : '라이트 모드로 전환') + '">' + (isLightTheme() ? '다크 모드로 전환' : '라이트 모드로 전환') + '</button>'
+      + '<button type="button" class="btn-secondary" data-action="open-install-guide" aria-label="홈 화면에 추가 안내">홈 화면에 추가 안내</button>'
       + '<button type="button" class="btn-secondary" data-action="copy-share-url" aria-label="공유 주소 복사">공유 주소 복사</button>'
       + '<button type="button" class="btn-secondary" data-action="lock-space" aria-label="내 공간 잠그기">내 공간 잠그기</button>'
       + '<button type="button" class="btn-secondary" data-action="go-landing" aria-label="다른 사용자로 전환">다른 사용자로 전환</button>'
@@ -14524,24 +14591,42 @@
 </script>
 <script>
   // PWA(안드로이드 크롬·삼성 인터넷 주소창 없는 독립 앱 설치용): 캐시 없는 pass-through Service Worker 등록
+  // updateViaCache:'none' — 새 배포가 즉시 반영되도록 SW 스크립트도 HTTP 캐시를 거치지 않는다.
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
+    navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+      .then(function (reg) { try { reg.update(); } catch (e) {} })
+      .catch(function () {});
   }
 </script>
 <script>
-  // ---------- 📲 홈 화면에 추가(앱 설치) ----------
-  // 일반 브라우저로 열었을 때만 헤더 버튼을 보여주고, OS·브라우저별로 네이티브 설치 팝업 또는 안내 시트를 띄운다.
+  // ---------- 📲 인앱 브라우저 탈출 + 홈 화면에 추가(앱 설치) ----------
+  // · 카톡/네이버/인스타 등 인앱: Android는 intent://로 Chrome 자동 이동 시도 + 큰 [크롬으로 열기] 버튼,
+  //   iOS는 Safari로 여는 안내 시트 + 링크 복사 버튼. ?user=... 쿼리는 그대로 유지한다.
+  // · 일반 브라우저: beforeinstallprompt가 잡히면 상단 배너에서 한 탭으로 설치, iOS Safari 등은 안내 시트.
+  // · standalone(이미 홈 화면 앱)이면 설치 유도 UI를 모두 숨긴다.
   // 기존 앱 스크립트와 분리된 독립 블록 — 시트(#sheet-overlay)·토스트에는 관여하지 않는다.
   (function () {
     'use strict';
     var btn = document.getElementById('install-btn');
     var overlay = document.getElementById('install-overlay');
     var sheet = document.getElementById('install-sheet');
+    var banner = document.getElementById('install-banner');
+    var bannerMain = document.getElementById('install-banner-main');
+    var bannerClose = document.getElementById('install-banner-close');
+    var bannerSub = document.getElementById('install-banner-sub');
+    var inappEl = document.getElementById('inapp-escape');
+    var inappTitle = document.getElementById('inapp-banner-title');
+    var inappSub = document.getElementById('inapp-banner-sub');
+    var inappOpen = document.getElementById('inapp-open-btn');
     if (!btn || !overlay || !sheet) return;
 
+    var LS_DISMISSED = 'fitness_install_dismissed_v1';
+    var SS_BANNER_CLOSED = 'fitness_install_banner_closed';
+    var SS_INTENT_TRIED = 'fitness_inapp_intent_tried';
     var deferredPrompt = null;
     var installed = false;
     var ua = navigator.userAgent || '';
+    var inApp = isInAppBrowser();
 
     function isStandalone() {
       try {
@@ -14558,28 +14643,70 @@
     function isInAppBrowser() {
       return /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|Twitter|TikTok|musical_ly|BytedanceWebview|Snapchat|DaumApps|Band|WhatsApp|Threads|everytime|MicroMessenger|;\s*wv\)/i.test(ua);
     }
+    function storeGet(kind, key) {
+      try { return (kind === 'local' ? localStorage : sessionStorage).getItem(key); } catch (e) { return null; }
+    }
+    function storeSet(kind, key, val) {
+      try { (kind === 'local' ? localStorage : sessionStorage).setItem(key, val); } catch (e) {}
+    }
+    function attrEsc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    // ?user=도협 같은 기존 쿼리 파라미터를 그대로 붙여 Chrome으로 넘긴다.
+    function chromeIntentUrl() {
+      var scheme = (location.protocol || 'https:').replace(':', '');
+      return 'intent://' + location.host + location.pathname + location.search +
+        '#Intent;scheme=' + scheme + ';package=com.android.chrome;end';
+    }
+
+    function setupInAppBanner() {
+      if (!inappEl) return;
+      if (!inApp) { inappEl.hidden = true; return; }
+      if (isAndroid()) {
+        if (inappTitle) inappTitle.textContent = 'Chrome에서 열어 주세요';
+        if (inappSub) inappSub.textContent = '자동으로 이동하지 않으면 버튼을 눌러 주세요';
+        if (inappOpen) {
+          inappOpen.textContent = '크롬으로 열기';
+          inappOpen.setAttribute('href', chromeIntentUrl());
+          inappOpen.setAttribute('aria-label', 'Chrome으로 바로 열기');
+        }
+      } else if (isIOS()) {
+        if (inappTitle) inappTitle.textContent = 'Safari에서 열어 주세요';
+        if (inappSub) inappSub.textContent = '홈 화면에 추가하려면 Safari가 필요해요';
+        if (inappOpen) {
+          inappOpen.textContent = 'Safari 여는 법';
+          inappOpen.setAttribute('href', '#');
+          inappOpen.setAttribute('aria-label', 'Safari로 여는 방법 보기');
+        }
+      } else {
+        if (inappTitle) inappTitle.textContent = '브라우저에서 열어 주세요';
+        if (inappSub) inappSub.textContent = '홈 화면에 추가하려면 기본 브라우저가 필요해요';
+        if (inappOpen) {
+          inappOpen.textContent = '여는 법';
+          inappOpen.setAttribute('href', '#');
+          inappOpen.setAttribute('aria-label', '브라우저로 여는 방법 보기');
+        }
+      }
+    }
+
+    function updateBannerSubtitle() {
+      if (!bannerSub) return;
+      if (deferredPrompt && !isIOS() && !isSamsungInternet()) bannerSub.textContent = '탭 한 번으로 바로 설치해요';
+      else if (isIOS()) bannerSub.textContent = '공유 → 홈 화면에 추가로 앱처럼 열려요';
+      else bannerSub.textContent = '앱처럼 전체 화면으로 열려요';
+    }
 
     function updateVisibility() {
-      btn.hidden = installed || isStandalone();
+      var hide = installed || isStandalone();
+      document.documentElement.classList.toggle('pwa-standalone', hide);
+      btn.hidden = hide;
+      if (inappEl) inappEl.hidden = hide || !inApp;
+      if (banner) {
+        var dismissed = storeGet('local', LS_DISMISSED) === '1';
+        var closed = storeGet('session', SS_BANNER_CLOSED) === '1';
+        banner.hidden = hide || inApp || dismissed || closed;
+      }
     }
-    updateVisibility();
-    try {
-      var mq = window.matchMedia('(display-mode: standalone)');
-      if (mq.addEventListener) mq.addEventListener('change', updateVisibility);
-      else if (mq.addListener) mq.addListener(updateVisibility);
-    } catch (e) {}
-
-    window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault();
-      deferredPrompt = e;
-      updateVisibility();
-    });
-    window.addEventListener('appinstalled', function () {
-      deferredPrompt = null;
-      installed = true;
-      updateVisibility();
-      closeGuide();
-    });
 
     // ---------- 안내 시트 ----------
     var SHARE_SVG = '<span class="install-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg></span>';
@@ -14589,14 +14716,38 @@
       }).join('') + '</ol>';
     }
     function guideContent(kind) {
+      if (kind === 'ios-inapp') {
+        return {
+          title: 'Safari에서 열기',
+          sub: 'iPhone · 카카오톡 등 인앱 브라우저',
+          body: stepList([
+            '오른쪽 아래 <b>나침반(웹브라우저 열기)</b> 아이콘을 누르면 <b>Safari</b>로 열려요.',
+            '또는 아래 <b>링크 복사</b>를 누른 뒤 Safari 주소창에 붙여넣어도 돼요.'
+          ]),
+          actions: '<button type="button" class="btn-primary" data-install-copy>링크 복사</button>',
+          note: 'Safari로 연 뒤 위쪽 <b>홈 추가</b> 버튼이나 설치 배너를 누르면 홈 화면에 아이콘이 생겨요.'
+        };
+      }
+      if (kind === 'android-inapp') {
+        return {
+          title: 'Chrome에서 열기',
+          sub: 'Android · 카카오톡 등 인앱 브라우저',
+          body: stepList([
+            '크롬으로 자동 이동을 시도했어요. 열리지 않으면 아래 <b>크롬으로 열기</b> 버튼을 누르세요.',
+            '크롬에서 열린 뒤 위쪽 <b>설치 배너</b>나 <b>홈 추가</b> 버튼을 누르면 설치 팝업이 떠요.'
+          ]),
+          actions: '<a class="btn-primary install-link-btn" id="install-open-chrome" href="' + attrEsc(chromeIntentUrl()) + '">크롬으로 열기</a>'
+            + '<button type="button" class="btn-secondary" data-install-copy>링크 복사</button>',
+          note: 'Chrome 앱이 없다면 먼저 Play 스토어에서 설치해 주세요.'
+        };
+      }
       if (kind === 'inapp') {
         return {
-          title: '인앱 브라우저에서는 홈 화면 추가가 안 돼요',
-          sub: '카카오톡 · 네이버 · 인스타그램 등',
+          title: '브라우저에서 열기',
+          sub: '인앱 브라우저',
           body: stepList([
-            '오른쪽 <b>상단/하단 메뉴(⋯ 또는 ⋮)</b>를 누르세요.',
-            '<b>Safari로 열기</b> 또는 <b>크롬으로 열기</b>(기본 브라우저로 열기)를 선택하세요.',
-            '열린 브라우저에서 상단의 <b>홈 추가</b> 버튼을 다시 누르세요.'
+            '오른쪽 위 메뉴 <span class="install-kbd">⋯</span> → <b>‘브라우저에서 열기’</b>를 누르세요.',
+            '열린 브라우저에서 <b>홈 추가</b> 버튼이나 설치 배너를 다시 누르세요.'
           ]),
           note: '인앱 브라우저 안에서는 홈 화면에 아이콘을 추가할 수 없어요.'
         };
@@ -14651,13 +14802,19 @@
     var guideTimer = null;
     function openGuide(kind) {
       var c = guideContent(kind);
+      var actions = c.actions || '<button type="button" class="btn-secondary" data-install-copy>링크 복사</button>';
+      if (actions.indexOf('data-install-copy') < 0) {
+        actions += '<button type="button" class="btn-secondary" data-install-copy>링크 복사</button>';
+      }
       sheet.innerHTML = '<div class="grabber"></div>'
         + '<div class="sheet-head"><div><h2 class="sheet-title">' + c.title + '</h2><div class="sheet-sub">' + c.sub + '</div></div>'
         + '<button type="button" class="sheet-close" data-install-close aria-label="닫기">✕</button></div>'
         + '<div class="sheet-body">' + c.body
         + '<p class="sheet-note">' + c.note + '</p>'
-        + '<div class="sheet-actions"><button type="button" class="btn-secondary" data-install-close aria-label="안내 닫기">닫기</button></div>'
-        + '</div>';
+        + '<div class="sheet-actions">' + actions
+        + '<button type="button" class="btn-secondary" data-install-dismiss aria-label="이 설치 안내 다시 보지 않기">다시 보지 않기</button>'
+        + '<button type="button" class="btn-secondary" data-install-close aria-label="안내 닫기">닫기</button>'
+        + '</div></div>';
       if (guideTimer) { clearTimeout(guideTimer); guideTimer = null; }
       overlay.hidden = false;
       requestAnimationFrame(function () { overlay.classList.add('open'); });
@@ -14667,42 +14824,143 @@
     function closeGuide() {
       if (overlay.hidden) return;
       overlay.classList.remove('open');
-      if (!document.getElementById('sheet-overlay').classList.contains('open')) document.body.classList.remove('sheet-open');
+      var mainOverlay = document.getElementById('sheet-overlay');
+      if (!mainOverlay || !mainOverlay.classList.contains('open')) document.body.classList.remove('sheet-open');
       guideTimer = setTimeout(function () { overlay.hidden = true; }, 220);
     }
+    function fallbackCopy(text) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+        document.execCommand('copy'); document.body.removeChild(ta);
+      } catch (e) {}
+    }
+    function copyLink(copyBtn) {
+      var done = function () {
+        if (!copyBtn) return;
+        if (!copyBtn.getAttribute('data-orig-label')) copyBtn.setAttribute('data-orig-label', copyBtn.textContent);
+        copyBtn.textContent = '링크 복사됨 ✓';
+        setTimeout(function () {
+          if (copyBtn.isConnected) copyBtn.textContent = copyBtn.getAttribute('data-orig-label') || '링크 복사';
+        }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(location.href).then(done).catch(function () { fallbackCopy(location.href); done(); });
+      } else { fallbackCopy(location.href); done(); }
+    }
+
     overlay.addEventListener('click', function (e) {
-      if (e.target === overlay || (e.target.closest && e.target.closest('[data-install-close]'))) closeGuide();
+      var t = e.target.closest ? e.target.closest('[data-install-close], [data-install-copy], [data-install-dismiss], #install-open-chrome') : null;
+      if (e.target === overlay) { closeGuide(); return; }
+      if (!t) return;
+      if (t.hasAttribute('data-install-copy')) { copyLink(t); return; }
+      if (t.hasAttribute('data-install-dismiss')) {
+        storeSet('local', LS_DISMISSED, '1');
+        if (banner) banner.hidden = true;
+        closeGuide();
+        return;
+      }
+      if (t.id === 'install-open-chrome') { setTimeout(closeGuide, 400); return; }
+      if (t.hasAttribute('data-install-close')) closeGuide();
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !overlay.hidden) closeGuide();
     });
 
-    // ---------- 버튼 클릭: OS·브라우저별 분기 ----------
-    btn.addEventListener('click', function () {
-      if (isInAppBrowser()) { openGuide('inapp'); return; }
-      if (deferredPrompt && typeof deferredPrompt.prompt === 'function') {
-        var p = deferredPrompt;
-        deferredPrompt = null; // prompt()는 한 번만 호출 가능
-        try {
-          p.prompt();
-          if (p.userChoice && p.userChoice.then) {
-            p.userChoice.then(function (choice) {
-              if (choice && choice.outcome === 'accepted') {
-                installed = true;
-                updateVisibility();
-              }
-            }).catch(function () {});
-          }
-          return;
-        } catch (err) {
-          // 호출 실패 시 아래 안내 시트로 폴백
+    // ---------- 설치 플로우 ----------
+    function triggerPrompt() {
+      if (!deferredPrompt || typeof deferredPrompt.prompt !== 'function') return false;
+      var p = deferredPrompt;
+      deferredPrompt = null; // prompt()는 한 번만 호출 가능
+      try {
+        p.prompt();
+        if (p.userChoice && p.userChoice.then) {
+          p.userChoice.then(function (choice) {
+            if (choice && choice.outcome === 'accepted') { installed = true; updateVisibility(); }
+            else updateBannerSubtitle();
+          }).catch(function () {});
         }
+        return true;
+      } catch (err) { return false; }
+    }
+    function openInstallFlow() {
+      if (isInAppBrowser()) {
+        if (isAndroid()) openGuide('android-inapp');
+        else if (isIOS()) openGuide('ios-inapp');
+        else openGuide('inapp');
+        return;
       }
+      if (triggerPrompt()) return;
       if (isIOS()) { openGuide('ios'); return; }
       if (isSamsungInternet()) { openGuide('samsung'); return; }
       if (isAndroid()) { openGuide('android'); return; }
       openGuide('desktop');
+    }
+    btn.addEventListener('click', openInstallFlow);
+    if (bannerMain) bannerMain.addEventListener('click', openInstallFlow);
+    if (bannerClose) bannerClose.addEventListener('click', function () {
+      storeSet('session', SS_BANNER_CLOSED, '1');
+      if (banner) banner.hidden = true;
     });
+    if (inappOpen) inappOpen.addEventListener('click', function (e) {
+      if (isAndroid()) return; // 기본 동작: intent:// 로 Chrome 앱 전환
+      e.preventDefault();
+      if (isIOS()) openGuide('ios-inapp');
+      else openGuide('inapp');
+    });
+    // 내 공간 메뉴(설정) 안의 '홈 화면에 추가 안내' 버튼 — 다시 보지 않기 후에도 언제든 다시 연다.
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-action="open-install-guide"]') : null;
+      if (!t) return;
+      e.preventDefault();
+      openInstallFlow();
+    });
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      updateBannerSubtitle();
+      updateVisibility();
+    });
+    window.addEventListener('appinstalled', function () {
+      deferredPrompt = null;
+      installed = true;
+      updateVisibility();
+      closeGuide();
+    });
+
+    setupInAppBanner();
+    updateBannerSubtitle();
+    updateVisibility();
+    try {
+      var mq = window.matchMedia('(display-mode: standalone)');
+      if (mq.addEventListener) mq.addEventListener('change', updateVisibility);
+      else if (mq.addListener) mq.addListener(updateVisibility);
+    } catch (e) {}
+
+    // 안드로이드 인앱: 한 번만 Chrome으로 자동 전환을 시도한다(실패·차단 시 위 배너의 큰 버튼을 누르게).
+    (function tryAutoOpenChrome() {
+      if (!inApp || !isAndroid() || isStandalone()) return;
+      var url = chromeIntentUrl();
+      var already = false;
+      try {
+        already = sessionStorage.getItem(SS_INTENT_TRIED) === url;
+        if (!already) sessionStorage.setItem(SS_INTENT_TRIED, url);
+      } catch (e) {}
+      if (already) return;
+      setTimeout(function () {
+        if (document.hidden) return;
+        try { window.location.href = url; } catch (e) {}
+      }, 250);
+    })();
+
+    window.__fitnessInstall = {
+      open: openInstallFlow,
+      openGuide: openGuide,
+      chromeIntentUrl: chromeIntentUrl,
+      isInAppBrowser: isInAppBrowser
+    };
   })();
 </script>
 </body>
