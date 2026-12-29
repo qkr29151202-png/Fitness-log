@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261229-1150">
+<meta name="app-version" content="20261229-1225">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2155,6 +2155,10 @@
     --hero-a: #111111;
     --hero-b: #111111;
     --radius: 4px;
+    --wz-warmup-bg: #F6F7F9;
+    --wz-warmup-bd: #E5E7EB;
+    --wz-assist-bg: #F8F9FA;
+    --wz-assist-bd: #E2E5EA;
     --chip-bg: #FFFFFF;
     --chip-line: var(--line);
     --ring-kcal: #111111;
@@ -2266,6 +2270,10 @@
     --wc-zero: #5A5A62;
     --chip-bg: #0A0A0A;
     --chip-line: var(--line);
+    --wz-warmup-bg: #141418;
+    --wz-warmup-bd: #2B2B32;
+    --wz-assist-bg: #111114;
+    --wz-assist-bd: #26262C;
   }
 
   /* ---------- base · 타자 ---------- */
@@ -2846,11 +2854,32 @@
   .wzs-assist-rec-t { font-size: 13.5px; font-weight: 900; letter-spacing: -0.02em; color: var(--text); line-height: 1.3; word-break: keep-all; }
   .wzs-assist-rec-s { flex: 1 0 100%; font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.35; word-break: keep-all; }
   .wzs-assist-addset { align-self: flex-start; height: 30px; padding: 0 10px; border: 1px dashed var(--line-strong); border-radius: 2px; background: transparent; color: var(--quiet); font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  /* ---------- 루틴 페이지 섹션 카드 구분 (2026-12-29) — 웜업(쿨그레이 틴트) / 메인(오렌지 틴트) / 보조(카드) 3영역 ---------- */
+  .wz-page-scroll.wzs-scroll { gap: 10px; }
+  .wzs-card.main { border-radius: 12px; border: 1px solid rgba(255, 90, 31, .16); }
+  html[data-theme="dark"] .wzs-card.main { border-color: rgba(255, 90, 31, .30); }
+  .wzs-card.wzs-warmup-card {
+    background: var(--wz-warmup-bg); border: 1px solid var(--wz-warmup-bd); border-radius: 12px;
+    padding: 10px 12px 11px; gap: 8px;
+  }
+  .wzs-wslot { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .wzs-wslot + .wzs-wslot { border-top: 1px dashed var(--wz-warmup-bd); padding-top: 9px; }
+  .wzs-warmup-card .wzs-slot { min-height: 48px; padding: 0 2px; }
+  .wzs-warmup-card .wzs-wcheck { background: var(--card); }
+  .wzs-card.wzs-assist-pick-card { background: transparent; border: 0; border-top: 0; border-radius: 0; padding: 8px 2px 0; gap: 4px; }
+  .wzs-slot-card[data-assist-idx], .wzs-assist-card {
+    background: var(--wz-assist-bg); border: 1px solid var(--wz-assist-bd); border-radius: 12px;
+    padding: 10px 12px; gap: 8px;
+  }
+  .wzs-slot-card[data-assist-idx] { padding: 0 12px; }
+  .wzs-slot-card[data-assist-idx] .wzs-slot { padding: 0; }
+  .wzs-assist-card .wzs-inp { background: var(--card); }
+  .wzs-assist-card .wzs-assist-rec { background: var(--card); border-radius: 8px; }
+  .wzs-assist-card .wzs-assist-rec.has { background: var(--accent-soft); }
+  .wzs-assist-card .wzs-assist-rec, .wzs-assist-card .wzs-inp, .wzs-assist-card .wzs-assist-addset, .wzs-assist-card .wzs-assist-change { border-radius: 6px; }
+  .wzs-assist-card .wzs-done { border-radius: 6px; }
   /* 보조 운동 선택 모달 */
   .wzap-card { gap: 10px; max-height: 82vh; overflow-y: auto; }
-  .wzap-part { display: flex; gap: 6px; }
-  .wzap-chip { flex: 1 1 0; height: 34px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--ground); color: var(--quiet); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
-  .wzap-chip.on { background: var(--text); color: var(--ground); border-color: var(--text); }
   .wzap-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .wzap-gchip { height: 44px; border: 1.5px solid var(--line-strong); border-radius: 2px; background: var(--ground); color: var(--text); font: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.02em; cursor: pointer; }
   .wzap-gchip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -5689,7 +5718,13 @@
       }
     }
     var extra = [];
-    if (w && w.warmup && w.warmup.name) extra.push('웜업 ' + w.warmup.name + (w.warmup.done ? ' ✓' : ''));
+    if (w && Array.isArray(w.warmups) && w.warmups.length) {
+      w.warmups.forEach(function (wu, wi) {
+        if (wu && wu.name) extra.push('웜업 ' + (wi + 1) + ' ' + wu.name + (wu.done ? ' ✓' : ''));
+      });
+    } else if (w && w.warmup && w.warmup.name) {
+      extra.push('웜업 ' + w.warmup.name + (w.warmup.done ? ' ✓' : ''));
+    }
     if (w && Array.isArray(w.assists)) {
       w.assists.forEach(function (a) {
         if (!a || !a.name) return;
@@ -6576,8 +6611,16 @@
           })
         };
       });
-      var warmup = (st.warmup && st.warmup.name) ? { part: st.warmup.part || '', name: String(st.warmup.name), hint: String(st.warmup.hint || '2세트 × 15회') } : null;
-      localStorage.setItem(key, JSON.stringify({ v: 5, partKey: st.partKey || '', main: main, assists: assists, warmup: warmup, warmupDone: !!st.warmupDone, startedAt: st.startedAt || 0, savedAt: Date.now() }));
+      // 웜업 슬롯 2칸(하체만 웜업 1·2 사용, 나머지 부위는 0번만) — v6 warmups 배열 + 0번은 예전 필드 warmup/warmupDone에도 미러
+      var warmupSlots = wzWarmupSlotCount(st.partKey || '');
+      var warmups = [0, 1].map(function (i) {
+        if (i >= warmupSlots) return null;
+        var w = st.warmups && st.warmups[i];
+        if (!w || !w.name) return null;
+        return { part: w.part || '', name: String(w.name), hint: String(w.hint || '2세트 × 15회'), done: !!w.done };
+      });
+      var warmup = warmups[0] ? { part: warmups[0].part, name: warmups[0].name, hint: warmups[0].hint } : null;
+      localStorage.setItem(key, JSON.stringify({ v: 6, partKey: st.partKey || '', main: main, assists: assists, warmups: warmups, warmup: warmup, warmupDone: !!(warmups[0] && warmups[0].done), startedAt: st.startedAt || 0, savedAt: Date.now() }));
     } catch (e) {}
   }
   function wzLoadProgress(st) {
@@ -6634,12 +6677,19 @@
       } else if (pv >= 5) {
         st.assists = [null, null, null];
       }
-      if (p.warmup && p.warmup.name) {
-        st.warmup = { part: String(p.warmup.part || ''), name: String(p.warmup.name), hint: String(p.warmup.hint || '2세트 × 15회') };
-      } else if (pv >= 5) {
-        st.warmup = null;
+      // 웜업 — v6 warmups[2] 우선, 없으면 예전 v5 이하의 warmup·warmupDone을 1번 슬롯으로 복원(하위 호환)
+      function mapWarmupItem(w, doneFallback) {
+        if (!w || typeof w !== 'object' || !w.name) return null;
+        return { part: String(w.part || ''), name: String(w.name), hint: String(w.hint || '2세트 × 15회'), done: (w.done !== undefined) ? !!w.done : !!doneFallback };
       }
-      st.warmupDone = !!p.warmupDone;
+      if (Array.isArray(p.warmups)) {
+        st.warmups = [mapWarmupItem(p.warmups[0], p.warmupDone), mapWarmupItem(p.warmups[1])];
+      } else if (p.warmup && p.warmup.name) {
+        st.warmups = [mapWarmupItem(p.warmup, p.warmupDone), null];
+      } else if (pv >= 5) {
+        st.warmups = [null, null];
+      }
+      if (wzWarmupSlotCount(st.partKey || '') < 2) st.warmups[1] = null;
       if (p.startedAt != null) st.startedAt = num(p.startedAt) || 0;
       return true;
     } catch (e) { return false; }
@@ -6676,8 +6726,8 @@
     wzClearProgress(st); // 초기화 = 임시저장 키 삭제 후 기본 목표값으로 새로 시작
     st.sets = null; st.finishOpen = false; st.finishMin = 0; st.startedAt = Date.now();
     st.rirModalSet = -1; st.rirFeedback = null;
-    st.assists = [null, null, null]; st.assistPickOpen = false; st.assistGroup = ''; st.assistAllParts = false; st.assistPickTarget = -1; st.assistRirSet = -1; st.assistRirItem = -1;
-    st.warmup = null; st.warmupDone = false; st.warmupPickOpen = false; st.warmupCustom = '';
+    st.assists = [null, null, null]; st.assistPickOpen = false; st.assistGroup = ''; st.assistPickTarget = -1; st.assistRirSet = -1; st.assistRirItem = -1;
+    st.warmups = [null, null]; st.warmupPickOpen = false; st.warmupPickIdx = 0; st.warmupCustom = '';
     st._skipSaveOnce = true; // 이번 렌더에서는 삭제 상태 유지 (다음 동작부터 새로 저장)
     st._keepScroll = true;
     renderSheet();
@@ -6870,8 +6920,11 @@
         });
       }
       // 선택해 둔 웜업(완료 체크 포함) — 이번 운동에 함께 저장
-      if (meta.warmup && meta.warmup.name) {
-        w.warmup = { part: meta.warmup.part || '', name: String(meta.warmup.name), done: !!meta.warmup.done };
+      // 웜업 — 하체 2슬롯이면 workouts[].warmups[](첫 슬롯은 예전 필드 warmup에도 미러), 1슬롯이면 기존처럼 warmup만
+      if (Array.isArray(meta.warmups) && meta.warmups.length) {
+        var wItems = meta.warmups.map(function (x) { return { part: x.part || '', name: String(x.name), done: !!x.done }; });
+        w.warmup = { part: wItems[0].part, name: wItems[0].name, done: wItems[0].done };
+        if (wItems.length > 1) w.warmups = wItems;
       }
       // 보조 운동 세트별 기록(무게·횟수·RIR) — 이번 운동에 함께 저장
       if (Array.isArray(meta.assists) && meta.assists.length) {
@@ -6932,8 +6985,14 @@
         if (ds.length) assistOut.push({ part: a.part, name: a.name, sets: ds });
       });
       if (assistOut.length) meta.assists = assistOut;
-      // 선택해 둔 웜업(완료 체크 포함)은 운동 기록에 함께 저장
-      if (st.warmup && st.warmup.name) meta.warmup = { part: st.warmup.part || st.partKey || '', name: String(st.warmup.name), done: !!st.warmupDone };
+      // 선택해 둔 웜업(완료 체크 포함)은 운동 기록에 함께 저장 — 하체는 웜업 1·2 두 슬롯
+      var warmupSlotsNow = wzWarmupSlotCount(st.partKey || '');
+      var warmupOut = [];
+      (st.warmups || []).forEach(function (w, wi) {
+        if (wi >= warmupSlotsNow || !w || !w.name) return;
+        warmupOut.push({ part: w.part || st.partKey || '', name: String(w.name), done: !!w.done });
+      });
+      if (warmupOut.length) meta.warmups = warmupOut;
       // 다음 주 TM 자동 보정 — 오늘 메인 세트 무게·횟수·RIR을 주차별 목표 RIR과 비교(4주차 디로딩은 안 깎음)
       var lift = routineLiftFor(st.partKey || '', st.liftId || '');
       if (lift && programMode() === '531' && mainSetsOut.length) {
@@ -7449,15 +7508,24 @@
     if (partKey === '삼두' || partKey === '이두') return ['삼두', '이두'];
     return ASSIST_CATALOG[partKey] ? [partKey] : [];
   }
-  // partKey(현재 부위) · group(장비군) · allParts(전체 부위 토글) → [{ part, name }]
-  function assistOptionsFor(partKey, group, allParts) {
+  // partKey(현재 부위) · group(장비군) → [{ part, name }] — 현재 루틴 부위 종목만(부위 전환 탭 없음)
+  function assistOptionsFor(partKey, group) {
     var out = [];
-    var keys = allParts ? Object.keys(ASSIST_CATALOG) : assistPartsFor(partKey);
+    var keys = assistPartsFor(partKey);
     keys.forEach(function (pk) {
       var list = (ASSIST_CATALOG[pk] && ASSIST_CATALOG[pk][group]) || [];
       list.forEach(function (nm) { out.push({ part: pk, name: nm }); });
     });
     return out;
+  }
+  // 현재 부위에 실제 종목이 있는 장비군만(ASSIST_GROUPS 순서) — 삼두·이두는 머신이 비어 케이블·덤벨·기타만
+  function assistGroupsFor(partKey) {
+    return ASSIST_GROUPS.filter(function (g) { return assistOptionsFor(partKey, g).length > 0; });
+  }
+  // 팝업을 열 때 기본 선택할 장비군 — 머신이 있으면 머신, 없으면 종목이 있는 첫 장비군
+  function assistDefaultGroup(partKey) {
+    var gs = assistGroupsFor(partKey);
+    return gs.length ? gs[0] : '';
   }
   // 이번 운동 중 세트 RIR 선택 → 남은 세트 무게 즉시 조절 (RIR 보정 e1RM 역산)
   //  RIR 5+ → +1스텝 이상(+10% 목표) · RIR 3~4 → +1스텝(+5% 목표) · RIR 2 / 0~1 → 유지 · 목표 미달 → -1스텝(-10% 목표)
@@ -7615,13 +7683,15 @@
     while (st.assists.length < 3) st.assists.push(null);
     if (st.assists.length > 3) st.assists.length = 3;
     for (var ai0 = 0; ai0 < 3; ai0++) if (st.assists[ai0] === undefined) st.assists[ai0] = null;
-    if (st.warmup === undefined) st.warmup = null;
-    if (st.warmupDone === undefined) st.warmupDone = false;
+    if (!Array.isArray(st.warmups)) st.warmups = [null, null];
+    while (st.warmups.length < 2) st.warmups.push(null);
+    if (st.warmups.length > 2) st.warmups.length = 2;
+    for (var wi0 = 0; wi0 < 2; wi0++) if (st.warmups[wi0] === undefined) st.warmups[wi0] = null;
     if (st.warmupPickOpen === undefined) st.warmupPickOpen = false;
+    if (st.warmupPickIdx === undefined) st.warmupPickIdx = 0;
     if (st.warmupCustom === undefined) st.warmupCustom = '';
     if (st.assistPickOpen === undefined) st.assistPickOpen = false;
     if (st.assistGroup === undefined) st.assistGroup = '';
-    if (st.assistAllParts === undefined) st.assistAllParts = false;
     if (st.assistPickTarget === undefined) st.assistPickTarget = -1;
     if (st.assistRirSet === undefined) st.assistRirSet = -1;
     if (st.assistRirItem === undefined) st.assistRirItem = -1;
@@ -7834,35 +7904,51 @@
     return html;
   }
   // ---------- 웜업 슬롯 · 웜업 선택 팝업 (2026-12-29) — 무게·세트 입력 없이 종목명 + 가벼운 완료 체크 + 변경 ----------
-  function wzWarmupCardHTML(st, partKey) {
-    var w = st.warmup;
+  // 하체 루틴만 웜업 1·2 두 슬롯(레그 컬·레그 익스텐션 등), 다른 부위는 웜업 1개 슬롯
+  function wzWarmupSlotCount(partKey) { return partKey === '하체' ? 2 : 1; }
+  function wzWarmupSlotLabel(partKey, idx) {
+    return wzWarmupSlotCount(partKey) > 1 ? ('웜업 ' + (idx + 1)) : '웜업';
+  }
+  // 웜업 섹션은 항상 한 장의 틴트 박스 카드(.wzs-warmup-card) — 안에 웜업 슬롯 1개(하체는 웜업 1·2 2개)
+  function wzWarmupSlotHTML(st, partKey, wi) {
+    var w = (st.warmups && st.warmups[wi]) || null;
+    var roleLbl = wzWarmupSlotLabel(partKey, wi);
     if (!w || !w.name) {
-      return '<section class="wzs-card wzs-slot-card" data-card="warmup" data-warmup-empty="1">'
-        + '<button type="button" class="wzs-slot" data-action="wz-warmup-open" aria-label="웜업 종목 선택">'
-        + '<span class="wzs-role">웜업</span>'
+      return '<div class="wzs-wslot" data-warmup-idx="' + wi + '" data-warmup-empty="1">'
+        + '<button type="button" class="wzs-slot" data-action="wz-warmup-open" data-idx="' + wi + '" aria-label="' + esc(roleLbl + ' 종목 선택') + '">'
+        + '<span class="wzs-role">' + esc(roleLbl) + '</span>'
         + '<span class="wzs-slot-cta">종목 선택<span class="wzs-slot-chev" aria-hidden="true">›</span></span>'
-        + '</button></section>';
+        + '</button></div>';
     }
     var hint = w.hint || '2세트 × 15회';
-    return '<section class="wzs-card wzs-warmup-card" data-card="warmup" data-warmup-key="' + esc((w.part || partKey) + ':' + w.name) + '">'
+    var done = !!w.done;
+    return '<div class="wzs-wslot" data-warmup-idx="' + wi + '" data-warmup-key="' + esc((w.part || partKey) + ':' + w.name) + '">'
       + '<div class="wzs-head wzs-assist-head">'
-      + '<span class="wzs-role">웜업</span>'
-      + '<button type="button" class="wzs-assist-changebtn" data-action="wz-warmup-open" aria-label="' + esc('웜업 변경 · 현재 ' + w.name) + '">'
+      + '<span class="wzs-role">' + esc(roleLbl) + '</span>'
+      + '<button type="button" class="wzs-assist-changebtn" data-action="wz-warmup-open" data-idx="' + wi + '" aria-label="' + esc(roleLbl + ' 변경 · 현재 ' + w.name) + '">'
       + '<span class="wzs-main-sub wzs-assist-name">' + esc(w.name) + '</span>'
       + '<span class="wzs-assist-change">변경</span>'
       + '</button>'
-      + '<button type="button" class="wzs-assist-x" data-action="wz-warmup-clear" aria-label="웜업 선택 해제">✕</button>'
+      + '<button type="button" class="wzs-assist-x" data-action="wz-warmup-clear" data-idx="' + wi + '" aria-label="' + esc(roleLbl + ' 선택 해제') + '">✕</button>'
       + '</div>'
-      + '<button type="button" class="wzs-wcheck' + (st.warmupDone ? ' on' : '') + '" data-action="wz-warmup-toggle" aria-pressed="' + (st.warmupDone ? 'true' : 'false') + '">'
-      + '<span class="wzs-wcheck-box" aria-hidden="true">' + (st.warmupDone ? lineIco('check', 12) : '') + '</span>'
+      + '<button type="button" class="wzs-wcheck' + (done ? ' on' : '') + '" data-action="wz-warmup-toggle" data-idx="' + wi + '" aria-pressed="' + (done ? 'true' : 'false') + '">'
+      + '<span class="wzs-wcheck-box" aria-hidden="true">' + (done ? lineIco('check', 12) : '') + '</span>'
       + '<span class="wzs-wcheck-t">' + esc(hint) + '</span>'
-      + '</button>'
-      + '</section>';
+      + '</button></div>';
+  }
+  function wzWarmupCardHTML(st, partKey) {
+    var slots = wzWarmupSlotCount(partKey);
+    var inner = '';
+    for (var wi = 0; wi < slots; wi++) inner += wzWarmupSlotHTML(st, partKey, wi);
+    return '<section class="wzs-card wzs-warmup-card" data-card="warmup" data-warmup-count="' + slots + '">' + inner + '</section>';
   }
   function wzWarmupModalHTML(st, partKey) {
     if (!st.warmupPickOpen) return '';
+    var slots = wzWarmupSlotCount(partKey);
+    var wi = (st.warmupPickIdx === 1 && slots > 1) ? 1 : 0;
+    var slotLbl = wzWarmupSlotLabel(partKey, wi);
     var opts = wzWarmupOptions(partKey);
-    var cur = st.warmup;
+    var cur = (st.warmups && st.warmups[wi]) || null;
     function exBtn(o, rec) {
       var on = !!(cur && cur.name === o.name);
       return '<button type="button" class="wzap-ex' + (on ? ' on' : '') + '" data-action="wz-warmup-pick" data-name="' + esc(o.name) + '" data-hint="' + esc(o.hint || '2세트 × 15회') + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
@@ -7875,21 +7961,25 @@
     return '<div class="wzfin-overlay" id="wz-warmup-pick-modal">'
       + '<div class="wzfin-back" data-action="wz-warmup-close" aria-hidden="true"></div>'
       + '<div class="wzfin-card wzk-card wzap-card" role="dialog" aria-modal="true" aria-labelledby="wz-warmup-pick-title">'
-      + '<div class="wzk-head"><div><h3 class="wzk-title" id="wz-warmup-pick-title">웜업 선택</h3>'
+      + '<div class="wzk-head"><div><h3 class="wzk-title" id="wz-warmup-pick-title">' + esc(slotLbl + ' 선택') + '</h3>'
       + '<div class="wzk-sub"><span class="wzk-sevinfo">' + esc(partKey) + ' · 가볍게 몸 풀기 · 무게는 가볍게</span></div></div>'
       + '<button type="button" class="sheet-close" data-action="wz-warmup-close" aria-label="닫기">✕</button></div>'
       + (recs ? '<div class="wzap-sec">' + esc(partKey) + ' 추천 웜업</div><div class="wzap-list wzap-warmup-list">' + recs + '</div>' : '')
       + (rest ? '<div class="wzap-sec">가벼운 프리웨이트 · 스트레칭</div><div class="wzap-list wzap-warmup-list">' + rest + '</div>' : '')
       + '<div class="wzap-sec">직접 입력</div>'
-      + '<div class="wzap-custom"><input class="wzap-custom-inp" id="wz-warmup-custom-input" type="text" autocomplete="off" placeholder="웜업 운동 이름" value="' + esc(customVal) + '" aria-label="웜업 운동 직접 입력">'
+      + '<div class="wzap-custom"><input class="wzap-custom-inp" id="wz-warmup-custom-input" type="text" autocomplete="off" placeholder="웜업 운동 이름" value="' + esc(customVal) + '" aria-label="' + esc(slotLbl + ' 운동 직접 입력') + '">'
       + '<button type="button" class="wzap-custom-btn" data-action="wz-warmup-custom">적용</button></div>'
       + '</div></div>';
   }
-  function wzWarmupOpen() {
+  function wzWarmupOpen(idx) {
     if (!guardEdit()) return;
     var st = sheetState;
     if (!st || st.type !== 'part') return;
     wzEnsureRirState(st);
+    var slots = wzWarmupSlotCount(st.partKey || '');
+    var wi = Math.round(Number(idx));
+    if (!(wi >= 0 && wi < slots)) wi = 0;
+    st.warmupPickIdx = wi;
     st.warmupPickOpen = true; st.warmupCustom = '';
     st._keepScroll = true;
     renderSheet();
@@ -7897,19 +7987,21 @@
   function wzWarmupClose() {
     var st = sheetState;
     if (!st || st.type !== 'part') return;
-    st.warmupPickOpen = false; st._keepScroll = true;
+    st.warmupPickOpen = false; st.warmupPickIdx = 0; st._keepScroll = true;
     renderSheet();
   }
   function wzWarmupSet(part, name, hint) {
     var st = sheetState;
     if (!st || st.type !== 'part' || !name) return;
-    st.warmup = { part: part || st.partKey || '', name: name, hint: hint || '2세트 × 15회' };
-    st.warmupDone = false;
-    st.warmupPickOpen = false; st.warmupCustom = '';
+    wzEnsureRirState(st);
+    var slots = wzWarmupSlotCount(st.partKey || '');
+    var wi = (st.warmupPickIdx === 1 && slots > 1) ? 1 : 0;
+    st.warmups[wi] = { part: part || st.partKey || '', name: name, hint: hint || '2세트 × 15회', done: false };
+    st.warmupPickOpen = false; st.warmupPickIdx = 0; st.warmupCustom = '';
     st._keepScroll = true;
     wzSaveProgress(st);
     renderSheet();
-    toast('웜업 → ' + name);
+    toast(wzWarmupSlotLabel(st.partKey || '', wi) + ' → ' + name);
   }
   function wzWarmupPick(name, hint) {
     if (!guardEdit()) return;
@@ -7926,21 +8018,31 @@
     if (v.length > 30) v = v.slice(0, 30);
     wzWarmupSet(st.partKey || '', v, '2세트 × 15회');
   }
-  function wzWarmupToggle() {
+  function wzWarmupToggle(idx) {
     if (!guardEdit()) return;
     var st = sheetState;
-    if (!st || st.type !== 'part' || !st.warmup || !st.warmup.name) return;
-    st.warmupDone = !st.warmupDone;
+    if (!st || st.type !== 'part') return;
+    wzEnsureRirState(st);
+    var wi = Math.round(Number(idx));
+    if (!(wi >= 0 && wi < wzWarmupSlotCount(st.partKey || ''))) wi = 0;
+    var w = st.warmups[wi];
+    if (!w || !w.name) return;
+    w.done = !w.done;
     st._keepScroll = true;
     wzSaveProgress(st);
     renderSheet();
-    toast(st.warmupDone ? '웜업 완료 체크' : '웜업 완료 해제');
+    var lbl = wzWarmupSlotLabel(st.partKey || '', wi);
+    toast(w.done ? (lbl + ' 완료 체크') : (lbl + ' 완료 해제'));
   }
-  function wzWarmupClear() {
+  function wzWarmupClear(idx) {
     if (!guardEdit()) return;
     var st = sheetState;
-    if (!st || st.type !== 'part' || !st.warmup) return;
-    st.warmup = null; st.warmupDone = false;
+    if (!st || st.type !== 'part') return;
+    wzEnsureRirState(st);
+    var wi = Math.round(Number(idx));
+    if (!(wi >= 0 && wi < wzWarmupSlotCount(st.partKey || ''))) wi = 0;
+    if (!st.warmups[wi]) return;
+    st.warmups[wi] = null;
     st._keepScroll = true;
     wzSaveProgress(st);
     renderSheet();
@@ -7999,41 +8101,37 @@
     var target = st.assists[targetIdx] || null;
     var armScope = (partKey === '삼두' || partKey === '이두');
     var scopeLbl = armScope ? '삼두·이두' : partKey;
-    var partChips = '<button type="button" class="wzap-chip' + (!st.assistAllParts ? ' on' : '') + '" data-action="wz-assist-allparts" data-all="0" aria-pressed="' + (!st.assistAllParts ? 'true' : 'false') + '">' + esc(scopeLbl) + '</button>'
-      + '<button type="button" class="wzap-chip' + (st.assistAllParts ? ' on' : '') + '" data-action="wz-assist-allparts" data-all="1" aria-pressed="' + (st.assistAllParts ? 'true' : 'false') + '">전체 부위</button>';
-    var groupChips = ASSIST_GROUPS.map(function (g) {
-      var on = st.assistGroup === g;
+    // 현재 루틴 부위 종목만 — 부위 탭 없음, 종목이 있는 장비군 탭만(기본 머신, 비면 첫 장비군)
+    var groups = assistGroupsFor(partKey);
+    var activeGroup = groups.indexOf(st.assistGroup) >= 0 ? st.assistGroup : (groups[0] || '');
+    var groupChips = groups.map(function (g) {
+      var on = activeGroup === g;
       return '<button type="button" class="wzap-gchip' + (on ? ' on' : '') + '" data-action="wz-assist-group" data-group="' + esc(g) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(g) + '</button>';
     }).join('');
     var listHTML = '';
-    if (!st.assistGroup) {
-      listHTML = '<div class="wzap-hint">장비군을 고르면 운동 목록이 나와요</div>';
+    var opts = activeGroup ? assistOptionsFor(partKey, activeGroup) : [];
+    if (!opts.length) {
+      listHTML = '<div class="wzap-hint">' + (groups.length ? esc(activeGroup) + ' 운동이 없어요 · 다른 장비군을 골라요' : '이 부위엔 보조 운동이 없어요') + '</div>';
     } else {
-      var opts = assistOptionsFor(partKey, st.assistGroup, st.assistAllParts);
-      if (!opts.length) {
-        listHTML = '<div class="wzap-hint">' + (st.assistAllParts ? '전체 부위에도 ' : '이 부위엔 ') + esc(st.assistGroup) + ' 운동이 없어요 · 다른 장비군을 골라요</div>';
-      } else {
-        listHTML = opts.map(function (o) {
-          var rec = assistLatestRecord(o.part, o.name);
-          var est = assistNextEstimate(week, rec ? { name: o.name, sets: rec.sets } : null);
-          var sub = est.hasRecord ? (est.subText + ' → ' + est.text) : est.guideText;
-          var cur = !!(target && target.part === o.part && target.name === o.name);
-          return '<button type="button" class="wzap-ex' + (cur ? ' on' : '') + '" data-action="wz-assist-pick" data-part="' + esc(o.part) + '" data-name="' + esc(o.name) + '" aria-pressed="' + (cur ? 'true' : 'false') + '">'
-            + '<span class="wzap-ex-n">' + esc(o.name) + (cur ? ' <i>현재</i>' : '') + (st.assistAllParts ? ' <i>' + esc(o.part) + '</i>' : '') + '</span>'
-            + '<span class="wzap-ex-s">' + esc(sub) + '</span></button>';
-        }).join('');
-      }
+      listHTML = opts.map(function (o) {
+        var rec = assistLatestRecord(o.part, o.name);
+        var est = assistNextEstimate(week, rec ? { name: o.name, sets: rec.sets } : null);
+        var sub = est.hasRecord ? (est.subText + ' → ' + est.text) : est.guideText;
+        var cur = !!(target && target.part === o.part && target.name === o.name);
+        return '<button type="button" class="wzap-ex' + (cur ? ' on' : '') + '" data-action="wz-assist-pick" data-part="' + esc(o.part) + '" data-name="' + esc(o.name) + '" aria-pressed="' + (cur ? 'true' : 'false') + '">'
+          + '<span class="wzap-ex-n">' + esc(o.name) + (cur ? ' <i>현재</i>' : '') + '</span>'
+          + '<span class="wzap-ex-s">' + esc(sub) + '</span></button>';
+      }).join('');
     }
     var slotNo = targetIdx + 1;
     var title = target ? ('보조 ' + slotNo + ' 종목 변경') : ('보조 ' + slotNo + ' 운동 선택');
-    var subTxt = (target ? '현재 ' + target.name + ' · ' : '') + '부위 → 장비군 → 운동 순서로 골라요';
+    var subTxt = (target ? '현재 ' + target.name + ' · ' : scopeLbl + ' · ') + '장비군 → 운동 순서로 골라요';
     return '<div class="wzfin-overlay" id="wz-assist-pick-modal">'
       + '<div class="wzfin-back" data-action="wz-assist-pick-close" aria-hidden="true"></div>'
       + '<div class="wzfin-card wzk-card wzap-card" role="dialog" aria-modal="true" aria-labelledby="wz-assist-pick-title">'
       + '<div class="wzk-head"><div><h3 class="wzk-title" id="wz-assist-pick-title">' + esc(title) + '</h3>'
       + '<div class="wzk-sub"><span class="wzk-sevinfo">' + esc(subTxt) + '</span></div></div>'
       + '<button type="button" class="sheet-close" data-action="wz-assist-pick-close" aria-label="닫기">✕</button></div>'
-      + '<div class="wzap-part" role="group" aria-label="부위 범위">' + partChips + '</div>'
       + '<div class="wzap-groups" role="group" aria-label="장비군">' + groupChips + '</div>'
       + '<div class="wzap-list">' + listHTML + '</div>'
       + '</div></div>';
@@ -8071,7 +8169,7 @@
     wzEnsureRirState(st);
     var ti = Math.round(Number(targetIdx));
     st.assistPickTarget = (ti >= 0 && ti < 3) ? ti : 0;
-    st.assistPickOpen = true; st.assistGroup = ''; st.assistAllParts = false;
+    st.assistPickOpen = true; st.assistGroup = assistDefaultGroup(st.partKey || '');
     st._keepScroll = true;
     renderSheet();
   }
@@ -8084,13 +8182,8 @@
   function wzAssistGroupSet(group) {
     var st = sheetState;
     if (!st || st.type !== 'part' || ASSIST_GROUPS.indexOf(group) < 0) return;
+    if (assistGroupsFor(st.partKey || '').indexOf(group) < 0) return;
     st.assistGroup = group; st._keepScroll = true;
-    renderSheet();
-  }
-  function wzAssistAllPartsSet(all) {
-    var st = sheetState;
-    if (!st || st.type !== 'part') return;
-    st.assistAllParts = !!all; st._keepScroll = true;
     renderSheet();
   }
   function wzAssistPick(part, name) {
@@ -8104,7 +8197,7 @@
     if (!(target >= 0 && target < 3)) return;
     var cur = st.assists[target] || null;
     if (cur && cur.part === part && cur.name === name) {
-      st.assistPickOpen = false; st.assistPickTarget = -1; st.assistGroup = ''; st.assistAllParts = false; st._keepScroll = true;
+      st.assistPickOpen = false; st.assistPickTarget = -1; st.assistGroup = ''; st._keepScroll = true;
       renderSheet();
       return;
     }
@@ -8116,7 +8209,7 @@
     var recC = assistLatestRecord(part, name);
     var estC = assistNextEstimate(week, recC ? { name: name, sets: recC.sets } : null);
     st.assists[target] = wzAssistMakeItem(part, name, week);
-    st.assistPickOpen = false; st.assistPickTarget = -1; st.assistGroup = ''; st.assistAllParts = false;
+    st.assistPickOpen = false; st.assistPickTarget = -1; st.assistGroup = '';
     st._keepScroll = true;
     wzSaveProgress(st);
     renderSheet();
@@ -15081,7 +15174,7 @@
     }
     if (action === 'open-part-routine') {
       // 히어로에서 고른 부위(partKey) 그대로만 연다 — 예정 운동 workoutId 연결 없음
-      sheetState = { type: 'part', partKey: el.dataset.partKey || '', liftId: el.dataset.liftId || '', label: el.dataset.label || '', sets: null, startedAt: 0, finishOpen: false, finishMin: 0, rirModalSet: -1, rirFeedback: null, assists: [null, null, null], warmup: null, warmupDone: false, warmupPickOpen: false, warmupCustom: '', assistPickOpen: false, assistGroup: '', assistAllParts: false, assistPickTarget: -1, assistRirSet: -1, assistRirItem: -1 };
+      sheetState = { type: 'part', partKey: el.dataset.partKey || '', liftId: el.dataset.liftId || '', label: el.dataset.label || '', sets: null, startedAt: 0, finishOpen: false, finishMin: 0, rirModalSet: -1, rirFeedback: null, assists: [null, null, null], warmups: [null, null], warmupPickOpen: false, warmupPickIdx: 0, warmupCustom: '', assistPickOpen: false, assistGroup: '', assistPickTarget: -1, assistRirSet: -1, assistRirItem: -1 };
       var restoredWz = wzLoadProgress(sheetState); // 하던 메인 3세트 입력값·경과 시간 복구
       if (!restoredWz) sheetState.startedAt = Date.now();
       renderSheet();
@@ -15094,16 +15187,15 @@
     if (action === 'wz-set-done') { wzSetDone(el.dataset.idx); return; }
     if (action === 'wz-rir-pick') { wzRirPick(el.dataset.choice || ''); return; }
     if (action === 'wz-rir-skip') { wzRirSkip(); return; }
-    if (action === 'wz-warmup-open') { wzWarmupOpen(); return; }
+    if (action === 'wz-warmup-open') { wzWarmupOpen(Number(el.dataset.idx)); return; }
     if (action === 'wz-warmup-close') { wzWarmupClose(); return; }
     if (action === 'wz-warmup-pick') { wzWarmupPick(el.dataset.name || '', el.dataset.hint || ''); return; }
     if (action === 'wz-warmup-custom') { wzWarmupCustomApply(); return; }
-    if (action === 'wz-warmup-toggle') { wzWarmupToggle(); return; }
-    if (action === 'wz-warmup-clear') { wzWarmupClear(); return; }
+    if (action === 'wz-warmup-toggle') { wzWarmupToggle(Number(el.dataset.idx)); return; }
+    if (action === 'wz-warmup-clear') { wzWarmupClear(Number(el.dataset.idx)); return; }
     if (action === 'wz-assist-change') { wzAssistPickOpen(Number(el.dataset.idx)); return; }
     if (action === 'wz-assist-pick-close') { wzAssistPickClose(); return; }
     if (action === 'wz-assist-group') { wzAssistGroupSet(el.dataset.group || ''); return; }
-    if (action === 'wz-assist-allparts') { wzAssistAllPartsSet(el.dataset.all === '1'); return; }
     if (action === 'wz-assist-pick') { wzAssistPick(el.dataset.part || '', el.dataset.name || ''); return; }
     if (action === 'wz-assist-remove') { wzAssistRemove(el.dataset.idx); return; }
     if (action === 'wz-assist-addset') { wzAssistAddSet(el.dataset.idx); return; }
