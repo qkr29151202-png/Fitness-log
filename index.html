@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261229-1012">
+<meta name="app-version" content="20261229-1025">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2943,6 +2943,12 @@
   .ai-clarify-picked span { font-size: 10px; font-weight: 700; color: var(--quiet); }
   .ai-res-tag { font-size: 11.5px; font-weight: 800; color: var(--text); }
   .ai-res-date { font-size: 10.5px; font-weight: 700; color: var(--faint); }
+  .ai-meal-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 9px; }
+  .ai-meal-chip { height: 34px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--ground); color: var(--quiet); font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer; }
+  .ai-meal-chip.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .ai-meal-chip:active { background: var(--fill); }
+  .ai-meal-chip.on:active { background: var(--accent); }
+  .ai-meal-sum { margin-top: 6px; font-size: 11.5px; font-weight: 700; color: var(--accent); letter-spacing: -0.01em; }
   .ai-res-kcal { margin-left: auto; font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: 0; }
   .ai-res-kcal i { font-style: italic; font-size: 11px; font-weight: 700; color: var(--quiet); margin-left: 2px; }
   .ai-rows { display: flex; flex-direction: column; margin-top: 9px; border-top: 1px solid var(--line); }
@@ -11054,6 +11060,105 @@
     return pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes());
   }
 
+  // ---------- 날짜 기준·한국어 날짜 표현 → YYYY-MM-DD (AI 기록 날짜 인식·보정 · 2026-12-29) ----------
+  // 프롬프트의 '날짜 기준' 한 줄 — 오늘·어제·그저께·1주일 전·지난주 범위를 요일과 함께 계산한다.
+  function aiDateAnchorLine(todayArg) {
+    var t = todayArg || aiKstToday();
+    var y1 = addDays(t, -1), y2 = addDays(t, -2), y7 = addDays(t, -7);
+    var lw0 = addDays(mondayOf(t), -7), lw1 = addDays(mondayOf(t), -1);
+    return '오늘 ' + t + ' ' + WD_KO[dow(t)] + '요일'
+      + ' · 어제 ' + y1 + ' ' + WD_KO[dow(y1)] + '요일'
+      + ' · 그저께 ' + y2 + ' ' + WD_KO[dow(y2)] + '요일'
+      + ' · 1주일 전 ' + y7 + ' ' + WD_KO[dow(y7)] + '요일'
+      + ' · 지난주(' + lw0 + '~' + lw1 + ' 월~일)';
+  }
+  // 오늘 날짜 기준으로 상대·특정 날짜 변환 예시 한 줄
+  function aiDateExampleLine(todayArg) {
+    var t = todayArg || aiKstToday();
+    var y1 = addDays(t, -1), y2 = addDays(t, -2);
+    var lw0 = addDays(mondayOf(t), -7);
+    return '"어제"→' + y1
+      + ' · "그저께"→' + y2 + ' · "엊그제"→' + y2
+      + ' · "3일 전"→' + addDays(t, -3)
+      + ' · "1주일 전"→' + addDays(t, -7)
+      + ' · "지난주 토요일"→' + addDays(lw0, 5)
+      + ' · "' + Number(y1.slice(5, 7)) + '월 ' + Number(y1.slice(8, 10)) + '일"→' + y1
+      + ' · "' + fmtMD(y1) + '"→' + y1;
+  }
+  function aiYMDCheck(y, m, d) {
+    var dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return '';
+    return y + '-' + pad2(m) + '-' + pad2(d);
+  }
+  // 월·일만 말한 날짜(M월 D일 · M/D) — 올해로 계산하되 31일보다 먼 미래면 작년(연말·연초 기록)으로 본다.
+  function aiResolveMonthDay(today, m, d) {
+    if (!(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return '';
+    var y = Number(String(today).slice(0, 4));
+    var s = aiYMDCheck(y, m, d);
+    if (!s) return '';
+    if (daysBetween(today, s) > 31) {
+      var prev = aiYMDCheck(y - 1, m, d);
+      if (prev) return prev;
+    }
+    return s;
+  }
+  // 사용자 원문에 명확한 날짜 표현이 있으면 그 날짜를 계산한다(없으면 '').
+  // '오늘'·'방금'·'지금'이 함께 있으면 오늘 우선(예: "어제 남은 거 오늘 먹음" → 오늘).
+  function aiResolveTextDate(text, todayArg) {
+    var t = String(text || '').trim();
+    if (!t) return '';
+    var today = todayArg || aiKstToday();
+    if (/(오늘|방금|지금|금방)/.test(t)) return today;
+    var m, md;
+    if ((m = t.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/))) {
+      md = aiResolveMonthDay(today, Number(m[1]), Number(m[2]));
+      if (md) return md;
+    }
+    if ((m = t.match(/지난\s*주\s*(월|화|수|목|금|토|일)\s*요일?/))) {
+      var wi = ['일', '월', '화', '수', '목', '금', '토'].indexOf(m[1]);
+      if (wi >= 0) return addDays(mondayOf(today), -7 + ((wi + 6) % 7));
+    }
+    if (/(일주일|일\s*주|한\s*주)\s*전/.test(t)) return addDays(today, -7);
+    var kNum = { '한': 1, '두': 2, '세': 3, '네': 4, '다섯': 5, '여섯': 6, '일곱': 7, '여덟': 8, '아홉': 9, '열': 10 };
+    if ((m = t.match(/(\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*주(?:일)?\s*전/))) {
+      var wks = /^\d+$/.test(m[1]) ? Number(m[1]) : kNum[m[1]];
+      if (wks > 0 && wks <= 12) return addDays(today, -7 * wks);
+    }
+    if ((m = t.match(/(\d+)\s*일\s*전/))) {
+      var nd = Number(m[1]);
+      if (nd > 0 && nd <= 60) return addDays(today, -nd);
+    }
+    if ((m = t.match(/(하루|이틀|사흘|나흘|닷새|엿새|이레)\s*전/))) {
+      var kn = { '하루': 1, '이틀': 2, '사흘': 3, '나흘': 4, '닷새': 5, '엿새': 6, '이레': 7 }[m[1]];
+      if (kn) return addDays(today, -kn);
+    }
+    if (/그저께|그제|엊그제/.test(t)) return addDays(today, -2);
+    if (/어제|어젯밤|전날/.test(t)) return addDays(today, -1);
+    if ((m = t.match(/(^|[^\d\/.])(\d{1,2})\s*[\/.]\s*(\d{1,2})(?![\d\/.])/))) {
+      md = aiResolveMonthDay(today, Number(m[2]), Number(m[3]));
+      if (md) return md;
+    }
+    return '';
+  }
+  // 모델이 날짜를 놓치거나 오늘로 돌려보냈을 때만 사용자 원문의 명확한 날짜 표현으로 보정한다(모델이 이미 다른 날짜를 명시했으면 그대로 둔다).
+  function aiGuardParsedDate(parsed, text, fallbackDate, todayArg) {
+    if (!parsed || typeof parsed !== 'object') return parsed;
+    if (parsed.type !== 'meal' && parsed.type !== 'workout' && parsed.type !== 'inbody' && parsed.type !== 'clarify') return parsed;
+    var today = todayArg || aiKstToday();
+    var want = aiResolveTextDate(text, today);
+    if (!want && fallbackDate) {
+      var fb = String(fallbackDate);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(fb) && Math.abs(daysBetween(today, fb)) <= 31) want = fb;
+    }
+    if (!want || !/^\d{4}-\d{2}-\d{2}$/.test(want)) return parsed;
+    if (Math.abs(daysBetween(today, want)) > 31) return parsed; // 앱이 저장할 수 있는 31일 범위 밖이면 손대지 않는다
+    var cur = /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.date || '')) ? String(parsed.date) : '';
+    if (cur && cur !== today && Math.abs(daysBetween(today, cur)) <= 31) return parsed; // 모델이 이미 오늘이 아닌 날짜를 골랐다
+    if (cur === want) return parsed;
+    parsed.date = want;
+    return parsed;
+  }
+
   // ---------- 일일 50회 제한 (이 기기 카운터 · 날짜는 한국시간 기준) ----------
   function aiQuotaKey() { return LS_AI_QUOTA_PREFIX + appGuideCurrentUid(); }
   function aiQuotaRead() {
@@ -11328,6 +11433,7 @@
     var genLine = '일반 활동 기반 추정 TDEE(BMR×활동계수): ' + (gen.tdee > 0 ? (gen.tdee + ' kcal (BMR ' + gen.bmr + ' × ' + gen.factor + ' · 활동량 ' + (ACTIVITY_LABELS[gen.act] || '미설정') + ')') : '계산 불가');
     var calMode = goals.calorieMode === 'tdee' ? '실측 TDEE 맞춤' : '고정 목표';
     return '지금: ' + today + ' (' + WD_KO[dow(today)] + ') ' + aiKstHM() + ' KST\n'
+      + '날짜 기준: ' + aiDateAnchorLine(today) + '\n'
       + '사용자: ' + (prof.name || (currentUser && currentUser.nickname) || '본인') + (prof.weightKg ? ' · 최근 체중 ' + fmtKg(prof.weightKg) + 'kg' : '') + (targetW ? ' · 목표 ' + fmtKg(targetW) + 'kg' : '') + '\n'
       + '하루 목표: ' + Math.round(num(goals.calories)) + ' kcal · 탄 ' + Math.round(num(goals.carbs)) + 'g · 단 ' + Math.round(num(goals.protein)) + 'g · 지 ' + Math.round(num(goals.fat)) + 'g · 당 상한 ' + Math.round(num(goals.sugarLimit)) + 'g · 방식 ' + calMode + '\n'
       + '목표 설정: ' + (gType ? GOAL_TYPE_LABELS[gType] : '미설정') + (targetW ? ' · 목표 체중 ' + fmtKg(targetW) + 'kg' : '') + (targetD ? ' · 목표일 ' + targetD : '') + ' · 활동량 ' + (ACTIVITY_LABELS[actKey] || '미설정') + ' · TDEE 기준일 ' + (prof.tdeeStartDate || '없음') + '\n'
@@ -11346,7 +11452,11 @@
       aiBuildContext(),
       '',
       '반환 JSON 규칙:',
-      '- 공통 키: "type" ("meal" | "workout" | "inbody" | "goal" | "chat" | "clarify" 중 하나), "comment" (한국어 1~2문장 짧고 친근하게, 추정값은 추정이라고 밝힘). 사용자가 날짜를 명시했을 때만 "date":"YYYY-MM-DD"를 추가한다.',
+      '- 공통 키: "type" ("meal" | "workout" | "inbody" | "goal" | "chat" | "clarify" 중 하나), "comment" (한국어 1~2문장 짧고 친근하게, 추정값은 추정이라고 밝힘). 사용자가 날짜를 말하면 "date":"YYYY-MM-DD"를 추가한다(아래 날짜 규칙).',
+      '- **날짜 규칙(반드시 지킬 것)**: 사용자 문맥의 `날짜 기준` 줄(' + aiDateAnchorLine() + ')이 오늘 기준이다. 사용자가 "어제"·"그저께"·"엊그제"·"N일 전"·"하루 전"·"N주 전"·"1주일 전"·"지난주 토요일"·"12월 21일"·"12/28"처럼 날짜나 기록 시점을 말하면 그 기준으로 계산해 정확한 "date":"YYYY-MM-DD"를 반환한다(meal·workout·inbody·clarify 공통).',
+      '   · 변환 예: ' + aiDateExampleLine(),
+      '   · "어제"=오늘-1일 · "그저께"·"엊그제"=오늘-2일 · "1주일 전"=오늘-7일 · "N일 전"=오늘-N일 · "지난주 요일"=지난주 월~일 안의 그 요일 · "M월 D일"·"M/D"=올해 그 날짜(올해로는 31일 넘게 미래면 작년).',
+      '   · 날짜를 말하지 않았을 때만 "date"를 생략한다(앱이 오늘로 기록한다). "오늘"·"방금"·"지금"이 함께 있으면 기록 날짜는 오늘이다(예: "어제 남은 거 오늘 먹음" → 오늘). "date"는 오늘부터 31일 이내 날짜만 유효하다.',
       '- 사용자 문맥의 날짜·목표·실측 추정 TDEE·일반 활동 기반 추정 TDEE·오늘 누적 섭취·최신 체중/인바디는 지금 앱 데이터다. "오늘 기준 추정 TDEE"·"권장 칼로리"를 물으면 아래 수치를 그대로 근거로 쓴다(임의로 다시 계산하지 않는다).',
       '- "자주 기록한 음식·운동(개인 기억)"에 있는 항목은 사용자가 "아침 그거"·"더단백"·"평소 프로틴"처럼 짧게 말해도 그 항목의 정확한 이름·분량·영양값을 우선 매칭한다.',
       '1) 식단: {"type":"meal","mealType":"아침|점심|저녁|간식","items":[{"name":"쌀밥","unit":"공기","servings":1,"baseKcal":310,"baseCarb":68,"baseProtein":6,"baseFat":1,"baseSugar":0}],"comment":"..."}',
@@ -11736,15 +11846,17 @@
           + '<label><span>당</span><input type="number" inputmode="decimal" data-ai-field="item:' + i + ':sugar" value="' + esc(it.sugar != null ? it.sugar : '') + '"></label>'
           + '</div></div>';
       }).join('');
-      return '<div class="ai-ed"><label class="ai-ed-row"><span>끼니</span><select data-ai-field="mealType">' + opts + '</select></label>' + items + '</div>';
+      return '<div class="ai-ed"><div class="ai-ed-grid2"><label><span>날짜</span><input type="date" data-ai-field="date" aria-label="기록 날짜" value="' + esc(aiValidDate(p.date) || aiKstToday()) + '"></label>'
+        + '<label><span>끼니</span><select data-ai-field="mealType">' + opts + '</select></label></div>' + items + '</div>';
     }
     if (p.type === 'workout') {
       var parts = ['가슴', '등', '하체', '어깨', '이두', '삼두', '유산소', '복근', '전신'];
       if (parts.indexOf(p.part) < 0 && p.part) parts.push(p.part);
       var popts = parts.map(function (x) { return '<option value="' + esc(x) + '"' + (p.part === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('');
       return '<div class="ai-ed">'
-        + '<div class="ai-ed-grid2"><label><span>부위</span><select data-ai-field="part">' + popts + '</select></label>'
-        + '<label><span>제목</span><input type="text" data-ai-field="title" value="' + esc(p.title || '') + '"></label></div>'
+        + '<div class="ai-ed-grid2"><label><span>날짜</span><input type="date" data-ai-field="date" aria-label="기록 날짜" value="' + esc(aiValidDate(p.date) || aiKstToday()) + '"></label>'
+        + '<label><span>부위</span><select data-ai-field="part">' + popts + '</select></label></div>'
+        + '<label><span>제목</span><input type="text" data-ai-field="title" value="' + esc(p.title || '') + '"></label>'
         + '<label><span>요약</span><input type="text" data-ai-field="summary" value="' + esc(p.summary || '') + '"></label>'
         + '<label><span>세트 (무게kg×횟수회 · 원판 종목은 한쪽 무게)</span><input type="text" data-ai-field="detail" value="' + esc(p.detail || '') + '"></label>'
         + '<div class="ai-ed-grid2"><label><span>소모 kcal</span><input type="number" inputmode="numeric" data-ai-field="kcal" value="' + esc(p.kcal || 0) + '"></label>'
@@ -11791,7 +11903,7 @@
     }
     var picked = (m.answered && m.answeredText) ? '<div class="ai-clarify-picked"><span>답</span>' + esc(m.answeredText) + '</div>' : '';
     return '<div class="ai-msg ai-msg-ai" id="ai-card-' + idx + '" data-ai-clarify="' + idx + '"><div class="ai-result ai-clarify' + (active ? '' : ' done') + '">'
-      + '<div class="ai-res-head"><span class="ai-badge ai-badge-clarify">확인</span><span class="ai-res-date">' + esc(aiValidDate(p.date) ? fmtMD(p.date) : '오늘') + '</span></div>'
+      + '<div class="ai-res-head"><span class="ai-badge ai-badge-clarify">확인</span><span class="ai-res-date" data-date="' + esc(aiValidDate(p.date) || aiKstToday()) + '">' + esc(aiCardDateLabel(p.date)) + '</span></div>'
       + '<div class="ai-clarify-q">' + esc(p.question || '') + '</div>'
       + (p.comment ? '<div class="ai-comment">' + esc(p.comment) + '</div>' : '')
       + chips + picked
@@ -11802,20 +11914,32 @@
     if (p.type === 'clarify') return aiClarifyHTML(m, idx);
     if (p.type === 'chat') {
       return '<div class="ai-msg ai-msg-ai" id="ai-card-' + idx + '"><div class="ai-result">'
-        + '<div class="ai-res-head"><span class="ai-badge ai-badge-chat">답변</span><span class="ai-res-date">' + esc(aiValidDate(p.date) ? fmtMD(p.date) : '오늘') + '</span></div>'
+        + '<div class="ai-res-head"><span class="ai-badge ai-badge-chat">답변</span><span class="ai-res-date" data-date="' + esc(aiValidDate(p.date) || aiKstToday()) + '">' + esc(aiCardDateLabel(p.date)) + '</span></div>'
         + '<div class="ai-comment" style="margin-top:8px">' + esc(p.comment || '') + '</div>'
         + '</div></div>';
     }
     var editing = !!m.editing && !m.saved;
     var typeLabel = p.type === 'meal' ? '식단' : p.type === 'workout' ? '운동' : p.type === 'goal' ? '목표' : '체성분';
-    var dateTxt = aiValidDate(p.date) ? fmtMD(p.date) : '오늘';
+    var dateTxt = aiCardDateLabel(p.date);
     var head = '<div class="ai-res-head"><span class="ai-badge">' + typeLabel + '</span>'
       + (p.type === 'meal' ? '<span class="ai-res-tag">' + esc(p.mealType || '') + '</span>' : '')
       + (p.type === 'workout' ? '<span class="ai-res-tag">' + esc(p.part || '') + '</span>' : '')
       + (p.type === 'goal' ? '<span class="ai-res-tag">' + esc(p.mode === 'tdee' ? '실측 TDEE 맞춤' : '고정 목표') + '</span>' : '')
-      + '<span class="ai-res-date">' + esc(dateTxt) + '</span>'
+      + '<span class="ai-res-date" data-date="' + esc(aiValidDate(p.date) || aiKstToday()) + '">' + esc(dateTxt) + '</span>'
       + (p.type === 'meal' ? '<span class="ai-res-kcal">' + kcalFmt(aiMealTotalKcal(p)) + '<i> kcal</i></span>' : '')
       + '</div>';
+    // 식단 카드 상단 원탭 끼니 4버튼 — 탭 즉시 mealType·요약 문구가 바뀌고 [기록 반영] 시 그 끼니로 저장된다
+    var mealPick = '';
+    if (p.type === 'meal' && !m.saved && !editing) {
+      var curMeal = MEALS.indexOf(p.mealType) >= 0 ? p.mealType : MEALS[0];
+      mealPick = '<div class="ai-meal-chips" role="group" aria-label="끼니 선택">'
+        + MEALS.map(function (mt) {
+            var on = mt === curMeal;
+            return '<button type="button" class="ai-meal-chip' + (on ? ' on' : '') + '" data-action="ai-mealtype" data-idx="' + idx + '" data-meal="' + mt + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + mt + '으로 기록">' + mt + '</button>';
+          }).join('')
+        + '</div>'
+        + '<div class="ai-meal-sum" data-meal="' + curMeal + '">' + curMeal + '으로 기록했어요!</div>';
+    }
     var body = '';
     if (editing) body = aiCardEditHTML(p);
     else if (p.type === 'meal') body = aiMealBodyHTML(p, idx, !m.saved);
@@ -11835,7 +11959,7 @@
         + '</div>';
     }
     return '<div class="ai-msg ai-msg-ai" id="ai-card-' + idx + '" data-ai-card="' + idx + '"><div class="ai-result">'
-      + head + body + comment + actions + '</div></div>';
+      + head + mealPick + body + comment + actions + '</div></div>';
   }
   function aiMessagesHTML() {
     var msgs = aiChat.messages || [];
@@ -12091,6 +12215,14 @@
     if (!card || !card.querySelector('[data-ai-field]')) return; // 보기 모드에는 입력칸이 없다 — 그대로 둔다
     var p = m.parsed;
     if (p.type === 'meal' && Array.isArray(p.items)) {
+      // 식단 수정 모달의 날짜 입력값도 반영(비우면 오늘로 저장)
+      var mealDateEl = card.querySelector('[data-ai-field="date"]');
+      if (mealDateEl) {
+        var mealDateV = String(mealDateEl.value == null ? '' : mealDateEl.value).trim();
+        p.date = /^\d{4}-\d{2}-\d{2}$/.test(mealDateV) ? mealDateV : '';
+      }
+      var mealTypeEl = card.querySelector('[data-ai-field="mealType"]');
+      if (mealTypeEl && MEALS.indexOf(String(mealTypeEl.value || '').trim()) >= 0) p.mealType = String(mealTypeEl.value).trim();
       p.items.forEach(function (it, i) {
         var q = function (f) { var el = card.querySelector('[data-ai-field="item:' + i + ':' + f + '"]'); return el ? String(el.value == null ? '' : el.value).trim() : null; };
         var oldCur = { kcal: num(it.kcal), carb: num(it.carb), protein: num(it.protein), fat: num(it.fat), sugar: num(it.sugar) };
@@ -12143,6 +12275,16 @@
     if (!isFinite(diff) || Math.abs(diff) > 31) return '';
     return s;
   }
+  // 카드 상단 날짜 배지 — 오늘은 '오늘', 어제·그저께는 이름과 날짜를 함께, 그 밖은 '12.27 (일)'
+  function aiCardDateLabel(d, todayArg) {
+    var s = aiValidDate(d);
+    if (!s) return '오늘';
+    var today = todayArg || aiKstToday();
+    if (s === today) return '오늘';
+    if (s === addDays(today, -1)) return '어제 · ' + fmtMD(s);
+    if (s === addDays(today, -2)) return '그저께 · ' + fmtMD(s);
+    return fmtMD(s) + ' (' + WD_KO[dow(s)] + ')';
+  }
   function aiNextIdFn(prefix, list) {
     var mx = 0;
     (list || []).forEach(function (x) {
@@ -12177,7 +12319,7 @@
       openMeals[meal] = true;
       persistUser();
       render();
-      toast(names[0] + (names.length > 1 ? ' 외 ' + (names.length - 1) + '개' : '') + ' · ' + meal + '에 추가 (+' + kcalFmt(kcalSum) + ' kcal)');
+      toast(names[0] + (names.length > 1 ? ' 외 ' + (names.length - 1) + '개' : '') + ' · ' + meal + '에 추가 (+' + kcalFmt(kcalSum) + ' kcal)' + (date === aiKstToday() ? '' : ' · ' + fmtMD(date)));
       return true;
     }
     items.forEach(function (it) {
@@ -12190,7 +12332,7 @@
       return { kind: 'meal', name: String(it.name).trim(), serving: String(it.amount || aiAmountLabel(it)).trim(), kcal: num(it.kcal), protein: num(it.protein), carbs: num(it.carb), fat: num(it.fat) };
     }));
     saveLocal(); openMeals[meal] = true; render();
-    toast(namesSummaryForToast(items) + ' · ' + meal + '에 추가 (+' + kcalFmt(items.reduce(function (s, it) { return s + num(it.kcal); }, 0)) + ' kcal)');
+    toast(namesSummaryForToast(items) + ' · ' + meal + '에 추가 (+' + kcalFmt(items.reduce(function (s, it) { return s + num(it.kcal); }, 0)) + ' kcal)' + (date === aiKstToday() ? '' : ' · ' + fmtMD(date)));
     return true;
   }
   function namesSummaryForToast(items) {
@@ -12403,6 +12545,12 @@
     var clarImgs = clarAnswer ? (aiChat.clarifyImages || []).slice() : [];
     var reqImgs = imgs.length ? imgs : clarImgs;
     if (!forceMeal && clarAnswer && MEALS.indexOf(aiChat.clarifyForce) >= 0) forceMeal = aiChat.clarifyForce;
+    // 직전 clarify 카드가 기억한 날짜(예: "어제 이거 먹었어" + 사진) — 답변 때 모델이 날짜를 놓쳐도 그 날짜로 보정한다
+    var clarPrevDate = '';
+    if (clarIdx >= 0) {
+      var clarPrevMsg = aiChat.messages[clarIdx];
+      if (clarPrevMsg && clarPrevMsg.parsed && clarPrevMsg.parsed.type === 'clarify') clarPrevDate = aiValidDate(clarPrevMsg.parsed.date || '') || '';
+    }
     if (clarIdx >= 0 && !clarAnswer) {
       var clarMsg0 = aiChat.messages[clarIdx];
       if (clarMsg0 && clarMsg0.parsed && clarMsg0.parsed.type === 'clarify' && !clarMsg0.answered) {
@@ -12461,6 +12609,8 @@
       var outText = aiExtractText(r.json);
       var parsed = aiParseResponse(outText);
       if (!parsed) throw new Error('AI 응답을 해석하지 못했어요 · 다시 한 번 보내 주세요');
+      // 날짜 안전장치 — 사용자 원문의 "어제"·"그저께"·"N일 전"·"1주일 전"·"12월 21일" 등 명확한 표현을 모델이 놓치거나 오늘로 돌려보냈으면 정확히 보정
+      parsed = aiGuardParsedDate(parsed, text, clarPrevDate);
       // 사진 없는 텍스트 요청에서는 clarify 금지 → 일반 답변으로
       if (parsed.type === 'clarify' && !reqImgs.length) {
         parsed = { type: 'chat', comment: (parsed.question || '') + (parsed.comment ? ' ' + parsed.comment : ''), date: parsed.date || '' };
@@ -13815,6 +13965,17 @@
         aiChat.pendingImages.splice(aiRIdx, 1);
         aiPendingSync();
       }
+      return;
+    }
+    if (action === 'ai-mealtype') {
+      var aiMtIdx = Number(el.dataset.idx);
+      var aiMtMsg = aiChat.messages[aiMtIdx];
+      var aiMtMeal = el.getAttribute('data-meal') || '';
+      if (!aiMtMsg || aiMtMsg.role !== 'ai' || !aiMtMsg.parsed || aiMtMsg.saved || aiMtMsg.parsed.type !== 'meal') return;
+      if (MEALS.indexOf(aiMtMeal) < 0) return;
+      if (aiMtMsg.editing) aiSyncCardEdits(aiMtIdx);
+      aiMtMsg.parsed.mealType = aiMtMeal;
+      if (sheetState && sheetState.type === 'ai') renderSheet();
       return;
     }
     if (action === 'ai-serving' || action === 'ai-serving-step') {
