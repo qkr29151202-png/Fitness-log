@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261229-1300">
+<meta name="app-version" content="20261230-0715">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -3081,6 +3081,21 @@
   .ai-inb span { display: block; font-size: 10.5px; font-weight: 700; color: var(--quiet); }
   .ai-inb b { display: block; margin-top: 1px; font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 20px; line-height: 1.05; white-space: nowrap; }
   .ai-inb b i { font-style: italic; font-size: 10.5px; color: var(--quiet); margin-left: 2px; font-weight: 700; }
+  .ai-inb-conv { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .ai-inb-conv-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; font-size: 12px; font-weight: 700; color: var(--quiet); letter-spacing: -0.01em; }
+  .ai-inb-conv-main em { font-style: normal; font-weight: 700; color: var(--faint); }
+  .ai-inb-conv-main b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 15px; line-height: 1.1; letter-spacing: 0; color: var(--text); }
+  .ai-inb-conv-sub { margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--faint); letter-spacing: -0.01em; line-height: 1.45; }
+  .ai-outfit-lab { display: flex; align-items: baseline; gap: 6px; margin-top: 10px; font-size: 11px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+  .ai-outfit-lab i { font-style: normal; font-size: 10px; font-weight: 600; color: var(--faint); }
+  .ai-outfits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 6px; }
+  .ai-outfit-chip { min-height: 46px; padding: 5px 2px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--ground); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; line-height: 1.15; }
+  .ai-outfit-chip span { font-size: 10.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .ai-outfit-chip i { font-style: italic; font-family: var(--font-num); font-size: 11px; font-weight: 700; color: var(--quiet); }
+  .ai-outfit-chip.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .ai-outfit-chip.on i { color: rgba(255, 255, 255, .86); }
+  .ai-outfit-chip:active { background: var(--fill); }
+  .ai-outfit-chip.on:active { background: var(--accent); }
   .ai-goal { margin-top: 10px; border-top: 1px solid var(--line); }
   .ai-goal-row { display: flex; align-items: baseline; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
   .ai-goal-row:last-child { border-bottom: 0; padding-bottom: 2px; }
@@ -12824,7 +12839,13 @@
       : ('실측 추정 TDEE: null (아직 데이터 부족 · ' + (at ? at.stage + ' ' + at.n + '/7일' : '계산 불가') + ')');
     var genLine = '일반 활동 기반 추정 TDEE(BMR×활동계수): ' + (gen.tdee > 0 ? (gen.tdee + ' kcal (BMR ' + gen.bmr + ' × ' + gen.factor + ' · 활동량 ' + (ACTIVITY_LABELS[gen.act] || '미설정') + ')') : '계산 불가');
     var calMode = goals.calorieMode === 'tdee' ? '실측 TDEE 맞춤' : '고정 목표';
-    return '지금: ' + today + ' (' + WD_KO[dow(today)] + ') ' + aiKstHM() + ' KST\n'
+    var hmNow = aiKstHM();
+    var slotNow = aiTimeSlotFromHM(hmNow);
+    var slotCfg = AI_FAST_SLOT[slotNow] || AI_FAST_SLOT.evening;
+    var convMi = aiMealsForDate(today, hmNow); // 지금까지(기록 시각 <= 현재) 먹은 식단만 — 공복 환산 보정과 같은 기준
+    var foodNow = Math.min(AI_FAST_MEAL_MAX_KG, convMi.kcal * 0.00025);
+    var mealAdjNow = Math.round(Math.min(1.3, slotCfg.baseKg + foodNow) * 10) / 10;
+    return '지금: ' + today + ' (' + WD_KO[dow(today)] + ') ' + hmNow + ' KST\n'
       + '날짜 기준: ' + aiDateAnchorLine(today) + '\n'
       + '사용자: ' + (prof.name || (currentUser && currentUser.nickname) || '본인') + (prof.weightKg ? ' · 최근 체중 ' + fmtKg(prof.weightKg) + 'kg' : '') + (targetW ? ' · 목표 ' + fmtKg(targetW) + 'kg' : '') + '\n'
       + '하루 목표: ' + Math.round(num(goals.calories)) + ' kcal · 탄 ' + Math.round(num(goals.carbs)) + 'g · 단 ' + Math.round(num(goals.protein)) + 'g · 지 ' + Math.round(num(goals.fat)) + 'g · 당 상한 ' + Math.round(num(goals.sugarLimit)) + 'g · 방식 ' + calMode + '\n'
@@ -12833,6 +12854,7 @@
       + genLine + '\n'
       + '최신 체중/인바디: ' + latestW + 'kg\n'
       + '오늘 식단(합계 ' + Math.round(mK) + ' kcal · 탄 ' + Math.round(mC) + 'g · 단 ' + Math.round(mP) + 'g · 지 ' + Math.round(mF) + 'g): ' + mealLines + '\n'
+      + '체중 공복 환산 참고(앱 자동): 지금 ' + hmNow + ' → ' + slotCfg.label + ' 시간대(' + slotCfg.range + ') 기본 ' + slotCfg.baseKg.toFixed(1) + 'kg + 오늘 식단 ' + convMi.count + '건 ' + convMi.kcal + 'kcal 비례 ' + (Math.round(foodNow * 10) / 10).toFixed(1) + 'kg(최대 0.5) = 식사/수분 ' + mealAdjNow.toFixed(1) + 'kg · 옷 차림 0/0.5/1.0/1.8kg(맨몸·속옷/운동복·반팔/일상복·긴팔/두꺼운 외투) → 앱이 공복 환산 체중을 inbody.history.weightKg에 저장\n'
       + '오늘 운동: ' + woLines + '\n'
       + '최근 체중/인바디: ' + weights + '\n'
       + aiMemoryPrompt();
@@ -12869,9 +12891,12 @@
       '   - 바벨·스미스 등 원판 종목(벤치프레스·스쿼트·데드리프트·오버헤드프레스·바벨로우·밀리터리프레스 등)의 무게는 총중량이 아니라 한쪽 원판 무게 = (총중량-20kg)/2, 5kg 단위로 적는다. 예: 벤치프레스 총 100kg×5회 3세트 → "40kg×5회 · 40kg×5회 · 40kg×5회". 총중량이 20kg이면 "0kg×5회".',
       '   - 덤벨·케이블·머신·맨몸 종목은 총중량을 그대로 적는다. 유산소는 "40분"처럼 시간만 적는다.',
       '   - kcal·durationMin은 사용자가 말했거나 계산 근거가 있을 때만, 모르면 0. detail을 만들 수 없으면 빈 문자열.',
-      '3) 체중·인바디: {"type":"inbody","weight":0,"muscle":null,"fatPct":null,"comment":"..."} (점수가 보이면 "score":0~100 추가)',
-      '   - weight(체중 kg)는 필수. muscle(골격근량 kg)·fatPct(체지방률 %)는 말이나 사진에 있을 때만 숫자로, 없으면 null. 추정하지 않는다.',
+      '3) 체중·인바디: {"type":"inbody","weight":0,"muscle":null,"fatPct":null,"outfit":null,"fasting":null,"comment":"..."} (점수가 보이면 "score":0~100 추가)',
+      '   - weight(체중 kg)는 필수. **사용자가 말했거나 사진에서 읽은 실측 체중을 그대로** 넣는다. 공복 환산(옷·식사·수분 차감)은 앱이 현재 시각과 오늘 식단(위 체중 공복 환산 참고 줄)으로 자동 계산하므로 절대 미리 빼지 않는다.',
+      '   - muscle(골격근량 kg)·fatPct(체지방률 %)는 말이나 사진에 있을 때만 숫자로, 없으면 null. 추정하지 않는다.',
       '   - 인바디 결과지 사진이면 체중·골격근량·체지방률 숫자를 사진에서 그대로 읽는다. 흐리거나 안 보이면 null. 점수(예: 80점·InBody Score)가 보이면 score에 넣는다.',
+      '   - "outfit"은 사용자가 옷 차림을 말했을 때만 "맨몸|운동복|일상복|외투" 중 하나로 넣는다(맨몸·속옷·나체=맨몸, 운동복·반팔·쇼츠=운동복, 일상복·긴팔·청바지=일상복, 두꺼운 외투·패딩·코트=외투). 말하지 않았으면 null로 둔다.',
+      '   - "fasting"은 사용자가 "공복"·"아침 공복"·"밥 먹기 전"·"기상 직후"라고 말했으면 true, "식후"·"밥 먹고"·"먹고 나서"면 false. 말하지 않았으면 null로 둔다. 옷 차림·공복 여부는 clarify로 묻지 않는다(카드의 옷 차림 1탭 칩으로 고름).',
       '   - 사진이 여러 장이면(예: 인바디 결과지 앞·뒤, 식단 사진 여러 장) 모두 합쳐서 한 번에 기록한다. 식단 사진이 여러 장이면 모든 사진의 음식을 items에 합친다. 사진과 텍스트가 함께 있으면 둘 다 반영한다.',
       '4) 목표 칼로리 변경: {"type":"goal","mode":"tdee|fixed","calories":0,"comment":"..."}',
       '   - AI가 바꿀 수 있는 것은 하루 목표 칼로리(mode·calories)와, 사용자가 직접 말한 경우에만 탄단지(carbs·protein·fat g 또는 "macroRatio" 비율)뿐이다.',
@@ -12888,6 +12913,7 @@
       '     ③ 카페 음료 사진(라떼·스무디·프라푸치노 등)인데 우유·당·시럽을 안 적음 → question "음료 종류와 당도는 어떤가요?" options ["아메리카노(무당)","라떼(무가당)","달달한 시럽 추가"]',
       '   - question은 짧은 질문 1개, options는 탭 한 번으로 답할 2~4개 짧은 선택지, message는 한 줄 안내(예: "부위에 따라 열량 차이가 커요").',
       '   - 절대 clarify를 내지 않고 바로 기록(meal)할 때: 사용자가 이미 글로 부위·종류·건더기·당도를 적었을 때 · 단일 과일·밥·계란·영양성분표·인바디 결과지·포장 과자·제품 라벨처럼 칼로리가 명확할 때 · 사진이 없는 텍스트 입력 · 직전 턴에 이미 clarify 질문을 했고 지금 그 답변을 받은 턴(이때는 절대 다시 clarify 금지, 직전 사진+답변으로 바로 최종 meal).',
+      '   - 체중·인바디의 옷 차림·공복 여부·시각은 앱이 카드의 옷 차림 1탭 칩과 현재 시각·오늘 식단으로 자동 처리하므로 clarify로 묻지 않고, inbody 카드의 outfit·fasting 필드로만 남긴다.',
       '- 기록·변경 요청이면 반드시 meal/workout/inbody/goal 중 적절한 type으로. 질문·조언만 있으면 chat.',
       '- JSON 외의 텍스트(코드펜스 포함)는 절대 출력하지 않는다.'
     ].join('\n');
@@ -13068,9 +13094,12 @@
       var w = numOrNull(obj.weight);
       if (!(w > 0)) return { type: 'chat', comment: comment || '체중을 읽지 못했어요. 숫자로 다시 보내 주세요.', date: date };
       var mus = numOrNull(obj.muscle), fp = numOrNull(obj.fatPct), sc = numOrNull(obj.score);
+      var outfitIn = aiNormOutfitKey(obj.outfit);
+      var fastIn = (obj.fasting === true || obj.fasting === 'true') ? true : ((obj.fasting === false || obj.fasting === 'false') ? false : null);
       return {
         type: 'inbody', weight: round1(w), muscle: mus > 0 ? round1(mus) : null,
         fatPct: fp > 0 && fp <= 100 ? round1(fp) : null, score: sc != null && sc >= 0 && sc <= 100 ? Math.round(sc) : null,
+        outfit: outfitIn || '', fasting: fastIn,
         comment: comment, date: date
       };
     }
@@ -13195,12 +13224,198 @@
     if (chips) h += '<div class="ai-chips">' + chips + '</div>';
     return h;
   }
-  function aiInbodyBodyHTML(p) {
-    return '<div class="ai-inb">'
-      + '<div><span>체중</span><b>' + (p.weight > 0 ? fmtKg(p.weight) : '—') + '<i>kg</i></b></div>'
+  // ---------- 체중 공복 환산 (옷 차림 1탭 칩 + 현재 시각·오늘 식단 자동 보정 · 2026-12-30) ----------
+  // 아무 때나 입은 옷 차림으로 잰 체중(텍스트·인바디 사진)을 공복 환산 체중으로 바꿔 inbody.history.weightKg에 저장한다.
+  // 실측 원본은 rawWeightKg·note로 보존. 사용자가 옷을 말로 적었으면 재질문 없이 그 차림으로 계산한다.
+  // ===== FASTING_WEIGHT_PURE_START =====
+  var AI_OUTFITS = [
+    { key: '맨몸', label: '맨몸·속옷', kg: 0 },
+    { key: '운동복', label: '운동복·반팔', kg: 0.5 },
+    { key: '일상복', label: '일상복·긴팔', kg: 1.0 },
+    { key: '외투', label: '두꺼운 외투', kg: 1.8 }
+  ];
+  // 시간대 기본 수분·위장 보정 — 05~10시 공복 시간대 0 · 10~15시 0.4 · 15시~ 0.8
+  var AI_FAST_SLOT = {
+    morning: { label: '아침', range: '05~10시', baseKg: 0 },
+    midday: { label: '낮', range: '10~15시', baseKg: 0.4 },
+    evening: { label: '저녁', range: '15시~', baseKg: 0.8 }
+  };
+  var AI_FAST_MEAL_MAX_KG = 0.5; // 오늘 식단 kcal 비례 추가분(0.00025kg/kcal) 상한
+  function aiOutfitOption(key) {
+    for (var i = 0; i < AI_OUTFITS.length; i++) if (AI_OUTFITS[i].key === key) return AI_OUTFITS[i];
+    return null;
+  }
+  function aiOutfitKeyFromText(t) {
+    var s = String(t || '');
+    if (!s) return '';
+    if (/(맨몸|알몸|나체|속옷|벗고|벗은|홀딱|누드)/.test(s)) return '맨몸';
+    if (/(외투|패딩|코트|자켓|재킷|점퍼|다운|후리스|플리스|방한복)/.test(s)) return '외투';
+    if (/(운동복|반팔|쇼츠|헬스복|트레이닝복|운동\s*바지|반바지)/.test(s)) return '운동복';
+    if (/(일상복|긴팔|맨투맨|후드|청바지|바지|셔츠|니트|가디건|티셔츠|옷\s*입고)/.test(s)) return '일상복';
+    return '';
+  }
+  function aiNormOutfitKey(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    if (aiOutfitOption(s)) return s;
+    return aiOutfitKeyFromText(s);
+  }
+  function aiFastingFromText(t) {
+    var s = String(t || '');
+    if (!s) return null;
+    if (/(식후|먹고\s*나서|먹고\s*잼|먹고\s*잰|밥\s*먹고|식사\s*후|커피\s*마시고|물\s*마시고|마시고\s*잰)/.test(s)) return false;
+    if (/(공복|식전|밥\s*먹기\s*전|먹기\s*전|기상\s*직후|일어나서|잠\s*깨고)/.test(s)) return true;
+    return null;
+  }
+  function aiTimeSlotFromText(t) {
+    var s = String(t || '');
+    if (!s) return '';
+    if (/(아침|기상|일어나|잠\s*깨고|출근\s*전|모닝)/.test(s)) return 'morning';
+    if (/(점심|낮에|런치|한낮)/.test(s)) return 'midday';
+    if (/(저녁|밤|퇴근\s*후|야간|자기\s*전)/.test(s)) return 'evening';
+    return '';
+  }
+  function aiTimeSlotFromHM(hm) {
+    var m = String(hm || '').match(/^(\d{1,2}):/);
+    if (!m) return 'evening';
+    var h = Number(m[1]);
+    if (h >= 5 && h < 10) return 'morning';
+    if (h >= 10 && h < 15) return 'midday';
+    return 'evening';
+  }
+  function aiInbodyOutfitDefault(slotKey) {
+    return slotKey === 'morning' ? '맨몸' : '일상복';
+  }
+  // 공복 환산 계산 — 실측 체중에서 옷 무게 + 식사/수분 보정(시간대 기본 + 오늘 식단 kcal 비례, 최대 1.3kg)을 뺀다.
+  // fasting=true(공복·식전 명시)면 식사/수분 보정 0.
+  function fastingWeightCalc(o) {
+    o = o || {};
+    var raw = Number(o.rawKg);
+    if (!isFinite(raw) || raw <= 0) return null;
+    var outfit = aiOutfitOption(o.outfitKey) || AI_OUTFITS[0];
+    var slotKey = AI_FAST_SLOT[o.timeSlot] ? o.timeSlot : 'evening';
+    var slot = AI_FAST_SLOT[slotKey];
+    var kcal = Math.max(0, Number(o.mealsKcal) || 0);
+    var fasting = o.fasting === true;
+    var food = Math.min(AI_FAST_MEAL_MAX_KG, kcal * 0.00025);
+    var mealAdj = 0;
+    if (!fasting) {
+      mealAdj = Math.round(Math.min(1.3, slot.baseKg + food) * 10) / 10;
+    }
+    var outfitKg = outfit.kg;
+    var totalAdj = Math.round((outfitKg + mealAdj) * 10) / 10;
+    var converted = Math.round((raw - totalAdj) * 10) / 10;
+    if (converted < 20) converted = Math.round(raw * 10) / 10;
+    return {
+      rawKg: Math.round(raw * 10) / 10, convertedKg: converted,
+      outfitKey: outfit.key, outfitLabel: outfit.label, outfitKg: outfitKg,
+      timeSlot: slotKey, timeSlotLabel: slot.label, slotBaseKg: slot.baseKg,
+      fasting: fasting, mealKcal: Math.round(kcal), mealAdjKg: mealAdj,
+      totalAdjKg: totalAdj
+    };
+  }
+  // ===== FASTING_WEIGHT_PURE_END =====
+  function aiInbodyInit(p, text) {
+    if (!p || p.type !== 'inbody') return p;
+    if (!p.hm) p.hm = aiKstHM();
+    var t = String(text || '');
+    var slotText = aiTimeSlotFromText(t);
+    var fastText = aiFastingFromText(t);
+    var outfitText = aiOutfitKeyFromText(t);
+    if (outfitText) { p.outfit = outfitText; p.outfitSrc = 'text'; }
+    else if (p.outfit && aiOutfitOption(p.outfit)) { p.outfitSrc = p.outfitSrc || 'ai'; }
+    else { p.outfit = ''; }
+    if (fastText === true) { p.fasting = true; p.fastingSrc = 'text'; }
+    else if (fastText === false && p.fasting == null) { p.fasting = false; p.fastingSrc = 'text'; }
+    p.timeSlot = slotText || aiTimeSlotFromHM(p.hm);
+    p.timeSlotSrc = slotText ? 'text' : 'clock';
+    if (!p.outfit) { p.outfit = aiInbodyOutfitDefault(p.timeSlot); p.outfitSrc = 'default'; }
+    return p;
+  }
+  // 식단 기록 시각(HH:MM) — 공복 환산에서 측정 시각 이후에 기록된 식단은 빼고 센다
+  function aiMealHM(m) {
+    var t = String((m && m.time) || '');
+    var mm = t.match(/(\d{1,2}):(\d{2})/);
+    if (!mm) return '';
+    return ('0' + mm[1]).slice(-2) + ':' + mm[2];
+  }
+  function aiSlotCutoffHM(slotKey) {
+    return slotKey === 'morning' ? '10:00' : (slotKey === 'midday' ? '15:00' : '23:59');
+  }
+  // 그 날짜의 식단(멀티 DATA.days + 로컬 임시 기록) — 공복 환산의 식사/수분 보정 근거
+  // cutoffHM이 있으면 기록 시각이 그 이후인 식단은 제외한다(아침 체중에 점심·저녁 식단이 섞이지 않게).
+  function aiMealsForDate(dateStr, cutoffHM) {
+    var d = String(dateStr || '');
+    var meals = [];
+    if (DATA && DATA.days && DATA.days[d] && Array.isArray(DATA.days[d].meals)) meals = meals.concat(DATA.days[d].meals);
+    (localEntries || []).forEach(function (e) { if (e && e.kind === 'meal' && e.date === d) meals.push(e); });
+    var cutoff = String(cutoffHM || '');
+    var kcal = 0, count = 0;
+    meals.forEach(function (m) {
+      var mh = aiMealHM(m);
+      if (cutoff && mh && mh > cutoff) return;
+      kcal += num(m && m.kcal);
+      count += 1;
+    });
+    return { date: d, meals: meals, count: count, kcal: Math.round(kcal) };
+  }
+  function aiInbodyConv(p) {
+    if (!p || p.type !== 'inbody') return null;
+    var hm = p.hm || aiKstHM();
+    var slot = AI_FAST_SLOT[p.timeSlot] ? p.timeSlot : aiTimeSlotFromHM(hm);
+    var outfitKey = aiOutfitOption(p.outfit) ? p.outfit : aiInbodyOutfitDefault(slot);
+    var today = aiKstToday();
+    var date = aiValidDate(p.date) || today;
+    // 측정 시각: 원문에 시각대가 있으면 그 시간대 끝, 오늘·현재 시각이면 지금까지, 지난 날짜의 기본 시각대면 그 시간대 끝까지
+    var cutoff = (p.timeSlotSrc === 'text' || date !== today) ? aiSlotCutoffHM(slot) : hm;
+    var mi = aiMealsForDate(date, cutoff);
+    var c = fastingWeightCalc({ rawKg: numOrNull(p.weight), outfitKey: outfitKey, timeSlot: slot, fasting: p.fasting === true, mealsKcal: mi.kcal });
+    if (!c) return null;
+    c.date = date; c.mealCount = mi.count; c.hm = hm; c.cutoff = cutoff;
+    return c;
+  }
+  function aiInbodyConvHTML(p) {
+    var c = aiInbodyConv(p);
+    if (!c) return '';
+    var outfitPart = '옷 ' + (c.outfitKg > 0 ? '-' + fmtKg(c.outfitKg) : '0');
+    var mealPart = '식사/수분 ' + (c.mealAdjKg > 0 ? '-' + fmtKg(c.mealAdjKg) : '0');
+    var basis = c.hm + ' 기준';
+    if (c.fasting) basis += ' · 공복';
+    else if (c.mealCount > 0) basis += ' · 식단 ' + fmtNum(c.mealKcal) + ' kcal';
+    else basis += ' · 식단 0건';
+    return '<div class="ai-inb-conv" data-conv-raw="' + esc(fmtKg(c.rawKg)) + '" data-conv-kg="' + esc(fmtKg(c.convertedKg)) + '" data-conv-outfit="' + esc(c.outfitKey) + '" data-conv-meal="' + esc(fmtKg(c.mealAdjKg)) + '">'
+      + '<div class="ai-inb-conv-main"><span>실측 ' + esc(fmtKg(c.rawKg)) + 'kg</span><em aria-hidden="true">→</em><b>공복 환산 ' + esc(fmtKg(c.convertedKg)) + 'kg</b></div>'
+      + '<div class="ai-inb-conv-sub">(' + esc(outfitPart) + ' · ' + esc(mealPart) + ') · ' + esc(basis) + '</div>'
+      + '</div>';
+  }
+  function aiInbodyBodyHTML(p, idx, showChips) {
+    var c = aiInbodyConv(p);
+    var mainKg = c ? c.convertedKg : num(p.weight);
+    var h = '<div class="ai-inb">'
+      + '<div><span>' + (c ? '공복 환산' : '체중') + '</span><b>' + (mainKg > 0 ? fmtKg(mainKg) : '—') + '<i>kg</i></b></div>'
       + '<div><span>골격근</span><b>' + (p.muscle > 0 ? fmtKg(p.muscle) : '—') + '<i>kg</i></b></div>'
       + '<div><span>체지방률</span><b>' + (p.fatPct > 0 ? fmtKg(p.fatPct) : '—') + '<i>%</i></b></div>'
-      + '</div>';
+      + '</div>'
+      + aiInbodyConvHTML(p);
+    if (c && showChips) {
+      var hint = p.outfitSrc === 'text' ? '입력에서 인식' : (p.outfitSrc === 'default' ? '기본 선택 · 탭해서 바꿔요' : '탭 1번으로 바꿔요');
+      h += '<div class="ai-outfit-lab">입은 옷 <i>' + hint + '</i></div>'
+        + '<div class="ai-outfits" role="group" aria-label="입은 옷 차림">'
+        + AI_OUTFITS.map(function (o) {
+            var on = o.key === c.outfitKey;
+            return '<button type="button" class="ai-outfit-chip' + (on ? ' on' : '') + '" data-action="ai-outfit" data-idx="' + idx + '" data-outfit="' + o.key + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(o.label) + ' ' + (o.kg > 0 ? '-' + fmtKg(o.kg) + 'kg' : '0kg') + '">'
+              + '<span>' + esc(o.label) + '</span><i>' + (o.kg > 0 ? '-' + fmtKg(o.kg) + 'kg' : '0kg') + '</i></button>';
+          }).join('')
+        + '</div>';
+    }
+    return h;
+  }
+  function aiInbodyNote(c, hm) {
+    if (!c) return 'AI 기록';
+    var t = hm || c.hm || '';
+    var mealTxt = (c.fasting || c.mealAdjKg <= 0) ? '공복' : '식후';
+    return t + ' ' + c.outfitLabel + '·' + mealTxt + ' 실측 ' + fmtKg(c.rawKg) + 'kg → 공복 환산 ' + fmtKg(c.convertedKg) + 'kg'
+      + ' (옷 ' + (c.outfitKg > 0 ? '-' + fmtKg(c.outfitKg) : '0') + ' · 식사/수분 ' + (c.mealAdjKg > 0 ? '-' + fmtKg(c.mealAdjKg) : '0') + ')';
   }
   // 목표 칼로리 변경 카드 — 바뀐 값만 앞(→) 값과 함께 보여 준다 (목표 체중·목표일·목표 유형 등은 다루지 않는다)
   function aiGoalBodyHTML(p) {
@@ -13267,7 +13482,7 @@
     }
     return '<div class="ai-ed">'
       + '<div class="ai-ed-grid3">'
-      + '<label><span>체중(kg)</span><input type="number" inputmode="decimal" data-ai-field="weight" value="' + esc(p.weight != null ? p.weight : '') + '"></label>'
+      + '<label><span>실측 체중(kg)</span><input type="number" inputmode="decimal" data-ai-field="weight" value="' + esc(p.weight != null ? p.weight : '') + '"></label>'
       + '<label><span>골격근(kg)</span><input type="number" inputmode="decimal" data-ai-field="muscle" value="' + esc(p.muscle != null ? p.muscle : '') + '" placeholder="—"></label>'
       + '<label><span>체지방률(%)</span><input type="number" inputmode="decimal" data-ai-field="fatPct" value="' + esc(p.fatPct != null ? p.fatPct : '') + '" placeholder="—"></label>'
       + '</div>'
@@ -13337,7 +13552,7 @@
     else if (p.type === 'meal') body = aiMealBodyHTML(p, idx, !m.saved);
     else if (p.type === 'workout') body = aiWorkoutBodyHTML(p);
     else if (p.type === 'goal') body = aiGoalBodyHTML(p);
-    else body = aiInbodyBodyHTML(p);
+    else body = aiInbodyBodyHTML(p, idx, !m.saved);
     var comment = (!editing && p.comment) ? '<div class="ai-comment">' + esc(p.comment) + '</div>' : '';
     var actions = '';
     if (m.saved) {
@@ -13774,9 +13989,11 @@
   }
   function aiSaveInbody(p) {
     var date = aiValidDate(p.date) || aiKstToday();
-    var w = numOrNull(p.weight);
-    if (!(w >= 20 && w <= 300)) { toast('체중을 확인해 주세요 (20~300kg)'); return false; }
+    var rawW = numOrNull(p.weight);
+    if (!(rawW >= 20 && rawW <= 300)) { toast('체중을 확인해 주세요 (20~300kg)'); return false; }
     var hm = aiKstHM();
+    var conv = aiInbodyConv(p);
+    var w = conv ? conv.convertedKg : rawW;
     var isMulti = MODE === 'multi' && currentUser && !viewingUser;
     var hist = null, hit = -1;
     if (isMulti) {
@@ -13789,8 +14006,16 @@
       date: date, time: hm, weightKg: round1(w),
       skeletalMuscleKg: num(p.muscle) > 0 ? round1(p.muscle) : null,
       bodyFatPct: num(p.fatPct) > 0 ? round1(p.fatPct) : null,
-      estimated: false, note: 'AI 기록', updatedAt: nowIso()
+      estimated: false, note: conv ? aiInbodyNote(conv, hm) : 'AI 기록', updatedAt: nowIso()
     };
+    if (conv) {
+      payload.rawWeightKg = round1(conv.rawKg);
+      payload.correctionKg = round1(conv.totalAdjKg);
+      payload.outfit = conv.outfitKey;
+      payload.outfitKg = round1(conv.outfitKg);
+      payload.mealAdjKg = round1(conv.mealAdjKg);
+      payload.fasting = conv.fasting;
+    }
     if (p.score != null && numOrNull(p.score) != null) payload.score = Math.round(num(p.score));
     if (payload.skeletalMuscleKg == null || payload.bodyFatPct == null) {
       var est = estimateInbodyFromWeight(payload.weightKg, inbodyRecords(), { excludeId: hit >= 0 ? (hist[hit].id || '') : '', beforeDate: date });
@@ -13801,22 +14026,23 @@
       }
     }
     var estTxt = payload.estimated ? ' · 추정 인바디 자동 계산' : '';
+    var convTxt = conv ? ' · 실측 ' + fmtKg(conv.rawKg) + 'kg' : '';
     if (isMulti) {
       if (hit >= 0) {
         var old = hist[hit];
         hist[hit] = Object.assign({}, old, payload, { id: old.id || ('ib-' + date.replace(/-/g, '')) });
         persistUser(); render();
-        toast('기존 날짜 기록 업데이트 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')' + estTxt);
+        toast('기존 날짜 기록 업데이트 · 공복 환산 ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + convTxt + ')' + estTxt);
         return true;
       }
       hist.push(Object.assign({ id: 'ib-' + date.replace(/-/g, ''), createdAt: nowIso() }, payload));
       persistUser(); render();
-      toast('인바디 기록 추가 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')' + estTxt);
+      toast('인바디 기록 추가 · 공복 환산 ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + convTxt + ')' + estTxt);
       return true;
     }
     localEntries.push(Object.assign({ id: uid('loc-inbody'), kind: 'inbody', createdAt: nowIso() }, payload));
     saveLocal(); render();
-    toast('체중 기록 추가 · ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + ')');
+    toast('체중 기록 추가 · 공복 환산 ' + fmtKg(payload.weightKg) + 'kg (' + fmtMD(date) + convTxt + ')');
     return true;
   }
   // 목표 칼로리만 반영 — 허용: goals.calories·calorieMode('tdee'|'fixed') + 요청 시 탄단지(비율·g)만.
@@ -14003,6 +14229,7 @@
       if (!parsed) throw new Error('AI 응답을 해석하지 못했어요 · 다시 한 번 보내 주세요');
       // 날짜 안전장치 — 사용자 원문의 "어제"·"그저께"·"N일 전"·"1주일 전"·"12월 21일" 등 명확한 표현을 모델이 놓치거나 오늘로 돌려보냈으면 정확히 보정
       parsed = aiGuardParsedDate(parsed, text, clarPrevDate);
+      if (parsed.type === 'inbody') parsed = aiInbodyInit(parsed, text); // 옷 차림·공복·시각대를 원문에서 읽고 없으면 시각 기준 기본값
       // 사진 없는 텍스트 요청에서는 clarify 금지 → 일반 답변으로
       if (parsed.type === 'clarify' && !reqImgs.length) {
         parsed = { type: 'chat', comment: (parsed.question || '') + (parsed.comment ? ' ' + parsed.comment : ''), date: parsed.date || '' };
@@ -15402,6 +15629,18 @@
       if (!aiIt) return;
       var aiNextSv = action === 'ai-serving' ? Number(el.dataset.servings) : (num(aiIt.servings) > 0 ? num(aiIt.servings) : 1) + Number(el.dataset.delta);
       aiApplyServing(aiIt, Math.round(Math.max(0.25, aiNextSv) * 100) / 100);
+      if (sheetState && sheetState.type === 'ai') renderSheet();
+      return;
+    }
+    if (action === 'ai-outfit') {
+      var aiOutIdx = Number(el.dataset.idx);
+      var aiOutMsg = aiChat.messages[aiOutIdx];
+      var aiOutKey = el.getAttribute('data-outfit') || '';
+      if (!aiOutMsg || aiOutMsg.role !== 'ai' || !aiOutMsg.parsed || aiOutMsg.saved || aiOutMsg.parsed.type !== 'inbody') return;
+      if (!aiOutfitOption(aiOutKey)) return;
+      if (aiOutMsg.editing) aiSyncCardEdits(aiOutIdx);
+      aiOutMsg.parsed.outfit = aiOutKey;
+      aiOutMsg.parsed.outfitSrc = 'user';
       if (sheetState && sheetState.type === 'ai') renderSheet();
       return;
     }
