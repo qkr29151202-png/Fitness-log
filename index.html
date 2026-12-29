@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261230-0735">
+<meta name="app-version" content="20261230-0845">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2770,6 +2770,10 @@
   .wzs-row-lab { flex: 0 0 46px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; line-height: 1.15; }
   .wzs-row-lab-t { font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--quiet); white-space: nowrap; }
   .wzs-row-lab-r { font-size: 9.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--accent); white-space: nowrap; line-height: 1.2; }
+  /* 5/3/1 AMRAP 마지막 세트(5+ · 3+ · 1+): 라벨에 `5+ · AMRAP` 배지 + 횟수 단위 `+회` 오렌지 */
+  .wzs-row.amrap .wzs-row-lab { flex-basis: 58px; }
+  .wzs-row-lab-p { display: inline-block; padding: 1px 3px; border-radius: 0; background: var(--accent); color: var(--on-accent); font-size: 8.5px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; line-height: 1.25; }
+  .wzs-unit.amrap { color: var(--accent); font-weight: 900; letter-spacing: -0.02em; }
   .wzs-done {
     flex: 0 0 48px; height: 42px; min-width: 0; padding: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center;
     border: 1px solid var(--text); border-radius: 0; background: transparent; color: var(--text);
@@ -7165,6 +7169,7 @@
   //  ③ 5/3/1 틀: newTM = newE1rm × 0.90 → 남은 세트 무게 = newTM × 주차별 해당 세트 %
   //  ④ 최소 단위: 원판 종목 = 한쪽 원판 5kg 단위(총 10kg 스텝, 최소 한쪽 5kg) · 비원판 = 총중량 2.5kg 단위(최소 2.5kg)
   //  ⑤ 1회 증량 상한: +10% 또는 총 +10kg (비원판은 더 작은 값, 원판은 한 단계 총 +10kg까지 허용)
+  //     · RIR 5+ 또는 목표 횟수보다 3회 이상 초과 수행(가중 증량): 상한 캡 대폭 완화 — 원판 한쪽 +15kg(총 +30kg) · 비원판 +30%까지
   //     감량(못 채웠어요·목표보다 무거움): -5~-10% 구간의 중앙(-7.5%)을 목표로 최소 단위 반올림, 변화가 없으면 한 단계 내림
   //  ⑥ 주차별 목표 RIR과 비교해 실제가 +1 이상 여유로우면 남은 세트 증량, -1 이하로 무거우면 안전 감량, 그 사이면 유지 (2026-12-29)
   // RIR 버튼 — 숫자만 쓰지 않고 직관적인 여유 개수·체감 설명을 함께 표시 (2026-12-29 확정)
@@ -7190,7 +7195,7 @@
     if (n === 1.5) return '1~2';
     return String(Math.round(n * 10) / 10);
   }
-  var RIR_RULES = { PLATE_UNIT: 5, BAR_KG: 20, NONPLATE_UNIT: 2.5, INC_PCT: 0.10, INC_KG: 10, DEC_FACTOR: 0.925, TM_RATIO: 0.90, EPLEY_DIV: 30 };
+  var RIR_RULES = { PLATE_UNIT: 5, BAR_KG: 20, NONPLATE_UNIT: 2.5, INC_PCT: 0.10, INC_KG: 10, INC_PCT_BIG: 0.30, INC_KG_BIG: 30, DEC_FACTOR: 0.925, TM_RATIO: 0.90, EPLEY_DIV: 30 };
   function rirOption(id) {
     for (var i = 0; i < RIR_OPTIONS.length; i++) if (RIR_OPTIONS[i].id === id) return RIR_OPTIONS[i];
     return null;
@@ -7215,7 +7220,8 @@
   function rirDispToTotal(d, plate) { return plate ? rirTotalFromSide(d) : d; }
   // opts: { choice, setIdx(0~2), weight(입력 표시 단위 — 원판이면 한쪽 원판), reps, plate, pcts(주차별 세트 %),
   //         plusLast(마지막 세트 AMRAP 여부), currentWeights[3](입력값 — 원판이면 한쪽), plannedWeights[3](기본 목표 — 같은 표시 단위),
-  //         targetRir(이 세트의 목표 RIR 수치 — 없으면 예전처럼 선택값만으로 판정) }
+  //         targetRir(이 세트의 목표 RIR 수치 — 없으면 예전처럼 선택값만으로 판정),
+  //         targetReps[3](세트별 목표 횟수 — 5/3/1 5·3·1…, 목표보다 3회 이상 초과 수행 판정용) }
   function rirRecommend(inp) {
     inp = inp || {};
     var opt = rirOption(inp.choice);
@@ -7224,11 +7230,13 @@
     var plate = !!inp.plate;
     var pcts = (inp.pcts && inp.pcts.length) ? inp.pcts : [];
     var targetRir = (inp.targetRir != null && inp.targetRir !== '' && isFinite(Number(inp.targetRir))) ? Number(inp.targetRir) : null;
+    var targetRepsArr = (inp.targetReps && inp.targetReps.length) ? inp.targetReps : [];
+    var targetRep = (targetRepsArr[sIdx] != null && targetRepsArr[sIdx] !== '' && isFinite(Number(targetRepsArr[sIdx]))) ? Number(targetRepsArr[sIdx]) : null;
     var res = {
       ok: false, choice: inp.choice || '', setIdx: sIdx, level: 'invalid', plate: plate,
       label: '', big: '', chip: '', reason: '', showApply: false, apply: [],
       e1rm: 0, tm: 0, total: 0, effectiveReps: 0, recIdx: -1, recWeight: 0,
-      deltaDisp: 0, deltaPct: 0, capped: false, targetRir: targetRir, actualRir: 0, verdict: ''
+      deltaDisp: 0, deltaPct: 0, capped: false, weighted: false, overReps: 0, targetRir: targetRir, actualRir: 0, verdict: ''
     };
     if (!opt) { res.reason = '세트 강도를 선택해 주세요'; return res; }
     var w = rirNum(inp.weight), r = rirNum(inp.reps);
@@ -7237,6 +7245,8 @@
       return res;
     }
     r = Math.round(r);
+    var overReps = targetRep != null ? (r - targetRep) : 0;
+    res.overReps = overReps;
     var totalCur = rirDispToTotal(w, plate);
     res.total = Math.round(totalCur * 100) / 100;
     res.effectiveReps = r;
@@ -7326,6 +7336,10 @@
         return res;
       }
       var anyInc = false;
+      // 가중 증량 판정 — RIR 5+ 이거나 목표 횟수보다 3회 이상 초과 수행(단, RIR 3~4 선택은 기존 1단계 상한 유지)
+      //   상한 캡: 원판 한쪽 최대 +15kg(총 +30kg) · 비원판 +30%
+      var bigCap = (opt.id === 'rir5') || (opt.id !== 'rir34' && overReps >= 3);
+      res.weighted = bigCap;
       for (var k1 = 0; k1 < remaining.length; k1++) {
         var j1 = remaining[k1];
         var pct = rirNum(pcts[j1]);
@@ -7334,10 +7348,16 @@
         var baseD = isFinite(curD) ? curD : w;
         var baseT = rirDispToTotal(baseD, plate);
         var rawT = res.tm * pct;
-        // 1회 증량 상한: 비원판은 min(+10%, +10kg), 원판은 한 단계(총 +10kg)까지 허용(더 큰 쪽)
-        var capPct = baseT * (1 + RIR_RULES.INC_PCT);
-        var capKg = baseT + RIR_RULES.INC_KG;
-        var maxT = plate ? Math.max(capPct, capKg) : Math.min(capPct, capKg);
+        // 1회 증량 상한 — RIR 3~4: 비원판 min(+10%, +10kg) · 원판 한 단계(총 +10kg, 한쪽 +5kg)까지
+        //   가중 증량(RIR 5+ · 목표 +3회 이상): 원판 총 +30kg(한쪽 +15kg) · 비원판 +30%까지 허용
+        var maxT;
+        if (bigCap) {
+          maxT = plate ? (baseT + RIR_RULES.INC_KG_BIG) : (baseT * (1 + RIR_RULES.INC_PCT_BIG));
+        } else {
+          var capPct = baseT * (1 + RIR_RULES.INC_PCT);
+          var capKg = baseT + RIR_RULES.INC_KG;
+          maxT = plate ? Math.max(capPct, capKg) : Math.min(capPct, capKg);
+        }
         var tgt = Math.min(rawT, maxT);
         var recD = rirRoundDisp(tgt, plate);
         var guard = 0;
@@ -7363,7 +7383,7 @@
       res.showApply = true;
       res.label = (res.recIdx + 1) + '세트 추천 무게';
       res.chip = (plate ? '한쪽 ' : '') + '+' + rirFmt(res.deltaDisp) + 'kg';
-      res.reason = opt.short + ' (여유 큼' + (tgtFull ? ' · ' + tgtTxt + '보다 가벼움' : '') + ') · e1RM 재추정 ' + e1rmTxt + 'kg 기준 다음 세트 ' + uw + '+' + rirFmt(res.deltaDisp) + 'kg 추천' + (res.capped ? ' · 증량 상한 적용' : '');
+      res.reason = opt.short + ' (여유 큼' + (tgtFull ? ' · ' + tgtTxt + '보다 가벼움' : '') + ') · e1RM 재추정 ' + e1rmTxt + 'kg 기준 다음 세트 ' + uw + '+' + rirFmt(res.deltaDisp) + 'kg 추천' + (bigCap ? ' · 가중 증량' : '') + (res.capped ? ' · 증량 상한 적용' : '');
       return res;
     }
 
@@ -7549,10 +7569,21 @@
   };
   function assistWeekGuide(week) { return ASSIST_WEEK_GUIDE[week] || ASSIST_WEEK_GUIDE[1]; }
   function assistFmtKg(x) { return String(Math.round(Number(x) * 10) / 10); }
-  // 보조 운동 무게 스텝 — 케이블·덤벨·소중량(40kg 미만 또는 사레레·컬·푸시다운·플라이) 2.5kg /
-  //   대근육 머신(40kg 이상: 랫풀다운·체스트프레스·레그컬·레그익스텐션 등) 5kg / 레그프레스 10kg
+  // 덤벨 종목 판정 — 이름에 `덤벨`이 있거나, ASSIST_CATALOG `덤벨·기타` 중 이름에 덤벨이 없어도 덤벨로 하는 종목(해머 컬·불가리안 스플릿 스쿼트). 맨몸(딥스·풀업)·밴드·바벨(EZ바·스미스·클로즈그립 벤치 등)은 제외 (2026-12-30)
+  function assistIsDumbbell(name) {
+    var s = String(name == null ? '' : name).replace(/\s+/g, '').toLowerCase();
+    if (!s) return false;
+    if (s.indexOf('덤벨') >= 0) return true;
+    if (s.indexOf('해머컬') >= 0) return true;
+    if (s.indexOf('불가리안스플릿스쿼트') >= 0) return true;
+    return false;
+  }
+  // 보조 운동 무게 스텝 — 덤벨은 한국 헬스장 규격(10kg 이하 1kg 정수 · 10kg 초과 2kg 짝수: 12·14·16…),
+  //   케이블·소중량(40kg 미만 또는 사레레·컬·푸시다운·플라이) 2.5kg /
+  //   대근육 머신(40kg 이상: 랫풀다운·체스트프레스·레그컬·레그익스텐션 등) 5kg / 레그프레스 10kg / 스미스 5kg
   function assistStepKg(name, weight) {
     var n = String(name == null ? '' : name);
+    if (assistIsDumbbell(n)) return Number(weight) > 10 ? 2 : 1;
     if (/레그\s?프레스|레그프레스/i.test(n) && !/원레그|원 레그|싱글/.test(n)) return 10;
     if (/스미스/.test(n)) return 5; // 스미스머신 = 한쪽 원판 5kg 단위(무게와 무관)
     if (Number(weight) >= 40 && /랫풀다운|체스트\s?프레스|레그\s?컬|레그\s?익스텐션|시티드\s?로우|숄더\s?프레스|펙덱|바벨|핵/.test(n)) return 5;
@@ -7562,17 +7593,81 @@
     var s = Number(step) > 0 ? Number(step) : 2.5;
     return Math.max(s, Math.round((Number(x) + 1e-9) / s) * s);
   }
+  // 덤벨 한국 헬스장 규격 격자 — 10kg 이하: 1kg 정수(1~10) · 10kg 초과: 2kg 짝수(12·14·16·18·20…).
+  //   이론 무게가 격자 사이(예: 13kg·15kg·17kg·12.5kg)면 내림/올림 두 후보 {lo, hi}를 돌려준다. 규격 위면 lo===hi.
+  function assistDumbbellBounds(x) {
+    var v = Math.round(Number(x) * 100) / 100;
+    if (!(v > 0)) return null;
+    if (v <= 10) {
+      var l1 = Math.floor(v), h1 = Math.ceil(v);
+      if (l1 < 1) l1 = 1;
+      if (h1 > 10) h1 = 10;
+      if (h1 < l1) h1 = l1;
+      return { lo: l1, hi: h1 };
+    }
+    var f = Math.floor(v);
+    var lo2 = (f % 2 === 0) ? f : f - 1;
+    if (lo2 < 10) lo2 = 10;
+    var hi2 = (Math.abs(v - lo2) < 1e-9) ? lo2 : lo2 + 2;
+    return { lo: lo2, hi: hi2 };
+  }
+  function assistDumbbellAlt(lo, hi) { return lo + 'kg 또는 ' + hi + 'kg'; }
+  // 덤벨 규격에서 한 단계 위/아래 — 최소 증감 보장(현재 무게가 규격 밖 홀수·소수여도 다음 격자로)
+  function assistDumbbellNextUp(w) {
+    var v = Number(w);
+    if (!(v > 0)) return 1;
+    var b = assistDumbbellBounds(v);
+    if (!b) return v + 1;
+    if (Math.abs(b.hi - b.lo) < 1e-9) return b.hi <= 9 ? b.hi + 1 : b.hi + 2;
+    return b.hi;
+  }
+  function assistDumbbellNextDown(w) {
+    var v = Number(w);
+    if (!(v > 1)) return 1;
+    var b = assistDumbbellBounds(v);
+    if (!b) return Math.max(1, v - 1);
+    if (Math.abs(b.hi - b.lo) < 1e-9) {
+      if (b.lo <= 10) return Math.max(1, b.lo - 1);
+      var prev = b.lo - 2;
+      return prev >= 12 ? prev : 10;
+    }
+    return b.lo;
+  }
+  // 종목 규격 반올림 — 덤벨: 격자(1kg/2kg 짝수) + 방향(up=올림 · down=내림 · near=가까운 쪽), 그 외: 기존 step 반올림(2.5/5/10kg)
+  function assistWeightRound(name, rawWeight, dir, step) {
+    var raw = Number(rawWeight);
+    if (!(raw > 0)) return { weight: 0, lo: 0, hi: 0, altText: '', dumbbell: false };
+    if (assistIsDumbbell(name)) {
+      var b = assistDumbbellBounds(raw);
+      if (!b) return { weight: 0, lo: 0, hi: 0, altText: '', dumbbell: true };
+      var chosen;
+      if (Math.abs(b.hi - b.lo) < 1e-9) chosen = b.lo;
+      else if (dir === 'up') chosen = b.hi;
+      else if (dir === 'down') chosen = b.lo;
+      else chosen = (raw - b.lo <= b.hi - raw) ? b.lo : b.hi;
+      return { weight: chosen, lo: b.lo, hi: b.hi, altText: (b.hi !== b.lo) ? assistDumbbellAlt(b.lo, b.hi) : '', dumbbell: true };
+    }
+    var w = assistRoundTo(raw, Number(step) > 0 ? Number(step) : 2.5);
+    return { weight: w, lo: w, hi: w, altText: '', dumbbell: false };
+  }
   // RIR 보정 Epley e1RM — weight × (1 + (reps + rir)/30)
   function assistE1rm(weight, reps, rirVal) {
     var w = Number(weight), r = Number(reps);
     if (!(w > 0) || !(r >= 1)) return 0;
     return w * (1 + (r + Number(rirVal || 0)) / 30);
   }
-  // 목표 횟수·목표 RIR로 목표 e1RM을 역산 → nextWeight = targetE1RM ÷ (1 + (targetReps + targetRIR)/30) → 스텝 반올림
-  function assistWeightForE1rm(targetE1rm, targetReps, targetRir, step) {
+  // 목표 e1RM을 목표 횟수·목표 RIR로 역산한 반올림 전 이론 무게
+  function assistWeightRawFor(targetE1rm, targetReps, targetRir) {
     var denom = 1 + (Number(targetReps) + Number(targetRir)) / 30;
     if (!(targetE1rm > 0) || !(denom > 0)) return 0;
-    return assistRoundTo(targetE1rm / denom, step);
+    return targetE1rm / denom;
+  }
+  // 목표 횟수·목표 RIR로 목표 e1RM을 역산 → nextWeight = targetE1RM ÷ (1 + (targetReps + targetRIR)/30) → 종목 규격 반올림
+  //   name·dir는 덤벨 규격(1kg/2kg 짝수 + 올림/내림 방향)용 — 없으면 기존 step 반올림
+  function assistWeightForE1rm(targetE1rm, targetReps, targetRir, step, name, dir) {
+    var raw = assistWeightRawFor(targetE1rm, targetReps, targetRir);
+    if (!(raw > 0)) return 0;
+    return assistWeightRound(name || '', raw, dir || 'near', step).weight;
   }
   function assistPartsFor(partKey) {
     if (partKey === '삼두' || partKey === '이두') return ['삼두', '이두'];
@@ -7599,11 +7694,12 @@
   }
   // 이번 운동 중 세트 RIR 선택 → 남은 세트 무게 즉시 조절 (RIR 보정 e1RM 역산)
   //  RIR 5+ → +1스텝 이상(+10% 목표) · RIR 3~4 → +1스텝(+5% 목표) · RIR 2 / 0~1 → 유지 · 목표 미달 → -1스텝(-10% 목표)
-  function assistNextSetAdjust(choiceId, weight, reps, targetRirVal, step) {
+  function assistNextSetAdjust(choiceId, weight, reps, targetRirVal, step, name) {
     var opt = rirOption(choiceId);
     var w = Number(weight), r = Number(reps), st = Number(step) > 0 ? Number(step) : 2.5;
+    var nm = name == null ? '' : String(name);
     var tRir = Number(targetRirVal); if (!(tRir >= 0)) tRir = 2;
-    var res = { ok: false, action: 'keep', weight: w, delta: 0, pct: 0, text: '유지', e1rm: 0 };
+    var res = { ok: false, action: 'keep', weight: w, delta: 0, pct: 0, text: '유지', e1rm: 0, altText: '', altLo: 0, altHi: 0 };
     if (!opt || !(w > 0) || !(r >= 1)) return res;
     var rirVal = opt.id === 'missed' ? 0 : opt.val;
     var e1rm = assistE1rm(w, r, rirVal);
@@ -7611,16 +7707,28 @@
     res.ok = true;
     if (opt.id === 'rir5' || opt.id === 'rir34') {
       var factor = opt.id === 'rir5' ? 1.04 : 1.02;
-      var nw = assistWeightForE1rm(e1rm * factor, r, tRir, st);
-      if (nw <= w + 1e-9) nw = w + st;
+      var rawUp = assistWeightRawFor(e1rm * factor, r, tRir);
+      var rrUp = assistWeightRound(nm, rawUp, 'up', st);
+      var nw = rrUp.weight;
+      if (nw <= w + 1e-9) {
+        nw = assistIsDumbbell(nm) ? assistDumbbellNextUp(w) : (w + st);
+        rrUp = { lo: nw, hi: nw, altText: '' };
+      }
       res.action = 'up'; res.weight = nw; res.delta = Math.round((nw - w) * 100) / 100;
+      res.altText = rrUp.altText || ''; res.altLo = res.altText ? rrUp.lo : 0; res.altHi = res.altText ? rrUp.hi : 0;
       res.pct = Math.round((nw / w - 1) * 100); res.text = '+' + res.delta + 'kg';
       return res;
     }
     if (opt.id === 'missed') {
-      var nd = assistWeightForE1rm(e1rm * 0.95, r, tRir, st);
-      if (nd >= w - 1e-9) nd = Math.max(st, w - st);
+      var rawDown = assistWeightRawFor(e1rm * 0.95, r, tRir);
+      var rrDown = assistWeightRound(nm, rawDown, 'down', st);
+      var nd = rrDown.weight;
+      if (nd >= w - 1e-9) {
+        nd = assistIsDumbbell(nm) ? assistDumbbellNextDown(w) : Math.max(st, w - st);
+        rrDown = { lo: nd, hi: nd, altText: '' };
+      }
       res.action = 'down'; res.weight = nd; res.delta = Math.round((nd - w) * 100) / 100;
+      res.altText = rrDown.altText || ''; res.altLo = res.altText ? rrDown.lo : 0; res.altHi = res.altText ? rrDown.hi : 0;
       res.pct = Math.round((nd / w - 1) * 100); res.text = res.delta + 'kg';
       return res;
     }
@@ -7638,7 +7746,7 @@
     var res = {
       hasRecord: false, week: wkk, weight: null, repsText: g.reps, repsList: [], step: 2.5,
       text: g.text, guideText: g.text, rir: g.rir, rirVal: g.rirVal, deload: wkk === 4,
-      kind: 'guide', prev: null, subText: '', avgRir: null, e1rm: 0
+      kind: 'guide', prev: null, subText: '', avgRir: null, e1rm: 0, altText: '', altLo: 0, altHi: 0
     };
     var sets = [];
     if (record) {
@@ -7658,7 +7766,8 @@
     // 다음 주 기준 무게 = 이번 세션에서 실제로 올린 가장 무거운 세트의 무게
     var baseW = valid[0].weight;
     valid.forEach(function (x) { if (x.weight > baseW) baseW = x.weight; });
-    var step = assistStepKg(record && record.name ? record.name : '', baseW);
+    var nm = record && record.name ? String(record.name) : '';
+    var step = assistStepKg(nm, baseW);
     res.step = step;
     var wTxt = valid.map(function (x) { return assistFmtKg(x.weight) + '×' + x.reps; }).join(' · ');
     var rirSum = 0, rirN = 0, missAny = false, rirLbls = [], e1sum = 0;
@@ -7676,9 +7785,11 @@
     res.avgRir = avgRir; res.e1rm = Math.round(repE1rm * 10) / 10;
     res.subText = '지난 기록 ' + wTxt + (rirLbls.length ? ' · ' + rirLbls.join('/') : '');
     if (wkk === 4) {
-      var dw = assistWeightForE1rm(repE1rm * 0.65, 12, 4, step);
+      var rrd = assistWeightRound(nm, assistWeightRawFor(repE1rm * 0.65, 12, 4), 'down', step);
+      var dw = rrd.weight;
       res.weight = dw; res.repsText = '12회'; res.repsList = [12]; res.kind = 'deload';
-      res.text = assistFmtKg(dw) + 'kg×12회 · RIR 4+ (가볍게)';
+      res.altText = rrd.altText || ''; res.altLo = res.altText ? rrd.lo : 0; res.altHi = res.altText ? rrd.hi : 0;
+      res.text = assistFmtKg(dw) + 'kg×12회 · RIR 4+ (가볍게)' + (res.altText ? ' (' + res.altText + ' 중 선택)' : '');
       res.reason = '디로딩 — e1RM × 65%로 가볍게';
       return res;
     }
@@ -7686,10 +7797,15 @@
     valid.forEach(function (x) { minR = Math.min(minR, x.reps); sumR += x.reps; });
     var avgR = sumR / valid.length;
     if (minR >= g.high && (avgRir == null || avgRir >= 2)) {
-      var rawUp = assistWeightForE1rm(repE1rm * 1.02, g.low, g.rirVal, step);
-      var upW = Math.max(rawUp, baseW + step);
+      var rru = assistWeightRound(nm, assistWeightRawFor(repE1rm * 1.02, g.low, g.rirVal), 'up', step);
+      var upW = rru.weight;
+      if (upW <= baseW + 1e-9) {
+        upW = assistIsDumbbell(nm) ? assistDumbbellNextUp(baseW) : (baseW + step);
+        rru = { lo: upW, hi: upW, altText: '' };
+      }
       res.weight = upW; res.repsText = g.reps; res.repsList = [g.low, g.low + 1, g.high]; res.kind = 'up';
-      res.text = assistFmtKg(upW) + 'kg×' + g.reps + ' · ' + g.rir;
+      res.altText = rru.altText || ''; res.altLo = res.altText ? rru.lo : 0; res.altHi = res.altText ? rru.hi : 0;
+      res.text = assistFmtKg(upW) + 'kg×' + g.reps + ' · ' + g.rir + (res.altText ? ' (' + res.altText + ' 중 선택)' : '');
       res.reason = 'e1RM +2% 과부하 → 목표 상한 통과, 무게 +' + step + 'kg & 횟수 리셋';
       return res;
     }
@@ -7718,7 +7834,7 @@
     var g = assistWeekGuide(wkk);
     var res = {
       ok: false, week: wkk, name: '', rirText: g.rirText, rirVal: g.rirVal, reps: g.low,
-      e1rm: 0, step: 2.5, weight: 0, weightText: '', prefix: '', meta: ''
+      e1rm: 0, step: 2.5, weight: 0, weightText: '', prefix: '', meta: '', altText: '', altLo: 0, altHi: 0
     };
     var sets = (record && Array.isArray(record.sets)) ? record.sets : [];
     var valid = [];
@@ -7737,8 +7853,10 @@
       e1sum += assistE1rm(x.weight, x.reps, rv);
     });
     var repE1rm = e1sum / valid.length;
-    var step = assistStepKg(record && record.name ? record.name : '', baseW);
-    var estimate = assistWeightForE1rm(repE1rm, g.low, g.rirVal, step);
+    var nm = record && record.name ? String(record.name) : '';
+    var step = assistStepKg(nm, baseW);
+    var rre = assistWeightRound(nm, assistWeightRawFor(repE1rm, g.low, g.rirVal), 'near', step);
+    var estimate = rre.weight;
     if (!(estimate > 0)) return res;
     res.ok = true;
     res.name = String((record && record.name) || '');
@@ -7746,8 +7864,9 @@
     res.step = step;
     res.weight = estimate;
     res.weightText = assistFmtKg(estimate);
+    res.altText = rre.altText || ''; res.altLo = res.altText ? rre.lo : 0; res.altHi = res.altText ? rre.hi : 0;
     res.prefix = g.rirText + '(' + g.low + '회) 추정 ';
-    res.meta = res.prefix + res.weightText + 'kg';
+    res.meta = res.prefix + res.weightText + 'kg' + (res.altText ? ' (' + res.altText + ')' : '');
     return res;
   }
   // ===== ASSIST_REC_PURE_END =====
@@ -7810,10 +7929,11 @@
   }
   function wzRirContext(st, lift, tg, week, setIdx, choice) {
     var plate = !!(lift && isPlateExercise(lift));
-    var pcts = [], plusLast = false;
+    var pcts = [], plusLast = false, targetReps = [];
     if (programMode() === '531') {
       var info = MODE_531_WEEKS[week] || MODE_531_WEEKS[1];
       pcts = info.sets.map(function (s) { return s[0]; });
+      targetReps = info.sets.map(function (s) { return s[1]; });
       plusLast = !!info.sets[2][2];
     } else {
       pcts = (AUTO_PLAN_RATIOS[week] || AUTO_PLAN_RATIOS[1]).slice();
@@ -7829,7 +7949,7 @@
     return {
       choice: choice || '', setIdx: si, weight: row.weight, reps: row.reps,
       plate: plate, pcts: pcts, plusLast: plusLast, currentWeights: cw, plannedWeights: pw,
-      targetRir: wzTargetRir(week, si).val
+      targetRir: wzTargetRir(week, si).val, targetReps: targetReps
     };
   }
   // RIR 판정·적용 피드백 (메인 카드 안 · 마지막으로 고른 세트 결과 한 조각)
@@ -7862,6 +7982,7 @@
     var liftName = (lift && lift.name) ? String(lift.name) : '';
     var wk = MODE_531_WEEKS[week] || MODE_531_WEEKS[1];
     var weekLbl = week + '주차 ' + wk.label;
+    var amrapSuffix = (si === 2 && programMode() === '531' && wk.sets && wk.sets[2] && wk.sets[2][2]) ? (' · ' + wk.sets[2][1] + '+ AMRAP') : '';
     var opts = '';
     for (var i = 0; i < RIR_OPTIONS.length; i++) {
       var o = RIR_OPTIONS[i];
@@ -7874,7 +7995,7 @@
       + '<div class="wzfin-card wzk-card" role="dialog" aria-modal="true" aria-labelledby="wz-rir-title">'
       + '<div class="wzk-head"><div><h3 class="wzk-title" id="wz-rir-title">' + (si + 1) + '세트 강도가 어땠나요?</h3>'
       + '<div class="wzk-sub"><span class="wzk-goal">' + esc(tgt.full) + '</span>'
-      + '<span class="wzk-sevinfo">' + esc(weekLbl + (liftName ? ' · ' + liftName : '') + ' · ' + (plate ? '한쪽 ' : '') + wTxt + 'kg × ' + rTxt + '회') + '</span></div></div>'
+      + '<span class="wzk-sevinfo">' + esc(weekLbl + (liftName ? ' · ' + liftName : '') + ' · ' + (plate ? '한쪽 ' : '') + wTxt + 'kg × ' + rTxt + '회' + amrapSuffix) + '</span></div></div>'
       + '<button type="button" class="sheet-close" data-action="wz-rir-skip" aria-label="닫기">✕</button></div>'
       + '<div class="wzs-rir-opts" role="group" aria-label="세트 강도 선택">' + opts + '</div>'
       + '<button type="button" class="wzk-skip" data-action="wz-rir-skip">건너뛰기 · RIR 없이 완료</button>'
@@ -8395,7 +8516,7 @@
     var g = assistWeekGuide(week);
     var w = num(row.weight), r = Math.round(num(row.reps));
     var step = assistStepKg(a.name, w);
-    var adj = assistNextSetAdjust(choiceId, w, r, g.rirVal, step);
+    var adj = assistNextSetAdjust(choiceId, w, r, g.rirVal, step, a.name);
     row.done = true; row.rir = choiceId;
     var adjNames = [];
     if (adj.ok && adj.action !== 'keep') {
@@ -8413,7 +8534,7 @@
     renderSheet();
     var opt = rirOption(choiceId);
     var msg = (si + 1) + '세트 완료 · ' + opt.short;
-    if (adjNames.length) msg += ' · ' + adjNames.join(' · ') + '로 조정';
+    if (adjNames.length) msg += ' · ' + adjNames.join(' · ') + '로 조정' + (adj.altText ? ' (' + adj.altText + ' 중 선택)' : '');
     toast(msg);
   }
   function wzAssistRirSkip() {
@@ -8492,18 +8613,23 @@
     if (!(week >= 1 && week <= 4)) week = 1;
     var dis = canEdit ? '' : ' readonly data-action="wz-need-edit" aria-readonly="true"';
     var mainRows = '';
+    // 5/3/1 1~3주차 마지막 3세트 AMRAP — MODE_531_WEEKS[week].sets[2][2] === true (1주차 5+ · 2주차 3+ · 3주차 1+) · 4주차 디로딩은 + 없음
+    var wkSets = (MODE_531_WEEKS[week] || MODE_531_WEEKS[1]).sets;
+    var amrapWeek = programMode() === '531' && !!(wkSets && wkSets[2] && wkSets[2][2]);
     for (var i = 0; i < 3; i++) {
       var s = st.sets.main[i] || { weight: '', reps: '', done: false, rir: '' };
       var t = (tg && tg[i]) ? tg[i] : null;
       var phW = t && t.weight != null ? String(t.weight) : '—';
       var phR = t ? String(wzRepsNum(t.reps)) : '—';
       var tr = wzTargetRir(week, i);
-      mainRows += '<div class="wzs-row" data-idx="' + i + '">'
-        + '<span class="wzs-row-lab"><span class="wzs-row-lab-t">' + (i + 1) + '세트</span><span class="wzs-row-lab-r">' + esc(tr.short) + '</span></span>'
+      var amrap = amrapWeek && i === 2;
+      var amrapTxt = amrap ? (String(wzRepsNum(t && t.reps)) + '+') : '';
+      mainRows += '<div class="wzs-row' + (amrap ? ' amrap' : '') + '" data-idx="' + i + '"' + (amrap ? ' data-amrap="1"' : '') + '>'
+        + '<span class="wzs-row-lab"><span class="wzs-row-lab-t">' + (i + 1) + '세트</span><span class="wzs-row-lab-r">' + esc(tr.short) + '</span>' + (amrap ? '<span class="wzs-row-lab-p">' + esc(amrapTxt + ' · AMRAP') + '</span>' : '') + '</span>'
         + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-wz-set="' + i + '" data-wz-field="weight" value="' + esc(s.weight) + '" placeholder="' + esc(phW) + '" aria-label="' + esc(mainName + ' ' + (i + 1) + '세트 무게 kg' + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '><span class="wzs-unit">kg</span></label>'
         + '<span class="wzs-x" aria-hidden="true">×</span>'
-        + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="' + (i === 2 ? 'done' : 'next') + '" data-wz-set="' + i + '" data-wz-field="reps" value="' + esc(s.reps) + '" placeholder="' + esc(phR) + '" aria-label="' + esc(mainName + ' ' + (i + 1) + '세트 횟수 회' + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '><span class="wzs-unit">회</span></label>'
-        + (canEdit ? '<button type="button" class="wzs-done' + (s.done ? ' done' : '') + '" data-action="wz-set-done" data-idx="' + i + '" aria-pressed="' + (s.done ? 'true' : 'false') + '" aria-label="' + esc((i + 1) + '세트 완료 · ' + tr.full + (s.done ? ' · 완료됨, 다시 눌러 강도 수정' : '')) + '">' + (s.done ? lineIco('check', 15) : '완료') + '</button>' : '')
+        + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="' + (i === 2 ? 'done' : 'next') + '" data-wz-set="' + i + '" data-wz-field="reps" value="' + esc(s.reps) + '" placeholder="' + esc(phR) + '" aria-label="' + esc(mainName + ' ' + (i + 1) + '세트 횟수 회' + (amrap ? ' (' + amrapTxt + ' 이상 · AMRAP)' : '') + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '><span class="wzs-unit' + (amrap ? ' amrap' : '') + '">' + (amrap ? '+회' : '회') + '</span></label>'
+        + (canEdit ? '<button type="button" class="wzs-done' + (s.done ? ' done' : '') + '" data-action="wz-set-done" data-idx="' + i + '" aria-pressed="' + (s.done ? 'true' : 'false') + '" aria-label="' + esc((i + 1) + '세트 완료 · ' + tr.full + (amrap ? ' · ' + amrapTxt + ' AMRAP' : '') + (s.done ? ' · 완료됨, 다시 눌러 강도 수정' : '')) + '">' + (s.done ? lineIco('check', 15) : '완료') + '</button>' : '')
         + '</div>';
     }
     var rirFbHTML = canEdit ? wzRirFeedbackHTML(st) : '';
