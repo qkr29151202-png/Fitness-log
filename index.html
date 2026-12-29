@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261229-1005">
+<meta name="app-version" content="20261229-1012">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2930,6 +2930,17 @@
   .ai-res-head { display: flex; align-items: center; gap: 6px; }
   .ai-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 2px; background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; }
   .ai-badge-chat { background: var(--text); color: var(--ground); }
+  .ai-badge-clarify { background: var(--accent); color: #fff; }
+  .ai-clarify.done { border-top-color: var(--faint); }
+  .ai-clarify-q { margin-top: 9px; font-size: 15px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.4; color: var(--text); }
+  .ai-clarify-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+  .ai-clarify-chip { min-height: 42px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--ground); color: var(--text); font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; text-align: left; cursor: pointer; }
+  .ai-clarify-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .ai-clarify-chip:active { background: var(--text); color: var(--ground); border-color: var(--text); }
+  .ai-clarify-chip:disabled { opacity: .5; cursor: default; }
+  .ai-clarify-hint { margin-top: 8px; font-size: 10.5px; font-weight: 600; color: var(--faint); letter-spacing: -0.01em; }
+  .ai-clarify-picked { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; min-height: 30px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 2px; font-size: 12px; font-weight: 800; color: var(--text); }
+  .ai-clarify-picked span { font-size: 10px; font-weight: 700; color: var(--quiet); }
   .ai-res-tag { font-size: 11.5px; font-weight: 800; color: var(--text); }
   .ai-res-date { font-size: 10.5px; font-weight: 700; color: var(--faint); }
   .ai-res-kcal { margin-left: auto; font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: 0; }
@@ -11015,13 +11026,16 @@
   var GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
   var LS_AI_KEY = 'fitness_ai_gemini_key';
   var LS_AI_QUOTA_PREFIX = 'fitness_ai_quota_';
-  var aiChat = { uid: '', messages: [], input: '', pendingImages: [], imgsBusy: 0, busy: false, forceMeal: '', retryText: '' };
+  // clarifyIdx: 직전 AI clarify(역질문) 메시지 인덱스(답변 대기 중 아니면 -1) · clarifyImages: 그 질문을 낸 사진(답변 때 다시 함께 전송) · clarifyForce: 그 요청의 지정 끼니
+  var aiChat = { uid: '', messages: [], input: '', pendingImages: [], imgsBusy: 0, busy: false, forceMeal: '', retryText: '', clarifyIdx: -1, clarifyImages: [], clarifyForce: '' };
+  var AI_CLARIFY_ANSWER_NOTE = '이번 요청은 직전 clarify 질문에 대한 사용자의 답변이다. clarify를 다시 내지 말고, 함께 보낸 직전 사진과 이 답변을 합쳐 지금 바로 최종 기록(meal)을 계산해 반환한다.(clarify 금지)';
+  var AI_CLARIFY_FORCE_NOTE = '직전에 이미 clarify 질문에 대한 답을 받았다. clarify를 다시 내지 말고 바로 최종 기록(meal) 카드로 계산해 반환한다.(clarify 금지)';
   var aiMsgSeq = 0;
   // 하단 'AI 식단·체중 입력' 바 상태 — open: 펼침 여부 · meal: 끼니 칩('자동' 또는 아침/점심/저녁/간식)
   var aiQuick = { open: false, meal: '자동' };
 
   function aiFreshChat(uidStr) {
-    return { uid: uidStr || '', messages: [], input: '', pendingImages: [], imgsBusy: 0, busy: false, forceMeal: '', retryText: '' };
+    return { uid: uidStr || '', messages: [], input: '', pendingImages: [], imgsBusy: 0, busy: false, forceMeal: '', retryText: '', clarifyIdx: -1, clarifyImages: [], clarifyForce: '' };
   }
   function aiKstToday() {
     try {
@@ -11332,7 +11346,7 @@
       aiBuildContext(),
       '',
       '반환 JSON 규칙:',
-      '- 공통 키: "type" ("meal" | "workout" | "inbody" | "goal" | "chat" 중 하나), "comment" (한국어 1~2문장 짧고 친근하게, 추정값은 추정이라고 밝힘). 사용자가 날짜를 명시했을 때만 "date":"YYYY-MM-DD"를 추가한다.',
+      '- 공통 키: "type" ("meal" | "workout" | "inbody" | "goal" | "chat" | "clarify" 중 하나), "comment" (한국어 1~2문장 짧고 친근하게, 추정값은 추정이라고 밝힘). 사용자가 날짜를 명시했을 때만 "date":"YYYY-MM-DD"를 추가한다.',
       '- 사용자 문맥의 날짜·목표·실측 추정 TDEE·일반 활동 기반 추정 TDEE·오늘 누적 섭취·최신 체중/인바디는 지금 앱 데이터다. "오늘 기준 추정 TDEE"·"권장 칼로리"를 물으면 아래 수치를 그대로 근거로 쓴다(임의로 다시 계산하지 않는다).',
       '- "자주 기록한 음식·운동(개인 기억)"에 있는 항목은 사용자가 "아침 그거"·"더단백"·"평소 프로틴"처럼 짧게 말해도 그 항목의 정확한 이름·분량·영양값을 우선 매칭한다.',
       '1) 식단: {"type":"meal","mealType":"아침|점심|저녁|간식","items":[{"name":"쌀밥","unit":"공기","servings":1,"baseKcal":310,"baseCarb":68,"baseProtein":6,"baseFat":1,"baseSugar":0}],"comment":"..."}',
@@ -11365,6 +11379,13 @@
       '   - 목표 체중·목표일·목표 유형(감량/유지/증량)·활동량·당 상한은 AI로 절대 바꿀 수 없다. 그런 요청은 {"type":"chat"}으로 답하고 "목표 체중·목표일·목표 유형은 AI로는 바꿀 수 없어요. 목표 설정에서 직접 바꿔 주세요"라고 안내한다. 절대 goal에 targetWeightKg·targetDate·goalType·activityLevel·sugarLimit을 넣지 않는다.',
       '   - 실측 추정 TDEE가 null(수집 중)이면 tdee 모드를 쓰지 말고 chat으로 "식단·체중 기록이 7일 쌓이면 실측 추정 TDEE로 바꿀 수 있어요 (n/7일)"라고 안내한다.',
       '5) 일반 질문·조언·잡담: {"type":"chat","comment":"..."}',
+      '6) 사진이 애매할 때 한 번만 되묻기(역질문): {"type":"clarify","question":"...","options":["...","..."],"message":"..."}',
+      '   - 사진이 첨부됐는데 아래 3가지 중 하나이고 사용자가 그 핵심 변수를 글로 안 적어 칼로리 편차가 크게 갈릴 때만, 기록 카드 대신 clarify를 1회 반환한다. 중량·그릇 크기·1인분 여부는 사진에서 대충 추정하므로 묻지 않는다.',
+      '     ① 고기 사진(구이·수육·찜 등)인데 부위·조리법을 안 적음 → question "어떤 부위인가요?" options ["삼겹살","목살","안심·앞다리","양념갈비"]',
+      '     ② 국·찌개·탕·국밥 사진인데 건더기 양·국물 섭취를 안 적음 → question "건더기 양이나 국물은 어떤가요?" options ["건더기 적음","건더기 보통","건더기 많음","건더기만"]',
+      '     ③ 카페 음료 사진(라떼·스무디·프라푸치노 등)인데 우유·당·시럽을 안 적음 → question "음료 종류와 당도는 어떤가요?" options ["아메리카노(무당)","라떼(무가당)","달달한 시럽 추가"]',
+      '   - question은 짧은 질문 1개, options는 탭 한 번으로 답할 2~4개 짧은 선택지, message는 한 줄 안내(예: "부위에 따라 열량 차이가 커요").',
+      '   - 절대 clarify를 내지 않고 바로 기록(meal)할 때: 사용자가 이미 글로 부위·종류·건더기·당도를 적었을 때 · 단일 과일·밥·계란·영양성분표·인바디 결과지·포장 과자·제품 라벨처럼 칼로리가 명확할 때 · 사진이 없는 텍스트 입력 · 직전 턴에 이미 clarify 질문을 했고 지금 그 답변을 받은 턴(이때는 절대 다시 clarify 금지, 직전 사진+답변으로 바로 최종 meal).',
       '- 기록·변경 요청이면 반드시 meal/workout/inbody/goal 중 적절한 type으로. 질문·조언만 있으면 chat.',
       '- JSON 외의 텍스트(코드펜스 포함)는 절대 출력하지 않는다.'
     ].join('\n');
@@ -11399,12 +11420,15 @@
     return out;
   }
   function aiRequestBody(text, images, forceMeal) {
+    var extraSystem = arguments.length > 3 ? arguments[3] : '';
     var fm = MEALS.indexOf(forceMeal) >= 0 ? forceMeal : '';
     var sys = aiSystemPrompt();
     if (fm) {
       sys += '\n\n이번 요청의 지정 끼니(사용자가 방금 하단 AI 식단 입력 바에서 직접 고른 끼니): "' + fm + '"\n'
         + '- 식단 기록이면 mealType을 반드시 "' + fm + '"으로 반환한다. 지금 시각이 다른 끼니 시간대여도 절대 바꾸지 않는다(예: 밤에 미뤄 적는 점심).';
     }
+    var extra = String(extraSystem || '').trim();
+    if (extra) sys += '\n\n' + extra;
     return {
       systemInstruction: { parts: [{ text: sys }] },
       contents: aiBuildContents(text, images),
@@ -11495,7 +11519,7 @@
     }
     if (!obj || typeof obj !== 'object') return null;
     var type = String(obj.type || 'chat').toLowerCase();
-    if (['meal', 'workout', 'inbody', 'goal'].indexOf(type) < 0) type = 'chat';
+    if (['meal', 'workout', 'inbody', 'goal'].indexOf(type) < 0 && type !== 'clarify') type = 'chat';
     var comment = String(obj.comment || '').trim();
     var date = /^\d{4}-\d{2}-\d{2}$/.test(String(obj.date || '')) ? String(obj.date) : '';
     if (type === 'meal') {
@@ -11581,6 +11605,16 @@
       }
       goalOut.before = aiGoalBefore();
       return goalOut;
+    }
+    if (type === 'clarify') {
+      // 사진이 애매할 때의 역질문 — 질문 1개 + 빠른 선택 칩(options 2~4개). 질문이 비면 일반 답변으로 돌린다.
+      var cq = String(obj.question || '').trim();
+      var cmsg = String(obj.message != null && obj.message !== '' ? obj.message : (obj.comment || '')).trim();
+      var copts = (Array.isArray(obj.options) ? obj.options : []).map(function (x) { return String(x == null ? '' : x).trim(); })
+        .filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 4)
+        .map(function (x) { return x.slice(0, 24); });
+      if (!cq) return { type: 'chat', comment: cmsg || comment || '질문을 읽지 못했어요. 다시 보내 주세요.', date: date };
+      return { type: 'clarify', question: cq.slice(0, 80), options: copts, comment: cmsg, message: cmsg, date: date };
     }
     return { type: 'chat', comment: comment || '답변을 비웠어요. 다시 보내 주세요.', date: date };
   }
@@ -11736,8 +11770,36 @@
       + '<label class="ai-ed-row"><span>날짜</span><input type="date" data-ai-field="date" value="' + esc(aiValidDate(p.date) || aiKstToday()) + '"></label>'
       + '</div>';
   }
+  function aiActiveClarify() {
+    var i = aiChat.clarifyIdx;
+    if (i < 0) return null;
+    var m = aiChat.messages[i];
+    if (!m || m.role !== 'ai' || !m.parsed || m.parsed.type !== 'clarify' || m.answered) return null;
+    return m;
+  }
+  // clarify(역질문) 카드 — 질문 1개 + 빠른 선택 칩(options). 탭하면 그 답으로 직전 사진과 함께 바로 최종 계산
+  function aiClarifyHTML(m, idx) {
+    var p = m.parsed || {};
+    var active = !m.answered && aiChat.clarifyIdx === idx;
+    var opts = Array.isArray(p.options) ? p.options : [];
+    var chips = '';
+    if (active && opts.length) {
+      chips = '<div class="ai-clarify-opts" role="group" aria-label="빠른 선택">' + opts.map(function (o) {
+        return '<button type="button" class="ai-clarify-chip" data-action="ai-clarify-answer" data-idx="' + idx + '" data-text="' + esc(o) + '"' + (aiChat.busy ? ' disabled' : '') + '>' + esc(o) + '</button>';
+      }).join('') + '</div>'
+        + '<div class="ai-clarify-hint">' + (aiChat.busy ? '답변을 계산하는 중…' : '칩을 탭하거나 아래 입력칸에 직접 적어도 돼요') + '</div>';
+    }
+    var picked = (m.answered && m.answeredText) ? '<div class="ai-clarify-picked"><span>답</span>' + esc(m.answeredText) + '</div>' : '';
+    return '<div class="ai-msg ai-msg-ai" id="ai-card-' + idx + '" data-ai-clarify="' + idx + '"><div class="ai-result ai-clarify' + (active ? '' : ' done') + '">'
+      + '<div class="ai-res-head"><span class="ai-badge ai-badge-clarify">확인</span><span class="ai-res-date">' + esc(aiValidDate(p.date) ? fmtMD(p.date) : '오늘') + '</span></div>'
+      + '<div class="ai-clarify-q">' + esc(p.question || '') + '</div>'
+      + (p.comment ? '<div class="ai-comment">' + esc(p.comment) + '</div>' : '')
+      + chips + picked
+      + '</div></div>';
+  }
   function aiCardHTML(m, idx) {
     var p = m.parsed || {};
+    if (p.type === 'clarify') return aiClarifyHTML(m, idx);
     if (p.type === 'chat') {
       return '<div class="ai-msg ai-msg-ai" id="ai-card-' + idx + '"><div class="ai-result">'
         + '<div class="ai-res-head"><span class="ai-badge ai-badge-chat">답변</span><span class="ai-res-date">' + esc(aiValidDate(p.date) ? fmtMD(p.date) : '오늘') + '</span></div>'
@@ -11820,6 +11882,7 @@
   function aiChatSheetHTML() {
     var mode = aiConnMode();
     var imgs = aiChat.pendingImages || [];
+    var clarOpen = !!aiActiveClarify();
     return '<div class="grabber"></div>'
       + '<div class="ai-head">'
       + '<div class="ai-head-l"><h2 class="sheet-title">AI 기록</h2>'
@@ -11833,7 +11896,7 @@
       + '<div class="ai-input-row">'
       + '<label class="ai-img-btn" id="ai-sheet-file-btn" for="ai-sheet-file" aria-label="앨범에서 사진 선택 (최대 ' + AI_IMG_MAX + '장)" title="앨범에서 사진 선택">' + lineIco('image', 18) + aiImgBadgeHTML(imgs.length) + '</label>'
       + '<input id="ai-sheet-file" class="ai-file" type="file" accept="image/*" multiple aria-label="앨범에서 사진 선택">'
-      + '<textarea id="ai-text" class="ai-text" rows="1" placeholder="예: 아침 더단백 다크초코 1개" aria-label="AI에게 보낼 내용">' + esc(aiChat.input || '') + '</textarea>'
+      + '<textarea id="ai-text" class="ai-text" rows="1" placeholder="' + (clarOpen ? '답을 적어 보내기 (예: 삼겹살)' : '예: 아침 더단백 다크초코 1개') + '" aria-label="AI에게 보낼 내용">' + esc(aiChat.input || '') + '</textarea>'
       + '<button type="button" class="ai-send" data-action="ai-send" aria-label="AI에게 보내기"' + (aiChat.busy ? ' disabled' : '') + '>' + lineIco('send', 15) + '</button>'
       + '</div></div>';
   }
@@ -11933,6 +11996,7 @@
     if (aiQuotaRemaining() <= 0) { toast('오늘 AI 횟수를 다 썼어요 (50/50) · 내일 다시 쓸 수 없어요'); return; }
     var forceMeal = MEALS.indexOf(aiQuick.meal) >= 0 ? aiQuick.meal : '';
     if (inp) inp.value = '';
+    aiClarifyDiscard(); // 하단 바에서 새로 보내는 입력은 새 요청으로 본다(직전 역질문은 보류)
     aiQuick.meal = '자동'; // 다음 입력은 다시 기본 '자동'으로
     aiQuick.open = false;
     aiQuickApply();
@@ -12333,7 +12397,20 @@
     // 하단 AI 식단 입력 바에서 끼니를 직접 골랐으면 이번 요청에만 강제한다(프롬프트 + 응답 mealType 보정)
     var forceMeal = MEALS.indexOf(aiChat.forceMeal) >= 0 ? aiChat.forceMeal : '';
     aiChat.forceMeal = '';
-    var body = aiRequestBody(text, imgs, forceMeal);
+    // 직전 clarify(역질문)에 대한 답이면: 그 질문을 낸 사진을 다시 함께 보내고 바로 최종 기록을 받는다
+    var clarIdx = aiChat.clarifyIdx;
+    var clarAnswer = clarIdx >= 0 && imgs.length === 0;
+    var clarImgs = clarAnswer ? (aiChat.clarifyImages || []).slice() : [];
+    var reqImgs = imgs.length ? imgs : clarImgs;
+    if (!forceMeal && clarAnswer && MEALS.indexOf(aiChat.clarifyForce) >= 0) forceMeal = aiChat.clarifyForce;
+    if (clarIdx >= 0 && !clarAnswer) {
+      var clarMsg0 = aiChat.messages[clarIdx];
+      if (clarMsg0 && clarMsg0.parsed && clarMsg0.parsed.type === 'clarify' && !clarMsg0.answered) {
+        clarMsg0.answered = true; clarMsg0.answeredText = text || '(새 입력)';
+      }
+      aiChat.clarifyIdx = -1; aiChat.clarifyImages = []; aiChat.clarifyForce = '';
+    }
+    var body = aiRequestBody(text, reqImgs, forceMeal, clarAnswer ? AI_CLARIFY_ANSWER_NOTE : '');
     var userMsg = { id: ++aiMsgSeq, role: 'user', text: text, images: imgs.map(function (im) { return { dataUrl: im.dataUrl, label: im.label }; }) };
     aiChat.messages.push(userMsg);
     aiChat.input = '';
@@ -12344,9 +12421,11 @@
     aiQuickRenderImages();
     if (sheetState && sheetState.type === 'ai') renderSheet();
     var attemptNo = 0;
+    var curBody = body;
+    var clarifyRetried = false;
     var runFetch = function () {
       attemptNo += 1;
-      return aiFetchGemini(mode, body).then(function (r) {
+      return aiFetchGemini(mode, curBody).then(function (r) {
         if (!r.ok && attemptNo <= AI_RETRY_DELAYS.length && aiShouldRetry(r.status, r.json)) {
           aiChat.retryText = AI_RETRY_TEXT;
           if (sheetState && sheetState.type === 'ai') renderSheet();
@@ -12359,7 +12438,7 @@
         return r;
       });
     };
-    runFetch().then(function (r) {
+    var readResp = function (r) {
       if (!r.ok) {
         var msg = aiErrMessage(r.json) || ('HTTP ' + r.status);
         if (r.status === 429) {
@@ -12382,8 +12461,46 @@
       var outText = aiExtractText(r.json);
       var parsed = aiParseResponse(outText);
       if (!parsed) throw new Error('AI 응답을 해석하지 못했어요 · 다시 한 번 보내 주세요');
+      // 사진 없는 텍스트 요청에서는 clarify 금지 → 일반 답변으로
+      if (parsed.type === 'clarify' && !reqImgs.length) {
+        parsed = { type: 'chat', comment: (parsed.question || '') + (parsed.comment ? ' ' + parsed.comment : ''), date: parsed.date || '' };
+      }
+      // 답변 직후 clarify가 또 오면 clarify 금지 지시를 붙여 한 번만 다시 요청(횟수는 늘지 않음)
+      if (parsed.type === 'clarify' && clarAnswer && !clarifyRetried) {
+        clarifyRetried = true;
+        attemptNo = 0;
+        aiChat.retryText = '';
+        curBody = aiRequestBody(text, reqImgs, forceMeal, AI_CLARIFY_FORCE_NOTE);
+        return runFetch().then(readResp);
+      }
+      return parsed;
+    };
+    runFetch().then(readResp).then(function (parsed) {
       if (parsed.type === 'meal' && forceMeal) parsed.mealType = forceMeal;
-      aiChat.messages.push({ id: ++aiMsgSeq, role: 'ai', parsed: parsed, saved: false, editing: false });
+      if (parsed.type === 'clarify') {
+        // 질문을 낸 사진을 기억해 두고 다음 답변 때 함께 다시 보낸다
+        if (clarIdx >= 0) {
+          var clarMsg1 = aiChat.messages[clarIdx];
+          if (clarMsg1 && clarMsg1.parsed && clarMsg1.parsed.type === 'clarify' && !clarMsg1.answered) {
+            clarMsg1.answered = true; clarMsg1.answeredText = clarMsg1.answeredText || text;
+          }
+        }
+        aiChat.clarifyImages = reqImgs.slice();
+        aiChat.clarifyForce = forceMeal || '';
+        aiChat.messages.push({ id: ++aiMsgSeq, role: 'ai', parsed: parsed, saved: false, editing: false, answered: false, answeredText: '' });
+        aiChat.clarifyIdx = aiChat.messages.length - 1;
+      } else {
+        if (clarIdx >= 0) {
+          var clarMsg2 = aiChat.messages[clarIdx];
+          if (clarMsg2 && clarMsg2.parsed && clarMsg2.parsed.type === 'clarify' && !clarMsg2.answered) {
+            clarMsg2.answered = true; clarMsg2.answeredText = clarMsg2.answeredText || text;
+          }
+        }
+        aiChat.clarifyIdx = -1;
+        aiChat.clarifyImages = [];
+        aiChat.clarifyForce = '';
+        aiChat.messages.push({ id: ++aiMsgSeq, role: 'ai', parsed: parsed, saved: false, editing: false });
+      }
     }).catch(function (err) {
       if (err && err.name === 'TypeError') aiQuotaWrite(Math.max(0, aiQuotaRead() - 1));
       aiChat.messages.push({ id: ++aiMsgSeq, role: 'error', text: String((err && err.message) || err || 'AI 요청에 실패했어요') });
@@ -12393,6 +12510,27 @@
       if (sheetState && sheetState.type === 'ai') renderSheet();
       aiUsageRefresh(true); // AI 호출 직후 공용 사용량 게이지 갱신 (관리자 도협만)
     });
+  }
+  // clarify 빠른 선택 칩 탭 → 그 답을 보낼 내용으로 넣고 바로 전송(직전 사진은 aiSend가 함께 다시 보냄)
+  function aiClarifyAnswer(idx, text) {
+    if (aiChat.busy) return;
+    var m = aiChat.messages[idx];
+    if (!m || m.role !== 'ai' || !m.parsed || m.parsed.type !== 'clarify' || aiChat.clarifyIdx !== idx) return;
+    var t = String(text || '').trim();
+    if (!t) return;
+    m.answeredText = t;
+    aiChat.input = t;
+    aiSend();
+  }
+  // 다른 입력을 새로 보낼 때 대기 중인 clarify는 보류하고 사진·끼니 기억을 비운다
+  function aiClarifyDiscard() {
+    if (aiChat.clarifyIdx >= 0) {
+      var m = aiChat.messages[aiChat.clarifyIdx];
+      if (m && m.parsed && m.parsed.type === 'clarify' && !m.answered) { m.answered = true; m.answeredText = m.answeredText || '(새 입력)'; }
+    }
+    aiChat.clarifyIdx = -1;
+    aiChat.clarifyImages = [];
+    aiChat.clarifyForce = '';
   }
 
   function sheetLabelFor(st) {
@@ -13670,6 +13808,7 @@
       return;
     }
     if (action === 'ai-send') { aiSend(); return; }
+    if (action === 'ai-clarify-answer') { aiClarifyAnswer(Number(el.dataset.idx), el.dataset.text || ''); return; }
     if (action === 'ai-remove-image') {
       var aiRIdx = Number(el.getAttribute('data-idx'));
       if (aiChat.pendingImages && aiRIdx >= 0 && aiRIdx < aiChat.pendingImages.length) {
