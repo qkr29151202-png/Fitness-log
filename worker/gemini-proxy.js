@@ -14,7 +14,18 @@
  * 한도  : RATE_KV 바인딩(있으면) · 없으면 워커 인스턴스 메모리 (날짜는 한국시간 KST)
  *          · 사용자별 키  ai:{날짜}:{user}  (하루 50회)
  *          · 전체 합산 키  total:{날짜}       (하루 500회 · 공용 API 키 일일 예산)
+ *
+ * 식품영양 DB 조회 (2026-12-30 추가):
+ *   요청  : GET /food-search?q=<검색어>&scope=<auto|kr|global>  (POST /food-search { "q", "scope" } 도 지원)
+ *   응답  : { ok, query, scope, source, sourceKey, count, items: [정규화 항목...], tried, warnings }
+ *   국내  : 식약처 식품영양성분DB (data.go.kr FoodNtrCpntDbInfo03/getFoodNtrCpntDbInq03) · env.DATA_GO_KR_API_KEY 시크릿
+ *          · Cloudflare fetch()가 apis.data.go.kr로 간헐적 hang을 보여 cloudflare:sockets TLS 직결 GET을 1순위, fetch() hedged 요청을 2순위로 쓴다
+ *   해외  : Open Food Facts (world.openfoodfacts.org/cgi/search.pl)
+ *   자동  : 한글 검색어 → 식약처 먼저, 0건이면 Open Food Facts · 영문 검색어 → Open Food Facts 먼저, 0건이면 식약처
+ *   시크릿 키 값은 어떤 응답·로그에도 넣지 않는다.
  */
+
+import { connect } from 'cloudflare:sockets';
 
 const ALLOWED_ORIGINS = ['https://qkr29151202-png.github.io'];
 const DAILY_LIMIT = 50;
@@ -24,6 +35,17 @@ const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const MAX_BODY_CHARS = 4500000; // 사진 1장(768px JPEG ≈ 100~300KB base64) + 텍스트 여유
 const KV_TTL = 172800; // 2일 뒤 자동 만료
+
+// ---------- 식품영양 DB 조회 상수 (2026-12-30) ----------
+const MFDS_ENDPOINT = 'https://apis.data.go.kr/1471000/FoodNtrCpntDbInfo03/getFoodNtrCpntDbInq03';
+const OFF_ENDPOINT = 'https://world.openfoodfacts.org/cgi/search.pl';
+const FOOD_USER_AGENT = 'FitnessLogNutritionLookup/1.0'; // 해외(Open Food Facts) 요청 User-Agent — 회사·제품명이 아니라 기능 이름만
+const FOOD_PAGE_SIZE = 10; // 식약처 API 요청 행 수
+const FOOD_MAX_ITEMS = 8;  // 응답으로 돌려주는 최대 항목 수
+const FOOD_FETCH_TIMEOUT_MS = 7000;
+const FOOD_CACHE_TTL_MS = 10 * 60 * 1000;
+const FOOD_CACHE_MAX = 120;
+const foodCache = new Map(); // key: scope + '\n' + 검색어(소문자) → { at, payload }
 
 // KV(RATE_KV)가 없을 때 쓰는 인스턴스 메모리 카운터 — 콜드 스타트 때 초기화될 수 있다
 const memoryCounts = new Map();
@@ -147,6 +169,381 @@ async function usagePayload(env) {
   return { date: date, total: total, dailyBudget: DAILY_BUDGET, byUser: byUser };
 }
 
+// ============================================================
+// 식품영양 DB 조회 — 식약처 식품영양성분DB + Open Food Facts (2026-12-30)
+// ============================================================
+// Cloudflare Workers의 fetch()가 apis.data.go.kr로 갈 때 간헐적으로 무한 대기/522를 돌려줘서(실측)
+// 같은 TLS 연결을 cloudflare:sockets로 직접 열어 HTTP/1.1 GET을 보내는 대체 경로를 둔다.
+// 바이트 배열에서 chunked 본문을 조립한다(청크 크기는 바이트 단위 — UTF-8 한글 문자 수와 다르다)
+function decodeChunkedBytes(buf, start, ascii) {
+  const parts = [];
+  let i = start;
+  for (;;) {
+    const j = ascii.indexOf('\r\n', i);
+    if (j < 0) break;
+    const size = parseInt(ascii.slice(i, j).split(';')[0].trim(), 16);
+    if (!isFinite(size) || size <= 0) break;
+    parts.push(buf.subarray(j + 2, j + 2 + size));
+    i = j + 2 + size + 2;
+  }
+  const total = parts.reduce(function (s, p) { return s + p.length; }, 0);
+  const out = new Uint8Array(total);
+  let off = 0;
+  parts.forEach(function (p) { out.set(p, off); off += p.length; });
+  return out;
+}
+async function socketHttpsGetJson(host, pathWithQuery, timeoutMs) {
+  const sock = connect({ hostname: host, port: 443 }, { secureTransport: 'starttls' });
+  const tls = sock.startTls({ expectedServerHostname: host });
+  const writer = tls.writable.getWriter();
+  await writer.write(new TextEncoder().encode(
+    'GET ' + pathWithQuery + ' HTTP/1.1\r\nHost: ' + host + '\r\nAccept: application/json\r\nConnection: close\r\n\r\n'
+  ));
+  try { writer.releaseLock(); } catch (e) {}
+  const reader = tls.readable.getReader();
+  const chunks = [];
+  const timer = setTimeout(function () { try { reader.cancel(); } catch (e) {} try { sock.close(); } catch (e) {} }, timeoutMs || 6000);
+  try {
+    for (;;) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      if (chunk.value && chunk.value.length) chunks.push(chunk.value);
+    }
+  } finally {
+    clearTimeout(timer);
+    try { sock.close(); } catch (e) {}
+  }
+  const totalLen = chunks.reduce(function (s, c) { return s + c.length; }, 0);
+  const buf = new Uint8Array(totalLen);
+  let poff = 0;
+  chunks.forEach(function (c) { buf.set(c, poff); poff += c.length; });
+  const ascii = new TextDecoder('latin1').decode(buf);
+  const st = ascii.search(/HTTP\/1\.[01] \d{3}/);
+  if (st < 0) throw new Error('socket_bad_response');
+  const sep = ascii.indexOf('\r\n\r\n', st);
+  if (sep < 0) throw new Error('socket_bad_response');
+  const head = ascii.slice(st, sep);
+  if (!/^HTTP\/1\.[01] 200/.test(head)) throw new Error('socket_http_' + ((head.match(/^HTTP\/1\.[01] (\d+)/) || [])[1] || 'err'));
+  let bodyBytes = buf.subarray(sep + 4);
+  if (/transfer-encoding:\s*chunked/i.test(head)) bodyBytes = decodeChunkedBytes(buf, sep + 4, ascii);
+  let json = null;
+  try { json = JSON.parse(new TextDecoder('utf-8').decode(bodyBytes)); } catch (e) { json = null; }
+  if (!json) throw new Error('socket_bad_json');
+  return json;
+}
+function foodNumField(v) {
+  if (v == null) return null;
+  const s = String(v).replace(/,/g, '').trim();
+  if (!s) return null;
+  const n = Number(s);
+  if (!isFinite(n) || n < 0) return null;
+  return Math.round(n * 100) / 100;
+}
+
+// '100g' · '300.000mL' · '1개(30g)' 같은 기준량/중량 문자열 → { value, unit }
+function foodParseAmount(text) {
+  const s = String(text == null ? '' : text).trim();
+  if (!s) return null;
+  const m = s.match(/([\d,.]+)\s*(kg|g|mL|ml|L|l|개|봉|포|컵|조각|알|장|병|캔)/);
+  if (!m) return null;
+  let v = Number(m[1].replace(/,/g, ''));
+  if (!isFinite(v) || v <= 0) return null;
+  let unit = m[2].toLowerCase();
+  if (unit === 'kg') { v *= 1000; unit = 'g'; } else if (unit === 'g') { unit = 'g'; }
+  else if (unit === 'l') { v *= 1000; unit = 'ml'; } else if (unit === 'ml') { unit = 'ml'; }
+  return { value: Math.round(v * 100) / 100, unit: unit };
+}
+
+// 식약처 식품영양성분DB 1건 정규화 — AMT_NUM*는 SERVING_SIZE(기준량, 보통 100g/100mL)당 값이다.
+// AMT_NUM1=열량 kcal · AMT_NUM3=단백질 g · AMT_NUM4=지방 g · AMT_NUM6=탄수화물 g · AMT_NUM7=당류 g · AMT_NUM13=나트륨 mg
+function normKrFood(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = String(raw.FOOD_NM_KR || '').trim();
+  if (!name) return null;
+  const basisRaw = String(raw.SERVING_SIZE || '').trim();
+  const basisAmt = foodParseAmount(basisRaw) || { value: 100, unit: 'g' };
+  const basisVal = basisAmt.value > 0 ? basisAmt.value : 100;
+  const scale = 100 / basisVal; // 기준량당 값 → 100g(100mL)당 값
+  const rawVals = {
+    kcal: foodNumField(raw.AMT_NUM1),
+    carb: foodNumField(raw.AMT_NUM6),
+    protein: foodNumField(raw.AMT_NUM3),
+    fat: foodNumField(raw.AMT_NUM4),
+    sugar: foodNumField(raw.AMT_NUM7),
+    sodium: foodNumField(raw.AMT_NUM13)
+  };
+  const per100 = {};
+  Object.keys(rawVals).forEach(function (k) {
+    const v = rawVals[k];
+    per100[k] = v == null ? null : Math.round(v * scale * 100) / 100;
+  });
+  const totalRaw = String(raw.Z10500 || raw.FOOD_WEIGHT || '').trim(); // 총중량(총 내용량)
+  const totalAmt = foodParseAmount(totalRaw);
+  const servingRaw = String(raw.NUTRI_AMOUNT_SERVING || '').trim(); // 1회 섭취참고량 안내
+  const servingAmt = foodParseAmount(servingRaw);
+  const catParts = [];
+  if (raw.DB_GRP_NM) catParts.push(String(raw.DB_GRP_NM).trim());
+  if (raw.DB_CLASS_NM) catParts.push(String(raw.DB_CLASS_NM).trim());
+  if (raw.FOOD_CAT1_NM) catParts.push(String(raw.FOOD_CAT1_NM).trim());
+  return {
+    source: '식약처 DB', sourceKey: 'kr',
+    id: String(raw.FOOD_CD || raw.NUM || '').trim(),
+    name: name.slice(0, 120),
+    brand: String(raw.MAKER_NM || '').trim().slice(0, 80),
+    category: catParts.join(' / ').slice(0, 80),
+    servingBasis: basisRaw || '100g',
+    basisValue: basisAmt.value > 0 ? basisAmt.value : 100,
+    basisUnit: basisAmt.unit || 'g',
+    per100: per100,
+    totalWeight: totalRaw.slice(0, 40),
+    totalValue: totalAmt ? totalAmt.value : null,
+    totalUnit: totalAmt ? totalAmt.unit : '',
+    servingSize: servingRaw.slice(0, 80),
+    servingValue: servingAmt ? servingAmt.value : null,
+    servingUnit: servingAmt ? servingAmt.unit : ''
+  };
+}
+
+// Open Food Facts 제품 1건 정규화 — nutriments 의 *_100g 값 사용
+function normOffFood(p) {
+  if (!p || typeof p !== 'object') return null;
+  const name = String(p.product_name || p.product_name_en || p.generic_name || '').trim();
+  const n = (p.nutriments && typeof p.nutriments === 'object') ? p.nutriments : {};
+  let kcal = foodNumField(n['energy-kcal_100g']);
+  if (kcal == null) {
+    const kj = foodNumField(n['energy_100g']);
+    if (kj != null) kcal = Math.round((kj / 4.184) * 100) / 100;
+  }
+  let sodium = foodNumField(n['sodium_100g']);
+  if (sodium != null) sodium = Math.round(sodium * 1000 * 100) / 100; // g → mg
+  if (sodium == null) {
+    const salt = foodNumField(n['salt_100g']);
+    if (salt != null) sodium = Math.round((salt / 2.5) * 1000 * 100) / 100;
+  }
+  const per100 = {
+    kcal: kcal,
+    carb: foodNumField(n['carbohydrates_100g']),
+    protein: foodNumField(n['proteins_100g']),
+    fat: foodNumField(n['fat_100g']),
+    sugar: foodNumField(n['sugars_100g']),
+    sodium: sodium
+  };
+  if (!name) return null;
+  if (per100.kcal == null && per100.carb == null && per100.protein == null && per100.fat == null) return null; // 영양값 없는 제품 제외
+  const totalRaw = String(p.quantity || '').trim();
+  const totalAmt = foodParseAmount(totalRaw);
+  const servingRaw = String(p.serving_size || '').trim();
+  const servingAmt = foodParseAmount(servingRaw);
+  let servingVal = servingAmt ? servingAmt.value : null;
+  if (servingVal == null) {
+    const sq = foodNumField(p.serving_quantity);
+    if (sq != null && sq > 0) servingVal = sq;
+  }
+  const brands = String(p.brands || '').trim();
+  return {
+    source: 'Open Food Facts', sourceKey: 'global',
+    id: String(p.code || '').trim(),
+    name: name.slice(0, 120),
+    brand: brands.slice(0, 80),
+    category: Array.isArray(p.categories) ? p.categories.slice(0, 2).join(' / ').slice(0, 80) : String(p.categories || '').split(',')[0].trim().slice(0, 80),
+    servingBasis: '100g',
+    basisValue: 100, basisUnit: 'g',
+    per100: per100,
+    totalWeight: totalRaw.slice(0, 40),
+    totalValue: totalAmt ? totalAmt.value : null,
+    totalUnit: totalAmt ? totalAmt.unit : '',
+    servingSize: servingRaw.slice(0, 80),
+    servingValue: servingVal,
+    servingUnit: servingAmt ? servingAmt.unit : '',
+    url: p.code ? ('https://world.openfoodfacts.org/product/' + encodeURIComponent(String(p.code))) : ''
+  };
+}
+
+// 식약처 검색 결과 정렬 — 정확 일치 > 접두 > 포함, 상용제품 우선, 짧은 이름 우선
+function rankKrFoods(items, q) {
+  const qn = String(q || '').replace(/\s+/g, '').toLowerCase();
+  const scored = [];
+  (items || []).forEach(function (it, idx) {
+    const n = it.name.replace(/\s+/g, '').toLowerCase();
+    let score = 0;
+    if (qn && n === qn) score += 1000;
+    else if (qn && n.indexOf(qn) === 0) score += 400;
+    else if (qn && n.indexOf(qn) >= 0) score += 200;
+    if (it.category.indexOf('상용제품') >= 0) score += 60;
+    score -= Math.min(80, Math.max(0, n.length - qn.length) * 4);
+    scored.push({ it: it, score: score, idx: idx });
+  });
+  scored.sort(function (a, b) { return (b.score - a.score) || (a.idx - b.idx); });
+  const seen = {};
+  const out = [];
+  for (let i = 0; i < scored.length && out.length < FOOD_MAX_ITEMS; i++) {
+    const it = scored[i].it;
+    const pk = [it.name, it.brand, it.per100.kcal, it.totalWeight].join('|');
+    if (seen[pk]) continue;
+    seen[pk] = true;
+    out.push(it);
+  }
+  return out;
+}
+
+async function fetchFoodJson(url, headers, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || FOOD_FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { method: 'GET', headers: headers || {}, signal: ctrl.signal });
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch (e) { json = null; }
+    return { ok: res.ok, status: res.status, json: json };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function foodApiKey(env) {
+  const rawKey = String((env && env.DATA_GO_KR_API_KEY) || '').trim();
+  return rawKey.split(/\s+/)[0] || ''; // 첫 토큰
+}
+
+// Cloudflare → apis.data.go.kr 은 연결 하나가 반영구적으로 hang 걸리는 경우가 있어(2026-12-30 실측)
+// 같은 요청을 2개 병렬로 보내(hedged) 먼저 성공한 응답을 쓴다. 둘 다 실패하면 한 번 더 시도한다.
+async function hedgeMfdsFetch(urlStr) {
+  function runOne(ctrl) {
+    const timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 6000);
+    return fetch(urlStr, { method: 'GET', headers: { 'Accept': 'application/json' }, signal: ctrl.signal })
+      .then(function (res) {
+        return res.text().then(function (text) {
+          let json = null;
+          try { json = JSON.parse(text); } catch (e) { json = null; }
+          if (!res.ok || !json) throw new Error('mfds_http_' + res.status);
+          return json;
+        });
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+  const ctrls = [new AbortController(), new AbortController()];
+  try {
+    const win = await Promise.any([runOne(ctrls[0]), runOne(ctrls[1])]);
+    ctrls.forEach(function (c) { try { c.abort(); } catch (e) {} });
+    return win;
+  } catch (e) {
+    throw new Error('mfds_http_0');
+  }
+}
+
+async function searchMfdsFood(q, env) {
+  const key = foodApiKey(env);
+  if (!key) throw new Error('food_api_key_missing');
+  const url = new URL(MFDS_ENDPOINT);
+  url.searchParams.set('serviceKey', key);
+  url.searchParams.set('pageNo', '1');
+  url.searchParams.set('numOfRows', String(FOOD_PAGE_SIZE));
+  url.searchParams.set('type', 'json');
+  url.searchParams.set('FOOD_NM_KR', q);
+  let json = null;
+  let lastErr = '';
+  // 1순위: TLS 소켓 직접 GET (Cloudflare fetch()의 간헐적 hang 우회 · 실측 8/8 성공 ~2.7s)
+  try {
+    json = await socketHttpsGetJson('apis.data.go.kr', url.pathname + url.search, 6500);
+  } catch (e) {
+    const se = String((e && e.message) || 'mfds_socket_err').slice(0, 40);
+    lastErr = se;
+    // 2순위: Workers fetch() hedged 요청
+    try {
+      json = await hedgeMfdsFetch(url.toString());
+    } catch (e2) {
+      lastErr = se + '+' + String((e2 && e2.message) || 'mfds_http_0').slice(0, 40);
+    }
+  }
+  if (!json) throw new Error(lastErr || 'mfds_http_0');
+  const r = { ok: true, status: 200, json: json };
+  const head = r.json.header || {};
+  const code = String(head.resultCode == null ? '' : head.resultCode);
+  if (code && code !== '00' && code !== '0') throw new Error('mfds_result_' + code);
+  const itemsRaw = r.json.body && r.json.body.items;
+  let list = [];
+  if (Array.isArray(itemsRaw)) list = itemsRaw;
+  else if (itemsRaw && Array.isArray(itemsRaw.item)) list = itemsRaw.item;
+  else if (itemsRaw && typeof itemsRaw === 'object' && itemsRaw.FOOD_NM_KR) list = [itemsRaw];
+  const norm = list.map(normKrFood).filter(Boolean);
+  return rankKrFoods(norm, q);
+}
+
+async function searchOffFood(q) {
+  const url = new URL(OFF_ENDPOINT);
+  url.searchParams.set('search_terms', q);
+  url.searchParams.set('search_simple', '1');
+  url.searchParams.set('action', 'process');
+  url.searchParams.set('json', '1');
+  url.searchParams.set('page_size', '8');
+  // Open Food Facts는 간헐적으로 503을 돌려준다 — 최대 3번, 잠시 쉬였다 다시 시도한다
+  let r = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await new Promise(function (resolve) { setTimeout(resolve, 600 * attempt); });
+    r = await fetchFoodJson(url.toString(), { 'Accept': 'application/json', 'User-Agent': FOOD_USER_AGENT }, 8000);
+    if (r.ok && r.json) break;
+  }
+  if (!r.ok || !r.json) throw new Error('off_http_' + r.status);
+  const products = Array.isArray(r.json.products) ? r.json.products : [];
+  const seen = {};
+  const out = [];
+  for (let i = 0; i < products.length && out.length < FOOD_MAX_ITEMS; i++) {
+    const it = normOffFood(products[i]);
+    if (!it) continue;
+    const pk = [it.name.toLowerCase(), it.brand.toLowerCase(), it.per100.kcal].join('|');
+    if (seen[pk]) continue;
+    seen[pk] = true;
+    out.push(it);
+  }
+  return out;
+}
+
+async function foodSearch(query, scope, env) {
+  const q = String(query == null ? '' : query).trim().slice(0, 60);
+  if (!q) return { ok: false, error: 'missing_query', message: 'q(검색어)가 필요해요' };
+  const sc = (scope === 'kr' || scope === 'global') ? scope : 'auto';
+  const cacheKey = sc + '\n' + q.toLowerCase();
+  const cached = foodCache.get(cacheKey);
+  if (cached && (Date.now() - cached.at) < FOOD_CACHE_TTL_MS) return cached.payload;
+
+  const korean = /[\uAC00-\uD7A3]/.test(q);
+  const order = sc === 'kr' ? ['kr'] : (sc === 'global' ? ['global'] : (korean ? ['kr', 'global'] : ['global', 'kr']));
+  const tried = [];
+  const warnings = [];
+  let payload = null;
+  for (let i = 0; i < order.length; i++) {
+    const kind = order[i];
+    tried.push(kind);
+    let items = [];
+    try {
+      items = kind === 'kr' ? await searchMfdsFood(q, env) : await searchOffFood(q);
+    } catch (e) {
+      const code = String((e && e.message) || '').slice(0, 40);
+      warnings.push((kind === 'kr' ? '식약처 DB 조회 실패' : 'Open Food Facts 조회 실패') + (code ? ' (' + code + ')' : ''));
+      items = [];
+    }
+    if (items.length) {
+      payload = {
+        ok: true, query: q, scope: sc, source: items[0].source, sourceKey: kind,
+        count: items.length, items: items, tried: tried, warnings: warnings
+      };
+      break;
+    }
+    if (sc !== 'auto') break; // kr/global 지정이면 폴백하지 않는다
+  }
+  if (!payload) {
+    payload = { ok: true, query: q, scope: sc, source: '', sourceKey: '', count: 0, items: [], tried: tried, warnings: warnings };
+  }
+  if (!(payload.count === 0 && warnings.length)) { // 업스트림 오류로 빈 결과가 나온 경우는 캐시하지 않는다
+    foodCache.set(cacheKey, { at: Date.now(), payload: payload });
+    if (foodCache.size > FOOD_CACHE_MAX) {
+      const oldest = foodCache.keys().next().value;
+      if (oldest != null) foodCache.delete(oldest);
+    }
+  }
+  return payload;
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -154,11 +551,30 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
 
+    let reqUrl = null;
+    try { reqUrl = new URL(request.url); } catch (e) { reqUrl = null; }
+
+    // ---------- 식품영양 DB 조회: GET/POST /food-search (식약처 DB + Open Food Facts · 2026-12-30) ----------
+    if (reqUrl && (reqUrl.pathname === '/food-search' || reqUrl.pathname === '/food-search/')) {
+      if (origin && ALLOWED_ORIGINS.indexOf(origin) < 0) return jsonRes({ error: 'forbidden_origin' }, 403, cors);
+      if (request.method !== 'GET' && request.method !== 'POST') return jsonRes({ error: 'method_not_allowed' }, 405, cors);
+      let q = '', scope = 'auto';
+      if (request.method === 'GET') {
+        q = reqUrl.searchParams.get('q') || '';
+        scope = reqUrl.searchParams.get('scope') || 'auto';
+      } else {
+        let body = null;
+        try { body = await request.json(); } catch (e) { return jsonRes({ ok: false, error: 'bad_request' }, 400, cors); }
+        q = (body && (body.q || body.query)) || '';
+        scope = (body && body.scope) || 'auto';
+      }
+      const payload = await foodSearch(q, String(scope || 'auto').toLowerCase(), env);
+      return jsonRes(payload, payload.error === 'missing_query' ? 400 : 200, Object.assign({}, cors, { 'Cache-Control': 'no-store' }));
+    }
+
     // ---------- 사용량 조회: GET /usage 또는 GET /?usage=1 (횟수 통계만 · 키 없음) ----------
     if (request.method === 'GET') {
-      let url = null;
-      try { url = new URL(request.url); } catch (e) { url = null; }
-      const isUsage = !!url && (url.pathname === '/usage' || url.searchParams.get('usage') === '1');
+      const isUsage = !!reqUrl && (reqUrl.pathname === '/usage' || reqUrl.searchParams.get('usage') === '1');
       if (!isUsage) return jsonRes({ error: 'not_found' }, 404, cors);
       if (origin && ALLOWED_ORIGINS.indexOf(origin) < 0) return jsonRes({ error: 'forbidden_origin' }, 403, cors);
       const payload = await usagePayload(env);

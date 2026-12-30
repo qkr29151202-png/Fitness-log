@@ -1,6 +1,6 @@
 # 득근득근 Gemini Flash 프록시 — Cloudflare Workers (무료 플랜)
 
-> **배포 상태 (2026-12-28):** `https://fitness-gemini-proxy.qkr29151202.workers.dev` · 계정 `510d9b25a5c45fedd54b4b751cc47f9d` · 시크릿 `GEMINI_API_KEY` 등록됨 · KV `RATE_KV` 바인딩됨(`wrangler.toml`) · 실호출 `POST "hi"` → HTTP 200 · `X-AI-Limit: 50` · `X-AI-Remaining` 확인 · `GET /usage` → HTTP 200. `index.html`의 `WORKER_URL`에 이 주소가 꽂혀 있다.
+> **배포 상태 (2026-12-30):** `https://fitness-gemini-proxy.qkr29151202.workers.dev` · 계정 `510d9b25a5c45fedd54b4b751cc47f9d` · 시크릿 `GEMINI_API_KEY`·`DATA_GO_KR_API_KEY` 등록됨 · KV `RATE_KV` 바인딩됨(`wrangler.toml`) · `/food-search` 신설(식약처 식품영양성분DB + Open Food Facts) · 실호출 `POST "hi"` → HTTP 200 · `GET /usage` → HTTP 200. `index.html`의 `WORKER_URL`에 이 주소가 꽂혀 있다.
 
 ## 배포 3줄
 1. `cd repos/fitness-log/worker && npx wrangler login && npx wrangler deploy`
@@ -16,6 +16,19 @@
 - 한도 카운터: `RATE_KV` 바인딩이 있으면 KV(2일 TTL), 없으면 워커 인스턴스 메모리(콜드 스타트 시 초기화될 수 있음). 키는 사용자별 `ai:<날짜>:<user>`, 전체 합산 `total:<날짜>`. `total` 키가 없는 날은 첫 조회 시 사용자별 합계로 씨앗을 심는다.
 - 실패한 호출(Gemini 4xx/5xx·네트워크 오류)은 사용자별·전체 합산 횟수 모두에 넣지 않는다(예약 후 되돌림).
 - 키는 `env.GEMINI_API_KEY` 시크릿으로만 읽는다 — 저장소·브라우저·Firestore에 남지 않는다.
+
+## 식품영양 DB 조회 — `GET/POST /food-search` (2026-12-30 신설)
+- 요청: `GET /food-search?q=<검색어>&scope=<auto|kr|global>` (또는 `POST /food-search` 본문 `{ "q", "scope" }`). CORS는 기존 `ALLOWED_ORIGINS` 그대로.
+- 응답: `{ ok, query, scope, source, sourceKey, count, items[, tried, warnings] }` · `Cache-Control: no-store` · 워커 메모리 10분 캐시(업스트림 오류로 빈 결과가 난 경우는 캐시하지 않음).
+- 정규화 항목: `{ source: '식약처 DB' | 'Open Food Facts', sourceKey, id, name, brand, category, servingBasis, basisValue, basisUnit, per100: { kcal, carb, protein, fat, sugar, sodium }, totalWeight, totalValue, totalUnit, servingSize, servingValue, servingUnit }` — 모든 수치는 100g(100mL)당 기준.
+- **국내(식약처 DB)**: `https://apis.data.go.kr/1471000/FoodNtrCpntDbInfo03/getFoodNtrCpntDbInq03` · `serviceKey=env.DATA_GO_KR_API_KEY` 첫 토큰 · `pageNo=1&numOfRows=10&type=json&FOOD_NM_KR=<검색어>`.
+  - 매핑: `AMT_NUM1` 열량 kcal · `AMT_NUM3` 단백질 g · `AMT_NUM4` 지방 g · `AMT_NUM6` 탄수화물 g · `AMT_NUM7` 당류 g · `AMT_NUM13` 나트륨 mg · `SERVING_SIZE` 기준량(예 `100g`) · `Z10500` 총중량(예 `120.000g`) · `NUTRI_AMOUNT_SERVING` 1회 섭취참고량 · `MAKER_NM` 제조사 · `FOOD_CD` 코드. `"2,117.000"` 같은 콤마는 제거해 숫자로 파싱. 기준량이 100g/100mL가 아니면 100당으로 환산.
+  - 정렬: 정확 일치 > 접두 > 포함, 상용제품 가점, 짧은 이름 우선, 이름·제조사·kcal·총중량 중복 제거 후 최대 8건.
+  - **Cloudflare → apis.data.go.kr 연결 이슈(실측)**: Workers `fetch()`가 간헐적으로 타임아웃/522를 돌려줘서 TLS 소켓(`cloudflare:sockets` `connect(..., { secureTransport: 'starttls' })` + `startTls`)으로 HTTP/1.1 GET을 보내는 경로를 1순위로 쓰고, 실패하면 기존 `fetch()` hedged 요청(병렬 2개)을 2순위로 쓴다. 응답은 `Transfer-Encoding: chunked`라 바이트 단위로 조립한다.
+- **해외(Open Food Facts)**: `https://world.openfoodfacts.org/cgi/search.pl?search_terms=<검색어>&search_simple=1&action=process&json=1&page_size=8` · User-Agent `FitnessLogNutritionLookup/1.0` · `product_name`·`brands`·`serving_size`·`quantity`·`nutriments`의 `energy-kcal_100g`/`carbohydrates_100g`/`proteins_100g`/`fat_100g`/`sugars_100g`/`sodium_100g`(g→mg) 사용, `energy-kcal_100g`가 없으면 `energy_100g(kJ)/4.184`. 간헐적 503은 한 번 재시도.
+- **scope 동작**: `kr`=식약처만 · `global`=Open Food Facts만 · `auto`(기본)=한글이면 식약처 → 0건이면 Open Food Facts, 영문이면 Open Food Facts → 0건이면 식약처.
+- 시크릿 `DATA_GO_KR_API_KEY`는 `npx wrangler secret put DATA_GO_KR_API_KEY`로 등록(저장소·응답·로그에 값이 남지 않는다).
+- 앱 쪽: `index.html`이 1차 Gemini 호출이 `meal` 응답에 `dbQuery`를 달면 `/food-search`를 호출하고, 그 실제 수치를 2차 Gemini 컨텍스트로 넣어 섭취량에 맞게 환산한 뒤 카드 항목에 `식약처 DB` / `Open Food Facts` 배지를 표시한다.
 
 ## 앱 쪽 사용 (관리자 전용 게이지)
 - `index.html`은 **도협(관리자) 본인 공간의 요약 탭에만** `공용 AI 사용량 · 오늘 N / 500회` 1줄 게이지를 렌더한다(성학 등 다른 사용자·타인 열람 모드·단일 모드에서는 DOM 없음).

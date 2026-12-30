@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v9">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261230-1440">
+<meta name="app-version" content="20261230-1555">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -3099,6 +3099,9 @@
   .ai-row-kcal { margin-left: auto; font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 15px; white-space: nowrap; }
   .ai-row-kcal i { font-style: italic; font-size: 10px; color: var(--quiet); margin-left: 1px; font-weight: 700; }
   .ai-row-meta { margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--quiet); letter-spacing: -0.01em; }
+  /* 식품영양 DB(식약처·Open Food Facts) 매칭 항목 출처 배지 (2026-12-30) */
+  .ai-db-badge { flex: 0 0 auto; align-self: center; display: inline-flex; align-items: center; height: 16px; padding: 0 4px; border: 1px solid var(--accent); border-radius: 2px; color: var(--accent); font-size: 9px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; }
+  .ai-db-badge[data-db-source="Open Food Facts"] { border-color: var(--line-strong); color: var(--quiet); }
   .ai-mults { display: flex; align-items: center; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
   .ai-mult-chip { height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--quiet); font-family: var(--font-num); font-style: italic; font-size: 12px; font-weight: 800; letter-spacing: 0; cursor: pointer; }
   .ai-mult-chip.on { border-color: var(--text); background: var(--text); color: var(--ground); }
@@ -3212,6 +3215,8 @@
   .ai-quick-ico { flex: 0 0 20px; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; color: var(--accent); }
   .ai-quick-ico svg { width: 16px; height: 16px; display: block; }
   .ai-quick-lab { flex: 0 0 auto; font-size: 14px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+  /* 헤더 오른쪽(∨ 왼쪽) 식품영양 DB 출처 표시 배지 — 390px 한 줄에 들어가게 10px 칩 */
+  .ai-quick-src { flex: 0 0 auto; display: inline-flex; align-items: center; height: 20px; padding: 0 5px; border: 1px solid var(--line); border-radius: 2px; background: var(--card2); color: var(--quiet); font-size: 10px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
   .ai-quick-hint { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font-size: 12px; font-weight: 500; letter-spacing: -0.01em; color: var(--faint); }
   .ai-quick.open .ai-quick-hint { visibility: hidden; }
   .ai-quick-chev { flex: 0 0 auto; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; color: var(--quiet); transition: transform .18s cubic-bezier(.22, 1, .36, 1); }
@@ -3361,6 +3366,7 @@
       <span class="ai-quick-ico" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.2l1.25 3.35L10.6 5.8 7.25 7.05 6 10.4 4.75 7.05 1.4 5.8l3.35-1.25z"/></svg></span>
       <span class="ai-quick-lab">AI 식단·체중 입력</span>
       <span class="ai-quick-hint">예: 현미밥 반 공기, 인바디 사진</span>
+      <span class="ai-quick-src" id="ai-quick-src" aria-label="식약처와 OpenFoodFacts 영양성분 DB 사용">식약처 · OpenFoodFacts</span>
       <span class="ai-quick-chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 7.6L6 4l3.6 3.6"/></svg></span>
     </button>
     <div class="ai-quick-panel" id="ai-quick-panel" hidden>
@@ -13299,6 +13305,9 @@
       '1) 식단: {"type":"meal","mealType":"아침|점심|저녁|간식","items":[{"name":"쌀밥","unit":"공기","servings":1,"baseKcal":310,"baseCarb":68,"baseProtein":6,"baseFat":1,"baseSugar":0}],"comment":"..."}',
       '   - 음식마다 items 항목 1개. 사진·라벨·사용자가 말한 수치를 우선하되, 먹은 양·단위는 사용자가 글로 적은 수량이 사진 속 포장 표기보다 항상 우선한다(바로 아래 텍스트 수량 우선 규칙). 나머지는 일반적인 1단위 기준으로 추정. 숫자만(단위 없이).',
       '   - **[포장지 글자 최우선 판독]** 제품 포장지·낱개 랩(개별 포장) 사진이면 포장지에 인쇄된 브랜드명·제품명·품목 텍스트를 무엇보다 먼저 읽어 판독하고, 그 글자에 맞는 품목명(name)과 영양성분으로 기록한다(예: 포장에 "ABC 다크초콜릿"이면 name "ABC 다크초콜릿", "OO 버터쿠키"면 "OO 버터쿠키"). 포장 글자가 읽히면 외형만으로 다른 품목을 추측하지 않는다.',
+      '   - **[식품영양 DB 조회 dbQuery]** 상표·제조사가 있는 가공식품(포장지·봉지·용기 사진 포함, 포장 글자로 브랜드·제품명이 읽히는 경우)이거나 사용자가 제품명을 말했을 때(예: "신라면", "오레오", "코카콜라 제로", "더단백 다크초콜릿", "비비고 만두")는 meal 응답 최상위에 "dbQuery":"<DB에서 검색할 핵심 제품명(브랜드+제품명, 짧게)>"와 "dbScope":"auto"를 추가한다(국내 제품은 auto, 영문·해외 제품만 확실하면 "global"). 이때도 1차 추정 items·baseKcal·baseCarb·baseProtein·baseFat·baseSugar는 그대로 채워 둔다(앱이 DB 결과로 다시 환산한다).',
+      '   - **[dbQuery 금지]** 일반 집밥·반찬·단일 식재료(예: "밥 한 공기", "닭가슴살 100g", "계란 2개", "사과", "김치찌개")나 브랜드가 없는 음식에는 dbQuery를 넣지 않는다(불필요한 DB 조회 지연 방지). 운동·체중·목표·잡담 응답과 clarify에는 넣지 않는다.',
+      '   - **[DB 항목 표시]** 식품영양 DB 조회 결과가 이 요청에 함께 주어지면 그 실제 수치를 1차 추정보다 우선해 사용자가 먹은 양에 맞춰 환산하고, DB를 실제로 사용한 items 항목에는 "dbSource":"식약처 DB" 또는 "Open Food Facts", "dbName":"<DB 제품명>", "dbBasis":"<기준량·총중량·환산 근거 짧게>"를 추가한다. DB를 쓰지 않은 항목에는 dbSource를 넣지 않는다.',
       '   - **[외형만 보고 사탕 단정 금지]** 금색·갈색 금박·비닐 등 개별 포장 외형만 보고 무조건 "사탕"으로 단정하지 않는다. 개별 포장 초콜릿·쿠키·크래커·웨하스·캔디 등은 포장지 글자와 내용물 질감(초콜릿 표면·과자 결·크래커 구멍 등)으로 구분한다. 포장지에 글자가 없거나 읽히지 않아도 초콜릿·과자로 보이는 단서가 있으면 "초코 사탕"·"딸기 사탕"처럼 사탕으로 적지 않는다.',
       '   - **[최우선 · 텍스트 수량 우선]** 사진이 제품 포장지·봉지·통·박스라도 사용자가 글로 먹은 양·단위를 적었으면(예: "한알", "1알", "3조각", "반 봉", "한 컵", "두 입", "2개") 그 글의 수량·단위가 사진 속 포장 표기(1봉·1통·1팩)보다 항상 우선한다. 글로 먹은 양을 적었으면 절대 포장 1봉/1통/1팩 전체의 영양값을 그대로 내지 않는다.',
       '     · 계산 순서: ① 사진·제품 지식으로 제품과 1봉 총 내용량·총 칼로리를 파악(예: 마이노멀 다크초코볼 아몬드 30g = 141 kcal, 영양표가 보이면 그 수치) → ② 포장지 총량(g)을 상식 중량과 대조해 1봉 안의 알·조각 개수와 1알 평균 크기를 추정 → ③ 1단위 영양값 = 1봉 총 영양값 ÷ 추정 개수 → ④ 사용자가 적은 수량만큼 비례 환산해 baseKcal·baseCarb·baseProtein·baseFat·baseSugar(1단위 기준)에 적는다.',
@@ -13407,6 +13416,14 @@
     if (n == null || n < 0) return fallback;
     return Math.round(n * 10) / 10;
   }
+  // 식품영양 DB 출처 이름 정리 — 카드 배지에는 두 가지 표준 이름만 쓴다(2026-12-30)
+  function aiNormDbSource(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    if (/식약처|mfds|food.?safety/i.test(s)) return '식약처 DB';
+    if (/open\s*food/i.test(s)) return 'Open Food Facts';
+    return '';
+  }
   // ---------- 목표 칼로리 변경 계산 도우미 (허용: mode·calories + 요청 시에만 탄단지 / 목표 체중·목표일·목표 유형·활동량·당 상한은 잠금) ----------
   function aiNumInRange(v, lo, hi) {
     var n = numOrNull(v);
@@ -13502,11 +13519,26 @@
           };
         }
         var item = { name: name, unit: unit, servings: servings, base: base, amount: '', kcal: 0, carb: 0, protein: 0, fat: 0, sugar: 0 };
+        var dbSrc = aiNormDbSource(it.dbSource);
+        if (dbSrc) {
+          item.dbSource = dbSrc;
+          item.dbName = String(it.dbName || '').trim().slice(0, 80);
+          item.dbBasis = String(it.dbBasis || '').trim().slice(0, 80);
+        }
         aiRecalcFromBase(item, servings);
         return item;
       }).filter(Boolean);
       if (!items.length) return { type: 'chat', comment: comment || '음식 항목을 읽지 못했어요. 다시 말로 보내 주세요.', date: date };
-      return { type: 'meal', mealType: mt, items: items, comment: comment, date: date };
+      var mealOut = { type: 'meal', mealType: mt, items: items, comment: comment, date: date };
+      // 식품영양 DB 조회 요청(상표·가공식품·포장지 사진일 때만 모델이 반환) — 이미 DB 출처가 붙은 항목이 있으면 다시 묻지 않는다
+      var dbQ = String(obj.dbQuery == null ? '' : obj.dbQuery).trim().slice(0, 60);
+      var anyDbSrc = items.some(function (x) { return !!x.dbSource; });
+      if (dbQ && !anyDbSrc) {
+        mealOut.dbQuery = dbQ;
+        var dsc = String(obj.dbScope || '').trim().toLowerCase();
+        mealOut.dbScope = (dsc === 'kr' || dsc === 'global') ? dsc : 'auto';
+      }
+      return mealOut;
     }
     if (type === 'workout') {
       var part = String(obj.part || '').trim() || '전신';
@@ -13633,7 +13665,8 @@
           + '<button type="button" class="ai-mult-step" data-action="ai-serving-step" data-idx="' + idx + '" data-item="' + i + '" data-delta="0.25" aria-label="' + esc(it.name) + ' 0.25 늘리기">+</button>'
           + '</div>';
       }
-      return '<div class="ai-row" data-ai-item="' + i + '"><div class="ai-row-main"><span class="ai-row-name">' + esc(it.name) + '</span>'
+      var dbBadge = it.dbSource ? '<span class="ai-db-badge" data-db-source="' + esc(it.dbSource) + '" title="' + esc((it.dbName || it.name) + (it.dbBasis ? ' · ' + it.dbBasis : '')) + '">' + esc(it.dbSource) + '</span>' : '';
+      return '<div class="ai-row" data-ai-item="' + i + '"><div class="ai-row-main"><span class="ai-row-name">' + esc(it.name) + '</span>' + dbBadge
         + '<span class="ai-row-sep" aria-hidden="true">·</span>'
         + '<span class="ai-row-amt">' + esc(it.amount || aiAmountLabel(it)) + '</span>'
         + '<span class="ai-row-kcal">' + kcalFmt(it.kcal) + '<i> kcal</i></span></div>'
@@ -14566,6 +14599,74 @@
       });
     });
   }
+
+  // ---------- 식품영양 DB 조회 (식약처 식품영양성분DB + Open Food Facts · 2026-12-30) ----------
+  // 1차 Gemini가 meal 응답에 dbQuery를 담으면 워커 GET /food-search로 실제 영양성분을 조회하고,
+  // 그 수치를 2차 Gemini 요청의 컨텍스트로 넣어 섭취량에 맞게 환산하게 한다. 결과 항목에는 dbSource 배지.
+  var AI_FOOD_DB_PATH = '/food-search';
+  var AI_FOOD_DB_MAX_CONTEXT = 5;
+  function aiFoodSearch(q, scope) {
+    var base = aiWorkerUrl();
+    var query = String(q == null ? '' : q).trim().slice(0, 60);
+    if (!base || !query) return Promise.resolve(null);
+    var sc = (scope === 'kr' || scope === 'global') ? scope : 'auto';
+    var u = base.replace(/\/+$/, '') + AI_FOOD_DB_PATH + '?q=' + encodeURIComponent(query) + '&scope=' + sc;
+    return fetch(u, { method: 'GET', cache: 'no-store' })
+      .then(function (res) { return res && res.ok ? res.json() : null; })
+      .then(function (j) { return (j && j.ok !== false && Array.isArray(j.items) && j.items.length) ? j : null; })
+      .catch(function () { return null; });
+  }
+  function aiDbNumTxt(v) {
+    if (v == null || v === '' || !isFinite(Number(v))) return '';
+    return String(Math.round(Number(v) * 10) / 10);
+  }
+  function aiFoodDbNote(parsed, dbJson) {
+    var items = (dbJson.items || []).slice(0, AI_FOOD_DB_MAX_CONTEXT);
+    var lines = items.map(function (it, i) {
+      var p = it.per100 || {};
+      var meta = [];
+      if (it.brand) meta.push('제조사 ' + it.brand);
+      if (it.category) meta.push(it.category);
+      var nums = [];
+      if (aiDbNumTxt(p.kcal) !== '') nums.push(aiDbNumTxt(p.kcal) + ' kcal');
+      if (aiDbNumTxt(p.carb) !== '') nums.push('탄 ' + aiDbNumTxt(p.carb) + 'g');
+      if (aiDbNumTxt(p.protein) !== '') nums.push('단 ' + aiDbNumTxt(p.protein) + 'g');
+      if (aiDbNumTxt(p.fat) !== '') nums.push('지 ' + aiDbNumTxt(p.fat) + 'g');
+      if (aiDbNumTxt(p.sugar) !== '') nums.push('당 ' + aiDbNumTxt(p.sugar) + 'g');
+      if (aiDbNumTxt(p.sodium) !== '') nums.push('나트륨 ' + aiDbNumTxt(p.sodium) + 'mg');
+      var s = (i + 1) + ') [' + (it.source || dbJson.source) + '] ' + it.name + (meta.length ? ' (' + meta.join(' · ') + ')' : '');
+      s += ' — ' + (it.servingBasis || '100g') + '당 ' + nums.join(' · ');
+      if (it.totalWeight) s += ' · 총중량 ' + it.totalWeight;
+      if (it.servingSize && String(it.servingSize).length <= 30) s += ' · 1회 제공량 ' + it.servingSize;
+      return s;
+    });
+    var first = { type: 'meal', mealType: parsed.mealType, date: parsed.date || '', comment: parsed.comment || '',
+      items: (parsed.items || []).map(function (it) { return { name: it.name, unit: it.unit, servings: it.servings, kcal: it.kcal, carb: it.carb, protein: it.protein, fat: it.fat, sugar: it.sugar }; }) };
+    return '[식품영양 DB 조회 결과 · 실제 DB 수치]\n'
+      + '검색어 "' + dbJson.query + '" · 출처 ' + dbJson.source + ' · ' + dbJson.count + '건 중 상위 ' + items.length + '건:\n'
+      + lines.join('\n') + '\n'
+      + '- 위 DB 수치를 1차 해석(추정)보다 우선해, 사용자가 먹은 양(사용자 글이나 사진에서 읽은 수량·개수·중량)에 맞춰 환산한 최종 meal JSON을 처음부터 다시 반환한다(끼니·날짜·comment 규칙 유지).\n'
+      + '- DB 결과를 실제로 사용한 items 항목에는 "dbSource":"' + dbJson.source + '"(출처 2종 중 해당 값 그대로), "dbName":"<DB 제품명>", "dbBasis":"<기준량과 환산 근거 짧게 예: 100g당 417 kcal · 1봉 120g>"를 넣는다. DB를 쓰지 않은 항목에는 넣지 않는다.\n'
+      + '- 목록에 사용자가 먹은 제품과 다른 제품만 있으면 억지로 쓰지 말고 1차 추정대로(dbSource 없이) 반환한다.\n'
+      + '- DB를 쓴 항목이 있으면 comment에 DB에서 확인한 제품명과 기준량을 1문장으로 짧게 언급한다. clarify는 절대 내지 않는다.\n'
+      + '\n[1차 해석 JSON(참고)]\n' + JSON.stringify(first);
+  }
+  // 2차 Gemini: DB 수치를 컨텍스트로 환산 요청. 실패하거나 DB 출처 항목이 없으면 1차 해석을 그대로 쓴다.
+  function aiFoodDbRefine(parsed, dbJson, text, forceMeal, mode) {
+    var body2 = aiRequestBody(text, [], forceMeal, aiFoodDbNote(parsed, dbJson));
+    aiQuotaWrite(aiQuotaRead() + 1); // 2차 호출도 횟수에 반영(워커 헤더 X-AI-Remaining이 오면 그 값으로 맞춰진다)
+    return aiFetchGemini(mode, body2).then(function (r2) {
+      if (!r2 || !r2.ok) return parsed;
+      var t2 = aiExtractText(r2.json);
+      var p2 = t2 ? aiParseResponse(t2) : null;
+      if (!p2 || p2.type !== 'meal' || !p2.items || !p2.items.length) return parsed;
+      if (!p2.items.some(function (it) { return it.dbSource; })) return parsed; // DB 근거가 하나도 없으면 1차 추정 유지
+      p2.mealType = parsed.mealType;
+      p2.date = parsed.date || p2.date || '';
+      if (forceMeal) p2.mealType = forceMeal;
+      return p2;
+    }).catch(function () { return parsed; });
+  }
   function aiSend() {
     if (aiChat.busy) return;
     var text = String(aiChat.input || '').trim();
@@ -14673,6 +14774,21 @@
       return parsed;
     };
     runFetch().then(readResp).then(function (parsed) {
+      // 식품영양 DB 조회 — 모델이 상표·가공식품 meal에 dbQuery를 달았을 때만 워커 /food-search 호출
+      if (!parsed || parsed.type !== 'meal' || !parsed.dbQuery) return parsed;
+      var dbq = String(parsed.dbQuery || '').trim();
+      if (!dbq) return parsed;
+      aiChat.retryText = '영양성분 DB에서 찾는 중...';
+      if (sheetState && sheetState.type === 'ai') renderSheet();
+      return aiFoodSearch(dbq, parsed.dbScope || 'auto').then(function (dbJson) {
+        if (!dbJson) return parsed;
+        aiChat.retryText = dbJson.source + ' 수치로 환산 중...';
+        if (sheetState && sheetState.type === 'ai') renderSheet();
+        return aiFoodDbRefine(parsed, dbJson, text, forceMeal, mode);
+      });
+    }).then(function (parsed) {
+      // dbQuery·dbScope는 앱 내부 전용 — 카드·대화 기록에 남기지 않는다
+      if (parsed && (parsed.dbQuery || parsed.dbScope)) { try { delete parsed.dbQuery; delete parsed.dbScope; } catch (e) {} }
       if (parsed.type === 'meal' && forceMeal) parsed.mealType = forceMeal;
       if (parsed.type === 'clarify') {
         // 질문을 낸 사진을 기억해 두고 다음 답변 때 함께 다시 보낸다
