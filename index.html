@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="득근득근">
 <meta name="theme-color" content="#FFFFFF">
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261230-2145">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261230-2145">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261230-2145">
-<link rel="manifest" href="manifest.json?v=20261230-2145">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-0725">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-0725">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-0725">
+<link rel="manifest" href="manifest.json?v=20261231-0725">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v10">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261230-2145">
+<meta name="app-version" content="20261231-0725">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -5995,7 +5995,7 @@
       if (r.kind === 'warmup') {
         return '<div class="wo-extra-row wo-extra-warmup" data-wo-kind="warmup" data-wo-name="' + esc(r.name.replace(/ ✓$/, '')) + '"><span class="wo-extra-k">' + esc(r.label) + '</span><span class="wo-extra-dot"> · </span><span class="wo-extra-name">' + esc(r.name) + '</span>' + (r.meta ? '<span class="wo-extra-dot"> · </span><span class="wo-extra-wmeta">' + esc(r.meta) + '</span>' : '') + '</div>';
       }
-      var plateA = isPlateExercise(r.name);
+      var plateA = isPlateSideName(r.name);
       var meta = r.est
         ? '<span class="wo-extra-dot"> · </span><span class="wo-extra-meta">' + esc(r.est.prefix) + '<b class="wo-extra-kg">' + esc((plateA ? '한쪽 ' : '') + r.est.weightText + 'kg') + '</b></span>'
         : '';
@@ -6489,7 +6489,7 @@
       ],
       assist: [
         { name: '덤벨 프레스', tier: 'heavy', ratio: 0.30, unit: '한 손' },
-        { name: '체스트 프레스 머신', tier: 'mid', ratio: 0.65, unit: '' },
+        { name: '체스트 프레스 머신', tier: 'mid', ratio: 0.65, unit: '한쪽 원판' },
         { name: '케이블 플라이', tier: 'iso', ratio: 0.12, unit: '한쪽' }
       ],
       extra: [
@@ -6651,6 +6651,8 @@
   // 카탈로그 운동명이 바뀌거나 이전 기록 키가 달라도 같은 운동의 기록을 찾도록 별칭을 둔다
   var ASSIST_ALIASES = {
     '체스트프레스 머신': ['체스트 프레스 머신', '체스트프레스'],
+    '체스트 프레스 머신': ['체스트프레스 머신', '체스트프레스'],
+    '체스트프레스': ['체스트 프레스 머신', '체스트프레스 머신'],
     '펙덱플라이 머신': ['펙덱 플라이 머신', '펙덱 플라이', '펙덱플라이'],
     '케이블 플라이 (하이)': ['케이블 플라이', '케이블 플라이 (하이)'],
     '케이블 플라이 (미드)': ['케이블 플라이'],
@@ -6707,7 +6709,7 @@
     }
     return '';
   }
-  // 종목별 무게 기준 메타 — PART_ROUTINES assist·extra·warmups의 unit('한 손' · '한쪽')을 이름·별칭 순서로 찾는다
+  // 종목별 무게 기준 메타 — PART_ROUTINES assist·extra·warmups의 unit('한 손' · '한쪽' · '한쪽 원판')을 이름·별칭 순서로 찾는다
   //   (이름·별칭마다 먼저 걸린 PART_ROUTINES 항목의 unit을 그대로 돌려준다 — 예: '사이드 레터럴 레이즈 머신'은 별칭 '사레레 머신'(unit '')이 먼저 걸려 배지 없음)
   function routineUnitForName(name) {
     var n = String(name == null ? '' : name).trim();
@@ -6734,13 +6736,17 @@
     }
     return '';
   }
-  // 화면 표기용 무게 기준 — '한 손' = 한쪽 아령(덤벨) 무게 · '한쪽' = 한쪽(원암) 무게 (계산은 기존처럼 한쪽 숫자 그대로)
+  // 화면 표기용 무게 기준 — '한 손' = 한쪽 아령(덤벨) 무게 · '한쪽' = 한쪽(원암) 무게 · '한쪽 원판' = 플레이트 로드 머신에 꽂은 한쪽 원판 무게 (계산은 기존처럼 한쪽 숫자 그대로 · 2026-12-31)
   function assistUnitLabel(name) {
     var u = routineUnitForName(name);
     if (u === '한 손') return '한쪽 아령 무게';
     if (u === '한쪽') return '한쪽 무게';
+    if (u === '한쪽 원판') return '한쪽 원판 무게';
     return '';
   }
+  // 화면에서 한쪽 원판 기준으로 보여 주는 보조 종목 — 바벨·스미스(isPlateExercise · 바 20kg 포함 총중량 환산) + 플레이트 로드 머신(unit '한쪽 원판' = 기계에 꽂은 한쪽 원판 무게 그대로 · 체스트 프레스 머신)
+  //   isPlateExercise를 넓히면 platePerSide·plateTotalFromPerSide·PR 총중량 환산이 20kg을 빼 버리므로 표시 전용으로 따로 둔다
+  function isPlateSideName(name) { return isPlateExercise(name) || routineUnitForName(name) === '한쪽 원판'; }
   function assistUnitBadgeHTML(name) {
     var lbl = assistUnitLabel(name);
     return lbl ? '<span class="wzs-unit-badge" data-unit-badge="1">' + esc(lbl) + '</span>' : '';
@@ -8635,7 +8641,7 @@
     wzWarmupEnsureSets(w);
     var sets = w.sets;
     var hint = w.hint || '2세트 × 15회';
-    var plateA = isPlateExercise(w.name);
+    var plateA = isPlateSideName(w.name);
     var unitHint = plateA ? '한쪽 원판 무게로 적어요 · ' : assistUnitHint(w.name);
     var rows = '';
     for (var si = 0; si < sets.length; si++) {
@@ -8813,7 +8819,7 @@
       + '<div class="wzfin-card wzk-card" role="dialog" aria-modal="true" aria-labelledby="wz-warmup-rir-title">'
       + '<div class="wzk-head"><div><h3 class="wzk-title" id="wz-warmup-rir-title">' + esc(wzWarmupSlotLabel(st.partKey || '', wi) + ' ' + (st.warmupRirSet + 1) + '세트 강도가 어땠어요?') + '</h3>'
       + '<div class="wzk-sub"><span class="wzk-goal">가볍게 몸 풀기 · 15회+</span>'
-      + '<span class="wzk-sevinfo">' + esc(w.name + ' · ' + (isPlateExercise(w.name) ? '한쪽 ' : '') + wTxt + 'kg × ' + fmtNum(Math.round(num(row.reps))) + '회') + '</span></div></div>'
+      + '<span class="wzk-sevinfo">' + esc(w.name + ' · ' + (isPlateSideName(w.name) ? '한쪽 ' : '') + wTxt + 'kg × ' + fmtNum(Math.round(num(row.reps))) + '회') + '</span></div></div>'
       + '<button type="button" class="sheet-close" data-action="wz-warmup-rir-skip" aria-label="닫기">✕</button></div>'
       + '<div class="wzs-rir-opts" role="group" aria-label="세트 강도 선택">' + opts + '</div>'
       + '<button type="button" class="wzk-skip" data-action="wz-warmup-rir-skip">건너뛰기 · RIR 없이 완료</button>'
@@ -8871,7 +8877,7 @@
     var rec = assistLatestRecord(a.part, a.name);
     var recObj = rec ? { name: a.name, sets: rec.sets } : null;
     var est = assistNextEstimate(week, recObj);
-    var plateA = isPlateExercise(a.name);
+    var plateA = isPlateSideName(a.name);
     var plateHint = plateA ? '한쪽 원판 무게로 적어요 · ' : assistUnitHint(a.name);
     var phW = est.hasRecord && est.weight ? String(est.weight) : '—';
     var phR = (est.repsList && est.repsList.length) ? String(est.repsList[0]) : String(parseInt(g.reps, 10) || 10);
@@ -8937,7 +8943,7 @@
       listHTML = opts.map(function (o) {
         var rec = assistLatestRecord(o.part, o.name);
         var est = assistNextEstimate(week, rec ? { name: o.name, sets: rec.sets } : null);
-        var sub = (isPlateExercise(o.name) ? '한쪽 원판 · ' : '') + (est.hasRecord ? (est.subText + ' → ' + est.text) : est.guideText);
+        var sub = (isPlateSideName(o.name) ? '한쪽 원판 · ' : '') + (est.hasRecord ? (est.subText + ' → ' + est.text) : est.guideText);
         var cur = !!(target && target.part === o.part && target.name === o.name);
         return '<button type="button" class="wzap-ex' + (cur ? ' on' : '') + '" data-action="wz-assist-pick" data-part="' + esc(o.part) + '" data-name="' + esc(o.name) + '" aria-pressed="' + (cur ? 'true' : 'false') + '">'
           + '<span class="wzap-ex-n">' + esc(o.name) + (cur ? ' <i>현재</i>' : '') + '</span>'
@@ -8977,7 +8983,7 @@
       + '<div class="wzfin-card wzk-card" role="dialog" aria-modal="true" aria-labelledby="wz-assist-rir-title">'
       + '<div class="wzk-head"><div><h3 class="wzk-title" id="wz-assist-rir-title">보조 ' + (st.assistRirSet + 1) + '세트 강도가 어땠어요?</h3>'
       + '<div class="wzk-sub"><span class="wzk-goal">목표 ' + esc(g.text) + '</span>'
-      + '<span class="wzk-sevinfo">' + esc(a.name + ' · ' + (isPlateExercise(a.name) ? '한쪽 ' : '') + fmtNum(num(row.weight)) + 'kg × ' + fmtNum(Math.round(num(row.reps))) + '회') + '</span></div></div>'
+      + '<span class="wzk-sevinfo">' + esc(a.name + ' · ' + (isPlateSideName(a.name) ? '한쪽 ' : '') + fmtNum(num(row.weight)) + 'kg × ' + fmtNum(Math.round(num(row.reps))) + '회') + '</span></div></div>'
       + '<button type="button" class="sheet-close" data-action="wz-assist-rir-skip" aria-label="닫기">✕</button></div>'
       + '<div class="wzs-rir-opts" role="group" aria-label="세트 강도 선택">' + opts + '</div>'
       + '<button type="button" class="wzk-skip" data-action="wz-assist-rir-skip">건너뛰기 · RIR 없이 완료</button>'
