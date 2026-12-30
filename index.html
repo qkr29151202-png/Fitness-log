@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v9">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261230-2040">
+<meta name="app-version" content="20261230-2125">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2947,6 +2947,8 @@
   .sh-item-name { flex: 1 1 auto; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sh-item-card .wzs-assist-count { margin-left: 0; }
   .sh-item-card .wzs-assist-x { margin-left: 0; }
+  /* 무게 기준 배지 — '한 손' = 한쪽 아령 무게 · '한쪽' = 한쪽 무게 (2026-12-30) */
+  .wzs-unit-badge { flex: 0 0 auto; padding: 1px 6px; border: 1px solid var(--accent); border-radius: 0; color: var(--accent); font-size: 10px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.4; white-space: nowrap; }
   .wzap-ex:disabled { opacity: .55; cursor: default; }
   .sh-pick-list .wzap-ex.on { border-color: var(--line-strong); box-shadow: none; background: var(--fill); }
   .wzs-scroll .rt-foot { margin: 6px var(--wzs-pad) 0; }
@@ -6690,6 +6692,43 @@
     }
     return '';
   }
+  // 종목별 무게 기준 메타 — PART_ROUTINES assist·extra·warmups의 unit('한 손' · '한쪽')을 이름·별칭 순서로 찾는다
+  //   (이름·별칭마다 먼저 걸린 PART_ROUTINES 항목의 unit을 그대로 돌려준다 — 예: '사이드 레터럴 레이즈 머신'은 별칭 '사레레 머신'(unit '')이 먼저 걸려 배지 없음)
+  function routineUnitForName(name) {
+    var n = String(name == null ? '' : name).trim();
+    if (!n) return '';
+    var cand = [n].concat(ASSIST_ALIASES[n] || []);
+    var parts = Object.keys(PART_ROUTINES);
+    var slots = ['assist', 'extra', 'warmups'];
+    for (var ci = 0; ci < cand.length; ci++) {
+      for (var pi = 0; pi < parts.length; pi++) {
+        var r = PART_ROUTINES[parts[pi]] || {};
+        for (var si = 0; si < slots.length; si++) {
+          var arr = r[slots[si]] || [];
+          for (var i = 0; i < arr.length; i++) {
+            var it = arr[i];
+            if (it && it.name === cand[ci]) return String(it.unit || '');
+          }
+        }
+      }
+    }
+    return '';
+  }
+  // 화면 표기용 무게 기준 — '한 손' = 한쪽 아령(덤벨) 무게 · '한쪽' = 한쪽(원암) 무게 (계산은 기존처럼 한쪽 숫자 그대로)
+  function assistUnitLabel(name) {
+    var u = routineUnitForName(name);
+    if (u === '한 손') return '한쪽 아령 무게';
+    if (u === '한쪽') return '한쪽 무게';
+    return '';
+  }
+  function assistUnitBadgeHTML(name) {
+    var lbl = assistUnitLabel(name);
+    return lbl ? '<span class="wzs-unit-badge" data-unit-badge="1">' + esc(lbl) + '</span>' : '';
+  }
+  function assistUnitHint(name) {
+    var lbl = assistUnitLabel(name);
+    return lbl ? lbl + '로 적어요 · ' : '';
+  }
   // 최근 보조 기록 → { key, sets:[{weight,reps,rir}], weight, reps, rir, date } (없으면 null)
   function assistLatestRecord(partKey, name) {
     var key = assistLogFindKey(partKey, name);
@@ -7041,23 +7080,17 @@
     var ck = document.getElementById('wz-cardio-clock');
     if (ck) ck.textContent = clock;
   }
+  // 헤더 [초기화] = 타이머만 00:00으로 되돌린다 — 세트·종목·순서·완료 체크·RIR·임시저장 내용은 그대로 둔다 (2026-12-30)
   function wzResetProgress() {
     var st = sheetState;
     if (!st || st.type !== 'part' || !canEditNow()) return;
-    wzClearProgress(st); // 초기화 = 임시저장 키 삭제 후 기본 목표값으로 새로 시작
-    st.sets = null; st.finishOpen = false; st.finishMin = 0; st.startedAt = Date.now();
-    st.rirModalSet = -1; st.rirFeedback = null;
-    st.assists = [null, null, null]; st.assistPickOpen = false; st.assistGroup = ''; st.assistPickTarget = -1; st.assistRirSet = -1; st.assistRirItem = -1;
-    st.warmups = [null, null]; st.warmupPickOpen = false; st.warmupPickIdx = 0; st.warmupCustom = '';
-    if (st.partKey === '어깨') {
-      shEnsureState(st);
-      st.shItems = { rear: [], side: [], front: [] }; // 블록 순서(↑/↓)는 유지하고 종목만 비움
-      st.shPickOpen = false; st.shPickBlock = ''; st.shRirBlock = ''; st.shRirIdx = -1; st.shRirSet = -1;
-    }
-    st._skipSaveOnce = true; // 이번 렌더에서는 삭제 상태 유지 (다음 동작부터 새로 저장)
+    st.startedAt = Date.now();
+    st.finishMin = 0; // 완료 모달 시간도 새 경과 시간 기준으로 다시 계산되게
     st._keepScroll = true;
-    renderSheet();
-    toast('루틴을 처음부터 다시 시작할게요');
+    wzSaveProgress(st); // 새 시작 시각을 임시저장에 즉시 반영 — 새로고침·이어하기에도 00:00부터
+    renderSheet(); // renderWorkoutPage → wzStartTick → wzTick으로 헤더·완료 모달·유산소 시계를 즉시 00:00으로
+    wzTick();
+    toast('타이머를 00:00으로 초기화했어요');
   }
   // 메인 세트 — 현재 주차 목표 무게·횟수(한쪽 원판 종목은 한쪽 무게)를 기본값으로 채운다. 사용자가 지운 값('')은 유지.
   //   세트 수는 목표 배열 길이를 따른다 — 5/3/1은 3세트, 근비대는 1~3주차 5세트 · 4주차 디로딩 3세트
@@ -8628,17 +8661,19 @@
     var recObj = rec ? { name: a.name, sets: rec.sets } : null;
     var est = assistNextEstimate(week, recObj);
     var plateA = isPlateExercise(a.name);
-    var plateHint = plateA ? '한쪽 원판 무게로 적어요 · ' : '';
+    var plateHint = plateA ? '한쪽 원판 무게로 적어요 · ' : assistUnitHint(a.name);
     var phW = est.hasRecord && est.weight ? String(est.weight) : '—';
     var phR = (est.repsList && est.repsList.length) ? String(est.repsList[0]) : String(parseInt(g.reps, 10) || 10);
     var recHTML;
     if (est.hasRecord) {
       recHTML = '<div class="wzs-assist-rec has" data-rec-kind="' + esc(est.kind) + '">'
         + '<span class="wzs-assist-rec-k">' + (est.kind === 'deload' ? '디로딩 추천' : '다음 추천') + '</span>'
+        + assistUnitBadgeHTML(a.name)
         + '<b class="wzs-assist-rec-t" data-assist-rec="1">' + esc(est.text) + '</b>'
         + '<span class="wzs-assist-rec-s">' + esc(plateHint + est.subText) + '</span></div>';
     } else {
       recHTML = '<div class="wzs-assist-rec"><span class="wzs-assist-rec-k">목표</span>'
+        + assistUnitBadgeHTML(a.name)
         + '<b class="wzs-assist-rec-t" data-assist-rec="1">' + esc(est.guideText) + '</b>'
         + '<span class="wzs-assist-rec-s">' + esc(plateHint + '기록하면 내 무게로 다음 추천을 계산해요') + '</span></div>';
     }
@@ -8999,7 +9034,7 @@
     var rec = assistLatestRecord('어깨', a.name);
     var est = assistNextEstimate(week, rec ? { name: a.name, sets: rec.sets } : null, SH_ITEM_GUIDE);
     var plateA = isPlateExercise(a.name);
-    var plateHint = plateA ? '한쪽 원판 무게로 적어요 · ' : '';
+    var plateHint = plateA ? '한쪽 원판 무게로 적어요 · ' : assistUnitHint(a.name);
     var phW = est.hasRecord && est.weight ? String(est.weight) : '—';
     var phR = (est.repsList && est.repsList.length) ? String(est.repsList[0]) : '12';
     var recHTML;
@@ -9031,6 +9066,7 @@
     return '<section class="wzs-card wzs-assist-card sh-item-card" data-card="sh-item" data-sh-block="' + blockKey + '" data-sh-idx="' + idx + '" data-assist-key="' + esc('어깨:' + a.name) + '">'
       + '<div class="wzs-head wzs-assist-head">'
       + '<span class="wzs-role sh-item-name">' + esc(a.name) + '</span>'
+      + assistUnitBadgeHTML(a.name)
       + '<span class="wzs-assist-count">' + doneCount + '/' + sets.length + '세트</span>'
       + (canEdit ? '<button type="button" class="wzs-assist-x" data-action="sh-item-remove" data-block="' + blockKey + '" data-idx="' + idx + '" aria-label="' + esc(a.name + ' 종목 빼기') + '">✕</button>' : '')
       + '</div>'
@@ -9280,7 +9316,7 @@
       + '<h2 class="wz-page-title">' + esc(pageTitle) + '</h2>'
       + '<div class="wz-head-right">'
       + (wizOn ? '<span class="wz-timer" id="wz-elapsed" aria-label="운동 경과 시간">' + lineIco('clock', 12) + '<span id="wz-elapsed-txt">' + elapsedTxt + '</span></span>' : '')
-      + (wizOn && canEdit ? '<button type="button" class="wz-reset" data-action="wz-reset" aria-label="루틴 진행 초기화">초기화</button>' : '')
+      + (wizOn && canEdit ? '<button type="button" class="wz-reset" data-action="wz-reset" aria-label="타이머 초기화">초기화</button>' : '')
       + '</div>'
       + '</header>';
     if (partKey === HERO_CARDIO) {
