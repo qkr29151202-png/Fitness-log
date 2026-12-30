@@ -3,9 +3,8 @@ main = "gemini-proxy.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
-# 식약처(data.go.kr, 한국) API 호출이 백엔드 중심이라 Smart Placement로 원본 서버 가까운 컬로에서 실행한다 (2026-12-30)
-[placement]
-mode = "smart"
+# 2026-12-30: Smart Placement(mode = "smart") 제거 — 켜도 이 환경은 local-PDX(로컬 실행)였고 /food-search·Gemini 호출 시간 차이가 없어서
+# 사용자 가까운 콜로에서 바로 실행되게 둔다(원복 시 placement 표 두 줄 mode = "smart" 다시 추가).
 
 # 하루 50회/사용자 한도와 전체 합산 하루 500회(dailyBudget)를 워커 인스턴스가 바뀌어도 유지하는 KV 바인딩 (2026-12-28 생성 · 2일 TTL)
 # 키: ai:{YYYY-MM-DD}:{user} · total:{YYYY-MM-DD}

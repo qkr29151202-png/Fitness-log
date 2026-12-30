@@ -9,10 +9,13 @@
 
 ## 동작
 - `POST /` 요청 본문 `{ "user": "도협", "model": "gemini-3.5-flash-lite", "body": <Gemini generateContent JSON> }`
+  → **모델 병렬 레이스(2026-12-30)**: `payload.body`를 `gemini-3.5-flash-lite`(1순위)와 `gemini-3.1-flash-lite`(2순위)에 **동시에** 보내 먼저 성공한 응답을 돌려준다(`geminiRaceCall()`). 한쪽이 503·429·5xx·네트워크 오류이면 다른 쪽을 기다리고, 둘 다 실패하면 1순위 오류를 그대로 돌려준다. 400·401·403은 재시도해도 같으므로 바로 그 응답을 돌려준다. 실제로 응답한 모델은 `X-AI-Model` 헤더(진단용 · 브라우저 비노출)로 확인한다. 화이트리스트 밖 모델(구 `gemini-2.5-flash` 포함)은 1순위로 보낸다.
   → Google `v1beta/models/{model}:generateContent`로 중계하고 응답 본문을 그대로 돌려준다.
 - `GET /usage` (또는 `GET /?usage=1`) → `{ date, total, dailyBudget: 500, byUser: { "도협": 3, … } }` JSON · `Cache-Control: no-store` · CORS 허용. **횟수 통계만 반환하고 키·시크릿·요청 본문은 절대 넣지 않는다.** `date`·`total`은 한국시간(KST) 날짜 기준.
 - CORS: `https://qkr29151202-png.github.io`만 허용 · `X-AI-Limit`(50) · `X-AI-Remaining` · `X-AI-Total` · `X-AI-Budget`(500) 헤더 노출.
-- 모델 화이트리스트 `gemini-3.5-flash-lite`(기본) · `gemini-2.5-flash`(구버전 호환) · 본문 4.5MB 상한 · 사용자(`user`)별 하루 50회 제한(날짜는 한국시간 KST) · **전체 합산 하루 500회(`DAILY_BUDGET`) 예산**(넘으면 `429 daily_budget`).
+- 모델 화이트리스트 `gemini-3.5-flash-lite`(1순위) · `gemini-3.1-flash-lite`(2순위 · 무료 한도 각 500회/일·15 RPM) · 본문 4.5MB 상한 · 사용자(`user`)별 하루 50회 제한(날짜는 한국시간 KST) · **전체 합산 하루 500회(`DAILY_BUDGET`) 예산**(넘으면 `429 daily_budget`). 한 요청이 두 모델로 나가므로 실제 업스트림 호출은 최대 사용자 예산의 2배다.
+- **KV 병렬화(2026-12-30)**: 사용자별·전체 합산 카운터 읽기(`Promise.all([readCount, readTotal])`)와 예약 쓰기(`Promise.all([writeCount(user), writeCount(total)])`)를 병렬로 처리한다. 예약 쓰기는 Gemini 호출과 겹쳐 돌리고 응답 전에 반드시 `await`한다(한도 우회 없음). 실패 시 두 카운터를 함께 되돌린다.
+- **Smart Placement 제거(2026-12-30 실측)**: `[placement] mode = "smart"`를 켜도 이 환경에서는 `cf-placement: local-PDX`(로컬 실행)였고 `/food-search`(약 3.1~3.3초)·Gemini 호출 시간이 켜기 전후 차이가 없어, 사용자 가까운 콜로에서 바로 실행되도록 `wrangler.toml`에서 뺐다(식약처 `/food-search` 신라면 실조회 정상 확인).
 - 한도 카운터: `RATE_KV` 바인딩이 있으면 KV(2일 TTL), 없으면 워커 인스턴스 메모리(콜드 스타트 시 초기화될 수 있음). 키는 사용자별 `ai:<날짜>:<user>`, 전체 합산 `total:<날짜>`. `total` 키가 없는 날은 첫 조회 시 사용자별 합계로 씨앗을 심는다.
 - 실패한 호출(Gemini 4xx/5xx·네트워크 오류)은 사용자별·전체 합산 횟수 모두에 넣지 않는다(예약 후 되돌림).
 - 키는 `env.GEMINI_API_KEY` 시크릿으로만 읽는다 — 저장소·브라우저·Firestore에 남지 않는다.

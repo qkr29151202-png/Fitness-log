@@ -30,8 +30,11 @@ import { connect } from 'cloudflare:sockets';
 const ALLOWED_ORIGINS = ['https://qkr29151202-png.github.io'];
 const DAILY_LIMIT = 50;
 const DAILY_BUDGET = 500; // 공용 API 키 전체 합산 하루 상한 — 관리자(도협) 홈 화면 게이지 기준
-// 기본은 첫 항목(gemini-3.5-flash-lite). 구버전 캐시 클라이언트가 보내는 gemini-2.5-flash도 계속 허용
-const ALLOWED_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+// 2026-12-30 모델 이중화: 무료 한도 500회/일·15 RPM인 Flash-Lite 두 모델만 쓴다(gemini-2.5-flash는 404로 내려감).
+// 구간마다 느려지는 모델이 바뀌어서(실측 3.5가 6초대일 때 3.1은 1초대) 두 모델을 동시에 호출해 먼저 성공한 응답을 쓴다.
+const GEMINI_PRIMARY_MODEL = 'gemini-3.5-flash-lite';
+const GEMINI_FALLBACK_MODEL = 'gemini-3.1-flash-lite';
+const ALLOWED_MODELS = [GEMINI_PRIMARY_MODEL, GEMINI_FALLBACK_MODEL];
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const MAX_BODY_CHARS = 4500000; // 사진 1장(768px JPEG ≈ 100~300KB base64) + 텍스트 여유
 const KV_TTL = 172800; // 2일 뒤 자동 만료
@@ -544,6 +547,57 @@ async function foodSearch(query, scope, env) {
   return payload;
 }
 
+// ============================================================
+// Gemini 호출 — 모델 폴백·헤지 (2026-12-30)
+// ============================================================
+// upstream 모델 1개 호출. 항상 { ok, status, text } 로 정규화한다(네트워크 오류는 status 0).
+function geminiUpstream(model, raw, apiKey) {
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    body: raw
+  }).then(function (res) {
+    return res.text().then(function (text) {
+      return { ok: res.ok, status: res.status, text: text, model: model };
+    });
+  }).catch(function () {
+    return { ok: false, status: 0, text: '', model: model };
+  });
+}
+
+// 다른 모델로 넘겨볼 만한 실패인가 — 서버 혼잡(503)·한도(429)·5xx·네트워크 오류만. 400/401/403은 요청 자체 문제라 그대로 돌려준다.
+function geminiShouldFailover(status, text) {
+  if (status === 0 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504) return true;
+  return /UNAVAILABLE|high demand|overloaded|Service Unavailable|over capacity/i.test(String(text || '').slice(0, 400));
+}
+
+// 1순위·2순위 모델을 동시에 호출(병렬 레이스)해서 먼저 성공한 응답을 쓴다.
+// 한쪽이 503·429·5xx·네트워크 오류면 다른 쪽을 기다리고, 둘 다 실패하면 1순위 응답을 그대로 돌려준다.
+// 400·401·403 같은 요청 자체 오류는 재시도해도 같으므로 바로 그 응답을 돌려준다.
+function geminiRaceCall(primary, alt, raw, apiKey) {
+  return new Promise(function (resolve) {
+    let done = false;
+    let primaryRes = null;
+    let altRes = null;
+    function finish(r) {
+      if (done || !r) return;
+      done = true;
+      resolve(r);
+    }
+    function settle() {
+      if (done) return;
+      if (primaryRes && primaryRes.ok) return finish(primaryRes);
+      if (altRes && altRes.ok) return finish(altRes);
+      if (primaryRes && !geminiShouldFailover(primaryRes.status, primaryRes.text)) return finish(primaryRes);
+      if (altRes && !geminiShouldFailover(altRes.status, altRes.text)) return finish(altRes);
+      if (primaryRes && altRes) return finish(primaryRes); // 둘 다 실패 → 1순위 오류를 그대로
+    }
+    geminiUpstream(primary, raw, apiKey).then(function (r) { primaryRes = r; settle(); });
+    geminiUpstream(alt, raw, apiKey).then(function (r) { altRes = r; settle(); });
+  });
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -591,7 +645,9 @@ export default {
     try { payload = await request.json(); } catch (e) { return jsonRes({ error: 'bad_request' }, 400, cors); }
     const user = String((payload && payload.user) || '').trim().slice(0, 40);
     if (!user) return jsonRes({ error: 'missing_user' }, 400, cors);
-    const model = payload && ALLOWED_MODELS.indexOf(payload.model) >= 0 ? payload.model : ALLOWED_MODELS[0];
+    // 화이트리스트 밖 모델(구버전 캐시 클라이언트의 gemini-2.5-flash 포함)은 1순위 모델로 보낸다
+    const model = payload && ALLOWED_MODELS.indexOf(payload.model) >= 0 ? payload.model : GEMINI_PRIMARY_MODEL;
+    const altModel = model === GEMINI_FALLBACK_MODEL ? GEMINI_PRIMARY_MODEL : GEMINI_FALLBACK_MODEL;
     const geminiBody = payload && payload.body;
     if (!geminiBody || typeof geminiBody !== 'object' || !Array.isArray(geminiBody.contents)) {
       return jsonRes({ error: 'bad_body', message: 'body.contents 배열이 필요해요' }, 400, cors);
@@ -601,7 +657,9 @@ export default {
 
     const date = kstDate(Date.now());
     const key = userKey(date, user);
-    const used = await readCount(env, key);
+    // 사용자별 카운터와 전체 합산 카운터를 병렬로 읽는다(직렬 await 2번 → 1번)
+    const reads = await Promise.all([readCount(env, key), readTotal(env, date)]);
+    const used = reads[0];
     if (used >= DAILY_LIMIT) {
       const h = Object.assign({}, cors, { 'X-AI-Limit': String(DAILY_LIMIT), 'X-AI-Remaining': '0' });
       return jsonRes({ error: 'daily_limit', message: '오늘 AI 횟수를 다 썼어요 (50/50)', remaining: 0 }, 429, h);
@@ -609,7 +667,7 @@ export default {
 
     // 공용 키 전체 합산 예산(하루 500회) 확인
     const tkey = totalKey(date);
-    const totalUsed = await readTotal(env, date);
+    const totalUsed = reads[1];
     if (totalUsed >= DAILY_BUDGET) {
       const h = Object.assign({}, cors, {
         'X-AI-Limit': String(DAILY_LIMIT),
@@ -625,20 +683,16 @@ export default {
       }, 429, h);
     }
 
-    // 먼저 1회 예약(사용자별 + 전체 합산)하고 → Gemini가 실패(429 한도 초과 포함)하면 되돌린다
-    await writeCount(env, key, used + 1);
-    await writeCount(env, tkey, totalUsed + 1);
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
-    let upstream;
-    try {
-      upstream = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-        body: raw
-      });
-    } catch (e) {
-      await writeCount(env, key, used);
-      await writeCount(env, tkey, totalUsed);
+    // 먼저 1회 예약(사용자별 + 전체 합산)을 병렬로 쓰기 시작하고, 그 사이에 Gemini를 호출한다.
+    // 응답을 돌려주기 전에 예약 쓰기가 끝났는지 반드시 await 한다(한도 우회 방지).
+    // Gemini가 실패하면 예약을 되돌린다(사용자별·전체 합산 모두).
+    const reserve = Promise.all([writeCount(env, key, used + 1), writeCount(env, tkey, totalUsed + 1)]);
+    const upstream = await geminiRaceCall(model, altModel, raw, env.GEMINI_API_KEY);
+    await reserve;
+    if (!upstream.ok) {
+      await Promise.all([writeCount(env, key, used), writeCount(env, tkey, totalUsed)]);
+    }
+    if (upstream.status === 0) {
       const h = Object.assign({}, cors, {
         'X-AI-Limit': String(DAILY_LIMIT),
         'X-AI-Remaining': String(Math.max(0, DAILY_LIMIT - used)),
@@ -647,21 +701,18 @@ export default {
       });
       return jsonRes({ error: 'upstream_network', message: 'Gemini 서버에 연결하지 못했어요' }, 502, h);
     }
-    if (!upstream.ok) {
-      await writeCount(env, key, used);
-      await writeCount(env, tkey, totalUsed);
-    }
 
     const remaining = Math.max(0, DAILY_LIMIT - (upstream.ok ? used + 1 : used));
     const totalNow = upstream.ok ? totalUsed + 1 : totalUsed;
-    const text = await upstream.text();
+    const text = upstream.text;
     const headers = Object.assign({}, cors, {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
       'X-AI-Limit': String(DAILY_LIMIT),
       'X-AI-Remaining': String(remaining),
       'X-AI-Total': String(totalNow),
-      'X-AI-Budget': String(DAILY_BUDGET)
+      'X-AI-Budget': String(DAILY_BUDGET),
+      'X-AI-Model': String(upstream.model || model) // 실제로 응답한 모델(폴백·헤지 진단용 · 브라우저에는 노출 안 함)
     });
     return new Response(text, { status: upstream.status, headers });
   }
