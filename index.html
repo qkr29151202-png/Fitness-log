@@ -16,11 +16,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,600;1,700;1,800&display=swap">
-<!-- AI Assistant Guide (v7): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v7이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
+<!-- AI Assistant Guide (v8): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v8이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
-<meta name="ai-guide-version" content="v7">
+<meta name="ai-guide-version" content="v8">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261230-0855">
+<meta name="app-version" content="20261230-0940">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2766,7 +2766,7 @@
   .wzfin-step, .wzfin-chip { border-radius: 2px; }
   .wz-page .wz-now-card { border-radius: 2px; }
 
-  /* ---------- 메인 5/3/1 세트: 세트별 [완료] 버튼 · RIR 팝업 모달 · 주차별 목표 RIR (2026-12-29) ---------- */
+  /* ---------- 메인 5/3/1·근비대 세트: 세트별 [완료] 버튼 · RIR 팝업 모달 · 주차별 목표 RIR (2026-12-29) ---------- */
   .wzs-row-lab { flex: 0 0 46px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; line-height: 1.15; }
   .wzs-row-lab-t { font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--quiet); white-space: nowrap; }
   .wzs-row-lab-r { font-size: 9.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--accent); white-space: nowrap; line-height: 1.2; }
@@ -2774,6 +2774,10 @@
   .wzs-row.amrap .wzs-row-lab { flex-basis: 58px; }
   .wzs-row-lab-p { display: inline-block; padding: 1px 3px; border-radius: 0; background: var(--accent); color: var(--on-accent); font-size: 8.5px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; line-height: 1.25; }
   .wzs-unit.amrap { color: var(--accent); font-weight: 900; letter-spacing: -0.02em; }
+  /* 근비대 파워빌딩 5세트 역할 태그(예열 · 탑 · 6+ · 백오프 · 디로딩) — RIR 옆 직각 미니 태그 */
+  .wzs-row.has-role .wzs-row-lab { flex-basis: 72px; }
+  .wzs-row-lab-sub { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .wzs-row-role { display: inline-block; padding: 0 3px; border-radius: 0; background: var(--fill); color: var(--quiet); font-size: 8.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; line-height: 1.35; }
   .wzs-done {
     flex: 0 0 48px; height: 42px; min-width: 0; padding: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center;
     border: 1px solid var(--text); border-radius: 0; background: transparent; color: var(--text);
@@ -3625,6 +3629,62 @@
     3: { pcts: [0.50, 0.55, 0.60], reps: '8', note: '3주차 2회차 보조 (5/3/1 TM 50~60% · 피크 주 경량)' },
     4: { pcts: [0.40, 0.45, 0.50], reps: '5', note: '4주차 2회차 보조 (5/3/1 TM 40~50% · 회복)' }
   };
+  // ---------- 근비대 모드(hypertrophy): 파워빌딩 5세트(예열 2 + 탑 1 + 백오프 2) + 4주 주기화 ----------
+  //   기준은 5/3/1과 같은 Training Max(TM = e1RM × 0.90) · 원판 종목은 한쪽 원판 5kg 단위(최소 5kg), 비원판은 총중량 2.5kg 단위
+  //   1주차 적응: 70%×4 · 77.5%×3 · 82.5%×6+(탑 AMRAP) · 70%×8 · 70%×8
+  //   2주차 과부하: 72.5%×4 · 80%×3 · 85%×6+(탑 AMRAP) · 72.5%×8 · 72.5%×8
+  //   3주차 피크: 75%×4 · 82.5%×3 · 87.5%×6+(탑 AMRAP) · 75%×8 · 75%×8
+  //   4주차 디로딩: 50%×5 · 55%×5 · 60%×5 (3세트 · AMRAP 없음)
+  var WEEK_HYPER_SUMMARY = {
+    1: '적응 (예열 2 · 탑 6+ · 백오프 2)',
+    2: '과부하 (예열 2 · 탑 6+ · 백오프 2)',
+    3: '피크 (예열 2 · 탑 6+ · 백오프 2)',
+    4: '디로딩 (피로 회복 · 3세트)'
+  };
+  var MODE_HYPERTROPHY_WEEKS = {
+    1: {
+      label: '적응', pctLabel: '70 / 77.5 / 82.5%', bannerNote: '파워빌딩 5세트 · 예열 2 + 탑 1 + 백오프 2 · 탑 6+',
+      guide: '70%×4 · 77.5%×3 · 82.5%×6+ · 70%×8 · 70%×8', planNote: '1주차 적응 (파워빌딩 5세트 70~82.5%)',
+      sets: [
+        { pct: 0.70, reps: 4, plus: false, role: '예열' },
+        { pct: 0.775, reps: 3, plus: false, role: '예열' },
+        { pct: 0.825, reps: 6, plus: true, role: '탑' },
+        { pct: 0.70, reps: 8, plus: false, role: '백오프' },
+        { pct: 0.70, reps: 8, plus: false, role: '백오프' }
+      ]
+    },
+    2: {
+      label: '과부하', pctLabel: '72.5 / 80 / 85%', bannerNote: '파워빌딩 5세트 · 예열 2 + 탑 1 + 백오프 2 · 탑 6+',
+      guide: '72.5%×4 · 80%×3 · 85%×6+ · 72.5%×8 · 72.5%×8', planNote: '2주차 과부하 (파워빌딩 5세트 72.5~85%)',
+      sets: [
+        { pct: 0.725, reps: 4, plus: false, role: '예열' },
+        { pct: 0.80, reps: 3, plus: false, role: '예열' },
+        { pct: 0.85, reps: 6, plus: true, role: '탑' },
+        { pct: 0.725, reps: 8, plus: false, role: '백오프' },
+        { pct: 0.725, reps: 8, plus: false, role: '백오프' }
+      ]
+    },
+    3: {
+      label: '피크', pctLabel: '75 / 82.5 / 87.5%', bannerNote: '파워빌딩 5세트 · 예열 2 + 탑 1 + 백오프 2 · 탑 6+',
+      guide: '75%×4 · 82.5%×3 · 87.5%×6+ · 75%×8 · 75%×8', planNote: '3주차 피크 (파워빌딩 5세트 75~87.5%)',
+      sets: [
+        { pct: 0.75, reps: 4, plus: false, role: '예열' },
+        { pct: 0.825, reps: 3, plus: false, role: '예열' },
+        { pct: 0.875, reps: 6, plus: true, role: '탑' },
+        { pct: 0.75, reps: 8, plus: false, role: '백오프' },
+        { pct: 0.75, reps: 8, plus: false, role: '백오프' }
+      ]
+    },
+    4: {
+      label: '디로딩', pctLabel: '50 / 55 / 60%', bannerNote: '디로딩 3세트 · 50%×5 · 55%×5 · 60%×5 · 피로 회복',
+      guide: '50%×5 · 55%×5 · 60%×5', planNote: '4주차 디로딩 (파워빌딩 50~60%)',
+      sets: [
+        { pct: 0.50, reps: 5, plus: false, role: '디로딩' },
+        { pct: 0.55, reps: 5, plus: false, role: '디로딩' },
+        { pct: 0.60, reps: 5, plus: false, role: '디로딩' }
+      ]
+    }
+  };
   function programMode() {
     return (DATA && DATA.program && DATA.program.mode === 'hypertrophy') ? 'hypertrophy' : '531';
   }
@@ -3685,6 +3745,22 @@
         w = Math.max(2.5, round25(total));
       }
       return { weight: w, reps: info.reps };
+    });
+  }
+  // 근비대 파워빌딩 5세트 — 5/3/1과 같은 TM(e1RM×0.90) 기준 · 원판은 한쪽 5kg 단위(최소 5kg) · 비원판은 2.5kg 단위
+  function setsHypertrophy(lift, week, dateStr) {
+    var tm = liftTM(lift, dateStr);
+    var info = MODE_HYPERTROPHY_WEEKS[week] || MODE_HYPERTROPHY_WEEKS[1];
+    var plate = isPlateExercise(lift);
+    return info.sets.map(function (s) {
+      var total = tm * s.pct;
+      var w;
+      if (plate) {
+        w = roundPlate5(platePerSide(total));
+      } else {
+        w = Math.max(2.5, round25(total));
+      }
+      return { weight: w, reps: s.reps, plus: !!s.plus, role: s.role, pct: s.pct };
     });
   }
   function clampPct(p) { return Math.max(0, Math.min(100, p)); }
@@ -4528,22 +4604,24 @@
     var week = Math.round(num(getCycleWeekForDate(dateStr)));
     if (!(week >= 1 && week <= 4)) week = 1;
     var rawNote = rawPlan.trim();
-    if (programMode() === '531') {
-      // 같은 주 같은 부위 2회차 이상 → 메인 5/3/1 대신 '2회차 보조' 세트 (유산소 제외)
+    var pMode = programMode();
+    if (pMode === '531' || pMode === 'hypertrophy') {
+      // 같은 주 같은 부위 2회차 이상 → 메인 대신 '2회차 보조' 세트 (5/3/1·근비대 공통 · 유산소 제외)
       if (workoutSecondaryCountBefore(workout, dateStr, idxInDay) >= 1) {
         var sInfo = MODE_531_SECONDARY[week] || MODE_531_SECONDARY[1];
         var secSets = sets531Secondary(bestLift, week, dateStr);
         var goalSec = secSets.map(function (s) { return fmtPlate(s.weight) + 'kg×' + s.reps; }).join(' · ');
         var keepSec = rawNote && !(/디로딩|회복|^\d+주차/.test(rawNote) && parseWorkoutLines(rawNote, 'plan').lines.length === 0);
-        return (keepSec ? rawNote + ' · ' : '') + goalSec + ' · ' + sInfo.note;
+        var secNote = pMode === 'hypertrophy' ? sInfo.note.replace('5/3/1', '근비대') : sInfo.note;
+        return (keepSec ? rawNote + ' · ' : '') + goalSec + ' · ' + secNote;
       }
-      // 짐 웬들러 5/3/1: TM(e1RM×90%) 기준 주차별 3세트 (원판 종목은 한쪽 원판 5kg 단위·최소 5kg, 비원판은 총중량 2.5kg 단위)
-      var info = MODE_531_WEEKS[week] || MODE_531_WEEKS[1];
-      var sets = sets531(bestLift, week, dateStr);
-      var goal531 = sets.map(function (s) { return fmtPlate(s.weight) + 'kg×' + s.reps + (s.plus ? '+' : ''); }).join(' · ');
-      // 예전 근비대 각주만 있던 plan은 5/3/1 주차 각주로 바꾸고, 사용자가 적은 다른 문구는 보존
+      // 짐 웬들러 5/3/1 3세트 또는 근비대 파워빌딩 5세트(주차별) — 둘 다 TM(e1RM×90%) 기준
+      var info = pMode === 'hypertrophy' ? (MODE_HYPERTROPHY_WEEKS[week] || MODE_HYPERTROPHY_WEEKS[1]) : (MODE_531_WEEKS[week] || MODE_531_WEEKS[1]);
+      var sets = pMode === 'hypertrophy' ? setsHypertrophy(bestLift, week, dateStr) : sets531(bestLift, week, dateStr);
+      var goalMain = sets.map(function (s) { return fmtPlate(s.weight) + 'kg×' + s.reps + (s.plus ? '+' : ''); }).join(' · ');
+      // 예전 각주만 있던 plan은 주차 각주로 바꾸고, 사용자가 적은 다른 문구는 보존
       var keepNote = rawNote && !(/디로딩|회복|^\d+주차/.test(rawNote) && parseWorkoutLines(rawNote, 'plan').lines.length === 0);
-      return (keepNote ? rawNote + ' · ' : '') + goal531 + ' · ' + info.planNote;
+      return (keepNote ? rawNote + ' · ' : '') + goalMain + ' · ' + info.planNote;
     }
     var ratios = AUTO_PLAN_RATIOS[week] || AUTO_PLAN_RATIOS[1];
     var plate = isPlateExercise(bestLift);
@@ -4573,13 +4651,16 @@
   }
 
   function recoFor(lift, cyc) {
-    if (programMode() === '531') {
+    if (programMode() === '531' || programMode() === 'hypertrophy') {
       var wk = Math.round(num(cyc && cyc.week)) || 1;
-      var s531 = sets531(lift, wk, selectedDate);
-      var i531 = MODE_531_WEEKS[wk] || MODE_531_WEEKS[1];
+      var isHyper = programMode() === 'hypertrophy';
+      var setsMode = isHyper ? setsHypertrophy(lift, wk, selectedDate) : sets531(lift, wk, selectedDate);
+      var iMode = isHyper ? (MODE_HYPERTROPHY_WEEKS[wk] || MODE_HYPERTROPHY_WEEKS[1]) : (MODE_531_WEEKS[wk] || MODE_531_WEEKS[1]);
+      var wsMode = setsMode.map(function (s) { return s.weight; });
       return {
-        lo: s531[0].weight, hi: s531[s531.length - 1].weight, plate: isPlateExercise(lift),
-        label: i531.pctLabel, reps: i531.guide
+        lo: isHyper ? Math.min.apply(null, wsMode) : setsMode[0].weight,
+        hi: isHyper ? Math.max.apply(null, wsMode) : setsMode[setsMode.length - 1].weight,
+        plate: isPlateExercise(lift), label: iMode.pctLabel, reps: iMode.guide
       };
     }
     var pct = cyc.pct || [60, 70];
@@ -5720,7 +5801,7 @@
     // 예정(planned) 운동은 데이터 detail(actual)에 값이 잘못 들어가 있어도 오른쪽 '실제' 칸을 항상 '— 운동 전'으로 표시 (원본 데이터는 수정하지 않음)
     var act = woColData('actual', '실제', planned ? '' : detail);
     if (rirFoot && !act.empty) act.foot = rirFoot;
-    if (autoSets && !goal.empty && !goal.summary) goal.summary = '3세트'; // PR 자동 계산 3세트 목표
+    if (autoSets && !goal.empty && !goal.summary) goal.summary = (goal.lines.length || 3) + '세트'; // PR 자동 계산 목표 세트 수(5/3/1 3세트 · 근비대 5세트/디로딩 3세트)
     if (plateGoal && !goal.empty) goal.plate = true; // 원판 종목 목표 — '한쪽 원판' 배지
     // 원판 종목 실제 기록도 kg 기록이 있을 때만 '한쪽 원판' 배지 (유산소 시간 문자열 "45분"·"50분 완료" 등은 제외, 0kg 빈 바는 포함)
     var actHasKg = !planned && !act.empty && act.lines.some(function (l) { return /\d+(?:\.\d+)?\s*kg/i.test(l); });
@@ -5928,6 +6009,9 @@
     if (programMode() === '531') {
       var info = MODE_531_WEEKS[week] || MODE_531_WEEKS[1];
       if (info && info.planNote) txt += ' · ' + info.planNote;
+    } else if (programMode() === 'hypertrophy') {
+      var infoH = MODE_HYPERTROPHY_WEEKS[week] || MODE_HYPERTROPHY_WEEKS[1];
+      if (infoH && infoH.planNote) txt += ' · ' + infoH.planNote;
     }
     return txt;
   }
@@ -5952,7 +6036,7 @@
       plan = heroPlanText(pick, lift);
       kcal = heroPartKcal(pick);
       plateGoal = !!(lift && isPlateExercise(lift));
-      if (!plan) goalTxt = 'PR 탭에서 ‘' + ((lift && lift.name) || pick) + '’ PR을 등록하면 5/3/1 목표 무게가 자동으로 계산돼요';
+      if (!plan) goalTxt = 'PR 탭에서 ‘' + ((lift && lift.name) || pick) + '’ PR을 등록하면 ' + (programMode() === '531' ? '5/3/1' : '근비대 파워빌딩') + ' 목표 무게가 자동으로 계산돼요';
     }
     var chips = '<div class="hero-part-chips" role="group" aria-label="오늘 할 부위 선택">';
     HERO_PARTS.concat([HERO_CARDIO]).forEach(function (pk) {
@@ -6603,13 +6687,18 @@
     }
     return head + ' · ' + inner;
   }
-  // 메인 운동 목표 세트 — 해당 주차 기본 5/3/1 본세트(항상 1회차 정석 기준) / 근비대 모드 모두 주차·PR 연동
+  // 메인 운동 목표 세트 — 해당 주차 기본 5/3/1 본세트(항상 1회차 정석 기준) / 근비대는 파워빌딩 5세트(예열 2·탑 1·백오프 2) — 둘 다 주차·PR 연동
   function wzMainTargets(lift, week) {
     var prp = liftPR(lift);
     var prw = num(prp.weight);
     if (!(prw > 0)) return null;
     if (programMode() === '531') {
       return sets531(lift, week, selectedDate).map(function (s) { return { weight: fmtPlate(s.weight), reps: String(s.reps) + (s.plus ? '+' : '') }; });
+    }
+    if (programMode() === 'hypertrophy') {
+      return setsHypertrophy(lift, week, selectedDate).map(function (s) {
+        return { weight: fmtPlate(s.weight), reps: String(s.reps) + (s.plus ? '+' : ''), plus: !!s.plus, role: s.role, pct: s.pct };
+      });
     }
     var ratios = AUTO_PLAN_RATIOS[week] || AUTO_PLAN_RATIOS[1];
     var reps = Math.round(num(prp.reps)) || 8;
@@ -6711,7 +6800,8 @@
           : (Array.isArray(p.mainSets) ? p.mainSets : null));
       if (src) {
         var rows = [];
-        for (var i = 0; i < 3; i++) {
+        var srcCount = Math.min(5, src.length);
+        for (var i = 0; i < srcCount; i++) {
           var r = src[i];
           rows.push(r ? {
             weight: r.weight != null ? String(r.weight) : '', reps: r.reps != null ? String(r.reps) : '',
@@ -6806,16 +6896,19 @@
     renderSheet();
     toast('루틴을 처음부터 다시 시작할게요');
   }
-  // 메인 3세트 — 현재 주차 5/3/1 목표 무게·횟수(한쪽 원판 종목은 한쪽 무게)를 기본값으로 채운다. 사용자가 지운 값('')은 유지.
+  // 메인 세트 — 현재 주차 목표 무게·횟수(한쪽 원판 종목은 한쪽 무게)를 기본값으로 채운다. 사용자가 지운 값('')은 유지.
+  //   세트 수는 목표 배열 길이를 따른다 — 5/3/1은 3세트, 근비대는 1~3주차 5세트 · 4주차 디로딩 3세트
   function wzEnsureSets(st) {
     if (!st || st.type !== 'part') return null;
     var partKey = st.partKey || '';
     if (!PART_ROUTINES[partKey]) return null;
     var lift = routineLiftFor(partKey, st.liftId || '');
-    var tg = wzMainTargets(lift, getCycleWeekForDate(selectedDate));
+    var weekNow = getCycleWeekForDate(selectedDate);
+    var tg = wzMainTargets(lift, weekNow);
+    var count = (tg && tg.length) ? tg.length : ((programMode() === 'hypertrophy') ? ((MODE_HYPERTROPHY_WEEKS[weekNow] || MODE_HYPERTROPHY_WEEKS[1]).sets.length) : 3);
     var cur = (st.sets && Array.isArray(st.sets.main)) ? st.sets.main : [];
     var main = [];
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < count; i++) {
       var t = tg && tg[i] ? tg[i] : null;
       var dw = (t && t.weight != null) ? String(t.weight) : '';
       var dr = t ? String(wzRepsNum(t.reps)) : '';
@@ -7036,7 +7129,8 @@
       wzEnsureSets(st);
       var detailParts = [];
       var mainSetsOut = [];
-      for (var i = 0; i < 3; i++) {
+      var mainCount = (st.sets && st.sets.main) ? st.sets.main.length : 3;
+      for (var i = 0; i < mainCount; i++) {
         var row = st.sets.main[i] || {};
         var wRaw = String(row.weight == null ? '' : row.weight).trim().replace(/,/g, '');
         var rRaw = String(row.reps == null ? '' : row.reps).trim().replace(/,/g, '');
@@ -7066,9 +7160,10 @@
         warmupOut.push({ part: w.part || st.partKey || '', name: String(w.name), done: !!w.done });
       });
       if (warmupOut.length) meta.warmups = warmupOut;
-      // 다음 주 TM 자동 보정 — 오늘 메인 세트 무게·횟수·RIR을 주차별 목표 RIR과 비교(4주차 디로딩은 안 깎음)
+      // 다음 주 TM 자동 보정 — 오늘 메인 세트 무게·횟수·RIR을 주차별 목표 RIR과 비교(4주차 디로딩은 안 깎음 · 5/3/1·근비대 공통)
       var lift = routineLiftFor(st.partKey || '', st.liftId || '');
-      if (lift && programMode() === '531' && mainSetsOut.length) {
+      var tmMode = programMode();
+      if (lift && mainSetsOut.length) {
         var weekNow = getCycleWeekForDate(selectedDate);
         if (!(weekNow >= 1 && weekNow <= 4)) weekNow = 1;
         var plateNow = isPlateExercise(lift);
@@ -7076,7 +7171,7 @@
         var totalSets = mainSetsOut.map(function (s) {
           return { weight: plateNow ? (s.weight * 2 + PLATE_BAR_KG) : s.weight, reps: s.reps, rirId: s.rir };
         });
-        var tmRes = rirNextTmAdjust({ tm: curTm, week: weekNow, sets: totalSets, step: plateNow ? 5 : 2.5 });
+        var tmRes = rirNextTmAdjust({ tm: curTm, week: weekNow, sets: totalSets, step: plateNow ? 5 : 2.5, targets: rirTargetsFor(weekNow, tmMode) });
         if (tmRes.ok && (tmRes.action === 'increase' || tmRes.action === 'decrease')) {
           var nextMon = addDays(mondayOf(selectedDate), 7);
           lift.tmAdj = {
@@ -7106,6 +7201,7 @@
 
   // 주차별 가이드 — 1·2주차(5s/3s) · 3주차(5/3/1 PR 도전) · 4주차(디로딩 회복)에 따라 웜업·보조 1·2·3 문구 자동 분기
   var WZ_WEEK_BADGE = { 1: '1주차 5s', 2: '2주차 3s', 3: '3주차 5/3/1 PR', 4: '4주차 디로딩' };
+  var WZ_WEEK_BADGE_HYPER = { 1: '1주차 적응', 2: '2주차 과부하', 3: '3주차 피크', 4: '4주차 디로딩' };
   var WZ_WEEK_GUIDES = {
     1: {
       warmup: '2세트 × 15회 · 가볍게 몸 풀기',
@@ -7182,9 +7278,16 @@
   ];
   // 5/3/1 주차·세트별 목표 RIR 수치 — 1주차 3·2·1 / 2주차 2·2·1 / 3주차 2·1·0~1 / 4주차 디로딩 4·4·4
   var RIR_WEEK_TARGETS = { 1: [3, 2, 1], 2: [2, 2, 1], 3: [2, 1, 0.5], 4: [4, 4, 4] };
-  function rirTargetFor(week, setIdx) {
-    var w = RIR_WEEK_TARGETS[week] || RIR_WEEK_TARGETS[1];
-    var i = (setIdx === 1 || setIdx === 2) ? setIdx : 0;
+  // 근비대 파워빌딩 5세트 주차·세트별 목표 RIR — 1·2주차 4·3·1·2·2 / 3주차 4·3·0~1·1~2·1~2 / 4주차 디로딩 4·4·4 (3세트)
+  var RIR_WEEK_TARGETS_HYPER = { 1: [4, 3, 1, 2, 2], 2: [4, 3, 1, 2, 2], 3: [4, 3, 0.5, 1.5, 1.5], 4: [4, 4, 4] };
+  function rirTargetsFor(week, mode) {
+    var tbl = (mode === 'hypertrophy') ? RIR_WEEK_TARGETS_HYPER : RIR_WEEK_TARGETS;
+    return tbl[week] || tbl[1];
+  }
+  function rirTargetFor(week, setIdx, mode) {
+    var w = rirTargetsFor(week, mode);
+    var n = Number(setIdx);
+    var i = (isFinite(n) && n >= 0 && n <= w.length - 1) ? Math.round(n) : 0;
     return w[i];
   }
   function rirTargetTxt(v) {
@@ -7218,17 +7321,19 @@
     return Math.max(RIR_RULES.NONPLATE_UNIT, rirRoundUnit(total, RIR_RULES.NONPLATE_UNIT));
   }
   function rirDispToTotal(d, plate) { return plate ? rirTotalFromSide(d) : d; }
-  // opts: { choice, setIdx(0~2), weight(입력 표시 단위 — 원판이면 한쪽 원판), reps, plate, pcts(주차별 세트 %),
-  //         plusLast(마지막 세트 AMRAP 여부), currentWeights[3](입력값 — 원판이면 한쪽), plannedWeights[3](기본 목표 — 같은 표시 단위),
+  // opts: { choice, setIdx(0~4), weight(입력 표시 단위 — 원판이면 한쪽 원판), reps, plate, pcts(주차별 세트 % — 3세트 또는 5세트 배열),
+  //         plusLast(탑세트 AMRAP 여부), currentWeights(입력값 — 원판이면 한쪽), plannedWeights(기본 목표 — 같은 표시 단위),
   //         targetRir(이 세트의 목표 RIR 수치 — 없으면 예전처럼 선택값만으로 판정),
-  //         targetReps[3](세트별 목표 횟수 — 5/3/1 5·3·1…, 목표보다 3회 이상 초과 수행 판정용) }
+  //         targetReps(세트별 목표 횟수 — 5/3/1 5·3·1…, 목표보다 3회 이상 초과 수행 판정용),
+  //         allowEasy(true면 목표 RIR 4인 예열 세트에서도 RIR 5+ 여유를 상향 판정 — 근비대 1~3주차) }
   function rirRecommend(inp) {
     inp = inp || {};
     var opt = rirOption(inp.choice);
     var sIdx = rirNum(inp.setIdx);
-    sIdx = (sIdx === 0 || sIdx === 1 || sIdx === 2) ? sIdx : 0;
+    sIdx = (sIdx >= 0 && sIdx <= 4) ? Math.round(sIdx) : 0;
     var plate = !!inp.plate;
     var pcts = (inp.pcts && inp.pcts.length) ? inp.pcts : [];
+    var setCount = pcts.length || 3;
     var targetRir = (inp.targetRir != null && inp.targetRir !== '' && isFinite(Number(inp.targetRir))) ? Number(inp.targetRir) : null;
     var targetRepsArr = (inp.targetReps && inp.targetReps.length) ? inp.targetReps : [];
     var targetRep = (targetRepsArr[sIdx] != null && targetRepsArr[sIdx] !== '' && isFinite(Number(targetRepsArr[sIdx]))) ? Number(targetRepsArr[sIdx]) : null;
@@ -7236,7 +7341,7 @@
       ok: false, choice: inp.choice || '', setIdx: sIdx, level: 'invalid', plate: plate,
       label: '', big: '', chip: '', reason: '', showApply: false, apply: [],
       e1rm: 0, tm: 0, total: 0, effectiveReps: 0, recIdx: -1, recWeight: 0,
-      deltaDisp: 0, deltaPct: 0, capped: false, weighted: false, overReps: 0, targetRir: targetRir, actualRir: 0, verdict: ''
+      deltaDisp: 0, deltaPct: 0, capped: false, weighted: false, bumped: false, overReps: 0, targetRir: targetRir, actualRir: 0, verdict: ''
     };
     if (!opt) { res.reason = '세트 강도를 선택해 주세요'; return res; }
     var w = rirNum(inp.weight), r = rirNum(inp.reps);
@@ -7252,7 +7357,7 @@
     res.effectiveReps = r;
     res.actualRir = opt.val;
     var remaining = [];
-    for (var j = sIdx + 1; j < 3; j++) remaining.push(j);
+    for (var j = sIdx + 1; j < setCount; j++) remaining.push(j);
     function curDispFor(j) {
       var cw = (inp.currentWeights && inp.currentWeights[j] != null) ? rirNum(inp.currentWeights[j]) : NaN;
       if (isFinite(cw) && cw >= 0) return cw;
@@ -7274,9 +7379,9 @@
     var easier = false, harder = false;
     if (opt.id === 'missed') { harder = true; }
     else if (dev == null) { easier = (opt.id === 'rir34' || opt.id === 'rir5' || opt.id === 'rir3' || opt.id === 'rir4'); }
-    else { easier = dev >= 1 - 1e-9 && targetRir < 4; harder = dev <= -1 + 1e-9; }
+    else { easier = dev >= 1 - 1e-9 && (targetRir < 4 || inp.allowEasy === true); harder = dev <= -1 + 1e-9; }
     res.verdict = opt.id === 'missed' ? 'hard' : (dev == null ? (easier ? 'easy' : 'on') : (easier ? 'easy' : harder ? 'hard' : 'on'));
-    var tgtTxt = targetRir == null ? '' : ('목표 RIR ' + rirTargetTxt(targetRir));
+    var tgtTxt = (inp.targetTxt != null && inp.targetTxt !== '') ? String(inp.targetTxt) : (targetRir == null ? '' : ('목표 RIR ' + rirTargetTxt(targetRir)));
     var tgtFull = targetRir == null ? '' : (' ' + tgtTxt);
 
     // ── 목표보다 무거움·못 채웠어요: 피로·과부하 → 남은 세트 안전 감량(-5~-10%) 추천 ──
@@ -7373,6 +7478,34 @@
           anyInc = true;
         }
       }
+      if (!anyInc && inp.bumpIfNoInc === true) {
+        // 근비대 예열·탑세트 보완 — 재추정 e1RM이 계획 TM보다 낮게 나오는 예열 세트에서도 RIR 5+ 여유면 남은 세트를 최소 1스텝(원판 한쪽 5kg · 비원판 2.5kg) 상향
+        for (var k3 = 0; k3 < remaining.length; k3++) {
+          var j3 = remaining[k3];
+          var curD3 = curDispFor(j3);
+          var baseD3 = isFinite(curD3) ? curD3 : w;
+          var baseT3 = rirDispToTotal(baseD3, plate);
+          var maxT3;
+          if (bigCap) {
+            maxT3 = plate ? (baseT3 + RIR_RULES.INC_KG_BIG) : (baseT3 * (1 + RIR_RULES.INC_PCT_BIG));
+          } else {
+            var capPct3 = baseT3 * (1 + RIR_RULES.INC_PCT);
+            var capKg3 = baseT3 + RIR_RULES.INC_KG;
+            maxT3 = plate ? Math.max(capPct3, capKg3) : Math.min(capPct3, capKg3);
+          }
+          var recD3 = Math.round((baseD3 + step) * 100) / 100;
+          if (rirDispToTotal(recD3, plate) > maxT3 + 1e-9 || recD3 < minDisp - 1e-9) continue;
+          if (recD3 > baseD3 + 1e-9) {
+            if (res.recIdx < 0) {
+              res.recIdx = j3; res.recWeight = recD3;
+              res.deltaDisp = Math.round((recD3 - baseD3) * 100) / 100;
+            }
+            res.apply.push({ idx: j3, weight: recD3, from: baseD3, total: rirDispToTotal(recD3, plate) });
+            anyInc = true;
+            res.bumped = true;
+          }
+        }
+      }
       if (!anyInc) {
         res.level = 'maintain';
         res.label = '강도 판정'; res.chip = '유지'; res.big = '현재 무게 유지';
@@ -7383,7 +7516,7 @@
       res.showApply = true;
       res.label = (res.recIdx + 1) + '세트 추천 무게';
       res.chip = (plate ? '한쪽 ' : '') + '+' + rirFmt(res.deltaDisp) + 'kg';
-      res.reason = opt.short + ' (여유 큼' + (tgtFull ? ' · ' + tgtTxt + '보다 가벼움' : '') + ') · e1RM 재추정 ' + e1rmTxt + 'kg 기준 다음 세트 ' + uw + '+' + rirFmt(res.deltaDisp) + 'kg 추천' + (bigCap ? ' · 가중 증량' : '') + (res.capped ? ' · 증량 상한 적용' : '');
+      res.reason = opt.short + ' (여유 큼' + (tgtFull ? ' · ' + tgtTxt + '보다 가벼움' : '') + ') · e1RM 재추정 ' + e1rmTxt + 'kg 기준 다음 세트 ' + uw + '+' + rirFmt(res.deltaDisp) + 'kg 추천' + (bigCap ? ' · 가중 증량' : '') + (res.capped ? ' · 증량 상한 적용' : '') + (res.bumped ? ' · 1단계 상향' : '');
       return res;
     }
 
@@ -7420,9 +7553,9 @@
       res.ok = true; res.action = 'deload'; res.level = 'keep';
       res.reason = '디로딩 주에는 TM을 유지해요'; return res;
     }
-    var targets = RIR_WEEK_TARGETS[week] || RIR_WEEK_TARGETS[1];
+    var targets = (inp.targets && inp.targets.length) ? inp.targets : (RIR_WEEK_TARGETS[week] || RIR_WEEK_TARGETS[1]);
     var sum = 0, n = 0, anyMissed = false, topMissed = false;
-    for (var i = 0; i < sets.length && i < 3; i++) {
+    for (var i = 0; i < sets.length && i < targets.length; i++) {
       var s = sets[i]; if (!s) continue;
       var opt = rirOption(s.rirId || s.rir || '');
       if (!opt) continue;
@@ -7878,8 +8011,39 @@
       { short: 'RIR 4+', full: '목표 RIR 4+ · 가볍게 (디로딩)', val: RIR_WEEK_TARGETS[4][2] }
     ]
   };
+  // 근비대 파워빌딩 5세트 주차·세트별 목표 RIR — 1·2주차(예열 4·3 · 탑 1(6+ AMRAP) · 백오프 2·2) /
+  // 3주차(예열 4·3 · 탑 0~1(6+ AMRAP) · 백오프 1~2·1~2) / 4주차 디로딩 3세트 전부 RIR 4+ · 가볍게
+  var WZ_TARGET_RIR_HYPER = {
+    1: [
+      { short: 'RIR 4', full: '목표 RIR 4 (예열)', val: RIR_WEEK_TARGETS_HYPER[1][0] },
+      { short: 'RIR 3', full: '목표 RIR 3 (예열)', val: RIR_WEEK_TARGETS_HYPER[1][1] },
+      { short: 'RIR 1', full: '목표 RIR 1 (탑세트 · 여유 1개 남김)', val: RIR_WEEK_TARGETS_HYPER[1][2] },
+      { short: 'RIR 2', full: '목표 RIR 2 (백오프)', val: RIR_WEEK_TARGETS_HYPER[1][3] },
+      { short: 'RIR 2', full: '목표 RIR 2 (백오프)', val: RIR_WEEK_TARGETS_HYPER[1][4] }
+    ],
+    2: [
+      { short: 'RIR 4', full: '목표 RIR 4 (예열)', val: RIR_WEEK_TARGETS_HYPER[2][0] },
+      { short: 'RIR 3', full: '목표 RIR 3 (예열)', val: RIR_WEEK_TARGETS_HYPER[2][1] },
+      { short: 'RIR 1', full: '목표 RIR 1 (탑세트 · 여유 1개 남김)', val: RIR_WEEK_TARGETS_HYPER[2][2] },
+      { short: 'RIR 2', full: '목표 RIR 2 (백오프)', val: RIR_WEEK_TARGETS_HYPER[2][3] },
+      { short: 'RIR 2', full: '목표 RIR 2 (백오프)', val: RIR_WEEK_TARGETS_HYPER[2][4] }
+    ],
+    3: [
+      { short: 'RIR 4', full: '목표 RIR 4 (예열)', val: RIR_WEEK_TARGETS_HYPER[3][0] },
+      { short: 'RIR 3', full: '목표 RIR 3 (예열)', val: RIR_WEEK_TARGETS_HYPER[3][1] },
+      { short: 'RIR 0~1', full: '목표 RIR 0~1 (탑세트 · 한계 직전)', val: RIR_WEEK_TARGETS_HYPER[3][2] },
+      { short: 'RIR 1~2', full: '목표 RIR 1~2 (백오프 · 여유 1~2개)', val: RIR_WEEK_TARGETS_HYPER[3][3] },
+      { short: 'RIR 1~2', full: '목표 RIR 1~2 (백오프 · 여유 1~2개)', val: RIR_WEEK_TARGETS_HYPER[3][4] }
+    ],
+    4: [
+      { short: 'RIR 4+', full: '목표 RIR 4+ · 가볍게 (디로딩)', val: RIR_WEEK_TARGETS_HYPER[4][0] },
+      { short: 'RIR 4+', full: '목표 RIR 4+ · 가볍게 (디로딩)', val: RIR_WEEK_TARGETS_HYPER[4][1] },
+      { short: 'RIR 4+', full: '목표 RIR 4+ · 가볍게 (디로딩)', val: RIR_WEEK_TARGETS_HYPER[4][2] }
+    ]
+  };
   function wzTargetRir(week, setIdx) {
-    var w = WZ_TARGET_RIR[week] || WZ_TARGET_RIR[1];
+    var tbl = (programMode() === 'hypertrophy') ? WZ_TARGET_RIR_HYPER : WZ_TARGET_RIR;
+    var w = tbl[week] || tbl[1];
     return w[setIdx] || w[0];
   }
   function wzRirSetFilled(row) {
@@ -7890,7 +8054,7 @@
   }
   function wzEnsureRirState(st) {
     if (!st) return;
-    if (st.rirModalSet !== 0 && st.rirModalSet !== 1 && st.rirModalSet !== 2) st.rirModalSet = -1;
+    if (!(st.rirModalSet === 0 || st.rirModalSet === 1 || st.rirModalSet === 2 || st.rirModalSet === 3 || st.rirModalSet === 4)) st.rirModalSet = -1;
     if (st.rirFeedback === undefined) st.rirFeedback = null;
     if (!Array.isArray(st.assists)) st.assists = [null, null, null];
     while (st.assists.length < 3) st.assists.push(null);
@@ -7911,19 +8075,29 @@
   }
   function wzRirContext(st, lift, tg, week, setIdx, choice) {
     var plate = !!(lift && isPlateExercise(lift));
-    var pcts = [], plusLast = false, targetReps = [];
-    if (programMode() === '531') {
+    var pcts = [], plusLast = false, targetReps = [], allowEasy = false, bumpIfNoInc = false;
+    var ctxMode = programMode();
+    if (ctxMode === '531') {
       var info = MODE_531_WEEKS[week] || MODE_531_WEEKS[1];
       pcts = info.sets.map(function (s) { return s[0]; });
       targetReps = info.sets.map(function (s) { return s[1]; });
       plusLast = !!info.sets[2][2];
+    } else if (ctxMode === 'hypertrophy') {
+      var hInfo = MODE_HYPERTROPHY_WEEKS[week] || MODE_HYPERTROPHY_WEEKS[1];
+      pcts = hInfo.sets.map(function (s) { return s.pct; });
+      targetReps = hInfo.sets.map(function (s) { return s.reps; });
+      plusLast = !!(hInfo.sets[2] && hInfo.sets[2].plus);
+      allowEasy = (week !== 4); // 예열 세트(목표 RIR 4)에서도 RIR 5+ 여유면 남은 세트 상향 판정 · 디로딩 주는 제외
+      bumpIfNoInc = (week !== 4); // 예열 세트는 재추정 e1RM이 계획 TM보다 낮게 나와도 최소 1스텝 상향
     } else {
       pcts = (AUTO_PLAN_RATIOS[week] || AUTO_PLAN_RATIOS[1]).slice();
     }
-    var si = (setIdx === 1 || setIdx === 2) ? setIdx : 0;
+    var setCount = pcts.length || 3;
+    var siN = Number(setIdx);
+    var si = (isFinite(siN) && siN >= 0 && siN < setCount) ? Math.round(siN) : 0;
     var row = (st.sets && st.sets.main && st.sets.main[si]) || {};
     var cw = [], pw = [];
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < setCount; i++) {
       var r = (st.sets && st.sets.main && st.sets.main[i]) || {};
       cw.push(r.weight == null ? '' : String(r.weight));
       pw.push((tg && tg[i] && tg[i].weight != null) ? numOrNull(tg[i].weight) : null);
@@ -7931,7 +8105,8 @@
     return {
       choice: choice || '', setIdx: si, weight: row.weight, reps: row.reps,
       plate: plate, pcts: pcts, plusLast: plusLast, currentWeights: cw, plannedWeights: pw,
-      targetRir: wzTargetRir(week, si).val, targetReps: targetReps
+      targetRir: wzTargetRir(week, si).val, targetReps: targetReps, allowEasy: allowEasy, bumpIfNoInc: bumpIfNoInc,
+      targetTxt: '목표 ' + wzTargetRir(week, si).short
     };
   }
   // RIR 판정·적용 피드백 (메인 카드 안 · 마지막으로 고른 세트 결과 한 조각)
@@ -7955,16 +8130,21 @@
   function wzRirModalHTML(st, lift, tg, week) {
     if (!canEditNow()) return '';
     var si = st.rirModalSet;
-    if (!(si === 0 || si === 1 || si === 2)) return '';
+    if (!(si === 0 || si === 1 || si === 2 || si === 3 || si === 4)) return '';
     var row = (st.sets && st.sets.main && st.sets.main[si]) || {};
     var plate = !!(lift && isPlateExercise(lift));
     var tgt = wzTargetRir(week, si);
     var wTxt = (row.weight === '' || row.weight == null) ? '—' : String(row.weight);
     var rTxt = (row.reps === '' || row.reps == null) ? '—' : String(row.reps);
     var liftName = (lift && lift.name) ? String(lift.name) : '';
-    var wk = MODE_531_WEEKS[week] || MODE_531_WEEKS[1];
+    var modalHyper = programMode() === 'hypertrophy';
+    var wk = modalHyper ? (MODE_HYPERTROPHY_WEEKS[week] || MODE_HYPERTROPHY_WEEKS[1]) : (MODE_531_WEEKS[week] || MODE_531_WEEKS[1]);
     var weekLbl = week + '주차 ' + wk.label;
-    var amrapSuffix = (si === 2 && programMode() === '531' && wk.sets && wk.sets[2] && wk.sets[2][2]) ? (' · ' + wk.sets[2][1] + '+ AMRAP') : '';
+    var amrapSuffix = '';
+    if (wk.sets && wk.sets[si]) {
+      if (modalHyper) { if (wk.sets[si].plus) amrapSuffix = ' · ' + wk.sets[si].reps + '+ AMRAP'; }
+      else if (si === 2 && wk.sets[2][2]) amrapSuffix = ' · ' + wk.sets[2][1] + '+ AMRAP';
+    }
     var opts = '';
     for (var i = 0; i < RIR_OPTIONS.length; i++) {
       var o = RIR_OPTIONS[i];
@@ -7994,10 +8174,11 @@
     var st = sheetState;
     if (!st || st.type !== 'part') return;
     var i = Math.round(Number(idx));
-    if (i !== 0 && i !== 1 && i !== 2) return;
+    if (!(i >= 0 && i <= 4)) return;
     wzEnsureSets(st);
     wzEnsureRirState(st);
     var row = st.sets.main[i];
+    if (!row) return;
     if (!wzRirSetFilled(row)) { toast((i + 1) + '세트 무게와 횟수를 먼저 입력해 주세요'); return; }
     st.rirModalSet = i;
     st._keepScroll = true;
@@ -8010,7 +8191,7 @@
     if (!st || st.type !== 'part') return;
     wzEnsureRirState(st);
     var si = st.rirModalSet;
-    if (!(si === 0 || si === 1 || si === 2)) return;
+    if (!(si === 0 || si === 1 || si === 2 || si === 3 || si === 4)) return;
     if (!rirOption(choiceId)) return;
     wzEnsureSets(st);
     var lift = routineLiftFor(st.partKey || '', st.liftId || '');
@@ -8062,7 +8243,7 @@
     if (!st || st.type !== 'part') return;
     wzEnsureRirState(st);
     var si = st.rirModalSet;
-    if (!(si === 0 || si === 1 || si === 2)) return;
+    if (!(si === 0 || si === 1 || si === 2 || si === 3 || si === 4)) return;
     wzEnsureSets(st);
     var row = st.sets.main[si];
     row.done = true;
@@ -8595,27 +8776,40 @@
     if (!(week >= 1 && week <= 4)) week = 1;
     var dis = canEdit ? '' : ' readonly data-action="wz-need-edit" aria-readonly="true"';
     var mainRows = '';
+    var isHyperUI = programMode() === 'hypertrophy';
+    var hyperWk = MODE_HYPERTROPHY_WEEKS[week] || MODE_HYPERTROPHY_WEEKS[1];
     // 5/3/1 1~3주차 마지막 3세트 AMRAP — MODE_531_WEEKS[week].sets[2][2] === true (1주차 5+ · 2주차 3+ · 3주차 1+) · 4주차 디로딩은 + 없음
+    // 근비대 파워빌딩 5세트는 3세트(탑세트)가 AMRAP `6+` · 1~3주차 5세트, 4주차 디로딩 3세트
     var wkSets = (MODE_531_WEEKS[week] || MODE_531_WEEKS[1]).sets;
-    var amrapWeek = programMode() === '531' && !!(wkSets && wkSets[2] && wkSets[2][2]);
-    for (var i = 0; i < 3; i++) {
+    var amrapWeek = !isHyperUI && !!(wkSets && wkSets[2] && wkSets[2][2]);
+    var mainSetCount = (st.sets && Array.isArray(st.sets.main) && st.sets.main.length) ? st.sets.main.length : 3;
+    for (var i = 0; i < mainSetCount; i++) {
       var s = st.sets.main[i] || { weight: '', reps: '', done: false, rir: '' };
       var t = (tg && tg[i]) ? tg[i] : null;
       var phW = t && t.weight != null ? String(t.weight) : '—';
       var phR = t ? String(wzRepsNum(t.reps)) : '—';
       var tr = wzTargetRir(week, i);
-      var amrap = amrapWeek && i === 2;
+      var hSet = isHyperUI ? (hyperWk.sets[i] || null) : null;
+      var amrap = isHyperUI ? !!(hSet && hSet.plus) : (amrapWeek && i === 2);
       var amrapTxt = amrap ? (String(wzRepsNum(t && t.reps)) + '+') : '';
-      mainRows += '<div class="wzs-row' + (amrap ? ' amrap' : '') + '" data-idx="' + i + '"' + (amrap ? ' data-amrap="1"' : '') + '>'
-        + '<span class="wzs-row-lab"><span class="wzs-row-lab-t">' + (i + 1) + '세트</span><span class="wzs-row-lab-r">' + esc(tr.short) + '</span>' + (amrap ? '<span class="wzs-row-lab-p">' + esc(amrapTxt + ' · AMRAP') + '</span>' : '') + '</span>'
-        + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-wz-set="' + i + '" data-wz-field="weight" value="' + esc(s.weight) + '" placeholder="' + esc(phW) + '" aria-label="' + esc(mainName + ' ' + (i + 1) + '세트 무게 kg' + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '><span class="wzs-unit">kg</span></label>'
+      // 근비대 세트 역할 짧은 보조 라벨 — 예열 / 탑 · 6+ / 백오프 / 디로딩 (RIR 옆에 직각 태그)
+      var roleTxt = '';
+      if (hSet) roleTxt = (hSet.role === '탑') ? ('탑 · ' + hSet.reps + '+') : String(hSet.role || '');
+      var labHTML = '<span class="wzs-row-lab"><span class="wzs-row-lab-t">' + (i + 1) + '세트</span>'
+        + (roleTxt
+          ? '<span class="wzs-row-lab-sub"><span class="wzs-row-lab-r">' + esc(tr.short) + '</span><span class="wzs-row-role">' + esc(roleTxt) + '</span></span>'
+          : '<span class="wzs-row-lab-r">' + esc(tr.short) + '</span>')
+        + (amrap ? '<span class="wzs-row-lab-p">' + esc(amrapTxt + ' · AMRAP') + '</span>' : '') + '</span>';
+      mainRows += '<div class="wzs-row' + (amrap ? ' amrap' : '') + (roleTxt ? ' has-role' : '') + '" data-idx="' + i + '"' + (amrap ? ' data-amrap="1"' : '') + (roleTxt ? ' data-role="' + esc(hSet.role) + '"' : '') + '>'
+        + labHTML
+        + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-wz-set="' + i + '" data-wz-field="weight" value="' + esc(s.weight) + '" placeholder="' + esc(phW) + '" aria-label="' + esc(mainName + ' ' + (i + 1) + '세트' + (roleTxt ? ' ' + roleTxt : '') + ' 무게 kg' + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '><span class="wzs-unit">kg</span></label>'
         + '<span class="wzs-x" aria-hidden="true">×</span>'
-        + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="' + (i === 2 ? 'done' : 'next') + '" data-wz-set="' + i + '" data-wz-field="reps" value="' + esc(s.reps) + '" placeholder="' + esc(phR) + '" aria-label="' + esc(mainName + ' ' + (i + 1) + '세트 횟수 회' + (amrap ? ' (' + amrapTxt + ' 이상 · AMRAP)' : '') + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '><span class="wzs-unit' + (amrap ? ' amrap' : '') + '">' + (amrap ? '+회' : '회') + '</span></label>'
-        + (canEdit ? '<button type="button" class="wzs-done' + (s.done ? ' done' : '') + '" data-action="wz-set-done" data-idx="' + i + '" aria-pressed="' + (s.done ? 'true' : 'false') + '" aria-label="' + esc((i + 1) + '세트 완료 · ' + tr.full + (amrap ? ' · ' + amrapTxt + ' AMRAP' : '') + (s.done ? ' · 완료됨, 다시 눌러 강도 수정' : '')) + '">' + (s.done ? lineIco('check', 15) : '완료') + '</button>' : '')
+        + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="' + (i === mainSetCount - 1 ? 'done' : 'next') + '" data-wz-set="' + i + '" data-wz-field="reps" value="' + esc(s.reps) + '" placeholder="' + esc(phR) + '" aria-label="' + esc(mainName + ' ' + (i + 1) + '세트' + (roleTxt ? ' ' + roleTxt : '') + ' 횟수 회' + (amrap ? ' (' + amrapTxt + ' 이상 · AMRAP)' : '') + (canEdit ? '' : ' · 읽기 전용')) + '"' + dis + '><span class="wzs-unit' + (amrap ? ' amrap' : '') + '">' + (amrap ? '+회' : '회') + '</span></label>'
+        + (canEdit ? '<button type="button" class="wzs-done' + (s.done ? ' done' : '') + '" data-action="wz-set-done" data-idx="' + i + '" aria-pressed="' + (s.done ? 'true' : 'false') + '" aria-label="' + esc((i + 1) + '세트 완료 · ' + tr.full + (roleTxt ? ' · ' + roleTxt : '') + (amrap ? ' · ' + amrapTxt + ' AMRAP' : '') + (s.done ? ' · 완료됨, 다시 눌러 강도 수정' : '')) + '">' + (s.done ? lineIco('check', 15) : '완료') + '</button>' : '')
         + '</div>';
     }
     var rirFbHTML = canEdit ? wzRirFeedbackHTML(st) : '';
-    var weekBadge = WZ_WEEK_BADGE[week] || WZ_WEEK_BADGE[1];
+    var weekBadge = isHyperUI ? (WZ_WEEK_BADGE_HYPER[week] || WZ_WEEK_BADGE_HYPER[1]) : (WZ_WEEK_BADGE[week] || WZ_WEEK_BADGE[1]);
     var wg = wzWeekGuides(week);
     // 보조 운동 — 고정 보조 1·2·3 슬롯(빈 슬롯은 눌러서 팝업 선택) → 선택된 슬롯만 세트 입력 펼침 → 세트별 [완료] → RIR 팝업 (2026-12-29)
     var assistCards = canEdit ? wzAssistCardsHTML(st, partKey, week) : '';
@@ -8717,23 +8911,29 @@
         + '<span class="wd-tags">' + tagHTML + '</span></button>';
     }
 
-    var use531Banner = programMode() === '531';
+    var bannerMode = programMode();
+    var use531Banner = bannerMode === '531';
+    var useHyperBanner = bannerMode === 'hypertrophy';
     var b531 = use531Banner ? (MODE_531_WEEKS[cyc.week] || MODE_531_WEEKS[1]) : null;
-    var bannerLabel = b531 ? b531.label : cyc.label;
-    var bannerPct = b531 ? b531.pctLabel : cyc.pctLabel;
-    var bannerNote = b531 ? ('5/3/1 · ' + b531.bannerNote) : cyc.note;
-    // 주차 개요 메인 문구 — 5/3/1은 퍼센트 숫자 대신 직관적 한글 요약 (예: 4주차 · 디로딩 (관절 회복))
-    var weekSummaryKo = (b531 && WEEK_531_SUMMARY[cyc.week]) ? WEEK_531_SUMMARY[cyc.week] : '';
+    var bHyper = useHyperBanner ? (MODE_HYPERTROPHY_WEEKS[cyc.week] || MODE_HYPERTROPHY_WEEKS[1]) : null;
+    var bannerLabel = b531 ? b531.label : (bHyper ? bHyper.label : cyc.label);
+    var bannerPct = b531 ? b531.pctLabel : (bHyper ? bHyper.pctLabel : cyc.pctLabel);
+    var bannerNote = b531 ? ('5/3/1 · ' + b531.bannerNote) : (bHyper ? ('근비대 파워빌딩 · ' + bHyper.bannerNote) : cyc.note);
+    // 주차 개요 메인 문구 — 5/3/1·근비대는 퍼센트 숫자 대신 직관적 한글 요약 (예: 4주차 · 디로딩 (관절 회복))
+    var weekSummaryKo = (b531 && WEEK_531_SUMMARY[cyc.week]) ? WEEK_531_SUMMARY[cyc.week] : ((bHyper && WEEK_HYPER_SUMMARY[cyc.week]) ? WEEK_HYPER_SUMMARY[cyc.week] : '');
     var bannerMain = weekSummaryKo
       ? (cyc.week + '주차 · ' + weekSummaryKo)
       : (cyc.week + '주차 ' + bannerLabel + ' · ' + bannerPct);
     var steps = cycles.map(function (c) {
-      var sl = (use531Banner && MODE_531_WEEKS[c.week]) ? MODE_531_WEEKS[c.week].label : c.label;
+      var sl = (use531Banner && MODE_531_WEEKS[c.week]) ? MODE_531_WEEKS[c.week].label
+        : ((useHyperBanner && MODE_HYPERTROPHY_WEEKS[c.week]) ? MODE_HYPERTROPHY_WEEKS[c.week].label : c.label);
       return '<span class="cycle-step' + (c.week === cyc.week ? ' on' : '') + '">' + c.week + ' ' + esc(sl) + '</span>';
     }).join('');
+    var cycleChipHTML = b531 ? '<span class="cycle-chip">5/3/1</span>'
+      : (bHyper ? '<span class="cycle-chip">근비대 5세트</span>' : (cyc.rir ? '<span class="cycle-chip">' + esc(cyc.rir) + '</span>' : ''));
     var banner = '<section class="card cycle-card">'
       + '<div class="cycle-top"><span class="cycle-range">' + rangeTxt + (isCurrentWeek ? ' · 이번 주' : '') + '</span>'
-      + '<span class="cycle-top-right">' + (b531 ? '<span class="cycle-chip">5/3/1</span>' : (cyc.rir ? '<span class="cycle-chip">' + esc(cyc.rir) + '</span>' : ''))
+      + '<span class="cycle-top-right">' + cycleChipHTML
       + '<button type="button" class="help-dot" data-action="open-cycle-guide" aria-label="4주 주기화 가이드 보기">?</button></span></div>'
       + '<div class="cycle-main">' + esc(bannerMain) + '</div>'
       + '<div class="cycle-sub">' + esc(bannerNote) + '</div>'
@@ -9462,7 +9662,7 @@
         + '</div>'
       : '<span class="mode-pill">' + (mode === '531' ? '5/3/1' : '근비대') + '</span>';
     var modeRow = '<div class="pr-mode-row"><span class="pr-mode-lab">목표 방식</span>' + modeSeg
-      + '<span class="mode-hint">' + (mode === '531' ? 'TM = e1RM × 90%' : 'PR × 주차 비율') + '</span></div>';
+      + '<span class="mode-hint">' + (mode === '531' ? 'TM = e1RM × 90%' : '파워빌딩 5세트 · TM 90%') + '</span></div>';
     var prCard = '<section class="card">'
       + '<div class="sec-head"><h2 class="sec-title">대표운동 최고기록</h2>'
       + '<div class="sec-tools">' + (lifts.length ? '<span class="sec-sub">' + lifts.length + '종목 · 탭하면 성장 그래프</span>' : '')
@@ -12499,11 +12699,18 @@
     var cyc = cycInfo.cycle;
     var editable = canEditNow();
     var isCurrentWeek = cycInfo.weekStart === mondayOf(todayStr());
-    var use531 = programMode() === '531';
+    var guideMode = programMode();
+    var use531 = guideMode === '531';
+    var useHyper = guideMode === 'hypertrophy';
     var src = use531
       ? [1, 2, 3, 4].map(function (w) {
           var i = MODE_531_WEEKS[w];
           return { week: w, label: i.label, note: i.guide + ' · TM 90%', pctLabel: i.pctLabel };
+        })
+      : useHyper
+      ? [1, 2, 3, 4].map(function (w) {
+          var ih = MODE_HYPERTROPHY_WEEKS[w];
+          return { week: w, label: ih.label, note: ih.guide + ' · TM 90%', pctLabel: ih.pctLabel };
         })
       : (DATA.program.cycles || []).map(function (c) {
           return { week: c.week, label: c.label, note: [c.rir, c.note].filter(Boolean).join(' · '), pctLabel: c.pctLabel };
@@ -12525,11 +12732,18 @@
         + '<div class="g531-line">Training Max(TM) = e1RM × 0.90 · 주차별 %는 TM 기준</div>'
         + '<div class="g531-line">원판 종목 세트 목표는 한쪽 원판 무게(5kg 단위, 최소 5kg)로 표시 · PR·e1RM은 바 20kg 포함 총중량</div></div>'
       : '';
+    var introHyper = useHyper
+      ? '<div class="guide-531"><div class="g531-title">근비대 · 파워빌딩 5세트 (예열 2 + 탑 1 + 백오프 2)</div>'
+        + '<div class="g531-line">1~3주차 5세트: 예열 70→75%·77.5→82.5% (4회 · 3회) → 탑세트 AMRAP 82.5→87.5% × 6+ → 백오프 70→75% × 8회 · 2세트</div>'
+        + '<div class="g531-line">4주차 디로딩: 3세트 × 5회 (50% · 55% · 60%) · AMRAP 없음 · 피로 회복</div>'
+        + '<div class="g531-line">기준: 5/3/1과 같은 Training Max 90% (e1RM × 0.90) · 원판 종목은 한쪽 원판 5kg 단위, 비원판은 2.5kg 단위</div></div>'
+      : '';
+    var guideTag = use531 ? ' · 5/3/1' : (useHyper ? ' · 파워빌딩 5세트' : '');
     return '<div class="grabber"></div>'
-      + '<div class="sheet-head"><div><h2 class="sheet-title">4주 주기화 가이드' + (use531 ? ' · 5/3/1' : '') + '</h2>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">4주 주기화 가이드' + guideTag + '</h2>'
       + '<div class="sheet-sub">' + esc(weekRangeLabel(cycInfo.weekStart, cycInfo.weekEnd)) + ' 기준 · 주차 행을 탭하면 이번 주 주차로 설정</div></div>'
       + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
-      + '<div class="sheet-body">' + intro531 + '<div class="guide">' + rows + '</div></div>';
+      + '<div class="sheet-body">' + intro531 + introHyper + '<div class="guide">' + rows + '</div></div>';
   }
   // ============================================================
   // AI 기록 — Gemini Flash 채팅 · 말+사진(최대 4장 · 긴 변 1024px JPEG 0.85 자동 압축) 입력 (2026-12-28)
@@ -15696,7 +15910,7 @@
       DATA.program.mode = newMode;
       persistUser();
       render();
-      toast('목표 계산 방식을 ' + (newMode === '531' ? '5/3/1' : '근비대') + '로 바꿨어요');
+      toast('목표 계산 방식을 ' + (newMode === '531' ? '5/3/1' : '근비대 · 파워빌딩 5세트') + '로 바꿨어요');
       return;
     }
     if (action === 'open-create') { openCreateSheet(el.dataset.nickname || ''); return; }
@@ -16207,7 +16421,8 @@
         wzEnsureSets(wst);
         var wsi = parseInt(e.target.getAttribute('data-wz-set'), 10);
         var wsf = e.target.getAttribute('data-wz-field');
-        if (wsi >= 0 && wsi < 3 && wst.sets && wst.sets.main[wsi] && (wsf === 'weight' || wsf === 'reps')) {
+        var wMainLen = (wst.sets && Array.isArray(wst.sets.main)) ? wst.sets.main.length : 3;
+        if (wsi >= 0 && wsi < wMainLen && wst.sets && wst.sets.main[wsi] && (wsf === 'weight' || wsf === 'reps')) {
           wst.sets.main[wsi][wsf] = e.target.value;
           // 값이 바뀐 세트의 완료 표시·RIR 기록은 더 이상 유효하지 않아 푼다 (전체 재렌더 없이 DOM만)
           if (wst.sets.main[wsi].done || wst.sets.main[wsi].rir) {
