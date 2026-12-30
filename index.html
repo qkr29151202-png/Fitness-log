@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v9">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261230-1820">
+<meta name="app-version" content="20261230-2040">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2922,6 +2922,33 @@
   .wzs-assist-card .wzs-inp { background: transparent; }
   .wzs-assist-card .wzs-assist-rec { background: var(--fill); }
   .wzs-assist-card .wzs-assist-rec.has { background: var(--accent-soft); }
+  /* ---------- 어깨 3블록 자유 순서 루틴 (2026-12-30) ---------- */
+  .sh-warm-ref { padding: 6px var(--wzs-pad) 4px; background: transparent; }
+  .sh-warm-sum { display: flex; align-items: center; gap: 7px; min-height: 32px; list-style: none; cursor: pointer; color: var(--text); -webkit-tap-highlight-color: transparent; }
+  .sh-warm-sum::-webkit-details-marker { display: none; }
+  .sh-warm-k { flex: 0 0 auto; font-size: 11px; font-weight: 900; letter-spacing: .02em; color: var(--accent); white-space: nowrap; }
+  .sh-warm-t { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sh-warm-chev { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--quiet); }
+  .sh-warm-ref[open] .sh-warm-chev { transform: rotate(180deg); }
+  .sh-warm-body { padding-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; word-break: keep-all; }
+  .sh-block { display: flex; flex-direction: column; min-width: 0; border-top: 1px solid var(--line); }
+  .sh-block-head { display: flex; align-items: center; gap: 8px; padding: 10px var(--wzs-pad) 8px; min-width: 0; }
+  .sh-block-title-wrap { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .sh-block-title { font-size: 19px; letter-spacing: -0.04em; }
+  .sh-block-sub { font-size: 11px; font-weight: 800; letter-spacing: -0.01em; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sh-block-move { flex: 0 0 auto; display: inline-flex; gap: 4px; }
+  .sh-mvbtn { width: 34px; height: 34px; padding: 0; border: 1px solid var(--line-strong); border-radius: 2px; background: transparent; color: var(--text); font: inherit; font-size: 15px; font-weight: 900; line-height: 1; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .sh-mvbtn:active { opacity: .65; }
+  .sh-mvbtn:disabled { opacity: .28; cursor: default; }
+  .sh-block-body { display: flex; flex-direction: column; min-width: 0; }
+  .sh-empty { padding: 2px var(--wzs-pad) 10px; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+  .sh-addbtn { align-self: flex-start; margin: 2px var(--wzs-pad) 14px; height: 38px; padding: 0 14px; border: 1px solid var(--text); border-radius: 2px; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.02em; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .sh-addbtn:active { opacity: .65; }
+  .sh-item-name { flex: 1 1 auto; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sh-item-card .wzs-assist-count { margin-left: 0; }
+  .sh-item-card .wzs-assist-x { margin-left: 0; }
+  .wzap-ex:disabled { opacity: .55; cursor: default; }
+  .sh-pick-list .wzap-ex.on { border-color: var(--line-strong); box-shadow: none; background: var(--fill); }
   .wzs-scroll .rt-foot { margin: 6px var(--wzs-pad) 0; }
   .wzs-scroll > .wzs-card[data-card="warmup"]:first-child { border-top: 0; }
   @media (max-width: 359px) { .wz-page-scroll.wzs-scroll { --wzs-pad: 12px; } }
@@ -6620,6 +6647,8 @@
     '케이블 페이스 풀': ['페이스 풀', '페이스풀'],
     '풀업': ['턱걸이(풀업)', '턱걸이'],
     '사이드 레터럴 레이즈 머신': ['사레레 머신', '사이드 레터럴 레이즈'],
+    '사레레 머신': ['사이드 레터럴 레이즈 머신', '사이드 레터럴 레이즈', '사레레 머신'],
+    '시티드 스미스 숄더': ['스미스 숄더 프레스', '시티드 스미스 숄더'],
     '숄더 프레스 머신': ['시티드 숄더 프레스 머신', '숄더 프레스'],
     '케이블 사레레': ['원암 케이블 사레레', '케이블 사레레'],
     '케이블 리버스 플라이': ['케이블 리어 델트 플라이', '케이블 리버스 플라이'],
@@ -6854,7 +6883,28 @@
         return { part: w.part || '', name: String(w.name), hint: String(w.hint || '2세트 × 15회'), done: !!w.done };
       });
       var warmup = warmups[0] ? { part: warmups[0].part, name: warmups[0].name, hint: warmups[0].hint } : null;
-      localStorage.setItem(key, JSON.stringify({ v: 6, partKey: st.partKey || '', main: main, assists: assists, warmups: warmups, warmup: warmup, warmupDone: !!(warmups[0] && warmups[0].done), startedAt: st.startedAt || 0, savedAt: Date.now() }));
+      // 어깨 3블록 자유 순서 루틴 — 블록 순서 + 블록별 추가 종목(개수 제한 없음)과 세트 입력값을 함께 임시저장 (v7)
+      var shoulder = null;
+      if (st.partKey === '어깨') {
+        shEnsureState(st);
+        var shIt = { rear: [], side: [], front: [] };
+        SH_BLOCK_KEYS.forEach(function (bk) {
+          (st.shItems[bk] || []).forEach(function (it) {
+            if (!it || !it.name) return;
+            shIt[bk].push({
+              part: it.part || '어깨', name: String(it.name),
+              sets: (Array.isArray(it.sets) ? it.sets : []).map(function (r) {
+                var o = { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '' };
+                if (r && r.done) o.done = true;
+                if (r && r.rir) o.rir = String(r.rir);
+                return o;
+              })
+            });
+          });
+        });
+        shoulder = { order: st.shOrder.slice(), items: shIt };
+      }
+      localStorage.setItem(key, JSON.stringify({ v: 7, partKey: st.partKey || '', main: main, assists: assists, warmups: warmups, warmup: warmup, warmupDone: !!(warmups[0] && warmups[0].done), shoulder: shoulder, startedAt: st.startedAt || 0, savedAt: Date.now() }));
     } catch (e) {}
   }
   function wzLoadProgress(st) {
@@ -6925,6 +6975,42 @@
         st.warmups = [null, null];
       }
       if (wzWarmupSlotCount(st.partKey || '') < 2) st.warmups[1] = null;
+      // 어깨 3블록 자유 순서 루틴 복원 (v7 shoulder) — 없으면 예전 v6 고정 보조 1·2·3 임시저장을 이름으로 블록에 옮겨 이어하기
+      if (st.partKey === '어깨') {
+        shEnsureState(st);
+        if (p.shoulder && typeof p.shoulder === 'object') {
+          var pord = p.shoulder.order;
+          if (Array.isArray(pord) && pord.length === SH_BLOCK_KEYS.length) {
+            var okOrd = true, seenOrd = {};
+            for (var oi2 = 0; oi2 < pord.length; oi2++) {
+              if (SH_BLOCK_KEYS.indexOf(pord[oi2]) < 0 || seenOrd[pord[oi2]]) okOrd = false;
+              seenOrd[pord[oi2]] = true;
+            }
+            if (okOrd) st.shOrder = pord.slice();
+          }
+          var pit = (p.shoulder.items && typeof p.shoulder.items === 'object') ? p.shoulder.items : {};
+          SH_BLOCK_KEYS.forEach(function (bk) {
+            var arr = Array.isArray(pit[bk]) ? pit[bk] : [];
+            st.shItems[bk] = arr.map(function (it) {
+              if (!it || !it.name) return null;
+              return { part: '어깨', name: String(it.name), sets: (Array.isArray(it.sets) ? it.sets : []).map(function (r) {
+                return { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '', done: !!(r && r.done), rir: r && r.rir ? String(r.rir) : '' };
+              }) };
+            }).filter(function (x) { return !!x; });
+          });
+        } else if (Array.isArray(p.assists)) {
+          st.shItems = { rear: [], side: [], front: [] };
+          p.assists.forEach(function (a) {
+            var it = mapAssistItem(a);
+            if (!it || !it.name) return;
+            var bk = 'front';
+            if (SH_BLOCK_DEFS.rear.items.indexOf(it.name) >= 0) bk = 'rear';
+            else if (SH_BLOCK_DEFS.side.items.indexOf(it.name) >= 0) bk = 'side';
+            if (!shBlockHas(st, bk, it.name)) st.shItems[bk].push({ part: '어깨', name: it.name, sets: it.sets });
+          });
+        }
+        st.warmups = [null, null]; // 어깨 3블록 모드는 고정 웜업 슬롯 없음
+      }
       if (p.startedAt != null) st.startedAt = num(p.startedAt) || 0;
       return true;
     } catch (e) { return false; }
@@ -6963,6 +7049,11 @@
     st.rirModalSet = -1; st.rirFeedback = null;
     st.assists = [null, null, null]; st.assistPickOpen = false; st.assistGroup = ''; st.assistPickTarget = -1; st.assistRirSet = -1; st.assistRirItem = -1;
     st.warmups = [null, null]; st.warmupPickOpen = false; st.warmupPickIdx = 0; st.warmupCustom = '';
+    if (st.partKey === '어깨') {
+      shEnsureState(st);
+      st.shItems = { rear: [], side: [], front: [] }; // 블록 순서(↑/↓)는 유지하고 종목만 비움
+      st.shPickOpen = false; st.shPickBlock = ''; st.shRirBlock = ''; st.shRirIdx = -1; st.shRirSet = -1;
+    }
     st._skipSaveOnce = true; // 이번 렌더에서는 삭제 상태 유지 (다음 동작부터 새로 저장)
     st._keepScroll = true;
     renderSheet();
@@ -7217,12 +7308,24 @@
       detailTxt = detailParts.join(' · ');
       meta.sets = mainSetsOut;
       // 보조 운동 세트별 기록 — 완료된 세트만 (빈 슬롯 null은 건너뜀)
+      // 어깨 3블록 루틴은 블록 순서대로 후면·측면·전면의 추가 종목(개수 제한 없음)을 모두 모아 저장한다
       var assistOut = [];
-      (st.assists || []).forEach(function (a) {
-        if (!a || !a.name) return;
-        var ds = wzAssistDoneSets(a);
-        if (ds.length) assistOut.push({ part: a.part, name: a.name, sets: ds });
-      });
+      if (st.partKey === '어깨') {
+        shEnsureState(st);
+        for (var sbo = 0; sbo < st.shOrder.length; sbo++) {
+          (st.shItems[st.shOrder[sbo]] || []).forEach(function (a) {
+            if (!a || !a.name) return;
+            var ds = wzAssistDoneSets(a);
+            if (ds.length) assistOut.push({ part: '어깨', name: a.name, sets: ds });
+          });
+        }
+      } else {
+        (st.assists || []).forEach(function (a) {
+          if (!a || !a.name) return;
+          var ds = wzAssistDoneSets(a);
+          if (ds.length) assistOut.push({ part: a.part, name: a.name, sets: ds });
+        });
+      }
       if (assistOut.length) meta.assists = assistOut;
       // 선택해 둔 웜업(완료 체크 포함)은 운동 기록에 함께 저장 — 하체는 웜업 1·2 두 슬롯
       var warmupSlotsNow = wzWarmupSlotCount(st.partKey || '');
@@ -7690,7 +7793,8 @@
       '덤벨·기타': ['원암 덤벨 로우', '풀업']
     },
     '어깨': {
-      '머신': ['사이드 레터럴 레이즈 머신', '숄더 프레스 머신', '리버스 펙덱 플라이'],
+      // 어깨 루틴은 3블록(SH_BLOCK_DEFS)으로 따로 고른다 — 선택 목록에서 `숄더 프레스 머신` 제외(사용자 확정 2026-12-30)
+      '머신': ['사이드 레터럴 레이즈 머신', '리버스 펙덱 플라이'],
       '케이블': ['케이블 사레레', '케이블 리버스 플라이', '케이블 업라이트 로우', '케이블 페이스 풀'],
       '덤벨·기타': ['덤벨 숄더 프레스', '덤벨 사레레', '시티드 벤트오버 덤벨 레이즈']
     },
@@ -7926,13 +8030,14 @@
   //  · 전 세트 목표 횟수 상한을 평균 RIR 2 이상 여유로 통과 → 대표 e1RM × 1.02(미세 과부하)를 목표 하한·RIR로 역산 → +1스텝 이상 증량 & 횟수 리셋
   //  · 목표 횟수는 채웠으나 RIR 0~1 턱걸이 또는 일부 세트 미달 → 무게 유지 & 목표 횟수 +1~2회
   //  · 그 외 → 무게 유지 · 목표 횟수 +1회
-  function assistNextEstimate(week, record) {
+  // guideOverride(선택) — 어깨 3블록 후면·측면·전면 추가 종목처럼 5/3/1 주차와 무관한 고볼륨 기본 가이드(10~12회+ · RIR 2)를 쓸 때 넘긴다(디로딩 분기 없음).
+  function assistNextEstimate(week, record, guideOverride) {
     var wkk = Math.round(Number(week)) || 1;
     if (!(wkk >= 1 && wkk <= 4)) wkk = 1;
-    var g = assistWeekGuide(wkk);
+    var g = guideOverride || assistWeekGuide(wkk);
     var res = {
       hasRecord: false, week: wkk, weight: null, repsText: g.reps, repsList: [], step: 2.5,
-      text: g.text, guideText: g.text, rir: g.rir, rirVal: g.rirVal, deload: wkk === 4,
+      text: g.text, guideText: g.text, rir: g.rir, rirVal: g.rirVal, deload: !guideOverride && wkk === 4,
       kind: 'guide', prev: null, subText: '', avgRir: null, e1rm: 0, altText: '', altLo: 0, altHi: 0
     };
     var sets = [];
@@ -7947,7 +8052,7 @@
       if (!(sw > 0) || !(sr >= 1)) continue;
       valid.push({ weight: sw, reps: Math.round(sr), rir: String(s.rir || '') });
     }
-    if (!valid.length) return res;
+    if (!valid.length) { if (guideOverride) res.repsList = [12]; return res; }
     res.hasRecord = true;
     res.prev = valid;
     // 다음 주 기준 무게 = 이번 세션에서 실제로 올린 가장 무거운 세트의 무게
@@ -7971,7 +8076,7 @@
     var repE1rm = e1sum / valid.length;
     res.avgRir = avgRir; res.e1rm = Math.round(repE1rm * 10) / 10;
     res.subText = '지난 기록 ' + wTxt + (rirLbls.length ? ' · ' + rirLbls.join('/') : '');
-    if (wkk === 4) {
+    if (wkk === 4 && !guideOverride) {
       var rrd = assistWeightRound(nm, assistWeightRawFor(repE1rm * 0.65, 12, 4), 'down', step);
       var dw = rrd.weight;
       res.weight = dw; res.repsText = '12회'; res.repsList = [12]; res.kind = 'deload';
@@ -8789,6 +8894,376 @@
     renderSheet();
     toast('보조 ' + (si + 1) + '세트 완료' + (hadRir ? '' : ' · RIR 없이'));
   }
+  // ---------- 어깨 3블록 자유 순서 루틴 (2026-12-30) ----------
+  // 어깨 루틴만 후면(rear)·측면(side)·전면(front) 3블록으로 나눈다 — 다른 부위 루틴(웜업→메인→보조 1·2·3)은 그대로.
+  //  · 후면·측면: 5/3/1 미적용 고볼륨 기본(10~12회+ · RIR 2) 종목을 개수 제한 없이 [+ 종목 추가] / ✕ 삭제
+  //  · 전면: 대표운동(밀리터리 프레스 등) 카드(기존 5/3/1·파워빌딩 로직 그대로) + 전면 추가 종목
+  //  · 블록 순서는 ↑/↓로 바꾸고 localStorage(fitness_wz_shoulder_order:<user>)에 기억 · 완료 저장은 workouts[].assists + assistLogs['어깨:종목']
+  var SH_BLOCK_KEYS = ['rear', 'side', 'front'];
+  var SH_BLOCK_DEFS = {
+    rear: {
+      key: 'rear', label: '후면 어깨', sub: '리어델트 · 고볼륨 10~12회+ · RIR 2',
+      items: ['리버스 펙덱 플라이', '케이블 리버스 플라이', '케이블 페이스 풀', '시티드 벤트오버 덤벨 레이즈']
+    },
+    side: {
+      key: 'side', label: '측면 어깨', sub: '측면 삼각근 · 고볼륨 10~12회+ · RIR 2',
+      items: ['사레레 머신', '덤벨 사레레', '케이블 사레레', '케이블 업라이트 로우']
+    },
+    front: {
+      key: 'front', label: '전면 어깨', sub: '메인 5/3/1 · 추가 종목 자유 기록',
+      items: ['시티드 스미스 숄더', '덤벨 숄더 프레스']
+    }
+  };
+  // 후면·측면·전면 추가 종목 공통 고볼륨 기본 가이드 — 5/3/1 주차와 무관하게 10~12회+ · RIR 2 · 기본 3세트 × 12회
+  var SH_ITEM_GUIDE = { reps: '10~12회+', low: 10, high: 12, rir: 'RIR 2', rirText: 'RIR 2', rirVal: 2, text: '10~12회+ · RIR 2' };
+  var SH_ORDER_PREFIX = 'fitness_wz_shoulder_order:';
+  function shOrderKey() {
+    return SH_ORDER_PREFIX + ((currentUser && currentUser.userId) ? currentUser.userId : 'local');
+  }
+  function shLoadOrder() {
+    var def = SH_BLOCK_KEYS.slice();
+    try {
+      var raw = localStorage.getItem(shOrderKey());
+      if (!raw) return def;
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr) || arr.length !== SH_BLOCK_KEYS.length) return def;
+      var seen = {};
+      for (var i = 0; i < arr.length; i++) {
+        if (SH_BLOCK_KEYS.indexOf(arr[i]) < 0 || seen[arr[i]]) return def;
+        seen[arr[i]] = true;
+      }
+      return arr.slice();
+    } catch (e) { return def; }
+  }
+  function shSaveOrder(order) {
+    try { localStorage.setItem(shOrderKey(), JSON.stringify(order)); } catch (e) {}
+  }
+  function shEnsureState(st) {
+    if (!st || st.type !== 'part' || st.partKey !== '어깨') return;
+    if (!Array.isArray(st.shOrder) || st.shOrder.length !== SH_BLOCK_KEYS.length) st.shOrder = shLoadOrder();
+    if (!st.shItems || typeof st.shItems !== 'object') st.shItems = { rear: [], side: [], front: [] };
+    SH_BLOCK_KEYS.forEach(function (k) { if (!Array.isArray(st.shItems[k])) st.shItems[k] = []; });
+    if (st.shPickOpen === undefined) st.shPickOpen = false;
+    if (st.shPickBlock === undefined) st.shPickBlock = '';
+    if (st.shRirIdx === undefined) st.shRirIdx = -1;
+    if (st.shRirSet === undefined) st.shRirSet = -1;
+    if (st.shRirBlock === undefined) st.shRirBlock = '';
+  }
+  function shBlockHas(st, block, name) {
+    var list = (st.shItems && st.shItems[block]) || [];
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].name === name) return true;
+    return false;
+  }
+  // 블록 추가 종목 1개 — 이전 기록(assistLogs['어깨:종목'])이 있으면 다음 추천 무게·횟수, 없으면 빈 무게 + 기본 3세트 × 12회
+  function shMakeItem(name) {
+    var week = wzAssistWeek();
+    var rec = assistLatestRecord('어깨', name);
+    var est = assistNextEstimate(week, rec ? { name: name, sets: rec.sets } : null, SH_ITEM_GUIDE);
+    var setCount = 3;
+    if (rec && rec.sets && rec.sets.length) setCount = Math.min(6, Math.max(3, rec.sets.length));
+    var wPref = est.hasRecord && est.weight ? String(est.weight) : '';
+    var rPref = (est.repsList && est.repsList.length) ? String(est.repsList[0]) : '12';
+    var sets = [];
+    for (var k = 0; k < setCount; k++) sets.push({ weight: wPref, reps: rPref, done: false, rir: '' });
+    return { part: '어깨', name: name, sets: sets };
+  }
+  // 어깨 루틴 상단 — 고정 웜업 슬롯 대신 접히는 1줄 참고
+  function wzShWarmupRefHTML() {
+    return '<details class="sh-warm-ref" data-card="sh-warmup-ref">'
+      + '<summary class="sh-warm-sum"><span class="sh-warm-k">웜업 참고</span>'
+      + '<span class="sh-warm-t">밴드 숄더 웜업 · 케이블 페이스 풀 가볍게 2세트 × 15회</span>'
+      + '<span class="sh-warm-chev" aria-hidden="true">▾</span></summary>'
+      + '<div class="sh-warm-body">어느 블록이든 먼저 해도 괜찮아요 · 밴드 숄더 웜업 → 케이블 페이스 풀 · 가벼운 사레레 2세트 × 15회로 어깨 관절을 데운 뒤 시작해요</div>'
+      + '</details>';
+  }
+  function wzShBlockHeadHTML(st, blockKey, canEdit, pos, total) {
+    var def = SH_BLOCK_DEFS[blockKey];
+    var move = '';
+    if (canEdit) {
+      move = '<span class="sh-block-move">'
+        + '<button type="button" class="sh-mvbtn" data-action="sh-block-up" data-block="' + blockKey + '" aria-label="' + esc(def.label + ' 블록 위로 이동') + '"' + (pos <= 0 ? ' disabled' : '') + '>↑</button>'
+        + '<button type="button" class="sh-mvbtn" data-action="sh-block-down" data-block="' + blockKey + '" aria-label="' + esc(def.label + ' 블록 아래로 이동') + '"' + (pos >= total - 1 ? ' disabled' : '') + '>↓</button>'
+        + '</span>';
+    }
+    return '<div class="sh-block-head">'
+      + '<div class="sh-block-title-wrap">'
+      + '<span class="wzs-role sh-block-title">' + esc(def.label) + '</span>'
+      + '<span class="sh-block-sub">' + esc(def.sub) + '</span>'
+      + '</div>' + move + '</div>';
+  }
+  function wzShItemCardHTML(st, blockKey, idx, week, canEdit) {
+    var def = SH_BLOCK_DEFS[blockKey];
+    var a = (st.shItems[blockKey] || [])[idx];
+    if (!def || !a) return '';
+    var sets = Array.isArray(a.sets) ? a.sets : [];
+    var rec = assistLatestRecord('어깨', a.name);
+    var est = assistNextEstimate(week, rec ? { name: a.name, sets: rec.sets } : null, SH_ITEM_GUIDE);
+    var plateA = isPlateExercise(a.name);
+    var plateHint = plateA ? '한쪽 원판 무게로 적어요 · ' : '';
+    var phW = est.hasRecord && est.weight ? String(est.weight) : '—';
+    var phR = (est.repsList && est.repsList.length) ? String(est.repsList[0]) : '12';
+    var recHTML;
+    if (est.hasRecord) {
+      recHTML = '<div class="wzs-assist-rec has" data-rec-kind="' + esc(est.kind) + '">'
+        + '<span class="wzs-assist-rec-k">다음 추천</span>'
+        + '<b class="wzs-assist-rec-t" data-sh-rec="1">' + esc(est.text) + '</b>'
+        + '<span class="wzs-assist-rec-s">' + esc(plateHint + est.subText) + '</span></div>';
+    } else {
+      recHTML = '<div class="wzs-assist-rec" data-rec-kind="guide">'
+        + '<span class="wzs-assist-rec-k">목표</span>'
+        + '<b class="wzs-assist-rec-t" data-sh-rec="1">' + esc(est.guideText) + '</b>'
+        + '<span class="wzs-assist-rec-s">' + esc(plateHint + '고볼륨 기본 · 3세트 × 12회 · 기록하면 내 무게로 다음 추천을 계산해요') + '</span></div>';
+    }
+    var dis = canEdit ? '' : ' readonly data-action="wz-need-edit" aria-readonly="true"';
+    var rows = '';
+    for (var si = 0; si < sets.length; si++) {
+      var r = sets[si] || {};
+      rows += '<div class="wzs-row wzs-assist-row" data-sh-set="' + si + '">'
+        + '<span class="wzs-row-lab"><span class="wzs-row-lab-t">' + (si + 1) + '세트</span></span>'
+        + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-sh-block="' + blockKey + '" data-sh-idx="' + idx + '" data-sh-set="' + si + '" data-sh-field="weight" value="' + esc(r.weight == null ? '' : r.weight) + '" placeholder="' + esc(phW) + '" aria-label="' + esc(a.name + ' ' + (si + 1) + '세트 무게 kg') + '"' + dis + '><span class="wzs-unit">kg</span></label>'
+        + '<span class="wzs-x" aria-hidden="true">×</span>'
+        + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="' + (si === sets.length - 1 ? 'done' : 'next') + '" data-sh-block="' + blockKey + '" data-sh-idx="' + idx + '" data-sh-set="' + si + '" data-sh-field="reps" value="' + esc(r.reps == null ? '' : r.reps) + '" placeholder="' + esc(phR) + '" aria-label="' + esc(a.name + ' ' + (si + 1) + '세트 횟수 회') + '"' + dis + '><span class="wzs-unit">회</span></label>'
+        + (canEdit ? '<button type="button" class="wzs-done' + (r.done ? ' done' : '') + '" data-action="sh-set-done" data-block="' + blockKey + '" data-idx="' + idx + '" data-set="' + si + '" aria-pressed="' + (r.done ? 'true' : 'false') + '" aria-label="' + esc(a.name + ' ' + (si + 1) + '세트 완료 · 강도 선택' + (r.done ? ' · 완료됨, 다시 눌러 강도 수정' : '')) + '">' + (r.done ? lineIco('check', 15) : '완료') + '</button>' : '')
+        + '</div>';
+    }
+    var doneCount = 0;
+    sets.forEach(function (x) { if (x && x.done) doneCount++; });
+    return '<section class="wzs-card wzs-assist-card sh-item-card" data-card="sh-item" data-sh-block="' + blockKey + '" data-sh-idx="' + idx + '" data-assist-key="' + esc('어깨:' + a.name) + '">'
+      + '<div class="wzs-head wzs-assist-head">'
+      + '<span class="wzs-role sh-item-name">' + esc(a.name) + '</span>'
+      + '<span class="wzs-assist-count">' + doneCount + '/' + sets.length + '세트</span>'
+      + (canEdit ? '<button type="button" class="wzs-assist-x" data-action="sh-item-remove" data-block="' + blockKey + '" data-idx="' + idx + '" aria-label="' + esc(a.name + ' 종목 빼기') + '">✕</button>' : '')
+      + '</div>'
+      + recHTML
+      + '<div class="wzs-rows">' + rows + '</div>'
+      + (canEdit ? '<button type="button" class="wzs-assist-addset" data-action="sh-addset" data-block="' + blockKey + '" data-idx="' + idx + '">+ 세트 추가</button>' : '')
+      + '</section>';
+  }
+  // 어깨 3블록 — st.shOrder 순서대로 그리고, 전면 블록 안에 기존 메인 카드(mainCardHTML)를 그대로 넣는다
+  function wzShBlocksHTML(st, week, canEdit, mainCardHTML) {
+    shEnsureState(st);
+    var order = st.shOrder;
+    var html = '';
+    for (var oi = 0; oi < order.length; oi++) {
+      var bk = order[oi];
+      var def = SH_BLOCK_DEFS[bk];
+      if (!def) continue;
+      var items = st.shItems[bk] || [];
+      var inner = '';
+      if (bk === 'front') inner += mainCardHTML;
+      if (bk !== 'front' && !items.length) inner += '<div class="sh-empty">아직 종목이 없어요 · 아래 + 종목 추가로 원하는 만큼 골라요</div>';
+      for (var ii = 0; ii < items.length; ii++) inner += wzShItemCardHTML(st, bk, ii, week, canEdit);
+      if (oi > 0) html += '<div class="wzs-band" data-band="sh-block" aria-hidden="true"></div>';
+      html += '<section class="sh-block" data-sh-block="' + bk + '" data-block="' + bk + '">'
+        + wzShBlockHeadHTML(st, bk, canEdit, oi, order.length)
+        + '<div class="sh-block-body">' + inner + '</div>'
+        + (canEdit ? '<button type="button" class="sh-addbtn" data-action="sh-add-open" data-block="' + bk + '" aria-label="' + esc(def.label + ' 종목 추가') + '">+ 종목 추가</button>' : '')
+        + '</section>';
+    }
+    return html;
+  }
+  function wzShPickOpen(block) {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part' || st.partKey !== '어깨') return;
+    shEnsureState(st);
+    if (!SH_BLOCK_DEFS[block]) return;
+    st.shPickOpen = true; st.shPickBlock = block;
+    st._keepScroll = true;
+    renderSheet();
+  }
+  function wzShPickClose() {
+    var st = sheetState;
+    if (!st || st.type !== 'part' || st.partKey !== '어깨') return;
+    st.shPickOpen = false; st.shPickBlock = ''; st._keepScroll = true;
+    renderSheet();
+  }
+  function wzShPick(block, name) {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part' || st.partKey !== '어깨') return;
+    shEnsureState(st);
+    var def = SH_BLOCK_DEFS[block];
+    if (!def || def.items.indexOf(name) < 0) return;
+    if (shBlockHas(st, block, name)) { toast(def.label + '에 이미 있는 종목이에요'); return; }
+    var liftNow = routineLiftFor('어깨', st.liftId || '');
+    if (liftNow && liftNow.name && String(liftNow.name) === name) { toast(name + '은(는) 메인 대표운동이에요'); return; }
+    st.shItems[block].push(shMakeItem(name));
+    st.shPickOpen = false; st.shPickBlock = '';
+    st._keepScroll = true;
+    wzSaveProgress(st);
+    renderSheet();
+    var rec = assistLatestRecord('어깨', name);
+    var est = assistNextEstimate(wzAssistWeek(), rec ? { name: name, sets: rec.sets } : null, SH_ITEM_GUIDE);
+    toast(def.label + ' · ' + name + ' 추가' + (est.hasRecord ? ' · 다음 추천 ' + est.text : ' · 목표 ' + SH_ITEM_GUIDE.text));
+  }
+  function wzShItemRemove(block, idx) {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part' || st.partKey !== '어깨') return;
+    shEnsureState(st);
+    var def = SH_BLOCK_DEFS[block];
+    var i = Math.round(Number(idx));
+    var list = st.shItems[block] || [];
+    if (!def || !(i >= 0 && i < list.length)) return;
+    var nm = list[i].name;
+    list.splice(i, 1);
+    st._keepScroll = true;
+    wzSaveProgress(st);
+    renderSheet();
+    toast(def.label + ' · ' + nm + ' 종목 뺐어요');
+  }
+  function wzShAddSet(block, idx) {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part' || st.partKey !== '어깨') return;
+    shEnsureState(st);
+    var list = st.shItems[block] || [];
+    var a = list[Math.round(Number(idx))];
+    if (!a) return;
+    if (a.sets.length >= 6) { toast('세트는 최대 6세트까지예요'); return; }
+    var last = a.sets[a.sets.length - 1] || { weight: '', reps: '12' };
+    a.sets.push({ weight: last.weight != null ? String(last.weight) : '', reps: last.reps != null ? String(last.reps) : '12', done: false, rir: '' });
+    st._keepScroll = true;
+    wzSaveProgress(st);
+    renderSheet();
+  }
+  function wzShSetDone(block, idx, setIdx) {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part' || st.partKey !== '어깨') return;
+    shEnsureState(st);
+    var list = st.shItems[block] || [];
+    var ai = Math.round(Number(idx)), si = Math.round(Number(setIdx));
+    var a = list[ai];
+    if (!a || !a.sets || !a.sets[si]) return;
+    var row = a.sets[si];
+    var w = numOrNull(row.weight), r = numOrNull(row.reps);
+    if (w == null || !(w > 0) || w > 600) { toast((si + 1) + '세트 무게를 숫자로 입력해 주세요'); return; }
+    if (r == null || !(r > 0 && r <= 200)) { toast((si + 1) + '세트 횟수를 숫자로 입력해 주세요'); return; }
+    st.shRirBlock = block; st.shRirIdx = ai; st.shRirSet = si;
+    st._keepScroll = true;
+    renderSheet();
+  }
+  function wzShRirPick(choiceId) {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part' || st.partKey !== '어깨') return;
+    shEnsureState(st);
+    var a = (st.shItems[st.shRirBlock] || [])[st.shRirIdx];
+    var si = st.shRirSet;
+    if (!a || !a.sets || !a.sets[si] || !rirOption(choiceId)) return;
+    var row = a.sets[si];
+    var w = num(row.weight), r = Math.round(num(row.reps));
+    var step = assistStepKg(a.name, w);
+    var adj = assistNextSetAdjust(choiceId, w, r, SH_ITEM_GUIDE.rirVal, step, a.name);
+    row.done = true; row.rir = choiceId;
+    var adjNames = [];
+    if (adj.ok && adj.action !== 'keep') {
+      for (var k = si + 1; k < a.sets.length; k++) {
+        if (a.sets[k].done) continue;
+        a.sets[k].weight = rirFmt(adj.weight);
+        a.sets[k].done = false; a.sets[k].rir = '';
+        adjNames.push((k + 1) + '세트 ' + rirFmt(adj.weight) + 'kg');
+      }
+    }
+    assistRecordSaveSet('어깨', a.name, wzAssistDoneSets(a));
+    st.shRirBlock = ''; st.shRirIdx = -1; st.shRirSet = -1;
+    st._keepScroll = true;
+    wzSaveProgress(st);
+    renderSheet();
+    var opt = rirOption(choiceId);
+    var msg = a.name + ' ' + (si + 1) + '세트 완료 · ' + opt.short;
+    if (adjNames.length) msg += ' · ' + adjNames.join(' · ') + '로 조정' + (adj.altText ? ' (' + adj.altText + ' 중 선택)' : '');
+    toast(msg);
+  }
+  function wzShRirSkip() {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part' || st.partKey !== '어깨') return;
+    shEnsureState(st);
+    var a = (st.shItems[st.shRirBlock] || [])[st.shRirIdx];
+    var si = st.shRirSet;
+    if (!a || !a.sets || !a.sets[si]) return;
+    var row = a.sets[si];
+    row.done = true;
+    var hadRir = !!row.rir;
+    assistRecordSaveSet('어깨', a.name, wzAssistDoneSets(a));
+    st.shRirBlock = ''; st.shRirIdx = -1; st.shRirSet = -1;
+    st._keepScroll = true;
+    wzSaveProgress(st);
+    renderSheet();
+    toast(a.name + ' ' + (si + 1) + '세트 완료' + (hadRir ? '' : ' · RIR 없이'));
+  }
+  function wzShMoveBlock(block, dir) {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part' || st.partKey !== '어깨') return;
+    shEnsureState(st);
+    var cur = st.shOrder.indexOf(block);
+    var ni = cur + (Number(dir) < 0 ? -1 : 1);
+    if (cur < 0 || ni < 0 || ni >= st.shOrder.length) return;
+    var tmp = st.shOrder[cur]; st.shOrder[cur] = st.shOrder[ni]; st.shOrder[ni] = tmp;
+    shSaveOrder(st.shOrder);
+    st._keepScroll = true;
+    wzSaveProgress(st);
+    renderSheet();
+    var names = st.shOrder.map(function (k) { return SH_BLOCK_DEFS[k] ? SH_BLOCK_DEFS[k].label : k; });
+    toast(SH_BLOCK_DEFS[block].label + ' 블록 이동 · 순서 ' + names.join(' → '));
+  }
+  function wzShPickModalHTML(st, week) {
+    if (!st.shPickOpen) return '';
+    var block = st.shPickBlock;
+    var def = SH_BLOCK_DEFS[block];
+    if (!def) return '';
+    var liftNow = routineLiftFor('어깨', st.liftId || '');
+    var liftNm = (liftNow && liftNow.name) ? String(liftNow.name) : '';
+    var listHTML = def.items.map(function (name) {
+      var added = shBlockHas(st, block, name);
+      var isMain = !!(liftNm && liftNm === name);
+      var rec = assistLatestRecord('어깨', name);
+      var est = assistNextEstimate(week, rec ? { name: name, sets: rec.sets } : null, SH_ITEM_GUIDE);
+      var sub = (isPlateExercise(name) ? '한쪽 원판 · ' : '') + (est.hasRecord ? (est.subText + ' → ' + est.text) : est.guideText);
+      var tag = added ? ' <i>추가됨</i>' : (isMain ? ' <i>메인 종목</i>' : '');
+      return '<button type="button" class="wzap-ex' + (added ? ' on' : '') + '" data-action="sh-pick" data-block="' + block + '" data-name="' + esc(name) + '" aria-pressed="' + (added ? 'true' : 'false') + '"' + ((added || isMain) ? ' disabled' : '') + '>'
+        + '<span class="wzap-ex-n">' + esc(name) + tag + '</span>'
+        + '<span class="wzap-ex-s">' + esc(sub) + '</span></button>';
+    }).join('');
+    return '<div class="wzfin-overlay" id="wz-sh-pick-modal">'
+      + '<div class="wzfin-back" data-action="sh-pick-close" aria-hidden="true"></div>'
+      + '<div class="wzfin-card wzk-card wzap-card" role="dialog" aria-modal="true" aria-labelledby="wz-sh-pick-title">'
+      + '<div class="wzk-head"><div><h3 class="wzk-title" id="wz-sh-pick-title">' + esc(def.label + ' 종목 추가') + '</h3>'
+      + '<div class="wzk-sub"><span class="wzk-sevinfo">' + esc('고볼륨 ' + SH_ITEM_GUIDE.text + ' · 개수 제한 없이 추가') + '</span></div></div>'
+      + '<button type="button" class="sheet-close" data-action="sh-pick-close" aria-label="닫기">✕</button></div>'
+      + '<div class="wzap-list sh-pick-list">' + listHTML + '</div>'
+      + '</div></div>';
+  }
+  function wzShRirModalHTML(st) {
+    if (!(st.shRirSet >= 0) || !st.shRirBlock) return '';
+    var def = SH_BLOCK_DEFS[st.shRirBlock];
+    var a = (st.shItems[st.shRirBlock] || [])[st.shRirIdx];
+    if (!def || !a) return '';
+    var row = (a.sets && a.sets[st.shRirSet]) || null;
+    if (!row) return '';
+    var opts = '';
+    for (var i = 0; i < RIR_OPTIONS.length; i++) {
+      var o = RIR_OPTIONS[i];
+      var on = row.rir === o.id;
+      opts += '<button type="button" class="wzs-rir-opt' + (on ? ' on' : '') + '" data-action="sh-rir-pick" data-choice="' + o.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+        + '<span class="wzs-rir-opt-l">' + esc(o.label) + '</span><span class="wzs-rir-opt-s">' + esc(o.sub) + '</span></button>';
+    }
+    return '<div class="wzfin-overlay" id="wz-sh-rir-modal">'
+      + '<div class="wzfin-back" data-action="sh-rir-skip" aria-hidden="true"></div>'
+      + '<div class="wzfin-card wzk-card" role="dialog" aria-modal="true" aria-labelledby="wz-sh-rir-title">'
+      + '<div class="wzk-head"><div><h3 class="wzk-title" id="wz-sh-rir-title">' + esc(def.label + ' ' + (st.shRirSet + 1) + '세트 강도가 어땠어요?') + '</h3>'
+      + '<div class="wzk-sub"><span class="wzk-goal">목표 ' + esc(SH_ITEM_GUIDE.text) + '</span>'
+      + '<span class="wzk-sevinfo">' + esc(a.name + ' · ' + (isPlateExercise(a.name) ? '한쪽 ' : '') + fmtNum(num(row.weight)) + 'kg × ' + fmtNum(Math.round(num(row.reps))) + '회') + '</span></div></div>'
+      + '<button type="button" class="sheet-close" data-action="sh-rir-skip" aria-label="닫기">✕</button></div>'
+      + '<div class="wzs-rir-opts" role="group" aria-label="세트 강도 선택">' + opts + '</div>'
+      + '<button type="button" class="wzk-skip" data-action="sh-rir-skip">건너뛰기 · RIR 없이 완료</button>'
+      + '</div></div>';
+  }
+
   // 올인원 루틴 페이지 본문 — 상단 고정 헤더 · 단일 스크롤(웜업·메인 3세트·보조 1·2·3) · 하단 [✓ 운동 끝내기]
   function partRoutinePageHTML() {
     var st = sheetState || {};
@@ -8883,14 +9358,14 @@
     var rirFbHTML = canEdit ? wzRirFeedbackHTML(st) : '';
     var weekBadge = isHyperUI ? (WZ_WEEK_BADGE_HYPER[week] || WZ_WEEK_BADGE_HYPER[1]) : (WZ_WEEK_BADGE[week] || WZ_WEEK_BADGE[1]);
     var wg = wzWeekGuides(week);
+    var isShoulder = partKey === '어깨';
     // 보조 운동 — 고정 보조 1·2·3 슬롯(빈 슬롯은 눌러서 팝업 선택) → 선택된 슬롯만 세트 입력 펼침 → 세트별 [완료] → RIR 팝업 (2026-12-29)
-    var assistCards = canEdit ? wzAssistCardsHTML(st, partKey, week) : '';
-    var warmupCard = canEdit ? wzWarmupCardHTML(st, partKey)
+    // 어깨 루틴은 3블록 자유 순서 모드라서 기존 고정 웜업·보조 슬롯 카드는 쓰지 않는다
+    var assistCards = (!isShoulder && canEdit) ? wzAssistCardsHTML(st, partKey, week) : '';
+    var warmupCard = isShoulder ? '' : (canEdit ? wzWarmupCardHTML(st, partKey)
       : '<section class="wzs-card" data-card="warmup"><div class="wzs-head"><span class="wzs-role">웜업</span></div>'
-        + '<div class="wzs-guide-lg">' + wzGuideHTML(wzWarmupGuide(partKey, week)) + '</div></section>';
-    var linkNote = '';
-    var cards = warmupCard
-      + '<section class="wzs-card main wzs-main-card" data-card="main">'
+        + '<div class="wzs-guide-lg">' + wzGuideHTML(wzWarmupGuide(partKey, week)) + '</div></section>');
+    var mainCardHTML = '<section class="wzs-card main wzs-main-card" data-card="main">'
       + '<div class="wzs-head"><span class="wzs-role">메인</span>'
       + '<span class="wzs-week">' + esc(weekBadge) + '</span>'
       + '<span class="wzs-main-sub">' + esc(mainName) + ' · ' + modeLbl + '</span>'
@@ -8898,18 +9373,30 @@
       + '</div>'
       + '<div class="wzs-rows">' + mainRows + '</div>'
       + rirFbHTML
-      + '</section>'
-      + (canEdit ? '<div class="wzs-band" data-band="main-assist" aria-hidden="true"></div>' : '')
-      + assistCards;
+      + '</section>';
+    var linkNote = '';
+    var cards;
+    if (isShoulder) {
+      // 어깨 3블록: 후면·측면·전면을 st.shOrder 순서로 그리고, 전면 블록 안에 메인 카드를 그대로 넣는다
+      shEnsureState(st);
+      cards = wzShWarmupRefHTML() + wzShBlocksHTML(st, week, canEdit, mainCardHTML);
+    } else {
+      cards = warmupCard
+        + mainCardHTML
+        + (canEdit ? '<div class="wzs-band" data-band="main-assist" aria-hidden="true"></div>' : '')
+        + assistCards;
+    }
     var foot = '<div class="wzs-foot">'
       + '<button type="button" class="btn-primary wzs-finish" data-action="' + (canEdit ? 'wz-finish-open' : 'wz-need-edit') + '"' + (canEdit ? '' : ' aria-disabled="true"') + '>✓ 운동 끝내기</button>'
       + '</div>';
     var note = canEdit ? '' : '<div class="rt-foot">읽기 전용 열람 중 · 세트 기록은 저장되지 않아요</div>';
     var modal = (st.finishOpen ? wzFinishModalHTML(st) : '')
       + ((canEdit && st.rirModalSet >= 0) ? wzRirModalHTML(st, lift, tg, week) : '')
-      + ((canEdit && st.warmupPickOpen) ? wzWarmupModalHTML(st, partKey) : '')
-      + ((canEdit && st.assistPickOpen) ? wzAssistPickModalHTML(st, partKey, week) : '')
-      + ((canEdit && st.assistRirSet >= 0) ? wzAssistRirModalHTML(st, week) : '');
+      + ((canEdit && !isShoulder && st.warmupPickOpen) ? wzWarmupModalHTML(st, partKey) : '')
+      + ((canEdit && !isShoulder && st.assistPickOpen) ? wzAssistPickModalHTML(st, partKey, week) : '')
+      + ((canEdit && !isShoulder && st.assistRirSet >= 0) ? wzAssistRirModalHTML(st, week) : '')
+      + ((canEdit && isShoulder && st.shPickOpen) ? wzShPickModalHTML(st, week) : '')
+      + ((canEdit && isShoulder && st.shRirSet >= 0) ? wzShRirModalHTML(st) : '');
     return head + '<div class="wz-page-scroll wzs-scroll" id="wz-page-scroll">' + linkNote + cards + note + '</div>' + foot + modal;
   }
 
@@ -16154,6 +16641,16 @@
     if (action === 'wz-finish-step') { wzFinishStep(Number(el.dataset.delta)); return; }
     if (action === 'wz-finish-chip') { wzFinishChip(Number(el.dataset.min)); return; }
     if (action === 'wz-finish-save') { wzFinishSave(); return; }
+    if (action === 'sh-add-open') { wzShPickOpen(el.dataset.block || ''); return; }
+    if (action === 'sh-pick-close') { wzShPickClose(); return; }
+    if (action === 'sh-pick') { wzShPick(el.dataset.block || '', el.dataset.name || ''); return; }
+    if (action === 'sh-item-remove') { wzShItemRemove(el.dataset.block || '', el.dataset.idx); return; }
+    if (action === 'sh-addset') { wzShAddSet(el.dataset.block || '', el.dataset.idx); return; }
+    if (action === 'sh-set-done') { wzShSetDone(el.dataset.block || '', el.dataset.idx, el.dataset.set); return; }
+    if (action === 'sh-rir-pick') { wzShRirPick(el.dataset.choice || ''); return; }
+    if (action === 'sh-rir-skip') { wzShRirSkip(); return; }
+    if (action === 'sh-block-up') { wzShMoveBlock(el.dataset.block || '', -1); return; }
+    if (action === 'sh-block-down') { wzShMoveBlock(el.dataset.block || '', 1); return; }
     if (action === 'open-inbody') { openInbodySheet(); return; }
     if (action === 'shape-info') { if (el.dataset.tip) toast(el.dataset.tip); return; }
     if (action === 'open-goal') { openGoalSheet(); return; }
@@ -16685,6 +17182,28 @@
     if (e.target && e.target.id === 'wz-warmup-custom-input') {
       var wstW = sheetState;
       if (wstW && wstW.type === 'part') wstW.warmupCustom = e.target.value;
+      return;
+    }
+    // 어깨 3블록 추가 종목 세트별 무게·횟수 입력 → 실시간 상태·임시저장 (값이 바뀐 세트의 완료·RIR은 해제)
+    if (e.target && e.target.closest && e.target.closest('#workout-page') && e.target.getAttribute && e.target.getAttribute('data-sh-block') != null && e.target.getAttribute('data-sh-field') != null) {
+      var sst = sheetState;
+      if (sst && sst.type === 'part' && sst.partKey === '어깨' && canEditNow()) {
+        shEnsureState(sst);
+        var sBlock = e.target.getAttribute('data-sh-block');
+        var sIdx = parseInt(e.target.getAttribute('data-sh-idx'), 10);
+        var sSet = parseInt(e.target.getAttribute('data-sh-set'), 10);
+        var sField = e.target.getAttribute('data-sh-field');
+        var sItem = (sst.shItems[sBlock] || [])[sIdx];
+        if (sItem && sItem.sets && sItem.sets[sSet] && (sField === 'weight' || sField === 'reps')) {
+          sItem.sets[sSet][sField] = e.target.value;
+          if (sItem.sets[sSet].done || sItem.sets[sSet].rir) {
+            sItem.sets[sSet].done = false; sItem.sets[sSet].rir = '';
+            var sBtn = document.querySelector('#workout-page .sh-item-card[data-sh-block="' + sBlock + '"][data-sh-idx="' + sIdx + '"] .wzs-done[data-set="' + sSet + '"]');
+            if (sBtn) { sBtn.classList.remove('done'); sBtn.setAttribute('aria-pressed', 'false'); sBtn.textContent = '완료'; }
+          }
+          wzSaveProgress(sst);
+        }
+      }
       return;
     }
     // 보조 운동 세트별 무게·횟수 입력 → 실시간 상태·임시저장 (값이 바뀐 세트의 완료·RIR은 해제)
