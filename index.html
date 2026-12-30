@@ -16,11 +16,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,600;1,700;1,800&display=swap">
-<!-- AI Assistant Guide (v8): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v8이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
+<!-- AI Assistant Guide (v9): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v9이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
-<meta name="ai-guide-version" content="v8">
+<meta name="ai-guide-version" content="v9">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261230-0940">
+<meta name="app-version" content="20261230-1010">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2491,6 +2491,16 @@
   .panel[data-panel="pr"] > .card:first-child { padding-top: 16px; }
   .cycle-range { font-size: 11px; font-weight: 700; letter-spacing: .02em; color: var(--faint); }
   .cycle-chip { font-size: 10px; font-weight: 800; letter-spacing: .02em; color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; padding: 2px 6px; }
+  /* 주차 배너 오른쪽 위 모드 배지 = 전환 버튼 (탭 → 프로그램 모드 선택 시트, 2026-12-30) */
+  .cycle-mode-btn {
+    display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 7px; margin: 0;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); border-radius: 2px;
+    font-family: inherit; font-size: 10px; font-weight: 800; letter-spacing: .01em; line-height: 1;
+    white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .cycle-mode-btn:active { transform: scale(.97); background: var(--accent); color: #fff; }
+  .cycle-mode-btn .cmb-caret { font-size: 8px; line-height: 1; margin-left: 1px; }
+  .cycle-mode-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .cycle-main { font-size: 26px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.18; }
   .cycle-sub { font-size: 12.5px; color: var(--quiet); line-height: 1.6; margin-top: 2px; }
   .cycle-steps { gap: 4px; margin-top: 6px; }
@@ -2545,7 +2555,7 @@
   .pr-mode-row { margin: 2px 0 8px; }
   .pr-mode-lab { font-size: 11px; font-weight: 700; color: var(--quiet); }
   .mode-seg { border-radius: 2px; padding: 0; background: var(--fill); gap: 0; }
-  .mode-btn { border-radius: 2px; height: 28px; font-size: 11.5px; font-weight: 800; color: var(--quiet); }
+  .mode-btn { border-radius: 2px; height: 28px; padding: 0 8px; font-size: 11px; font-weight: 800; color: var(--quiet); }
   .mode-btn.on { background: var(--text); color: var(--ground); }
   .mode-pill { border-radius: 2px; background: var(--accent-soft); color: var(--accent); }
   .mode-hint { font-family: var(--font-num); font-style: italic; font-size: 12.5px; font-weight: 700; }
@@ -2652,6 +2662,25 @@
   .gmo-sub { font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.4; letter-spacing: -0.01em; }
   .gmo.on .gmo-sub { color: var(--text); }
   .gmo-check { margin-left: auto; flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  /* 프로그램 모드 선택 시트 (파워리프팅 5/3/1 ↔ 파워빌딩 근비대, 2026-12-30) — .gmo 옵션 카드 재사용 */
+  .pmo { gap: 4px; padding: 12px; }
+  .pmo-desc { font-size: 11.5px; font-weight: 600; color: var(--quiet); line-height: 1.5; letter-spacing: -0.01em; word-break: keep-all; }
+  .pmo.on .pmo-desc { color: var(--text); }
+  .pmo-note { margin-top: 2px; }
+  /* 모드 전환 안내/권장 박스 — 경고/팁 배너 형태 (오렌지 왼쪽 바 + 틴트) */
+  .mode-tip {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 9px 11px; margin: 8px 0 10px;
+    border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 2px;
+  }
+  .sheet-body .mode-tip { margin: 1px 0 0; }
+  .pr-mode-row + .mode-tip { margin-top: 0; }
+  .mode-tip-row {
+    display: flex; align-items: flex-start; gap: 6px;
+    font-size: 11px; font-weight: 600; color: var(--text); line-height: 1.5; letter-spacing: -0.01em; word-break: keep-all;
+  }
+  .mode-tip-row b { font-weight: 800; color: var(--accent); }
+  .mode-tip-dot { flex: 0 0 auto; width: 4px; height: 4px; margin-top: 6px; background: var(--accent); }
   .goal-mode-warn {
     display: flex; gap: 5px; padding: 6px 8px; border-left: 2px solid var(--accent); background: var(--accent-soft); border-radius: 2px;
     color: var(--text); font-size: 10.5px; font-weight: 700; line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all;
@@ -3643,7 +3672,7 @@
   };
   var MODE_HYPERTROPHY_WEEKS = {
     1: {
-      label: '적응', pctLabel: '70 / 77.5 / 82.5%', bannerNote: '파워빌딩 5세트 · 예열 2 + 탑 1 + 백오프 2 · 탑 6+',
+      label: '적응', pctLabel: '70 / 77.5 / 82.5%', bannerNote: '5세트 · 예열 2 + 탑 1 + 백오프 2 · 탑 6+',
       guide: '70%×4 · 77.5%×3 · 82.5%×6+ · 70%×8 · 70%×8', planNote: '1주차 적응 (파워빌딩 5세트 70~82.5%)',
       sets: [
         { pct: 0.70, reps: 4, plus: false, role: '예열' },
@@ -3654,7 +3683,7 @@
       ]
     },
     2: {
-      label: '과부하', pctLabel: '72.5 / 80 / 85%', bannerNote: '파워빌딩 5세트 · 예열 2 + 탑 1 + 백오프 2 · 탑 6+',
+      label: '과부하', pctLabel: '72.5 / 80 / 85%', bannerNote: '5세트 · 예열 2 + 탑 1 + 백오프 2 · 탑 6+',
       guide: '72.5%×4 · 80%×3 · 85%×6+ · 72.5%×8 · 72.5%×8', planNote: '2주차 과부하 (파워빌딩 5세트 72.5~85%)',
       sets: [
         { pct: 0.725, reps: 4, plus: false, role: '예열' },
@@ -3665,7 +3694,7 @@
       ]
     },
     3: {
-      label: '피크', pctLabel: '75 / 82.5 / 87.5%', bannerNote: '파워빌딩 5세트 · 예열 2 + 탑 1 + 백오프 2 · 탑 6+',
+      label: '피크', pctLabel: '75 / 82.5 / 87.5%', bannerNote: '5세트 · 예열 2 + 탑 1 + 백오프 2 · 탑 6+',
       guide: '75%×4 · 82.5%×3 · 87.5%×6+ · 75%×8 · 75%×8', planNote: '3주차 피크 (파워빌딩 5세트 75~87.5%)',
       sets: [
         { pct: 0.75, reps: 4, plus: false, role: '예열' },
@@ -3687,6 +3716,43 @@
   };
   function programMode() {
     return (DATA && DATA.program && DATA.program.mode === 'hypertrophy') ? 'hypertrophy' : '531';
+  }
+  // 프로그램 모드 표기 통일 (2026-12-30) — 내부 키('531' · 'hypertrophy')와 데이터 구조는 그대로, 화면 문구만 통일
+  //   · 파워리프팅 (5/3/1): 짐 웬들러 정석 · 1~5회 저반복 고중량 3세트 · PR/스트랭스 중심
+  //   · 파워빌딩 (근비대): 예열 2 + 탑(6~8회+) 1 + 백오프 2 · 중량과 근비대 볼륨 동시 공략 (5세트)
+  var PROGRAM_MODES = {
+    '531': {
+      key: '531', name: '파워리프팅', tag: '5/3/1', full: '파워리프팅 (5/3/1)', badge: '파워리프팅 (5/3/1)',
+      desc: '짐 웬들러 정석 · 1~5회 저반복 고중량 3세트 · PR/스트랭스 중심'
+    },
+    'hypertrophy': {
+      key: 'hypertrophy', name: '파워빌딩', tag: '근비대', full: '파워빌딩 (근비대)', badge: '파워빌딩 (근비대)',
+      desc: '예열 2 + 탑(6~8회+) 1 + 백오프 2 · 중량과 근비대 볼륨 동시 공략 (5세트)'
+    }
+  };
+  var PROGRAM_MODE_NOTE = '전환해도 기존 운동·PR·RIR 기록과 현재 주차는 그대로 유지되며, 메인 목표 세트 구성만 바뀝니다.';
+  function programModeInfo(m) {
+    return PROGRAM_MODES[m === 'hypertrophy' ? 'hypertrophy' : '531'];
+  }
+  // 모드 전환 안내/권장 박스 — 운동 탭 모드 선택 시트·PR 탭 토글 아래 공용 (2026-12-30 추가 요청)
+  function programModeTipHTML() {
+    return '<div class="mode-tip" role="note">'
+      + '<div class="mode-tip-row"><span class="mode-tip-dot" aria-hidden="true"></span><span>기록·PR·RIR·주차는 그대로 유지되며 메인 목표 세트만 바뀝니다.</span></div>'
+      + '<div class="mode-tip-row"><span class="mode-tip-dot" aria-hidden="true"></span><span>다만 훈련 효과와 중량 성장 확인을 위해 <b>최소 1사이클(3~4주)은 한 가지 방식으로 쭉 진행</b>하는 걸 권장해요.</span></div>'
+      + '</div>';
+  }
+  // 모드 전환 공통 처리 — PR 탭 토글(set-program-mode)과 운동 탭 배지 선택 시트(pick-program-mode)가 같은 로직·저장을 쓴다
+  function applyProgramMode(newMode, fromSheet) {
+    newMode = newMode === 'hypertrophy' ? 'hypertrophy' : '531';
+    if (viewingUser) { toast('읽기 전용 열람 중에는 바꿀 수 없어요'); return; }
+    if (MODE === 'multi' && !currentUser) { toast('내 공간을 먼저 열어 주세요'); return; }
+    if (!DATA.program) DATA.program = {};
+    if (fromSheet) { sheetState = null; renderSheet(); }
+    if (programMode() === newMode) return;
+    DATA.program.mode = newMode;
+    persistUser();
+    render();
+    toast('목표 방식을 ' + programModeInfo(newMode).full + '로 바꿨어요 · ' + (newMode === '531' ? '메인 3세트' : '메인 5세트'));
   }
   function liftE1RM(lift) {
     // 유효 PR(운동 기록 최고 e1RM > 초기 PR이면 운동 기록) 기준 — liftPR 는 아래 PR 자동 계산 블록
@@ -4612,7 +4678,7 @@
         var secSets = sets531Secondary(bestLift, week, dateStr);
         var goalSec = secSets.map(function (s) { return fmtPlate(s.weight) + 'kg×' + s.reps; }).join(' · ');
         var keepSec = rawNote && !(/디로딩|회복|^\d+주차/.test(rawNote) && parseWorkoutLines(rawNote, 'plan').lines.length === 0);
-        var secNote = pMode === 'hypertrophy' ? sInfo.note.replace('5/3/1', '근비대') : sInfo.note;
+        var secNote = pMode === 'hypertrophy' ? sInfo.note.replace('5/3/1', '파워빌딩') : sInfo.note;
         return (keepSec ? rawNote + ' · ' : '') + goalSec + ' · ' + secNote;
       }
       // 짐 웬들러 5/3/1 3세트 또는 근비대 파워빌딩 5세트(주차별) — 둘 다 TM(e1RM×90%) 기준
@@ -6036,7 +6102,7 @@
       plan = heroPlanText(pick, lift);
       kcal = heroPartKcal(pick);
       plateGoal = !!(lift && isPlateExercise(lift));
-      if (!plan) goalTxt = 'PR 탭에서 ‘' + ((lift && lift.name) || pick) + '’ PR을 등록하면 ' + (programMode() === '531' ? '5/3/1' : '근비대 파워빌딩') + ' 목표 무게가 자동으로 계산돼요';
+      if (!plan) goalTxt = 'PR 탭에서 ‘' + ((lift && lift.name) || pick) + '’ PR을 등록하면 ' + programModeInfo(programMode()).full + ' 목표 무게가 자동으로 계산돼요';
     }
     var chips = '<div class="hero-part-chips" role="group" aria-label="오늘 할 부위 선택">';
     HERO_PARTS.concat([HERO_CARDIO]).forEach(function (pk) {
@@ -8769,7 +8835,7 @@
     wzEnsureSets(st);
     wzEnsureRirState(st);
     var mainName = (lift && lift.name) ? String(lift.name) : ((lift && lift.muscle) || (partKey + ' 메인'));
-    var modeLbl = programMode() === '531' ? '5/3/1' : '근비대';
+    var modeLbl = programModeInfo(programMode()).full;
     var plate = !!(lift && isPlateExercise(lift));
     var tg = wzMainTargets(lift, getCycleWeekForDate(selectedDate));
     var week = getCycleWeekForDate(selectedDate);
@@ -8918,7 +8984,8 @@
     var bHyper = useHyperBanner ? (MODE_HYPERTROPHY_WEEKS[cyc.week] || MODE_HYPERTROPHY_WEEKS[1]) : null;
     var bannerLabel = b531 ? b531.label : (bHyper ? bHyper.label : cyc.label);
     var bannerPct = b531 ? b531.pctLabel : (bHyper ? bHyper.pctLabel : cyc.pctLabel);
-    var bannerNote = b531 ? ('5/3/1 · ' + b531.bannerNote) : (bHyper ? ('근비대 파워빌딩 · ' + bHyper.bannerNote) : cyc.note);
+    var bannerInfo = programModeInfo(bannerMode);
+    var bannerNote = b531 ? ('파워리프팅 (5/3/1) · ' + b531.bannerNote) : (bHyper ? ('파워빌딩 (근비대) · ' + bHyper.bannerNote) : cyc.note);
     // 주차 개요 메인 문구 — 5/3/1·근비대는 퍼센트 숫자 대신 직관적 한글 요약 (예: 4주차 · 디로딩 (관절 회복))
     var weekSummaryKo = (b531 && WEEK_531_SUMMARY[cyc.week]) ? WEEK_531_SUMMARY[cyc.week] : ((bHyper && WEEK_HYPER_SUMMARY[cyc.week]) ? WEEK_HYPER_SUMMARY[cyc.week] : '');
     var bannerMain = weekSummaryKo
@@ -8929,8 +8996,11 @@
         : ((useHyperBanner && MODE_HYPERTROPHY_WEEKS[c.week]) ? MODE_HYPERTROPHY_WEEKS[c.week].label : c.label);
       return '<span class="cycle-step' + (c.week === cyc.week ? ' on' : '') + '">' + c.week + ' ' + esc(sl) + '</span>';
     }).join('');
-    var cycleChipHTML = b531 ? '<span class="cycle-chip">5/3/1</span>'
-      : (bHyper ? '<span class="cycle-chip">근비대 5세트</span>' : (cyc.rir ? '<span class="cycle-chip">' + esc(cyc.rir) + '</span>' : ''));
+    // 오른쪽 위 모드 배지 = 전환 버튼 (탭 → 파워리프팅/파워빌딩 선택 시트, 2026-12-30)
+    var cycleChipHTML = (b531 || bHyper)
+      ? '<button type="button" class="cycle-mode-btn" data-action="open-program-mode" aria-haspopup="dialog" aria-label="운동 프로그램 모드 전환 · 지금 ' + esc(bannerInfo.full) + ' · 눌러서 바꾸기">'
+        + '<span class="cmb-txt">' + esc(bannerInfo.badge) + '</span><span class="cmb-caret" aria-hidden="true">▾</span></button>'
+      : (cyc.rir ? '<span class="cycle-chip">' + esc(cyc.rir) + '</span>' : '');
     var banner = '<section class="card cycle-card">'
       + '<div class="cycle-top"><span class="cycle-range">' + rangeTxt + (isCurrentWeek ? ' · 이번 주' : '') + '</span>'
       + '<span class="cycle-top-right">' + cycleChipHTML
@@ -9656,13 +9726,14 @@
     var mode = programMode();
     var canMode = MODE === 'multi' ? (!!currentUser && !viewingUser) : true;
     var modeSeg = canMode
-      ? '<div class="mode-seg" role="group" aria-label="목표 계산 방식">'
-        + '<button type="button" class="mode-btn' + (mode === '531' ? ' on' : '') + '" data-action="set-program-mode" data-mode="531" aria-pressed="' + (mode === '531') + '" aria-label="짐 웬들러 5/3/1 주기화">5/3/1</button>'
-        + '<button type="button" class="mode-btn' + (mode === 'hypertrophy' ? ' on' : '') + '" data-action="set-program-mode" data-mode="hypertrophy" aria-pressed="' + (mode === 'hypertrophy') + '" aria-label="근비대 주기화">근비대</button>'
+      ? '<div class="mode-seg" role="group" aria-label="운동 프로그램 모드">'
+        + '<button type="button" class="mode-btn' + (mode === '531' ? ' on' : '') + '" data-action="set-program-mode" data-mode="531" aria-pressed="' + (mode === '531') + '" aria-label="파워리프팅 (5/3/1) 모드로 전환">파워리프팅 5/3/1</button>'
+        + '<button type="button" class="mode-btn' + (mode === 'hypertrophy' ? ' on' : '') + '" data-action="set-program-mode" data-mode="hypertrophy" aria-pressed="' + (mode === 'hypertrophy') + '" aria-label="파워빌딩 (근비대) 모드로 전환">파워빌딩 (근비대)</button>'
         + '</div>'
-      : '<span class="mode-pill">' + (mode === '531' ? '5/3/1' : '근비대') + '</span>';
+      : '<span class="mode-pill">' + esc(programModeInfo(mode).full) + '</span>';
     var modeRow = '<div class="pr-mode-row"><span class="pr-mode-lab">목표 방식</span>' + modeSeg
-      + '<span class="mode-hint">' + (mode === '531' ? 'TM = e1RM × 90%' : '파워빌딩 5세트 · TM 90%') + '</span></div>';
+      + '<span class="mode-hint">' + (mode === '531' ? '3세트 · TM 90%' : '5세트 · TM 90%') + '</span></div>'
+      + programModeTipHTML();
     var prCard = '<section class="card">'
       + '<div class="sec-head"><h2 class="sec-title">대표운동 최고기록</h2>'
       + '<div class="sec-tools">' + (lifts.length ? '<span class="sec-sub">' + lifts.length + '종목 · 탭하면 성장 그래프</span>' : '')
@@ -12693,6 +12764,29 @@
       + '<div class="sheet-actions"><button type="button" class="btn-secondary" data-action="cal-today" aria-label="오늘로 이동">오늘로 이동 (' + fmtDateShort(today) + ')</button></div>'
       + '</div>';
   }
+  // 프로그램 모드 선택 시트 — 운동 탭 주차 배너의 모드 배지(버튼)를 탭하면 열린다 (2026-12-30)
+  //   파워리프팅 (5/3/1) ↔ 파워빌딩 (근비대) 한눈에 비교 → 탭 즉시 applyProgramMode로 전환·저장·토스트
+  function programModeSheetHTML() {
+    var cur = programMode();
+    var curInfo = programModeInfo(cur);
+    var opts = ['531', 'hypertrophy'].map(function (k) {
+      var m = programModeInfo(k);
+      var on = cur === k;
+      return '<button type="button" class="gmo pmo' + (on ? ' on' : '') + '" data-action="pick-program-mode" data-mode="' + k + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(m.full + ' — ' + m.desc) + '">'
+        + '<span class="gmo-top"><b class="gmo-name">' + esc(m.full) + '</b>' + (on ? '<span class="gmo-check">현재 모드 ✓</span>' : '') + '</span>'
+        + '<span class="pmo-desc">' + esc(m.desc) + '</span>'
+        + '</button>';
+    }).join('');
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title">운동 프로그램 모드</h2>'
+      + '<div class="sheet-sub">지금은 ' + esc(curInfo.full) + ' · 탭하면 바로 바뀌어요</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<div class="goal-mode-opts pmo-opts" role="radiogroup" aria-label="운동 프로그램 모드 선택">' + opts + '</div>'
+      + programModeTipHTML()
+      + '<p class="sheet-note pmo-note">' + esc(PROGRAM_MODE_NOTE) + '</p>'
+      + '</div>';
+  }
   // 4주 주기화 가이드 시트 — '?' 버튼으로 열람 (편집 모드에선 주차 행을 탭해 이번 주 주차 설정)
   function cycleGuideSheetHTML() {
     var cycInfo = cycleFor(selectedDate);
@@ -12727,18 +12821,18 @@
         + '<span class="g-right">' + esc(c.pctLabel) + '</span></div>';
     }).join('');
     var intro531 = use531
-      ? '<div class="guide-531"><div class="g531-title">짐 웬들러 5/3/1 · Training Max 90%</div>'
+      ? '<div class="guide-531"><div class="g531-title">파워리프팅 (5/3/1) · 짐 웬들러 정석 · Training Max 90%</div>'
         + '<div class="g531-line">추정 1RM(e1RM) = 무게 × (1 + 횟수 ÷ 30)</div>'
         + '<div class="g531-line">Training Max(TM) = e1RM × 0.90 · 주차별 %는 TM 기준</div>'
         + '<div class="g531-line">원판 종목 세트 목표는 한쪽 원판 무게(5kg 단위, 최소 5kg)로 표시 · PR·e1RM은 바 20kg 포함 총중량</div></div>'
       : '';
     var introHyper = useHyper
-      ? '<div class="guide-531"><div class="g531-title">근비대 · 파워빌딩 5세트 (예열 2 + 탑 1 + 백오프 2)</div>'
+      ? '<div class="guide-531"><div class="g531-title">파워빌딩 (근비대) · 5세트 (예열 2 + 탑 1 + 백오프 2)</div>'
         + '<div class="g531-line">1~3주차 5세트: 예열 70→75%·77.5→82.5% (4회 · 3회) → 탑세트 AMRAP 82.5→87.5% × 6+ → 백오프 70→75% × 8회 · 2세트</div>'
         + '<div class="g531-line">4주차 디로딩: 3세트 × 5회 (50% · 55% · 60%) · AMRAP 없음 · 피로 회복</div>'
         + '<div class="g531-line">기준: 5/3/1과 같은 Training Max 90% (e1RM × 0.90) · 원판 종목은 한쪽 원판 5kg 단위, 비원판은 2.5kg 단위</div></div>'
       : '';
-    var guideTag = use531 ? ' · 5/3/1' : (useHyper ? ' · 파워빌딩 5세트' : '');
+    var guideTag = use531 ? ' · 파워리프팅 (5/3/1)' : (useHyper ? ' · 파워빌딩 (근비대)' : '');
     return '<div class="grabber"></div>'
       + '<div class="sheet-head"><div><h2 class="sheet-title">4주 주기화 가이드' + guideTag + '</h2>'
       + '<div class="sheet-sub">' + esc(weekRangeLabel(cycInfo.weekStart, cycInfo.weekEnd)) + ' 기준 · 주차 행을 탭하면 이번 주 주차로 설정</div></div>'
@@ -14649,6 +14743,7 @@
     if (st.type === 'ai') return 'AI 기록';
     if (st.type === 'ai-settings') return 'AI 설정';
     if (st.type === 'guide') return '4주 주기화 가이드';
+    if (st.type === 'program-mode') return '운동 프로그램 모드';
     if (st.type === 'week-part') return (st.label || '부위') + ' 운동 기록';
     if (st.type === 'part') return st.partKey === '유산소' ? '유산소' : ((st.partKey || st.label || '부위') + ' 루틴');
     return '추가';
@@ -14688,6 +14783,7 @@
       : sheetState.type === 'load' ? loadSheetHTML()
       : sheetState.type === 'calendar' ? calendarSheetHTML()
       : sheetState.type === 'guide' ? cycleGuideSheetHTML()
+      : sheetState.type === 'program-mode' ? programModeSheetHTML()
       : sheetState.type === 'week-part' ? weekPartSheetHTML()
       : sheetState.type === 'admin-users' ? adminUsersSheetHTML()
       : accountSheetHTML();
@@ -15814,6 +15910,7 @@
     if (action === 'cal-next') { shiftCalMonth(1); return; }
     if (action === 'cal-today') { selectedDate = todayStr(); closeSheet(); render(); return; }
     if (action === 'open-cycle-guide') { sheetState = { type: 'guide' }; renderSheet(); return; }
+    if (action === 'open-program-mode') { sheetState = { type: 'program-mode' }; renderSheet(); return; }
     if (action === 'open-week-part') { openWeekPartModal(el.dataset.label || ''); return; }
     if (action === 'hero-pick-part') {
       // 맨 위 히어로 부위 칩 — 고른 부위로 즉시 전환(대표운동·5/3/1 목표·예상 kcal 자동 세팅)
@@ -15902,15 +15999,11 @@
     }
     if (action === 'set-cycle-week') { setCycleWeek(el.dataset.week); return; }
     if (action === 'set-program-mode') {
-      var newMode = el.dataset.mode === 'hypertrophy' ? 'hypertrophy' : '531';
-      if (viewingUser) { toast('읽기 전용 열람 중에는 바꿀 수 없어요'); return; }
-      if (MODE === 'multi' && !currentUser) { toast('내 공간을 먼저 열어 주세요'); return; }
-      if (!DATA.program) DATA.program = {};
-      if (programMode() === newMode) return;
-      DATA.program.mode = newMode;
-      persistUser();
-      render();
-      toast('목표 계산 방식을 ' + (newMode === '531' ? '5/3/1' : '근비대 · 파워빌딩 5세트') + '로 바꿨어요');
+      applyProgramMode(el.dataset.mode);
+      return;
+    }
+    if (action === 'pick-program-mode') {
+      applyProgramMode(el.dataset.mode, true);
       return;
     }
     if (action === 'open-create') { openCreateSheet(el.dataset.nickname || ''); return; }
