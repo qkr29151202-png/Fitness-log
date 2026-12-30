@@ -20,7 +20,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v7">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261230-0845">
+<meta name="app-version" content="20261230-0855">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -7578,12 +7578,12 @@
     if (s.indexOf('불가리안스플릿스쿼트') >= 0) return true;
     return false;
   }
-  // 보조 운동 무게 스텝 — 덤벨은 한국 헬스장 규격(10kg 이하 1kg 정수 · 10kg 초과 2kg 짝수: 12·14·16…),
+  // 보조 운동 무게 스텝 — 덤벨은 무게와 무관하게 1kg 정수(1·2·3… — .5kg 소수점 없음, 2026-12-30),
   //   케이블·소중량(40kg 미만 또는 사레레·컬·푸시다운·플라이) 2.5kg /
   //   대근육 머신(40kg 이상: 랫풀다운·체스트프레스·레그컬·레그익스텐션 등) 5kg / 레그프레스 10kg / 스미스 5kg
   function assistStepKg(name, weight) {
     var n = String(name == null ? '' : name);
-    if (assistIsDumbbell(n)) return Number(weight) > 10 ? 2 : 1;
+    if (assistIsDumbbell(n)) return 1;
     if (/레그\s?프레스|레그프레스/i.test(n) && !/원레그|원 레그|싱글/.test(n)) return 10;
     if (/스미스/.test(n)) return 5; // 스미스머신 = 한쪽 원판 5kg 단위(무게와 무관)
     if (Number(weight) >= 40 && /랫풀다운|체스트\s?프레스|레그\s?컬|레그\s?익스텐션|시티드\s?로우|숄더\s?프레스|펙덱|바벨|핵/.test(n)) return 5;
@@ -7593,47 +7593,29 @@
     var s = Number(step) > 0 ? Number(step) : 2.5;
     return Math.max(s, Math.round((Number(x) + 1e-9) / s) * s);
   }
-  // 덤벨 한국 헬스장 규격 격자 — 10kg 이하: 1kg 정수(1~10) · 10kg 초과: 2kg 짝수(12·14·16·18·20…).
-  //   이론 무게가 격자 사이(예: 13kg·15kg·17kg·12.5kg)면 내림/올림 두 후보 {lo, hi}를 돌려준다. 규격 위면 lo===hi.
+  // 덤벨 1kg 정수 격자 — 무게와 무관하게 1kg 정수(1·2·3…). 이론 무게가 정수가 아닌 소수(예: 12.5kg·13.2kg)면
+  //   바로 아래 정수(floor)와 바로 위 정수(ceil) 두 후보 {lo, hi}를 돌려준다(12.5→12/13 · 13.2→13/14). 정수(14.0)면 lo===hi, 병기 없음.
   function assistDumbbellBounds(x) {
     var v = Math.round(Number(x) * 100) / 100;
     if (!(v > 0)) return null;
-    if (v <= 10) {
-      var l1 = Math.floor(v), h1 = Math.ceil(v);
-      if (l1 < 1) l1 = 1;
-      if (h1 > 10) h1 = 10;
-      if (h1 < l1) h1 = l1;
-      return { lo: l1, hi: h1 };
-    }
-    var f = Math.floor(v);
-    var lo2 = (f % 2 === 0) ? f : f - 1;
-    if (lo2 < 10) lo2 = 10;
-    var hi2 = (Math.abs(v - lo2) < 1e-9) ? lo2 : lo2 + 2;
-    return { lo: lo2, hi: hi2 };
+    var lo = Math.floor(v + 1e-9), hi = Math.ceil(v - 1e-9);
+    if (lo < 1) lo = 1;
+    if (hi < lo) hi = lo;
+    return { lo: lo, hi: hi };
   }
   function assistDumbbellAlt(lo, hi) { return lo + 'kg 또는 ' + hi + 'kg'; }
-  // 덤벨 규격에서 한 단계 위/아래 — 최소 증감 보장(현재 무게가 규격 밖 홀수·소수여도 다음 격자로)
+  // 덤벨 규격에서 한 단계 위/아래 — 최소 증감 보장(정수면 ±1, 소수면 올림/내림 정수)
   function assistDumbbellNextUp(w) {
     var v = Number(w);
     if (!(v > 0)) return 1;
-    var b = assistDumbbellBounds(v);
-    if (!b) return v + 1;
-    if (Math.abs(b.hi - b.lo) < 1e-9) return b.hi <= 9 ? b.hi + 1 : b.hi + 2;
-    return b.hi;
+    return Math.max(1, Math.floor(v + 1e-9) + 1);
   }
   function assistDumbbellNextDown(w) {
     var v = Number(w);
     if (!(v > 1)) return 1;
-    var b = assistDumbbellBounds(v);
-    if (!b) return Math.max(1, v - 1);
-    if (Math.abs(b.hi - b.lo) < 1e-9) {
-      if (b.lo <= 10) return Math.max(1, b.lo - 1);
-      var prev = b.lo - 2;
-      return prev >= 12 ? prev : 10;
-    }
-    return b.lo;
+    return Math.max(1, Math.ceil(v - 1e-9) - 1);
   }
-  // 종목 규격 반올림 — 덤벨: 격자(1kg/2kg 짝수) + 방향(up=올림 · down=내림 · near=가까운 쪽), 그 외: 기존 step 반올림(2.5/5/10kg)
+  // 종목 규격 반올림 — 덤벨: 1kg 정수 격자(소수는 floor/ceil) + 방향(up=올림 · down=내림 · near=가까운 쪽), 그 외: 기존 step 반올림(2.5/5/10kg)
   function assistWeightRound(name, rawWeight, dir, step) {
     var raw = Number(rawWeight);
     if (!(raw > 0)) return { weight: 0, lo: 0, hi: 0, altText: '', dumbbell: false };
@@ -7663,7 +7645,7 @@
     return targetE1rm / denom;
   }
   // 목표 횟수·목표 RIR로 목표 e1RM을 역산 → nextWeight = targetE1RM ÷ (1 + (targetReps + targetRIR)/30) → 종목 규격 반올림
-  //   name·dir는 덤벨 규격(1kg/2kg 짝수 + 올림/내림 방향)용 — 없으면 기존 step 반올림
+  //   name·dir는 덤벨 규격(1kg 정수 + 올림/내림 방향)용 — 없으면 기존 step 반올림
   function assistWeightForE1rm(targetE1rm, targetReps, targetRir, step, name, dir) {
     var raw = assistWeightRawFor(targetE1rm, targetReps, targetRir);
     if (!(raw > 0)) return 0;
