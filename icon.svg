@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgb" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#222328"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
+    </radialGradient>
+    <linearGradient id="stb" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E5E7EB" stop-opacity="0.32"/>
+      <stop offset="16%" stop-color="#FFFFFF"/>
+      <stop offset="84%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E5E7EB" stop-opacity="0.32"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgb)"/>
+  <!-- Scaled up + bolder stroke for instant legibility on iOS home screen -->
+  <g transform="translate(256 266) scale(1.18) translate(-256 -248)">
+    <path d="M 32 324 L 106 324 L 122 350 L 146 270 L 166 324 L 196 324
+             C 178 308, 174 282, 188 254
+             L 230 166
+             C 242 142, 266 134, 288 144
+             C 308 154, 314 178, 298 194
+             C 284 206, 266 202, 256 192
+             L 234 248
+             C 230 262, 236 274, 246 274
+             C 270 240, 318 238, 350 272
+             C 372 296, 382 324, 408 324
+             L 480 324"
+          fill="none" stroke="url(#stb)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="300" cy="244" r="14" fill="#FF5A36"/>
+    <circle cx="300" cy="244" r="28" fill="#FF5A36" opacity="0.22"/>
+  </g>
+</svg>

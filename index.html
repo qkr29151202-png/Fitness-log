@@ -9,18 +9,19 @@
 <meta name="apple-mobile-web-app-title" content="득근득근">
 <meta name="theme-color" content="#FFFFFF">
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261225-1140">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261225-1140">
-<link rel="manifest" href="manifest.json?v=20261229-0720">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261230-2145">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261230-2145">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261230-2145">
+<link rel="manifest" href="manifest.json?v=20261230-2145">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,600;1,700;1,800&display=swap">
-<!-- AI Assistant Guide (v9): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v9이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
+<!-- AI Assistant Guide (v10): 이 앱의 Firestore DB 스키마·입력/수정 규격은 https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md 를 먼저 읽고 따르세요. 이 가이드의 버전은 v10이며, ai-guide-version이 바뀔 때만 다시 읽으면 됩니다. -->
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
-<meta name="ai-guide-version" content="v9">
+<meta name="ai-guide-version" content="v10">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261230-2125">
+<meta name="app-version" content="20261230-2145">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -957,6 +958,7 @@
   .wo-extra-dot { color: var(--faint); font-weight: 600; white-space: pre; }
   .wo-extra-name { font-weight: 800; color: var(--text); }
   .wo-extra-warmup .wo-extra-name { font-weight: 700; }
+  .wo-extra-wmeta { color: var(--quiet); font-weight: 700; }
   .wo-extra-meta { color: var(--quiet); font-weight: 700; white-space: nowrap; }
   .wo-extra-kg { font-family: var(--font-num); font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--accent); white-space: nowrap; }
   .wo-note { font-size: 11.5px; font-weight: 600; color: var(--faint); line-height: 1.45; letter-spacing: -0.01em; padding: 0 2px; }
@@ -2577,6 +2579,13 @@
     background: transparent; color: var(--quiet); font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer; white-space: nowrap;
   }
   .lift-change-btn:active { background: var(--fill); color: var(--text); }
+  .pr-tile-btns { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+  /* PR 직접 수정 시트 (2026-12-30) */
+  .pr-edit-basis { padding: 8px 10px; border-left: 3px solid var(--line-strong); background: var(--fill); font-size: 11px; font-weight: 700; color: var(--quiet); line-height: 1.45; word-break: keep-all; }
+  .pr-edit-prev { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  .pr-edit-prev-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 2px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .pr-edit-prev-row b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 16px; color: var(--text); letter-spacing: 0; }
+  .pr-edit-prev-row b#pr-edit-e1rm { color: var(--accent); }
   .pr-growth { padding: 14px 0; }
   .pg-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--faint); }
   .pg-chip { border-radius: 2px; border: 1px solid var(--line); background: transparent; height: 30px; font-size: 11.5px; font-weight: 700; }
@@ -2907,6 +2916,11 @@
   .wzs-wslot + .wzs-wslot { border-top: 1px solid var(--line); padding-top: 6px; }
   .wzs-warmup-card .wzs-slot { min-height: 50px; padding: 0; }
   .wzs-warmup-card .wzs-wcheck { background: transparent; }
+  /* 웜업 세트 카드(무게×횟수·완료·RIR) — 보조 카드 스타일을 그대로 쓰고 바탕만 풀-폭 웜업 카드에 맞춘다 (2026-12-30) */
+  .wzs-warmup-card .wzs-assist-rec { background: var(--fill); }
+  .wzs-warmup-card .wzs-inp { background: transparent; }
+  .wzs-warmup-card .wzs-warmup-item { padding: 6px 0 8px; }
+  .wzs-warmup-card .wzs-warmup-item + .wzs-warmup-item { border-top: 1px solid var(--line); padding-top: 8px; }
   /* 메인: 사방 테두리·라운드 없이 풀-폭 직각 오렌지 틴트 면 */
   .wzs-card.main, .wzs-card.wzs-main-card { background: var(--accent-soft); border: 0; border-radius: 0; padding: 14px var(--wzs-pad) 16px; }
   /* 보조 헤더: 볼드 타이포 라벨 */
@@ -5950,8 +5964,8 @@
     return any ? '세트별 RIR ' + bits.join(' · ') : '';
   }
 
-  // 완료 기록 요약 블록(2단 아래 가로 전체 폭) — 웜업·보조를 종목당 딱 1줄씩 (2026-12-29)
-  //  · 웜업: `웜업 · 케이블 암 풀다운 ✓` (하체 2슬롯이면 `웜업 1 · … ✓` · `웜업 2 · … ✓`)
+  // 완료 기록 요약 블록(2단 아래 가로 전체 폭) — 웜업·보조를 종목당 딱 1줄씩 (2026-12-29 · 웜업 세트 요약 2026-12-30)
+  //  · 웜업: `웜업 · 케이블 플라이 · 10kg×15 ×2 · RIR 4+` (하체 2슬롯이면 `웜업 1` · `웜업 2` · 세트 요약 없으면 예전처럼 ` ✓`)
   //  · 보조: 세트별 실제를 나열하지 않고, 오늘 기록한 세트들의 RIR 보정 Epley e1RM으로 이번 주 보조 목표 RIR·횟수를 역산한 추정 무게 1줄
   //          예) `랫풀다운 머신 · RIR 2(10회) 추정 45kg` (DB 원본 workout.assists·assistLogs는 그대로)
   function woExtraSummaryHTML(w, dateStr) {
@@ -5961,10 +5975,11 @@
     if (wus) {
       wus.forEach(function (wu, wi) {
         if (!wu || !wu.name) return;
-        rows.push({ kind: 'warmup', label: wus.length > 1 ? ('웜업 ' + (wi + 1)) : '웜업', name: String(wu.name) + (wu.done ? ' ✓' : '') });
+        var wsum = (wu.summary && String(wu.summary)) || wzWarmupSetsSummary(wu.sets) || '';
+        rows.push({ kind: 'warmup', label: wus.length > 1 ? ('웜업 ' + (wi + 1)) : '웜업', name: String(wu.name) + (wsum ? '' : (wu.done ? ' ✓' : '')), meta: wsum });
       });
     } else if (w.warmup && w.warmup.name) {
-      rows.push({ kind: 'warmup', label: '웜업', name: String(w.warmup.name) + (w.warmup.done ? ' ✓' : '') });
+      rows.push({ kind: 'warmup', label: '웜업', name: String(w.warmup.name) + (w.warmup.done ? ' ✓' : ''), meta: '' });
     }
     var week = getCycleWeekForDate(dateStr || w.date || selectedDate);
     if (!(week >= 1 && week <= 4)) week = 1;
@@ -5978,7 +5993,7 @@
     if (!rows.length) return '';
     return '<div class="wo-extra" data-wo-extra="1">' + rows.map(function (r) {
       if (r.kind === 'warmup') {
-        return '<div class="wo-extra-row wo-extra-warmup" data-wo-kind="warmup"><span class="wo-extra-k">' + esc(r.label) + '</span><span class="wo-extra-dot"> · </span><span class="wo-extra-name">' + esc(r.name) + '</span></div>';
+        return '<div class="wo-extra-row wo-extra-warmup" data-wo-kind="warmup" data-wo-name="' + esc(r.name.replace(/ ✓$/, '')) + '"><span class="wo-extra-k">' + esc(r.label) + '</span><span class="wo-extra-dot"> · </span><span class="wo-extra-name">' + esc(r.name) + '</span>' + (r.meta ? '<span class="wo-extra-dot"> · </span><span class="wo-extra-wmeta">' + esc(r.meta) + '</span>' : '') + '</div>';
       }
       var plateA = isPlateExercise(r.name);
       var meta = r.est
@@ -6712,6 +6727,11 @@
         }
       }
     }
+    // 카탈로그(PART_ROUTINES)에 없거나 직접 입력한 종목도 이름에 `덤벨`이 들어가면 한쪽 아령 무게 기준('한 손') — 바벨·스미스·머신은 제외 (2026-12-30 확정)
+    for (var di = 0; di < cand.length; di++) {
+      var cn = String(cand[di] || '');
+      if (/덤벨/.test(cn) && !/바벨|스미스|머신/.test(cn)) return '한 손';
+    }
     return '';
   }
   // 화면 표기용 무게 기준 — '한 손' = 한쪽 아령(덤벨) 무게 · '한쪽' = 한쪽(원암) 무게 (계산은 기존처럼 한쪽 숫자 그대로)
@@ -6913,15 +6933,25 @@
           })
         };
       });
-      // 웜업 슬롯 2칸(하체만 웜업 1·2 사용, 나머지 부위는 0번만) — v6 warmups 배열 + 0번은 예전 필드 warmup/warmupDone에도 미러
+      // 웜업 슬롯 2칸(하체만 웜업 1·2 사용, 나머지 부위는 0번만) — v7 warmups 배열(종목별 sets[{weight,reps,done,rir}]) + 0번은 예전 필드 warmup/warmupDone에도 미러 (2026-12-30 세트·RIR)
       var warmupSlots = wzWarmupSlotCount(st.partKey || '');
       var warmups = [0, 1].map(function (i) {
         if (i >= warmupSlots) return null;
         var w = st.warmups && st.warmups[i];
         if (!w || !w.name) return null;
-        return { part: w.part || '', name: String(w.name), hint: String(w.hint || '2세트 × 15회'), done: !!w.done };
+        wzWarmupEnsureSets(w);
+        return {
+          part: w.part || '', name: String(w.name), hint: String(w.hint || '2세트 × 15회'),
+          sets: (Array.isArray(w.sets) ? w.sets : []).map(function (r) {
+            var o = { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '' };
+            if (r && r.done) o.done = true;
+            if (r && r.rir) o.rir = String(r.rir);
+            return o;
+          })
+        };
       });
       var warmup = warmups[0] ? { part: warmups[0].part, name: warmups[0].name, hint: warmups[0].hint } : null;
+      var warmupDone0 = !!(warmups[0] && warmups[0].sets.length && warmups[0].sets.every(function (x) { return !!x.done; }));
       // 어깨 3블록 자유 순서 루틴 — 블록 순서 + 블록별 추가 종목(개수 제한 없음)과 세트 입력값을 함께 임시저장 (v7)
       var shoulder = null;
       if (st.partKey === '어깨') {
@@ -6943,7 +6973,7 @@
         });
         shoulder = { order: st.shOrder.slice(), items: shIt };
       }
-      localStorage.setItem(key, JSON.stringify({ v: 7, partKey: st.partKey || '', main: main, assists: assists, warmups: warmups, warmup: warmup, warmupDone: !!(warmups[0] && warmups[0].done), shoulder: shoulder, startedAt: st.startedAt || 0, savedAt: Date.now() }));
+      localStorage.setItem(key, JSON.stringify({ v: 7, partKey: st.partKey || '', main: main, assists: assists, warmups: warmups, warmup: warmup, warmupDone: warmupDone0, shoulder: shoulder, startedAt: st.startedAt || 0, savedAt: Date.now() }));
     } catch (e) {}
   }
   function wzLoadProgress(st) {
@@ -7001,10 +7031,19 @@
       } else if (pv >= 5) {
         st.assists = [null, null, null];
       }
-      // 웜업 — v6 warmups[2] 우선, 없으면 예전 v5 이하의 warmup·warmupDone을 1번 슬롯으로 복원(하위 호환)
+      // 웜업 — warmups[2] 우선, 없으면 예전 v5 이하의 warmup·warmupDone을 1번 슬롯으로 복원(하위 호환)
+      //   · 2026-12-30 세트·RIR: sets[{weight,reps,done,rir}] 복원 · 예전 체크박스만 있던 v7 웜업은 기본 2세트 × 15회로 변환
       function mapWarmupItem(w, doneFallback) {
         if (!w || typeof w !== 'object' || !w.name) return null;
-        return { part: String(w.part || ''), name: String(w.name), hint: String(w.hint || '2세트 × 15회'), done: (w.done !== undefined) ? !!w.done : !!doneFallback };
+        var rows;
+        if (Array.isArray(w.sets) && w.sets.length) {
+          rows = w.sets.map(function (r) {
+            return { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '15', done: !!(r && r.done), rir: r && r.rir ? String(r.rir) : '' };
+          });
+        } else {
+          rows = wzWarmupDefaultSets('', '15', (w.done !== undefined) ? !!w.done : !!doneFallback);
+        }
+        return { part: String(w.part || ''), name: String(w.name), hint: String(w.hint || '2세트 × 15회'), sets: rows };
       }
       if (Array.isArray(p.warmups)) {
         st.warmups = [mapWarmupItem(p.warmups[0], p.warmupDone), mapWarmupItem(p.warmups[1])];
@@ -7281,12 +7320,22 @@
           return { weight: s.weight, reps: s.reps, rir: s.rir || '', rirLabel: rirLabel(s.rir) };
         });
       }
-      // 선택해 둔 웜업(완료 체크 포함) — 이번 운동에 함께 저장
-      // 웜업 — 하체 2슬롯이면 workouts[].warmups[](첫 슬롯은 예전 필드 warmup에도 미러), 1슬롯이면 기존처럼 warmup만
+      // 선택해 둔 웜업(완료 세트 포함) — 이번 운동에 함께 저장
+      // 웜업 — workouts[].warmups[]에 종목별 {part, name, sets:[{weight,reps,rir,rirLabel}], summary, done} · 첫 슬롯은 예전 필드 warmup에도 미러
       if (Array.isArray(meta.warmups) && meta.warmups.length) {
-        var wItems = meta.warmups.map(function (x) { return { part: x.part || '', name: String(x.name), done: !!x.done }; });
-        w.warmup = { part: wItems[0].part, name: wItems[0].name, done: wItems[0].done };
-        if (wItems.length > 1) w.warmups = wItems;
+        var wItems = meta.warmups.map(function (x) {
+          var o = { part: x.part || '', name: String(x.name) };
+          if (Array.isArray(x.sets) && x.sets.length) {
+            o.sets = x.sets.map(function (s) { return { weight: s.weight, reps: s.reps, rir: s.rir || '', rirLabel: rirLabel(s.rir) }; });
+            o.summary = x.summary || wzWarmupSetsSummary(o.sets);
+            o.done = true;
+          } else {
+            o.done = !!x.done; // 예전 형식 호환
+          }
+          return o;
+        });
+        w.warmups = wItems;
+        w.warmup = { part: wItems[0].part, name: wItems[0].name, done: !!wItems[0].done };
       }
       // 보조 운동 세트별 기록(무게·횟수·RIR) — 이번 운동에 함께 저장
       if (Array.isArray(meta.assists) && meta.assists.length) {
@@ -7360,12 +7409,15 @@
         });
       }
       if (assistOut.length) meta.assists = assistOut;
-      // 선택해 둔 웜업(완료 체크 포함)은 운동 기록에 함께 저장 — 하체는 웜업 1·2 두 슬롯
+      // 완료 세트가 있는 웜업만 운동 기록에 함께 저장 — 하체는 웜업 1·2 두 슬롯 · sets·summary로 남긴다 (2026-12-30)
       var warmupSlotsNow = wzWarmupSlotCount(st.partKey || '');
       var warmupOut = [];
       (st.warmups || []).forEach(function (w, wi) {
         if (wi >= warmupSlotsNow || !w || !w.name) return;
-        warmupOut.push({ part: w.part || st.partKey || '', name: String(w.name), done: !!w.done });
+        wzWarmupEnsureSets(w);
+        var ws = wzWarmupDoneSets(w);
+        if (!ws.length) return;
+        warmupOut.push({ part: w.part || st.partKey || '', name: String(w.name), sets: ws, summary: wzWarmupSetsSummary(ws), done: true });
       });
       if (warmupOut.length) meta.warmups = warmupOut;
       // 다음 주 TM 자동 보정 — 오늘 메인 세트 무게·횟수·RIR을 주차별 목표 RIR과 비교(4주차 디로딩은 안 깎음 · 5/3/1·근비대 공통)
@@ -8277,6 +8329,9 @@
     if (st.warmupPickOpen === undefined) st.warmupPickOpen = false;
     if (st.warmupPickIdx === undefined) st.warmupPickIdx = 0;
     if (st.warmupCustom === undefined) st.warmupCustom = '';
+    if (st.warmupRirIdx === undefined) st.warmupRirIdx = -1;
+    if (st.warmupRirSet === undefined) st.warmupRirSet = -1;
+    for (var wj0 = 0; wj0 < 2; wj0++) if (st.warmups[wj0] && st.warmups[wj0].name) wzWarmupEnsureSets(st.warmups[wj0]);
     if (st.assistPickOpen === undefined) st.assistPickOpen = false;
     if (st.assistGroup === undefined) st.assistGroup = '';
     if (st.assistPickTarget === undefined) st.assistPickTarget = -1;
@@ -8509,13 +8564,64 @@
     }
     return html;
   }
-  // ---------- 웜업 슬롯 · 웜업 선택 팝업 (2026-12-29) — 무게·세트 입력 없이 종목명 + 가벼운 완료 체크 + 변경 ----------
-  // 하체 루틴만 웜업 1·2 두 슬롯(레그 컬·레그 익스텐션 등), 다른 부위는 웜업 1개 슬롯
+  // ---------- 웜업 슬롯 · 웜업 선택 팝업 (2026-12-29 → 2026-12-30 자유 지정 + 무게×횟수·RIR 세트) ----------
+  // 하체 루틴만 웜업 1·2 두 슬롯(레그 컬·레그 익스텐션 등), 다른 부위는 웜업 1개 슬롯. 종목은 미리 채우지 않고 팝업에서 사용자가 고른다(부위별 추천 배지).
+  // 고른 웜업은 보조와 같은 무게(kg)×횟수(회) 세트 · [완료] RIR 팝업(건너뛰기 가능) · + 세트 추가(최대 6세트) · 기본 2세트 × 15회(무게 빈칸)
   function wzWarmupSlotCount(partKey) { return partKey === '하체' ? 2 : 1; }
   function wzWarmupSlotLabel(partKey, idx) {
     return wzWarmupSlotCount(partKey) > 1 ? ('웜업 ' + (idx + 1)) : '웜업';
   }
-  // 웜업 섹션은 항상 한 장의 틴트 박스 카드(.wzs-warmup-card) — 안에 웜업 슬롯 1개(하체는 웜업 1·2 2개)
+  function wzWarmupDefaultSets(weight, reps, done) {
+    var out = [];
+    for (var k = 0; k < 2; k++) out.push({ weight: weight == null ? '' : String(weight), reps: reps != null ? String(reps) : '15', done: !!done, rir: '' });
+    return out;
+  }
+  function wzWarmupMakeItem(part, name, hint) {
+    return { part: part || '', name: String(name || ''), hint: hint || '2세트 × 15회', sets: wzWarmupDefaultSets('', '15', false) };
+  }
+  // 예전 웜업(체크박스만) 호환 — sets가 없으면 기본 2세트 × 15회로 채운다
+  function wzWarmupEnsureSets(w) {
+    if (!w || typeof w !== 'object') return null;
+    if (!Array.isArray(w.sets) || !w.sets.length) w.sets = wzWarmupDefaultSets('', '15', !!w.done);
+    return w;
+  }
+  function wzWarmupDoneCount(w) {
+    var n = 0;
+    ((w && w.sets) || []).forEach(function (s) { if (s && s.done) n++; });
+    return n;
+  }
+  // 완료된 웜업 세트만 추출 — 무게는 0 허용(맨몸·스트레칭), 횟수는 1 이상
+  function wzWarmupDoneSets(w) {
+    var out = [];
+    ((w && w.sets) || []).forEach(function (s) {
+      if (!s || !s.done) return;
+      var r = numOrNull(s.reps);
+      if (r == null || !(r >= 1)) return;
+      var wt = numOrNull(s.weight);
+      if (wt == null || !(wt >= 0)) wt = 0;
+      out.push({ weight: Math.round(wt * 10) / 10, reps: Math.round(r), rir: s.rir ? String(s.rir) : '' });
+    });
+    return out;
+  }
+  // 기록 모달 1줄 요약 — 세트별 `10kg×15`(무게 0이면 `15회`) · 모두 같으면 `10kg×15 ×2` · RIR은 하나면 하나, 다르면 나열
+  function wzWarmupSetsSummary(sets) {
+    if (!Array.isArray(sets) || !sets.length) return '';
+    var toks = [], rirLbl = [];
+    sets.forEach(function (s) {
+      if (!s) return;
+      var w = num(s.weight), r = Math.round(num(s.reps));
+      if (!(r >= 1)) return;
+      toks.push(w > 0 ? (fmtNum(Math.round(w * 10) / 10) + 'kg×' + r) : (r + '회'));
+      var lbl = rirLabel(s.rir);
+      if (lbl && rirLbl.indexOf(lbl) < 0) rirLbl.push(lbl);
+    });
+    if (!toks.length) return '';
+    var same = toks.every(function (t) { return t === toks[0]; });
+    var head = (same && toks.length > 1) ? (toks[0] + ' ×' + toks.length) : toks.join(' · ');
+    if (rirLbl.length) head += ' · ' + rirLbl.join(' / ');
+    return head;
+  }
+  // 웜업 섹션은 항상 한 장의 풀-폭 카드(.wzs-warmup-card) — 안에 웜업 슬롯 1개(하체는 웜업 1·2 2개)
   function wzWarmupSlotHTML(st, partKey, wi) {
     var w = (st.warmups && st.warmups[wi]) || null;
     var roleLbl = wzWarmupSlotLabel(partKey, wi);
@@ -8526,21 +8632,42 @@
         + '<span class="wzs-slot-cta">종목 선택<span class="wzs-slot-chev" aria-hidden="true">›</span></span>'
         + '</button></div>';
     }
+    wzWarmupEnsureSets(w);
+    var sets = w.sets;
     var hint = w.hint || '2세트 × 15회';
-    var done = !!w.done;
-    return '<div class="wzs-wslot" data-warmup-idx="' + wi + '" data-warmup-key="' + esc((w.part || partKey) + ':' + w.name) + '">'
+    var plateA = isPlateExercise(w.name);
+    var unitHint = plateA ? '한쪽 원판 무게로 적어요 · ' : assistUnitHint(w.name);
+    var rows = '';
+    for (var si = 0; si < sets.length; si++) {
+      var r = sets[si] || {};
+      rows += '<div class="wzs-row wzs-assist-row wzs-warmup-row" data-wset="' + si + '">'
+        + '<span class="wzs-row-lab"><span class="wzs-row-lab-t">' + (si + 1) + '세트</span></span>'
+        + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-wz-warmup="' + wi + '" data-wz-warmup-set="' + si + '" data-wz-warmup-field="weight" value="' + esc(r.weight == null ? '' : r.weight) + '" placeholder="—" aria-label="' + esc(w.name + ' ' + (si + 1) + '세트 무게 kg') + '"><span class="wzs-unit">kg</span></label>'
+        + '<span class="wzs-x" aria-hidden="true">×</span>'
+        + '<label class="wzs-inp"><input class="wzs-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="' + (si === sets.length - 1 ? 'done' : 'next') + '" data-wz-warmup="' + wi + '" data-wz-warmup-set="' + si + '" data-wz-warmup-field="reps" value="' + esc(r.reps == null ? '' : r.reps) + '" placeholder="15" aria-label="' + esc(w.name + ' ' + (si + 1) + '세트 횟수 회') + '"><span class="wzs-unit">회</span></label>'
+        + '<button type="button" class="wzs-done' + (r.done ? ' done' : '') + '" data-action="wz-warmup-set-done" data-idx="' + wi + '" data-set="' + si + '" aria-pressed="' + (r.done ? 'true' : 'false') + '" aria-label="' + esc(w.name + ' ' + (si + 1) + '세트 완료 · 강도 선택' + (r.done ? ' · 완료됨, 다시 눌러 강도 수정' : '')) + '">' + (r.done ? lineIco('check', 15) : '완료') + '</button>'
+        + '</div>';
+    }
+    var doneCount = wzWarmupDoneCount(w);
+    return '<div class="wzs-wslot wzs-warmup-item" data-warmup-idx="' + wi + '" data-warmup-key="' + esc((w.part || partKey) + ':' + w.name) + '">'
       + '<div class="wzs-head wzs-assist-head">'
       + '<span class="wzs-role">' + esc(roleLbl) + '</span>'
       + '<button type="button" class="wzs-assist-changebtn" data-action="wz-warmup-open" data-idx="' + wi + '" aria-label="' + esc(roleLbl + ' 변경 · 현재 ' + w.name) + '">'
       + '<span class="wzs-main-sub wzs-assist-name">' + esc(w.name) + '</span>'
       + '<span class="wzs-assist-change">변경</span>'
       + '</button>'
+      + '<span class="wzs-assist-count">' + doneCount + '/' + sets.length + '세트</span>'
       + '<button type="button" class="wzs-assist-x" data-action="wz-warmup-clear" data-idx="' + wi + '" aria-label="' + esc(roleLbl + ' 선택 해제') + '">✕</button>'
       + '</div>'
-      + '<button type="button" class="wzs-wcheck' + (done ? ' on' : '') + '" data-action="wz-warmup-toggle" data-idx="' + wi + '" aria-pressed="' + (done ? 'true' : 'false') + '">'
-      + '<span class="wzs-wcheck-box" aria-hidden="true">' + (done ? lineIco('check', 12) : '') + '</span>'
-      + '<span class="wzs-wcheck-t">' + esc(hint) + '</span>'
-      + '</button></div>';
+      + '<div class="wzs-assist-rec" data-warmup-rec-box="1">'
+      + '<span class="wzs-assist-rec-k">목표</span>'
+      + assistUnitBadgeHTML(w.name)
+      + '<b class="wzs-assist-rec-t" data-warmup-rec="1">가볍게 몸 풀기 · 15회+</b>'
+      + '<span class="wzs-assist-rec-s">' + esc(unitHint + hint + ' · 가볍게 몸 풀기 · 무게는 가볍게') + '</span>'
+      + '</div>'
+      + '<div class="wzs-rows">' + rows + '</div>'
+      + '<button type="button" class="wzs-assist-addset" data-action="wz-warmup-addset" data-idx="' + wi + '">+ 세트 추가</button>'
+      + '</div>';
   }
   function wzWarmupCardHTML(st, partKey) {
     var slots = wzWarmupSlotCount(partKey);
@@ -8557,9 +8684,11 @@
     var cur = (st.warmups && st.warmups[wi]) || null;
     function exBtn(o, rec) {
       var on = !!(cur && cur.name === o.name);
+      var exUnit = assistUnitLabel(o.name);
+      var exSub = (o.hint || '2세트 × 15회') + (exUnit ? ' · ' + exUnit : '');
       return '<button type="button" class="wzap-ex' + (on ? ' on' : '') + '" data-action="wz-warmup-pick" data-name="' + esc(o.name) + '" data-hint="' + esc(o.hint || '2세트 × 15회') + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
         + '<span class="wzap-ex-n">' + esc(o.name) + (rec ? ' <i>추천</i>' : '') + (on ? ' <i>현재</i>' : '') + '</span>'
-        + '<span class="wzap-ex-s">' + esc(o.hint || '2세트 × 15회') + '</span></button>';
+        + '<span class="wzap-ex-s">' + esc(exSub) + '</span></button>';
     }
     var recs = '', rest = '';
     opts.forEach(function (o) { if (o.rec) recs += exBtn(o, true); else rest += exBtn(o, false); });
@@ -8602,7 +8731,8 @@
     wzEnsureRirState(st);
     var slots = wzWarmupSlotCount(st.partKey || '');
     var wi = (st.warmupPickIdx === 1 && slots > 1) ? 1 : 0;
-    st.warmups[wi] = { part: part || st.partKey || '', name: name, hint: hint || '2세트 × 15회', done: false };
+    st.warmups[wi] = wzWarmupMakeItem(part || st.partKey || '', name, hint || '2세트 × 15회');
+    st.warmups[wi].part = part || st.partKey || '';
     st.warmupPickOpen = false; st.warmupPickIdx = 0; st.warmupCustom = '';
     st._keepScroll = true;
     wzSaveProgress(st);
@@ -8624,7 +8754,28 @@
     if (v.length > 30) v = v.slice(0, 30);
     wzWarmupSet(st.partKey || '', v, '2세트 × 15회');
   }
-  function wzWarmupToggle(idx) {
+  // 웜업 세트 [완료] → RIR 모달(#wz-warmup-rir-modal) — 보조 세트와 같은 규칙(건너뛰기 가능)
+  function wzWarmupSetDone(idx, setIdx) {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part') return;
+    wzEnsureRirState(st);
+    var wi = Math.round(Number(idx)), si = Math.round(Number(setIdx));
+    if (!(wi >= 0 && wi < wzWarmupSlotCount(st.partKey || ''))) wi = 0;
+    var w = st.warmups[wi];
+    if (!w || !w.name) return;
+    wzWarmupEnsureSets(w);
+    var row = w.sets[si];
+    if (!row) return;
+    var wtTxt = String(row.weight == null ? '' : row.weight).trim().replace(/,/g, '');
+    var wt = numOrNull(wtTxt), rp = numOrNull(row.reps);
+    if (wtTxt !== '' && (wt == null || wt < 0 || wt > 600)) { toast((si + 1) + '세트 무게를 0~600kg 숫자로 입력해 주세요'); return; }
+    if (rp == null || !(rp >= 1 && rp <= 200)) { toast((si + 1) + '세트 횟수를 1~200회 숫자로 입력해 주세요'); return; }
+    st.warmupRirIdx = wi; st.warmupRirSet = si;
+    st._keepScroll = true;
+    renderSheet();
+  }
+  function wzWarmupAddSet(idx) {
     if (!guardEdit()) return;
     var st = sheetState;
     if (!st || st.type !== 'part') return;
@@ -8633,12 +8784,71 @@
     if (!(wi >= 0 && wi < wzWarmupSlotCount(st.partKey || ''))) wi = 0;
     var w = st.warmups[wi];
     if (!w || !w.name) return;
-    w.done = !w.done;
+    wzWarmupEnsureSets(w);
+    if (w.sets.length >= 6) { toast('웜업 세트는 최대 6세트까지예요'); return; }
+    var last = w.sets[w.sets.length - 1] || { weight: '', reps: '15' };
+    w.sets.push({ weight: last.weight != null ? String(last.weight) : '', reps: last.reps != null ? String(last.reps) : '15', done: false, rir: '' });
     st._keepScroll = true;
     wzSaveProgress(st);
     renderSheet();
-    var lbl = wzWarmupSlotLabel(st.partKey || '', wi);
-    toast(w.done ? (lbl + ' 완료 체크') : (lbl + ' 완료 해제'));
+  }
+  function wzWarmupRirModalHTML(st) {
+    if (!(st.warmupRirIdx >= 0) || !(st.warmupRirSet >= 0)) return '';
+    var wi = st.warmupRirIdx;
+    var w = st.warmups && st.warmups[wi];
+    if (!w || !w.name) return '';
+    wzWarmupEnsureSets(w);
+    var row = w.sets && w.sets[st.warmupRirSet];
+    if (!row) return '';
+    var opts = '';
+    for (var i = 0; i < RIR_OPTIONS.length; i++) {
+      var o = RIR_OPTIONS[i];
+      var on = row.rir === o.id;
+      opts += '<button type="button" class="wzs-rir-opt' + (on ? ' on' : '') + '" data-action="wz-warmup-rir-pick" data-choice="' + o.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+        + '<span class="wzs-rir-opt-l">' + esc(o.label) + '</span><span class="wzs-rir-opt-s">' + esc(o.sub) + '</span></button>';
+    }
+    var wTxt = (row.weight == null || String(row.weight).trim() === '') ? '0' : fmtNum(num(row.weight));
+    return '<div class="wzfin-overlay" id="wz-warmup-rir-modal">'
+      + '<div class="wzfin-back" data-action="wz-warmup-rir-skip" aria-hidden="true"></div>'
+      + '<div class="wzfin-card wzk-card" role="dialog" aria-modal="true" aria-labelledby="wz-warmup-rir-title">'
+      + '<div class="wzk-head"><div><h3 class="wzk-title" id="wz-warmup-rir-title">' + esc(wzWarmupSlotLabel(st.partKey || '', wi) + ' ' + (st.warmupRirSet + 1) + '세트 강도가 어땠어요?') + '</h3>'
+      + '<div class="wzk-sub"><span class="wzk-goal">가볍게 몸 풀기 · 15회+</span>'
+      + '<span class="wzk-sevinfo">' + esc(w.name + ' · ' + (isPlateExercise(w.name) ? '한쪽 ' : '') + wTxt + 'kg × ' + fmtNum(Math.round(num(row.reps))) + '회') + '</span></div></div>'
+      + '<button type="button" class="sheet-close" data-action="wz-warmup-rir-skip" aria-label="닫기">✕</button></div>'
+      + '<div class="wzs-rir-opts" role="group" aria-label="세트 강도 선택">' + opts + '</div>'
+      + '<button type="button" class="wzk-skip" data-action="wz-warmup-rir-skip">건너뛰기 · RIR 없이 완료</button>'
+      + '</div></div>';
+  }
+  function wzWarmupRirPick(choiceId) {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part') return;
+    var wi = st.warmupRirIdx, si = st.warmupRirSet;
+    var w = st.warmups && st.warmups[wi];
+    if (!w || !w.sets || !w.sets[si] || !rirOption(choiceId)) return;
+    var row = w.sets[si];
+    row.done = true; row.rir = choiceId;
+    st.warmupRirIdx = -1; st.warmupRirSet = -1;
+    st._keepScroll = true;
+    wzSaveProgress(st);
+    renderSheet();
+    toast(wzWarmupSlotLabel(st.partKey || '', wi) + ' ' + (si + 1) + '세트 완료 · ' + rirOption(choiceId).short);
+  }
+  function wzWarmupRirSkip() {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part') return;
+    var wi = st.warmupRirIdx, si = st.warmupRirSet;
+    var w = st.warmups && st.warmups[wi];
+    if (!w || !w.sets || !w.sets[si]) { st.warmupRirIdx = -1; st.warmupRirSet = -1; return; }
+    var row = w.sets[si];
+    row.done = true;
+    var hadRir = !!row.rir;
+    st.warmupRirIdx = -1; st.warmupRirSet = -1;
+    st._keepScroll = true;
+    wzSaveProgress(st);
+    renderSheet();
+    toast(wzWarmupSlotLabel(st.partKey || '', wi) + ' ' + (si + 1) + '세트 완료' + (hadRir ? '' : ' · RIR 없이'));
   }
   function wzWarmupClear(idx) {
     if (!guardEdit()) return;
@@ -8649,6 +8859,7 @@
     if (!(wi >= 0 && wi < wzWarmupSlotCount(st.partKey || ''))) wi = 0;
     if (!st.warmups[wi]) return;
     st.warmups[wi] = null;
+    if (st.warmupRirIdx === wi) { st.warmupRirIdx = -1; st.warmupRirSet = -1; }
     st._keepScroll = true;
     wzSaveProgress(st);
     renderSheet();
@@ -9405,7 +9616,7 @@
       + '<div class="wzs-head"><span class="wzs-role">메인</span>'
       + '<span class="wzs-week">' + esc(weekBadge) + '</span>'
       + '<span class="wzs-main-sub">' + esc(mainName) + ' · ' + modeLbl + '</span>'
-      + (plate ? '<span class="wzs-plate">한쪽 원판</span>' : '')
+      + (plate ? '<span class="wzs-plate">한쪽 원판</span>' : assistUnitBadgeHTML(mainName))
       + '</div>'
       + '<div class="wzs-rows">' + mainRows + '</div>'
       + rirFbHTML
@@ -9429,6 +9640,7 @@
     var modal = (st.finishOpen ? wzFinishModalHTML(st) : '')
       + ((canEdit && st.rirModalSet >= 0) ? wzRirModalHTML(st, lift, tg, week) : '')
       + ((canEdit && !isShoulder && st.warmupPickOpen) ? wzWarmupModalHTML(st, partKey) : '')
+      + ((canEdit && !isShoulder && st.warmupRirIdx >= 0) ? wzWarmupRirModalHTML(st) : '')
       + ((canEdit && !isShoulder && st.assistPickOpen) ? wzAssistPickModalHTML(st, partKey, week) : '')
       + ((canEdit && !isShoulder && st.assistRirSet >= 0) ? wzAssistRirModalHTML(st, week) : '')
       + ((canEdit && isShoulder && st.shPickOpen) ? wzShPickModalHTML(st, week) : '')
@@ -10231,9 +10443,12 @@
       var liftKey = ' data-index="' + i + '" data-lift-id="' + esc(l.id || '') + '"';
       var lkey = l.id || ('@' + i);
       var selected = lkey === prSelectedLiftId;
-      // 대표 종목 변경 버튼만 둔다 — PR 숫자 직접 수정·삭제 버튼과 입력 모달은 없앤다(운동 기록 기반 자동 계산)
+      // 타일 상단: 종목 변경 + PR 직접 수정(본인 인증 상태에서만 · 2026-12-30) — 읽기 전용 열람(viewingUser)에는 숨김
       var changeBtn = editable
-        ? '<button type="button" class="lift-change-btn" data-action="edit-lift"' + liftKey + ' aria-label="' + lname + ' 대표 종목 변경">종목 변경</button>'
+        ? '<span class="pr-tile-btns">'
+          + '<button type="button" class="lift-change-btn lift-pr-edit-btn" data-action="edit-pr"' + liftKey + ' aria-label="' + lname + ' PR 직접 수정 · 무게와 횟수 입력">수정</button>'
+          + '<button type="button" class="lift-change-btn" data-action="edit-lift"' + liftKey + ' aria-label="' + lname + ' 대표 종목 변경">종목 변경</button>'
+          + '</span>'
         : '<span></span>';
       // PR 탭은 최고기록 전용 — 2열 타일: [부위 배지] + 종목명 + 최고기록(총중량 kg × 회) + e1RM(총중량 정수 반올림). 탭하면 성장 그래프로 포커스
       // 원판 종목도 PR 기록·e1RM은 바 20kg 포함 총중량 그대로 표시한다 (한쪽 원판 계산은 운동 탭 목표·세트에서만).
@@ -10268,13 +10483,131 @@
       + '<div class="sec-tools">' + (lifts.length ? '<span class="sec-sub">' + lifts.length + '종목 · 탭하면 성장 그래프</span>' : '')
       + '<button type="button" class="help-dot" data-action="open-cycle-guide" aria-label="4주 주기화 가이드 보기">?</button></div></div>'
       + modeRow
-      + (lifts.length ? '<p class="mini-note pr-auto-note">PR 숫자는 운동 탭 기록의 최고 e1RM으로 자동 계산돼요. 종목은 각 타일의 종목 변경에서 바꿔요.</p><div class="pr-grid">' + liftHTML + '</div>' : '<div class="empty-box">대표운동 PR이 아직 없어요</div>')
+      + (lifts.length ? '<p class="mini-note pr-auto-note">PR 숫자는 운동 탭 기록의 최고 e1RM으로 자동 계산되고, 타일의 수정에서 무게·횟수를 직접 고칠 수도 있어요(e1RM은 자동 계산). 종목은 각 타일의 종목 변경에서 바꿔요.</p><div class="pr-grid">' + liftHTML + '</div>' : '<div class="empty-box">대표운동 PR이 아직 없어요</div>')
       + '</section>';
 
     // 4주 주기화 가이드는 탭 하단 섹션 대신 '?' 도움말 시트로 이동
     // PR 탭 순서: 성장 추이 그래프 카드(상단) → 대표운동 최고기록 수치 목록 카드(하단)
     return growthCard + prCard;
   }
+
+  // ---------- PR 직접 수정 시트 (2026-12-30) ----------
+  // 본인 인증 상태(!viewingUser)에서만 각 대표운동 PR을 무게(kg)·횟수(회)로 직접 고친다. e1RM·TM은 자동 계산.
+  //   · 원판 종목 PR([현재 정의 그대로])은 바 20kg 포함 총중량 — 시트에서 한쪽 원판 무게를 함께 안내한다 (한쪽/총중량 혼동 금지)
+  //   · 저장: lift.pr = {weight, reps, manual:true, date} · lift.history 오늘 날짜 포인트 반영/갱신 · lift.tmAdj 초기화 → e1RM·TM·5/3/1·파워빌딩 목표 즉시 재계산
+  function prEditLift() {
+    var st = sheetState;
+    if (!st || st.type !== 'pr-edit') return null;
+    var list = prLifts();
+    var li = findLiftIndex(st.editIndex, st.editId || '');
+    return li >= 0 ? { lift: list[li], index: li } : null;
+  }
+  function openPrEditSheet(lift, idx) {
+    if (!guardEdit()) return;
+    if (!lift) return;
+    sheetState = { type: 'pr-edit', editIndex: idx, editId: lift.id || '', name: lift.name || '대표운동' };
+    renderSheet();
+  }
+  function prEditIsPlate(lift) { return isPlateExercise(lift); }
+  function prEditIsDumbbell(lift) { return !isPlateExercise(lift) && assistUnitLabel(lift && lift.name) !== ''; }
+  function prEditPreviewData() {
+    var st = sheetState;
+    if (!st || st.type !== 'pr-edit') return null;
+    var cur = prEditLift();
+    if (!cur) return null;
+    var lift = cur.lift;
+    var form = document.getElementById('pr-edit-form');
+    var wRaw = form ? String(formValue(form, 'weight') || '').replace(/,/g, '').trim() : '';
+    var rRaw = form ? String(formValue(form, 'reps') || '').replace(/,/g, '').trim() : '';
+    var w = numOrNull(wRaw), r = numOrNull(rRaw);
+    var plate = isPlateExercise(lift);
+    var e1 = (w != null && w > 0 && r != null && r >= 1) ? e1rmFromWeightReps(w, Math.round(r)) : 0;
+    return { lift: lift, plate: plate, dumbbell: prEditIsDumbbell(lift), w: w, r: r, e1rm: e1, tm: e1 * 0.9, side: plate ? platePerSide(w || 0) : 0 };
+  }
+  function prEditPreviewHTML(d) {
+    if (!d) return '';
+    var ok = d.w != null && d.w > 0 && d.r != null && d.r >= 1;
+    var e1Txt = ok ? (Math.round(d.e1rm) + 'kg') : '—';
+    var tmTxt = ok ? (fmtNum(Math.round(d.tm * 10) / 10) + 'kg') : '—';
+    var out = '<div class="pr-edit-prev-row"><span>e1RM · 추정 1RM</span><b id="pr-edit-e1rm">' + esc(e1Txt) + '</b></div>'
+      + '<div class="pr-edit-prev-row"><span>TM · Training Max (90%)</span><b id="pr-edit-tm">' + esc(tmTxt) + '</b></div>';
+    if (d.plate) {
+      var sideTxt = '—';
+      if (ok) sideTxt = d.w < PLATE_BAR_KG ? '바 20kg보다 무거워야 해요' : (fmtNum(round1(d.side)) + 'kg');
+      out += '<div class="pr-edit-prev-row"><span>한쪽 원판 무게</span><b id="pr-edit-side">' + esc(sideTxt) + '</b></div>';
+    }
+    return out;
+  }
+  function prEditSheetHTML() {
+    var cur = prEditLift();
+    if (!cur) {
+      return '<div class="grabber"></div><div class="sheet-head"><div><h2 class="sheet-title">PR 직접 수정</h2></div>'
+        + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>';
+    }
+    var lift = cur.lift;
+    var eff = liftPR(lift);
+    var plate = isPlateExercise(lift);
+    var dumbbell = prEditIsDumbbell(lift);
+    var hasPr = num(eff.weight) > 0;
+    var wVal = hasPr ? fmtNum(eff.weight) : '';
+    var rVal = hasPr ? String(Math.round(num(eff.reps)) || 1) : '';
+    var wLabel = plate ? '무게 (kg) · 총중량 (바 20kg 포함)' : (dumbbell ? '무게 (kg) · 한쪽 아령 무게' : '무게 (kg)');
+    var subBits = [lift.name || '대표운동'];
+    subBits.push(hasPr ? ('지금 ' + fmtNum(eff.weight) + 'kg × ' + (Math.round(num(eff.reps)) || 1) + '회 · e1RM ' + Math.round(eff.e1rm) + 'kg') : '아직 PR 기록 없음');
+    var basis = plate
+      ? ('원판 종목 · PR은 바 20kg 포함 총중량으로 적어요 (지금 ' + fmtNum(eff.weight > 0 ? eff.weight : 0) + 'kg = 한쪽 원판 ' + fmtNum(round1(platePerSide(eff.weight > 0 ? eff.weight : 0))) + 'kg)')
+      : (dumbbell ? '덤벨 종목 · 한쪽 아령 무게 기준으로 적어요 · e1RM은 자동 계산(무게 × (1 + 횟수 ÷ 30))' : 'e1RM = 무게 × (1 + 횟수 ÷ 30) · TM = e1RM × 90% 자동 계산');
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title" id="pr-edit-title">PR 직접 수정</h2>'
+      + '<div class="sheet-sub">' + esc(subBits.join(' · ')) + '</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<form id="pr-edit-form" class="form" autocomplete="off" novalidate>'
+      + '<div class="pr-edit-basis" id="pr-edit-basis">' + esc(basis) + '</div>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>' + esc(wLabel) + '</span><input name="weight" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="' + (plate ? '총중량 kg' : 'kg') + '" value="' + esc(wVal) + '" aria-label="' + esc(lift.name + ' PR ' + (plate ? '총중량 kg' : '무게 kg')) + '"></label>'
+      + '<label class="field"><span>횟수 (회)</span><input name="reps" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="회" value="' + esc(rVal) + '" aria-label="' + esc(lift.name + ' PR 횟수 회') + '"></label>'
+      + '</div>'
+      + '<div class="pr-edit-prev" id="pr-edit-prev"></div>'
+      + '<div class="field-error" id="pr-edit-error"></div>'
+      + '<button type="submit" class="btn-primary" id="pr-edit-submit">PR 저장하기</button>'
+      + '</form>'
+      + '</div>';
+  }
+  function updatePrEditPreview() {
+    var el = document.getElementById('pr-edit-prev');
+    if (el) el.innerHTML = prEditPreviewHTML(prEditPreviewData());
+    var err = document.getElementById('pr-edit-error');
+    if (err) err.textContent = '';
+  }
+  function handlePrEditSubmit(form) {
+    if (!guardEdit()) return;
+    var cur = prEditLift();
+    if (!cur) { toast('수정할 대표운동을 찾지 못했어요'); closeSheet(); render(); return; }
+    var lift = cur.lift;
+    var wRaw = String(formValue(form, 'weight') || '').replace(/,/g, '').trim();
+    var rRaw = String(formValue(form, 'reps') || '').replace(/,/g, '').trim();
+    var w = numOrNull(wRaw), r = numOrNull(rRaw);
+    if (w == null || !(w > 0) || w > 500) { setFormError('pr-edit-error', '무게는 0~500kg 숫자로 입력해 주세요'); if (form.elements.weight) form.elements.weight.focus(); return; }
+    if (r == null || !(r >= 1 && r <= 30)) { setFormError('pr-edit-error', '횟수는 1~30회 숫자로 입력해 주세요'); if (form.elements.reps) form.elements.reps.focus(); return; }
+    var plate = isPlateExercise(lift);
+    if (plate && w < PLATE_BAR_KG) { setFormError('pr-edit-error', '원판 종목은 바 20kg보다 무거운 총중량을 입력해 주세요 (한쪽 원판 = (총중량 − 20) ÷ 2)'); return; }
+    w = Math.round(w * 10) / 10; r = Math.round(r);
+    lift.pr = { weight: w, reps: r, manual: true, date: todayStr(), updatedAt: nowIso() };
+    lift.tmAdj = null; // 직접 고친 PR 기준으로 TM(e1RM × 90%)부터 다시 계산
+    pushLiftHistory(lift, w, r); // 오늘 날짜 히스토리 포인트 반영/갱신 → 성장 그래프·e1RM 즉시 반영
+    lift.updatedAt = nowIso();
+    invalidateLiftAutoPr();
+    if (lift.id) prSelectedLiftId = lift.id;
+    persistUser();
+    if (MODE !== 'multi') saveLocal();
+    closeSheet();
+    render();
+    var e1 = e1rmFromWeightReps(w, r);
+    var sideTxt = plate ? (' · 한쪽 원판 ' + fmtNum(round1(platePerSide(w))) + 'kg') : '';
+    toast(lift.name + ' PR 수정 · ' + fmtNum(w) + 'kg × ' + r + '회 · e1RM ' + Math.round(e1) + 'kg · TM ' + fmtNum(Math.round(e1 * 0.9 * 10) / 10) + 'kg' + sideTxt);
+  }
+
 
   // ---------- 체성분 탭 ----------
   var INBODY_METRICS = {
@@ -10582,11 +10915,22 @@
     var ent = liftAutoPrData()[liftPrKey(lift, lifts.indexOf(lift))];
     return ent ? ent.best : null;
   }
-  // 표시·계산에 쓰는 유효 PR — 운동 기록 최고 e1RM > 초기 PR이면 그 기록, 아니면 기존 기준값
+  // 표시·계산에 쓰는 유효 PR — 직접 수정한 PR(manual)은 수정일 이후 운동 기록이 더 높을 때만 덮어쓴다(2026-12-30)
+  //   manual 이 없는 기존 기록은 그대로: 운동 기록 최고 e1RM > 초기 PR이면 자동 기록 우선
   function liftPR(lift) {
     var base = (lift && lift.pr) || {};
     var bw = num(base.weight), br = num(base.reps);
     var baseE = bw > 0 ? e1rmFromWeightReps(bw, br > 0 ? br : 1) : 0;
+    if (base.manual && base.date) {
+      var liftsAll = (DATA && DATA.program && Array.isArray(DATA.program.lifts)) ? DATA.program.lifts : [];
+      var ent = liftAutoPrData()[liftPrKey(lift, liftsAll.indexOf(lift))];
+      var later = null;
+      if (ent && ent.list) ent.list.forEach(function (p) {
+        if (p.date > base.date && p.e1rm > baseE + 1e-9 && (!later || p.e1rm > later.e1rm + 1e-9)) later = p;
+      });
+      if (later) return { weight: later.weight, reps: later.reps, e1rm: later.e1rm, auto: true, date: later.date };
+      return { weight: bw, reps: br, e1rm: baseE, auto: false, manual: true };
+    }
     var auto = liftAutoPRBest(lift);
     if (auto && auto.e1rm > baseE + 1e-9) return { weight: auto.weight, reps: auto.reps, e1rm: auto.e1rm, auto: true, date: auto.date };
     return { weight: bw, reps: br, e1rm: baseE, auto: false };
@@ -15453,6 +15797,7 @@
     if (st.type === 'food') return st.editId ? '식단 수정' : '식단 추가';
     if (st.type === 'workout') return st.editId ? '운동 수정' : '운동 추가';
     if (st.type === 'lift') return st.editIndex != null ? '대표 종목 변경' : '대표운동';
+    if (st.type === 'pr-edit') return 'PR 직접 수정';
     if (st.type === 'inbody') return st.editId ? '인바디 기록 수정' : '인바디 기록 추가';
     if (st.type === 'goal') return goalConfiguredNow() ? '목표 수정' : '목표 설정';
     if (st.type === 'yest-weight') return '어제 체중 입력';
@@ -15494,6 +15839,7 @@
     sheet.classList.toggle('sheet-ai', sheetState.type === 'ai');
     sheet.innerHTML = sheetState.type === 'food' ? foodSheetHTML()
       : sheetState.type === 'lift' ? liftSheetHTML()
+      : sheetState.type === 'pr-edit' ? prEditSheetHTML()
       : sheetState.type === 'inbody' ? inbodySheetHTML()
       : sheetState.type === 'workout' ? workoutSheetHTML()
       : sheetState.type === 'goal' ? goalSheetHTML()
@@ -15518,6 +15864,7 @@
     sheetState._keepScroll = false;
     if (sheetState.type === 'goal') updateGoalPreview(true);
     if (sheetState.type === 'lift') updateLiftPlateUI();
+    if (sheetState.type === 'pr-edit') updatePrEditPreview();
     if (sheetState.type === 'workout') updateWorkoutHints();
     if (sheetState.type === 'ai') { var aiMsgsEl = document.getElementById('ai-msgs'); if (aiMsgsEl) aiMsgsEl.scrollTop = aiMsgsEl.scrollHeight; }
   }
@@ -16644,7 +16991,7 @@
     }
     if (action === 'open-part-routine') {
       // 히어로에서 고른 부위(partKey) 그대로만 연다 — 예정 운동 workoutId 연결 없음
-      sheetState = { type: 'part', partKey: el.dataset.partKey || '', liftId: el.dataset.liftId || '', label: el.dataset.label || '', sets: null, startedAt: 0, finishOpen: false, finishMin: 0, rirModalSet: -1, rirFeedback: null, assists: [null, null, null], warmups: [null, null], warmupPickOpen: false, warmupPickIdx: 0, warmupCustom: '', assistPickOpen: false, assistGroup: '', assistPickTarget: -1, assistRirSet: -1, assistRirItem: -1 };
+      sheetState = { type: 'part', partKey: el.dataset.partKey || '', liftId: el.dataset.liftId || '', label: el.dataset.label || '', sets: null, startedAt: 0, finishOpen: false, finishMin: 0, rirModalSet: -1, rirFeedback: null, assists: [null, null, null], warmups: [null, null], warmupPickOpen: false, warmupPickIdx: 0, warmupCustom: '', warmupRirIdx: -1, warmupRirSet: -1, assistPickOpen: false, assistGroup: '', assistPickTarget: -1, assistRirSet: -1, assistRirItem: -1 };
       var restoredWz = wzLoadProgress(sheetState); // 하던 메인 3세트 입력값·경과 시간 복구
       if (!restoredWz) sheetState.startedAt = Date.now();
       renderSheet();
@@ -16661,7 +17008,10 @@
     if (action === 'wz-warmup-close') { wzWarmupClose(); return; }
     if (action === 'wz-warmup-pick') { wzWarmupPick(el.dataset.name || '', el.dataset.hint || ''); return; }
     if (action === 'wz-warmup-custom') { wzWarmupCustomApply(); return; }
-    if (action === 'wz-warmup-toggle') { wzWarmupToggle(Number(el.dataset.idx)); return; }
+    if (action === 'wz-warmup-set-done') { wzWarmupSetDone(el.dataset.idx, el.dataset.set); return; }
+    if (action === 'wz-warmup-addset') { wzWarmupAddSet(el.dataset.idx); return; }
+    if (action === 'wz-warmup-rir-pick') { wzWarmupRirPick(el.dataset.choice || ''); return; }
+    if (action === 'wz-warmup-rir-skip') { wzWarmupRirSkip(); return; }
     if (action === 'wz-warmup-clear') { wzWarmupClear(Number(el.dataset.idx)); return; }
     if (action === 'wz-assist-change') { wzAssistPickOpen(Number(el.dataset.idx)); return; }
     if (action === 'wz-assist-pick-close') { wzAssistPickClose(); return; }
@@ -16713,6 +17063,11 @@
     if (action === 'edit-lift') {
       var liftIdx = findLiftIndex(el.dataset.index, el.dataset.liftId || '');
       if (liftIdx >= 0) openLiftSheet(prLifts()[liftIdx], liftIdx);
+      return;
+    }
+    if (action === 'edit-pr') {
+      var prIdx = findLiftIndex(el.dataset.index, el.dataset.liftId || '');
+      if (prIdx >= 0) openPrEditSheet(prLifts()[prIdx], prIdx);
       return;
     }
     if (action === 'del-lift') { deleteLift(el.dataset.index, el.dataset.liftId || ''); return; }
@@ -17171,6 +17526,7 @@
     if (e.target.id === 'food-form') { e.preventDefault(); handleFoodSubmit(e.target); return; }
     if (e.target.id === 'workout-form') { e.preventDefault(); handleWorkoutSubmit(e.target); return; }
     if (e.target.id === 'lift-form') { e.preventDefault(); handleLiftSubmit(e.target); return; }
+    if (e.target.id === 'pr-edit-form') { e.preventDefault(); handlePrEditSubmit(e.target); return; }
     if (e.target.id === 'inbody-form') { e.preventDefault(); handleInbodySubmit(e.target); return; }
     if (e.target.id === 'goal-form') { e.preventDefault(); handleGoalSubmit(e.target); return; }
     if (e.target.id === 'yest-weight-form') { e.preventDefault(); handleYestWeightSubmit(e.target); return; }
@@ -17197,6 +17553,11 @@
 
   document.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'ai-text') { aiChat.input = e.target.value; return; }
+    // PR 직접 수정 시트 — 무게·횟수를 고치면 e1RM·TM·한쪽 원판 미리보기를 즉시 다시 계산 (2026-12-30)
+    if (e.target && e.target.closest && e.target.closest('#pr-edit-form')) {
+      updatePrEditPreview();
+      return;
+    }
     // 운동 시간 모달 — 큰 숫자 직접 입력(0~120분) → 예상 소모 kcal 즉시 재계산
     if (e.target && e.target.id === 'wz-finish-min-input') {
       var fst = sheetState;
@@ -17238,6 +17599,32 @@
             if (sBtn) { sBtn.classList.remove('done'); sBtn.setAttribute('aria-pressed', 'false'); sBtn.textContent = '완료'; }
           }
           wzSaveProgress(sst);
+        }
+      }
+      return;
+    }
+    // 웜업 세트별 무게·횟수 입력 → 실시간 상태·임시저장 (값이 바뀐 세트의 완료·RIR은 해제 · 2026-12-30)
+    if (e.target && e.target.closest && e.target.closest('#workout-page') && e.target.getAttribute && e.target.getAttribute('data-wz-warmup') != null && e.target.getAttribute('data-wz-warmup-field')) {
+      var wstW = sheetState;
+      if (wstW && wstW.type === 'part' && canEditNow()) {
+        wzEnsureRirState(wstW);
+        var wIdx = parseInt(e.target.getAttribute('data-wz-warmup'), 10);
+        var wSet = parseInt(e.target.getAttribute('data-wz-warmup-set'), 10);
+        var wField = e.target.getAttribute('data-wz-warmup-field');
+        var wObj = wstW.warmups[wIdx];
+        if (wObj && wObj.name) {
+          wzWarmupEnsureSets(wObj);
+          if (wObj.sets && wObj.sets[wSet] && (wField === 'weight' || wField === 'reps')) {
+            wObj.sets[wSet][wField] = e.target.value;
+            if (wObj.sets[wSet].done || wObj.sets[wSet].rir) {
+              wObj.sets[wSet].done = false; wObj.sets[wSet].rir = '';
+              var wBtn = document.querySelector('#workout-page .wzs-warmup-item[data-warmup-idx="' + wIdx + '"] .wzs-done[data-set="' + wSet + '"]');
+              if (wBtn) { wBtn.classList.remove('done'); wBtn.setAttribute('aria-pressed', 'false'); wBtn.textContent = '완료'; }
+              var wCnt = document.querySelector('#workout-page .wzs-warmup-item[data-warmup-idx="' + wIdx + '"] .wzs-assist-count');
+              if (wCnt) wCnt.textContent = wzWarmupDoneCount(wObj) + '/' + wObj.sets.length + '세트';
+            }
+            wzSaveProgress(wstW);
+          }
         }
       }
       return;
