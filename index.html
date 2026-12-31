@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="득근득근">
 <meta name="theme-color" content="#FFFFFF">
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-1332">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-1332">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-1332">
-<link rel="manifest" href="manifest.json?v=20261231-1332">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-1405">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-1405">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-1405">
+<link rel="manifest" href="manifest.json?v=20261231-1405">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v10">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261231-1332">
+<meta name="app-version" content="20261231-1405">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2972,12 +2972,22 @@
   .sh-item-card .wzs-assist-x { margin-left: 0; }
   /* 무게 기준 배지 — '한 손' = 한쪽 아령 무게 · '한쪽' = 한쪽 무게 (2026-12-30) */
   .wzs-unit-badge { flex: 0 0 auto; padding: 1px 6px; border: 1px solid var(--accent); border-radius: 0; color: var(--accent); font-size: 10px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.4; white-space: nowrap; }
-  /* 공식 기구 썸네일 (세종 프리셋 · assets/machines 15종, 2026-12-31 2차) — 종목명 왼쪽 작은 둥근 사각, 순백 배경 + 1px var(--line) · object-fit: contain */
+  /* 운동 동작 GIF 썸네일 (2026-12-31 4차 · assets/gifs 83종 · 모든 사이트 공통) — 종목명 왼쪽 작은 둥근 사각, 순백 배경 + 1px var(--line) · object-fit: contain */
   .mach-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: #FFFFFF; border: 1px solid var(--line); overflow: hidden; box-sizing: border-box; }
   .mach-ico img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .mach-ico.lg { width: 44px; height: 44px; border-radius: 10px; }
   .mach-ico.sm { width: 30px; height: 30px; border-radius: 7px; }
   .mach-ico.rt { width: 32px; height: 32px; border-radius: 8px; }
+  .gif-credit { margin: 10px 0 2px; font-size: 10.5px; color: var(--quiet); text-align: center; letter-spacing: -0.01em; }
+  .mach-ico.ex-gif-btn { -webkit-appearance: none; appearance: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; }
+  .mach-ico.ex-gif-btn:active { transform: scale(.95); }
+  .exgif-ov { z-index: 80; align-items: center; padding: 20px; background: rgba(0, 0, 0, .58); }
+  .exgif-sheet { position: relative; display: flex; flex-direction: column; align-items: center; max-width: 90vw; padding: 16px 18px 14px; border-radius: 18px; background: var(--card); color: var(--text); box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
+  .exgif-big { width: 220px; height: 220px; border-radius: 14px; background: #FFFFFF; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .exgif-big img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .exgif-name { margin-top: 8px; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; text-align: center; }
+  .exgif-credit { margin-top: 2px; font-size: 10px; color: var(--quiet); text-align: center; }
+  @media (max-width: 380px) { .exgif-big { width: 190px; height: 190px; } }
   .rt-title .mach-ico { align-self: center; }
   .wzap-ex.has-ico { flex-direction: row; align-items: center; gap: 9px; }
   /* 보조·웜업 카드 헤더 — 썸네일이 붙어도 종목명이 줄어 한 줄로 유지(길면 말줄임) */
@@ -6558,8 +6568,8 @@
         { name: '인클라인 스미스 프레스', tier: 'heavy', ratio: 0.55, unit: '' },
         { name: '딥스', tier: 'mid', ratio: 0, unit: '', cue: '맨몸 · 중량 가능' },
         { name: '덤벨 플라이', tier: 'iso', ratio: 0.12, unit: '한 손' },
-        { name: '케이블 플라이 (하이)', tier: 'mid', ratio: 0.20, prBase: true, unit: '한쪽', reps: '12~15회' },
-        { name: '케이블 플라이 (로우)', tier: 'mid', ratio: 0.15, prBase: true, unit: '한쪽', reps: '12~15회' }
+        { name: '케이블 플라이 (위에서 아래)', tier: 'mid', ratio: 0.20, prBase: true, unit: '한쪽', reps: '12~15회' },
+        { name: '케이블 플라이 (밑에서 위)', tier: 'mid', ratio: 0.15, prBase: true, unit: '한쪽', reps: '12~15회' }
       ]
     },
     '등': {
@@ -6716,9 +6726,13 @@
     '체스트 프레스 머신': ['체스트프레스 머신', '체스트프레스'],
     '체스트프레스': ['체스트 프레스 머신', '체스트프레스 머신'],
     '펙덱플라이 머신': ['펙덱 플라이 머신', '펙덱 플라이', '펙덱플라이'],
-    '케이블 플라이 (하이)': ['케이블 플라이', '케이블 플라이 (하이)'],
-    '케이블 플라이 (미드)': ['케이블 플라이'],
-    '케이블 플라이 (로우)': ['케이블 플라이', '케이블 플라이 (로우)'],
+    // 2026-12-31(4차) 케이블 플라이 3각도 표시명 개편 — 새 이름 → 옛 이름(하이·미드·로우) 별칭으로 과거 기록(assistLogs)·이력·추천·GIF·5kg 판정이 그대로 이어진다
+    '케이블 플라이 (위에서 아래)': ['케이블 플라이 (하이)', '케이블 플라이'],
+    '케이블 플라이 (중간)': ['케이블 플라이 (미드)', '케이블 플라이'],
+    '케이블 플라이 (밑에서 위)': ['케이블 플라이 (로우)', '케이블 플라이'],
+    '케이블 플라이 (하이)': ['케이블 플라이 (위에서 아래)', '케이블 플라이'],
+    '케이블 플라이 (미드)': ['케이블 플라이 (중간)', '케이블 플라이'],
+    '케이블 플라이 (로우)': ['케이블 플라이 (밑에서 위)', '케이블 플라이'],
     '랫풀다운 머신': ['맥그립 랫풀다운', '랫풀다운', '랫풀다운 머신'],
     '시티드 로우 머신': ['로우 머신', '시티드 로우'],
     '로우 머신': ['로우머신'],
@@ -7633,9 +7647,9 @@
   // 사이트 하나를 바꾸면 무게 체계·덤벨 배열·기구 이미지 표시가 한 세트로 함께 움직인다. 저장: DATA.gymSite(Firestore) + localStorage fitness_gym_site_<user>.
   var GYM_SITE_KEYS = ['sejong', 'pohang', 'gwangyang'];
   var GYM_PROFILES = {
-    sejong: { key: 'sejong', label: '세종', measured: true, fiveKg: true, dumbbellArray: true, machineIcons: true, siteNote: '실측 완료 · 5kg 단위 · 보유 덤벨 14종 · 기구 사진 ON', uiBadge: '' },
-    pohang: { key: 'pohang', label: '포항', measured: false, fiveKg: false, dumbbellArray: false, machineIcons: false, siteNote: '일반 헬스장 기준 · 2.5kg 스텝 · 1kg 정수 덤벨 · 기구 사진 OFF', uiBadge: '추후 실측 반영 예정' },
-    gwangyang: { key: 'gwangyang', label: '광양', measured: false, fiveKg: false, dumbbellArray: false, machineIcons: false, siteNote: '일반 헬스장 기준 · 2.5kg 스텝 · 1kg 정수 덤벨 · 기구 사진 OFF', uiBadge: '추후 실측 반영 예정' }
+    sejong: { key: 'sejong', label: '세종', measured: true, fiveKg: true, dumbbellArray: true, machineIcons: true, siteNote: '실측 완료 · 5kg 단위 · 보유 덤벨 14종', uiBadge: '' },
+    pohang: { key: 'pohang', label: '포항', measured: false, fiveKg: false, dumbbellArray: false, machineIcons: false, siteNote: '일반 헬스장 기준 · 2.5kg 스텝 · 1kg 정수 덤벨', uiBadge: '추후 실측 반영 예정' },
+    gwangyang: { key: 'gwangyang', label: '광양', measured: false, fiveKg: false, dumbbellArray: false, machineIcons: false, siteNote: '일반 헬스장 기준 · 2.5kg 스텝 · 1kg 정수 덤벨', uiBadge: '추후 실측 반영 예정' }
   };
   function normalizeGymSite(site) {
     var k = String(site == null ? '' : site).toLowerCase();
@@ -7989,7 +8003,7 @@
   var ASSIST_CATALOG = {
     '가슴': {
       '머신': ['체스트프레스 머신', '펙덱플라이 머신'],
-      '케이블': ['케이블 플라이 (하이)', '케이블 플라이 (미드)', '케이블 플라이 (로우)'],
+      '케이블': ['케이블 플라이 (위에서 아래)', '케이블 플라이 (중간)', '케이블 플라이 (밑에서 위)'],
       '덤벨·기타': ['인클라인 덤벨 프레스', '덤벨 프레스', '덤벨 플라이', '딥스']
     },
     '등': {
@@ -8154,37 +8168,167 @@
     for (var i = ks.length - 1; i >= 0; i--) { if (ks[i] < v - 1e-9) return ks[i]; }
     return ks[0];
   }
-  // ---------- 공식 기구 썸네일 매핑 (2026-12-31 2차 · assets/machines/*.png 15종 · 세종 프리셋에서만 표시) ----------
-  // 제조사 공식 스튜디오 이미지(LEXCO·INSPIRE · 200×200 RGB 순백 PNG) — 덤벨·맨몸·밴드·미매칭 종목은 null.
-  // 우선순위: 스미스(스미스 벤치·스쿼트·바벨로우 등) > 개별 머신 > 벤치프레스 > 파워랙·스쿼트·바벨 > 케이블 계열.
-  var MACHINE_ICON_FILES = ['lat-pulldown', 'seated-row', 'pec-deck', 'prone-leg-curl', 'leg-extension', 'seated-leg-press', 'chest-press-machine', 'row-machine', 'smith-machine', 'power-rack', 'bench-press', 'hyper-extension', 'situp-bench', 'cable-crossover', 'lateral-raise-machine'];
-  function machineIconFor(name) {
-    if (!gymProfile().machineIcons) return null; // 세종 프리셋에서만 기구 썸네일 표시(포항·광양은 실측 전 숨김)
-    var s = String(name == null ? '' : name).replace(/\s+/g, '').toLowerCase();
-    if (!s) return null;
-    if (/덤벨|맨몸|밴드|불가리안|푸시업|딥스|풀업|턱걸이|동적|스트레칭|폼롤러|마사지|사이클|유산소|러닝머신|트레드밀|일립티컬|스텝밀|사일런트/.test(s)) return null;
-    if (s.indexOf('스미스') >= 0 || s.indexOf('클로즈그립') >= 0) return 'smith-machine.png'; // 클로즈그립 벤치도 스미스 머신(IMG_7005)
-    if (/랫풀다운|렛풀다운/.test(s)) return 'lat-pulldown.png';
-    if (/시티드로우|케이블로우|하이로우|롱풀/.test(s) && s.indexOf('업라이트') < 0) return 'seated-row.png';
-    if (s.indexOf('로우머신') >= 0) return 'row-machine.png';
-    if (/펙덱|팩덱|펙트럴/.test(s)) return 'pec-deck.png';
-    if (s.indexOf('레그프레스') >= 0) return 'seated-leg-press.png';
-    if (s.indexOf('레그익스텐션') >= 0) return 'leg-extension.png';
-    if (/레그컬|프론레그|라잉레그/.test(s)) return 'prone-leg-curl.png';
-    if (s.indexOf('체스트프레스') >= 0) return 'chest-press-machine.png';
-    if (/사레레머신|사이드레터럴레이즈머신|레터럴레이즈머신/.test(s)) return 'lateral-raise-machine.png';
-    if (/하이퍼익스텐션|백익스텐션/.test(s)) return 'hyper-extension.png';
-    if (/싯업|크런치/.test(s)) return 'situp-bench.png';
-    if (/벤치프레스|평벤치|벤치/.test(s)) return 'bench-press.png';
-    if (/파워랙|스쿼트|바벨|데드리프트|밀리터리프레스/.test(s)) return 'power-rack.png';
-    if (/케이블|페이스풀|푸시다운|푸쉬다운/.test(s)) return 'cable-crossover.png';
+  // ---------- 운동 동작 GIF 매핑 (2026-12-31 4차 · assets/gifs/*.gif 83종 · © Gym visual / hasaneyldrm/exercises-dataset) ----------
+  // 흰 배경 · 타깃 근육 빨간 표시 · 180×180 반복 GIF — 모든 헬스장 사이트(세종·포항·광양) 공통 표시.
+  // 기구 모델 사진(assets/machines 15종) 대신 보편 운동 동작으로 통일 — 모델 PNG는 git history에만 남기고 미참조.
+  // 같은 동작은 여러 이름이 공유하고(케이블 플라이 = 중간 · 펙덱 플라이 = 펙덱플라이 머신), 매칭 없는 직접 입력 종목만 null.
+  var EXERCISE_GIFS = {
+    'EZ바 리버스 컬': '0451-ez-barbell-reverse-grip-curl',
+    'EZ바 컬': '0447-ez-barbell-curl',
+    '가벼운 덤벨 RDL': '1459-dumbbell-romanian-deadlift',
+    '가벼운 덤벨 로우': '0293-dumbbell-bent-over-row',
+    '가벼운 덤벨 숄더 프레스': '0405-dumbbell-seated-shoulder-press',
+    '가벼운 덤벨 컬': '0294-dumbbell-biceps-curl',
+    '가벼운 레그 프레스': '0739-sled-45-leg-press',
+    '가벼운 로프 푸시다운': '0200-cable-pushdown-with-rope-attachment',
+    '가벼운 바 푸시다운': '0241-cable-triceps-pushdown-v-bar',
+    '가벼운 사레레': '0334-dumbbell-lateral-raise',
+    '가벼운 사이클': '0798-stationary-bike-walk',
+    '가벼운 시티드 로우': '0861-cable-seated-row',
+    '가벼운 오버헤드 익스텐션': '0194-cable-overhead-triceps-extension-rope-attachment',
+    '가벼운 케이블 컬': '0868-cable-curl',
+    '가벼운 해머 컬': '0313-dumbbell-hammer-curl',
+    '계단 오르기': '2311-walking-on-stepmill',
+    '덤벨 RDL': '1459-dumbbell-romanian-deadlift',
+    '덤벨 사레레': '0334-dumbbell-lateral-raise',
+    '덤벨 숄더 프레스': '0405-dumbbell-seated-shoulder-press',
+    '덤벨 오버헤드 익스텐션': '2188-dumbbell-seated-triceps-extension',
+    '덤벨 컬': '0294-dumbbell-biceps-curl',
+    '덤벨 킥백': '0333-dumbbell-kickback',
+    '덤벨 프레스': '0289-dumbbell-bench-press',
+    '덤벨 플라이': '0308-dumbbell-fly',
+    '동적 스트레칭': '1604-world-greatest-stretch',
+    '딥스': '0251-chest-dip',
+    '라잉 트라이셉스 익스텐션 (스컬크러셔)': '0060-barbell-lying-triceps-extension-skull-crusher',
+    '라잉 트라이셉스 익스텐션(스컬크러셔)': '0060-barbell-lying-triceps-extension-skull-crusher',
+    '랫풀다운': '0198-cable-pulldown',
+    '랫풀다운 머신': '0579-lever-front-pulldown',
+    '레그 익스텐션': '0585-lever-leg-extension',
+    '레그 컬': '0586-lever-lying-leg-curl',
+    '레그 프레스': '0739-sled-45-leg-press',
+    '레그프레스 카프 레이즈': '1385-lever-seated-squat-calf-raise-on-leg-press-machine',
+    '로우 머신': '1350-lever-seated-row',
+    '로프 푸쉬다운': '0200-cable-pushdown-with-rope-attachment',
+    '로프 푸시다운': '0200-cable-pushdown-with-rope-attachment',
+    '루마니안 데드리프트': '0085-barbell-romanian-deadlift',
+    '리버스 펙덱 플라이': '0602-lever-seated-reverse-fly',
+    '맥그립 랫풀다운': '2616-cable-lateral-pulldown-with-v-bar',
+    '밀리터리 프레스': '1457-barbell-standing-wide-military-press',
+    '맨몸 스쿼트': '0852-weighted-squat',
+    '바 푸시다운': '0241-cable-triceps-pushdown-v-bar',
+    '바벨 컬': '0031-barbell-curl',
+    '바벨로우': '0027-barbell-bent-over-row',
+    '밴드 바이셉 컬': '0968-band-alternating-biceps-curl',
+    '밴드 숄더 웜업': '1017-band-y-raise',
+    '밴드 웜업': '1022-band-standing-rear-delt-row',
+    '밴드 체스트 오픈': '0993-band-reverse-fly',
+    '밴드 풀 어파트': '0993-band-reverse-fly',
+    '벤치 딥스': '0129-bench-dip-knees-bent',
+    '벤치프레스': '0025-barbell-bench-press',
+    '불가리안 스플릿 스쿼트': '0410-dumbbell-single-leg-split-squat',
+    '빈 봉 벤치프레스': '0025-barbell-bench-press',
+    '사레레 머신': '0584-lever-lateral-raise',
+    '사이드 레터럴 레이즈': '0334-dumbbell-lateral-raise',
+    '사이드 레터럴 레이즈 머신': '0584-lever-lateral-raise',
+    '스미스 바벨로우': '1359-smith-bent-over-row',
+    '스미스 벤치프레스': '0748-smith-bench-press',
+    '스미스 숄더 프레스': '0765-smith-seated-shoulder-press',
+    '스미스 스쿼트': '0770-smith-squat',
+    '스미스 카프 레이즈': '0773-smith-standing-leg-calf-raise',
+    '스미스머신 런지': '0769-smith-sprint-lunge',
+    '스쿼트': '0043-barbell-full-squat',
+    '스탠딩 밀리터리 프레스': '1457-barbell-standing-wide-military-press',
+    '스트레이트 암 풀다운': '0238-cable-straight-arm-pulldown',
+    '시티드 로우 머신': '1350-lever-seated-row',
+    '시티드 벤트오버 덤벨 레이즈': '0378-dumbbell-rear-fly',
+    '시티드 스미스 숄더': '0765-smith-seated-shoulder-press',
+    '시티드 케이블 로우': '0861-cable-seated-row',
+    '싱글 레그 프레스': '1425-sled-45-degrees-one-leg-press',
+    '오버헤드 케이블 트라이셉스 익스텐션': '0194-cable-overhead-triceps-extension-rope-attachment',
+    '오버헤드 트라이셉스 익스텐션': '0194-cable-overhead-triceps-extension-rope-attachment',
+    '와이드 랫풀다운': '0197-cable-pulldown-pro-lat-bar',
+    '원레그 레그프레스': '1425-sled-45-degrees-one-leg-press',
+    '원암 덤벨 로우': '0292-dumbbell-one-arm-bent-over-row',
+    '원암 랫풀다운': '3563-cable-one-arm-pulldown',
+    '원암 케이블 랫풀다운': '3563-cable-one-arm-pulldown',
+    '원암 케이블 로우': '0214-cable-seated-one-arm-alternate-row',
+    '원암 케이블 사레레': '0192-cable-one-arm-lateral-raise',
+    '원암 케이블 익스텐션': '1723-cable-one-arm-tricep-pushdown',
+    '원암 케이블 하이 로우': '0193-cable-one-arm-straight-back-high-row-kneeling',
+    '원암 케이블 하이로우': '0193-cable-one-arm-straight-back-high-row-kneeling',
+    '인클라인 덤벨 컬': '0318-dumbbell-incline-curl',
+    '인클라인 덤벨 프레스': '0314-dumbbell-incline-bench-press',
+    '인클라인 스미스 프레스': '0757-smith-incline-bench-press',
+    '체스트 프레스 머신': '0577-lever-chest-press',
+    '체스트프레스 머신': '0577-lever-chest-press',
+    '카프 레이즈': '1373-bodyweight-standing-calf-raise',
+    '컨센트레이션 컬': '0297-dumbbell-concentration-curl',
+    '케이블 글루트 킥백': '0228-cable-standing-hip-extension',
+    '케이블 로우': '0861-cable-seated-row',
+    '케이블 리버스 플라이': '0154-cable-cross-over-revers-fly',
+    '케이블 리어 델트 플라이': '0154-cable-cross-over-revers-fly',
+    '케이블 바 컬': '0868-cable-curl',
+    '케이블 사레레': '0178-cable-lateral-raise',
+    '케이블 암 풀다운': '0238-cable-straight-arm-pulldown',
+    '케이블 업라이트 로우': '0246-cable-upright-row',
+    '케이블 컬': '0868-cable-curl',
+    '케이블 페이스 풀': '0203-cable-rear-delt-row-with-rope',
+    '케이블 푸쉬다운': '0201-cable-pushdown',
+    '케이블 풀스루': '0196-cable-pull-through-with-rope',
+    '케이블 플라이': '0188-cable-middle-fly',
+    '케이블 플라이 (밑에서 위)': '0179-cable-low-fly',
+    '케이블 플라이 (위에서 아래)': '0227-cable-standing-fly',
+    '케이블 플라이 (중간)': '0188-cable-middle-fly',
+    '케이블 해머 컬': '0165-cable-hammer-curl-with-rope',
+    '클로즈그립 벤치': '0751-smith-close-grip-bench-press',
+    '턱걸이(풀업)': '0652-pull-up',
+    '페이스 풀': '0203-cable-rear-delt-row-with-rope',
+    '펙덱 플라이': '0596-lever-seated-fly',
+    '펙덱플라이': '0596-lever-seated-fly',
+    '펙덱플라이 머신': '0596-lever-seated-fly',
+    '폼롤러 · 마사지볼': '2208-roller-back-stretch',
+    '푸시업': '0662-push-up',
+    '푸시업 · 빈 봉': '0662-push-up',
+    '풀업': '0652-pull-up',
+    '해머 컬': '0313-dumbbell-hammer-curl',
+  };
+  function exerciseGifNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, '').replace(/[()（）]/g, ''); }
+  // 종목명 → GIF 슬러그. 정확한 이름 → ASSIST_ALIASES(옛 이름 포함: 케이블 플라이 (하이)→(위에서 아래)) → 공백·괄호 무시 이름 순.
+  function exerciseGifFor(name) {
+    var n = String(name == null ? '' : name).trim();
+    if (!n) return null;
+    if (EXERCISE_GIFS[n]) return EXERCISE_GIFS[n];
+    var al = (typeof ASSIST_ALIASES !== 'undefined' && ASSIST_ALIASES && ASSIST_ALIASES[n]) ? ASSIST_ALIASES[n] : [];
+    for (var i = 0; i < al.length; i++) { if (EXERCISE_GIFS[al[i]]) return EXERCISE_GIFS[al[i]]; }
+    var key = exerciseGifNorm(n), ks = Object.keys(EXERCISE_GIFS);
+    for (var j = 0; j < ks.length; j++) { if (exerciseGifNorm(ks[j]) === key) return EXERCISE_GIFS[ks[j]]; }
     return null;
   }
-  // 종목명 왼쪽 작은 둥근 사각 썸네일 — 순백 배경 + 1px 테두리(var(--line)) · object-fit: contain. class: '' 34px · 'lg' 44px(위저드 헤더) · 'sm' 30px(피커 행)
+  // 이전 함수 이름 호환 — machineIconFor(name) = exerciseGifFor(name)
+  function machineIconFor(name) { return exerciseGifFor(name); }
+  // 종목명 옆 둥근 사각 썸네일 — 순백 배경 + 1px 테두리(var(--line)) + object-fit: contain 반복 GIF.
+  //   class: '' 34px(보조·웜업·어깨 카드 헤더) · 'lg' 44px(메인 카드 헤더) · 'sm' 30px(피커·온보딩 선택지) · 'rt' 32px(루틴 목록)
+  //   카드 헤더('' · 'lg')는 탭하면 큰 미리보기(ex-gif-open) — 피커·온보딩('sm')은 바깥 버튼과 겹치지 않게 표시 전용 span.
   function machineIconHTML(name, cls) {
-    var f = machineIconFor(name);
-    if (!f) return '';
-    return '<span class="mach-ico' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><img src="assets/machines/' + f + '" alt="" loading="lazy" decoding="async"></span>';
+    var slug = exerciseGifFor(name);
+    if (!slug) return '';
+    var img = '<img src="assets/gifs/' + slug + '.gif" alt="" loading="lazy" decoding="async">';
+    var base = 'mach-ico ex-gif' + (cls ? ' ' + cls : '');
+    if (!cls || cls === 'lg') {
+      return '<button type="button" class="' + base + ' ex-gif-btn" data-action="ex-gif-open" data-name="' + esc(name) + '" aria-label="' + esc(name) + ' 동작 크게 보기">' + img + '</button>';
+    }
+    return '<span class="' + base + '" aria-hidden="true">' + img + '</span>';
+  }
+  // 운동 중 큰 미리보기 오버레이 — 220px 반복 GIF + 종목명 + © Gym visual 출처 (탭하면 닫힘)
+  function exGifPreviewHTML(name) {
+    var slug = exerciseGifFor(name);
+    if (!slug) return '';
+    return '<div class="wzfin-overlay exgif-ov" id="wz-ex-gif-preview" data-action="ex-gif-close" role="dialog" aria-modal="true" aria-label="' + esc(name) + ' 동작 미리보기">'
+      + '<div class="exgif-sheet">'
+      + '<div class="exgif-big"><img src="assets/gifs/' + slug + '.gif" alt="' + esc(name) + ' 동작" loading="lazy" decoding="async"></div>'
+      + '<div class="exgif-name">' + esc(name) + '</div>'
+      + '<div class="exgif-credit">운동 동작 이미지: © Gym visual (https://gymvisual.com/)</div>'
+      + '</div></div>';
   }
   // 종목 규격 반올림 — 덤벨: 보유 덤벨 배열(GYM_DUMBBELL_KGS) 스냅 + 방향(up=올림 · down=내림 · near=가까운 쪽), 그 외: 기존 step 반올림(2.5/5/10kg)
   function assistWeightRound(name, rawWeight, dir, step) {
@@ -9845,7 +9989,8 @@
       + ((canEdit && !isShoulder && st.assistPickOpen) ? wzAssistPickModalHTML(st, partKey, week) : '')
       + ((canEdit && !isShoulder && st.assistRirSet >= 0) ? wzAssistRirModalHTML(st, week) : '')
       + ((canEdit && isShoulder && st.shPickOpen) ? wzShPickModalHTML(st, week) : '')
-      + ((canEdit && isShoulder && st.shRirSet >= 0) ? wzShRirModalHTML(st) : '');
+      + ((canEdit && isShoulder && st.shRirSet >= 0) ? wzShRirModalHTML(st) : '')
+      + (st.exGifName ? exGifPreviewHTML(st.exGifName) : '');
     return head + '<div class="wz-page-scroll wzs-scroll" id="wz-page-scroll">' + linkNote + cards + note + '</div>' + foot + modal;
   }
 
@@ -13650,6 +13795,7 @@
           '하루 <b>대표운동 1개만</b> 기록 (나머진 감으로!)',
           '<b>주차별 무게·세트/횟수</b>(디로딩 가볍게)만 맞추기'
         ])
+      + '<p class="gif-credit">운동 동작 이미지: © Gym visual (https://gymvisual.com/)</p>'
       + '<label class="ag-hide"><input type="checkbox" id="app-guide-hide-chk"' + (hideChk ? ' checked' : '') + '><span>일주일 동안 보지 않기 (7일 뒤 다시 안내)</span></label>'
       + '<button type="button" class="btn-primary" data-action="app-guide-close" aria-label="가이드 확인하고 닫기">확인</button>'
       + '</div>';
@@ -13810,7 +13956,7 @@
       + '<button type="button" class="ob-later" data-action="onboarding-later" aria-label="나중에">나중에</button></div>'
       + '<div class="sheet-body ob-body">'
       + '<div class="ob-sec" data-ob-row="site">'
-      + '<div class="ob-sec-h"><span class="ob-sec-t">헬스장 사이트</span><span class="ob-sec-s">무게 단위 · 덤벨 · 기구 사진</span></div>'
+      + '<div class="ob-sec-h"><span class="ob-sec-t">헬스장 사이트</span><span class="ob-sec-s">무게 단위 · 덤벨 · 동작 GIF</span></div>'
       + '<div class="ob-seg" role="group" aria-label="헬스장 사이트">' + seg + '</div>'
       + '<div class="ob-site-note' + (GYM_PROFILES[site].measured ? '' : ' pending') + '" id="ob-site-note">' + obSiteNoteHTML(site) + '</div>'
       + '</div>'
@@ -13904,6 +14050,7 @@
       + '<div class="sec-label">내 공유 주소</div>'
       + '<code class="sheet-code" id="share-url">' + esc(url) + '</code>'
       + '<p class="sheet-note">' + (fbReady ? '이 주소를 지인에게 공유하면 같은 기록을 봐요. 다른 사람은 PIN을 입력해야 열 수 있어요.' : 'Firebase 설정 전에는 이 브라우저(기기)에만 저장돼요.') + '</p>'
+      + '<p class="gif-credit">운동 동작 이미지: © Gym visual (https://gymvisual.com/)</p>'
       + '</div>';
   }
 
@@ -16222,7 +16369,6 @@
       : sheetState.type === 'admin-users' ? adminUsersSheetHTML()
       : sheetState.type === 'onboarding' ? onboardingSheetHTML()
       : accountSheetHTML();
-    sheet.classList.toggle('ob-no-ico', sheetState.type === 'onboarding' && !GYM_PROFILES[normalizeGymSite(sheetState.site)].machineIcons);
     overlay.hidden = false;
     requestAnimationFrame(function () { overlay.classList.add('open'); });
     document.body.classList.add('sheet-open');
@@ -17306,7 +17452,6 @@
           var on = normalizeGymSite(b.dataset.obSite) === obs;
           b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
-        obSheet.classList.toggle('ob-no-ico', !GYM_PROFILES[obs].machineIcons);
       }
       var obNote = document.getElementById('ob-site-note');
       if (obNote) { obNote.innerHTML = obSiteNoteHTML(obs); obNote.classList.toggle('pending', !GYM_PROFILES[obs].measured); }
@@ -17421,6 +17566,19 @@
       return;
     }
     if (action === 'wz-exit') { wzExit(); return; }
+    if (action === 'ex-gif-open') {
+      // 카드 헤더 GIF 썸네일 탭 — 큰 미리보기(220px 반복 GIF + 종목명 + © Gym visual)
+      var stg = sheetState;
+      if (!stg || stg.type !== 'part') return;
+      var gname = el.dataset.name || '';
+      if (!exerciseGifFor(gname)) return;
+      stg.exGifName = gname; stg._keepScroll = true; renderSheet(); return;
+    }
+    if (action === 'ex-gif-close') {
+      var stc = sheetState;
+      if (!stc || stc.type !== 'part' || !stc.exGifName) return;
+      stc.exGifName = ''; stc._keepScroll = true; renderSheet(); return;
+    }
     if (action === 'wz-need-edit') { guardEdit(); return; }
     if (action === 'wz-reset') { wzResetProgress(); return; }
     if (action === 'wz-set-done') { wzSetDone(el.dataset.idx); return; }
