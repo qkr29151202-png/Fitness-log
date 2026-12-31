@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="득근득근">
 <meta name="theme-color" content="#FFFFFF">
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-2103">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-2103">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-2103">
-<link rel="manifest" href="manifest.json?v=20261231-2103">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-2130">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-2130">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-2130">
+<link rel="manifest" href="manifest.json?v=20261231-2130">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v10">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261231-2103">
+<meta name="app-version" content="20261231-2130">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2811,6 +2811,26 @@
   .wzs-finish { border-radius: 2px; }
   .wzfin-card { border-radius: 6px 6px 0 0; }
   .wzfin-step, .wzfin-chip { border-radius: 2px; }
+  /* 하단 2단 — 위 검정 [✓ 운동 끝내기], 아래 작은 빨간 텍스트 보조 [운동 취소] (2026-12-31) */
+  .wzs-foot { display: flex; flex-direction: column; gap: 2px; }
+  .wzs-cancel {
+    width: 100%; height: 32px; margin: 0; padding: 0; border: 0; background: transparent;
+    color: var(--over); font: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em;
+    cursor: pointer; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
+  }
+  .wzs-cancel:active { opacity: .55; }
+  /* 운동 취소 확인 모달 */
+  .wzcx-card { gap: 8px; }
+  .wzcx-title { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.3; color: var(--text); }
+  .wzcx-sub { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.5; color: var(--quiet); word-break: keep-all; }
+  .wzcx-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 6px; }
+  .wzcx-keep { height: 48px; margin: 0; border-radius: 2px; font-size: 14px; font-weight: 800; }
+  .wzcx-ok {
+    height: 48px; margin: 0; padding: 0; border: 0; border-radius: 2px; background: var(--over); color: #FFFFFF;
+    font: inherit; font-size: 14px; font-weight: 900; letter-spacing: -0.01em; cursor: pointer;
+    -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
+  }
+  .wzcx-ok:active, .wzcx-keep:active { transform: scale(.985); }
   .wz-page .wz-now-card { border-radius: 2px; }
 
   /* ---------- 메인 5/3/1·근비대 세트: 세트별 [완료] 버튼 · RIR 팝업 모달 · 주차별 목표 RIR (2026-12-29) ---------- */
@@ -7430,6 +7450,46 @@
     st._keepScroll = true;
     renderSheet();
   }
+  // ---------- 운동 취소 (2026-12-31) ----------
+  // 하단 [운동 취소] → 앱 내 확인 모달(제목·안내·[계속 운동하기]/[운동 취소]) → 확정 시 진행 중 임시저장·타이머만 삭제.
+  // 완료 기록(workouts)·과거 보조 기록(assistLogs)·PR 은 절대 건드리지 않는다. 헤더 [초기화]는 타이머만 00:00(기존 동작 유지).
+  function wzCancelModalHTML() {
+    return '<div class="wzfin-overlay" id="wz-cancel-modal">'
+      + '<div class="wzfin-back" data-action="wz-cancel-close" aria-hidden="true"></div>'
+      + '<div class="wzfin-card wzcx-card" role="dialog" aria-modal="true" aria-labelledby="wz-cancel-title">'
+      + '<h3 class="wzcx-title" id="wz-cancel-title">운동을 취소할까요?</h3>'
+      + '<p class="wzcx-sub">진행 중인 세트 기록과 타이머가 사라지며, 저장되지 않아요.</p>'
+      + '<div class="wzcx-actions">'
+      + '<button type="button" class="btn-secondary wzcx-keep" id="wz-cancel-keep" data-action="wz-cancel-close">계속 운동하기</button>'
+      + '<button type="button" class="wzcx-ok" id="wz-cancel-confirm" data-action="wz-cancel-confirm">운동 취소</button>'
+      + '</div></div></div>';
+  }
+  function wzCancelOpen() {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part') return;
+    st.cancelOpen = true; st.finishOpen = false; st.finishMin = 0;
+    st._keepScroll = true;
+    renderSheet();
+  }
+  function wzCancelClose() {
+    var st = sheetState;
+    if (!st || st.type !== 'part' || !st.cancelOpen) return;
+    st.cancelOpen = false;
+    st._keepScroll = true;
+    renderSheet();
+  }
+  function wzCancelConfirm() {
+    if (!guardEdit()) return;
+    var st = sheetState;
+    if (!st || st.type !== 'part' || !st.cancelOpen) return;
+    wzClearProgress(st); // 오늘 진행 중이던 루틴 임시저장(localStorage progress)만 삭제
+    st.cancelOpen = false; st.finishOpen = false; st.finishMin = 0; st.startedAt = 0;
+    closeSheet(); // 타이머 중지(wzStopTick) + 운동 페이지 닫기 · sheetState = null
+    activeTab = 'workout';
+    render(); // 운동 탭 히어로가 ▶ 루틴 시작 상태로 다시 그려진다
+    toast('운동을 취소했어요');
+  }
   function wzFinishStep(delta) {
     if (!guardEdit()) return;
     var st = sheetState;
@@ -8262,7 +8322,7 @@
   // 같은 동작은 여러 이름이 공유하고(케이블 플라이 = 중간 · 펙덱 플라이 = 펙덱플라이 머신), 매칭 없는 직접 입력 종목만 null.
   // 동작 미디어 캐시 버스터 — 배포마다 app-version과 같은 값으로 올린다(2026-12-31 7차: 흰 배경 WebMateHQ 주력 전환 + SR 잘림 수정).
   //   iOS 사파리/PWA가 옛 GIF·영상 캐시를 계속 쓰지 않도록 모든 영상/포스터/GIF URL 뒤에 ?v=MEDIA_VER 을 붙인다.
-  var MEDIA_VER = '20261231-2103';
+  var MEDIA_VER = '20261231-2130';
   var GIF_VER = MEDIA_VER;   // 이전 이름 호환
   var EXERCISE_GIFS = {
     'EZ바 리버스 컬': '0451-ez-barbell-reverse-grip-curl',
@@ -10101,6 +10161,14 @@
       + '</div></div>';
   }
 
+  // 하단 고정 액션 — 위 검정 [✓ 운동 끝내기], 아래 작은 빨간 텍스트 보조 [운동 취소](본인 인증 상태에서만 노출)
+  function wzFootHTML(canEdit) {
+    return '<div class="wzs-foot">'
+      + '<button type="button" class="btn-primary wzs-finish" data-action="' + (canEdit ? 'wz-finish-open' : 'wz-need-edit') + '"' + (canEdit ? '' : ' aria-disabled="true"') + '>✓ 운동 끝내기</button>'
+      + (canEdit ? '<button type="button" class="wzs-cancel" id="wz-cancel-btn" data-action="wz-cancel-open" aria-label="운동 취소">운동 취소</button>' : '')
+      + '</div>';
+  }
+
   // 올인원 루틴 페이지 본문 — 상단 고정 헤더 · 단일 스크롤(웜업·메인 3세트·보조 1·2·3) · 하단 [✓ 운동 끝내기]
   function partRoutinePageHTML() {
     var st = sheetState || {};
@@ -10135,11 +10203,9 @@
         + '<div class="wzs-guide-lg">' + wzGuideHTML(cGuide) + '</div>'
         + '<div class="wzc-guide-sub">대화 가능한 페이스 · 목표 심박 113~132 bpm (최대심박 60~70%) · 이번 주 ' + count + '회 완료' + (loss ? ' (권장 주 3~4회)' : ' (권장 주 2~3회)') + '</div>'
         + '</section></div>';
-      var cardioFoot = '<div class="wzs-foot">'
-        + '<button type="button" class="btn-primary wzs-finish" data-action="' + (canEdit ? 'wz-finish-open' : 'wz-need-edit') + '"' + (canEdit ? '' : ' aria-disabled="true"') + '>✓ 운동 끝내기</button>'
-        + '</div>';
+      var cardioFoot = wzFootHTML(canEdit);
       var cardioNote = canEdit ? '' : '<div class="rt-foot">읽기 전용 열람 중 · 유산소 기록은 저장되지 않아요</div>';
-      var cardioModal = st.finishOpen ? wzFinishModalHTML(st) : '';
+      var cardioModal = (st.finishOpen ? wzFinishModalHTML(st) : '') + ((canEdit && st.cancelOpen) ? wzCancelModalHTML() : '');
       return head + '<div class="wz-page-scroll wzs-scroll" id="wz-page-scroll">' + cardioBody + cardioNote + '</div>' + cardioFoot + cardioModal;
     }
     var routine = PART_ROUTINES[partKey] || null;
@@ -10226,11 +10292,10 @@
         + (canEdit ? '<div class="wzs-band" data-band="main-assist" aria-hidden="true"></div>' : '')
         + assistCards;
     }
-    var foot = '<div class="wzs-foot">'
-      + '<button type="button" class="btn-primary wzs-finish" data-action="' + (canEdit ? 'wz-finish-open' : 'wz-need-edit') + '"' + (canEdit ? '' : ' aria-disabled="true"') + '>✓ 운동 끝내기</button>'
-      + '</div>';
+    var foot = wzFootHTML(canEdit);
     var note = canEdit ? '' : '<div class="rt-foot">읽기 전용 열람 중 · 세트 기록은 저장되지 않아요</div>';
     var modal = (st.finishOpen ? wzFinishModalHTML(st) : '')
+      + ((canEdit && st.cancelOpen) ? wzCancelModalHTML() : '')
       + ((canEdit && st.rirModalSet >= 0) ? wzRirModalHTML(st, lift, tg, week) : '')
       + ((canEdit && !isShoulder && st.warmupPickOpen) ? wzWarmupModalHTML(st, partKey) : '')
       + ((canEdit && !isShoulder && st.warmupRirIdx >= 0) ? wzWarmupRirModalHTML(st) : '')
@@ -14465,7 +14530,7 @@
       var shP = document.getElementById('sheet');
       if (shP) shP.classList.remove('sheet-ai');
     }
-    sheetState = { type: 'part', partKey: partKey || '', liftId: liftId || '', label: label || '', sets: null, startedAt: 0, finishOpen: false, finishMin: 0, rirModalSet: -1, rirFeedback: null, assists: [null, null, null], warmups: [null, null], warmupPickOpen: false, warmupPickIdx: 0, warmupCustom: '', warmupRirIdx: -1, warmupRirSet: -1, assistPickOpen: false, assistGroup: '', assistPickTarget: -1, assistRirSet: -1, assistRirItem: -1 };
+    sheetState = { type: 'part', partKey: partKey || '', liftId: liftId || '', label: label || '', sets: null, startedAt: 0, finishOpen: false, finishMin: 0, cancelOpen: false, rirModalSet: -1, rirFeedback: null, assists: [null, null, null], warmups: [null, null], warmupPickOpen: false, warmupPickIdx: 0, warmupCustom: '', warmupRirIdx: -1, warmupRirSet: -1, assistPickOpen: false, assistGroup: '', assistPickTarget: -1, assistRirSet: -1, assistRirItem: -1 };
     var restoredWz = wzLoadProgress(sheetState); // 하던 메인 3세트 입력값·경과 시간 복구
     if (!restoredWz) sheetState.startedAt = Date.now();
     if (!restoredWz && sheetState.partKey === '어깨') wzShSeedSetup(sheetState); // 초기 설정에서 고른 어깨 측면·후면 메인운동을 새 루틴 블록에 미리 채움
@@ -18083,6 +18148,9 @@
     if (action === 'wz-assist-rir-skip') { wzAssistRirSkip(); return; }
     if (action === 'wz-finish-open') { wzFinishOpen(); return; }
     if (action === 'wz-finish-close') { wzFinishClose(); return; }
+    if (action === 'wz-cancel-open') { wzCancelOpen(); return; }
+    if (action === 'wz-cancel-close') { wzCancelClose(); return; }
+    if (action === 'wz-cancel-confirm') { wzCancelConfirm(); return; }
     if (action === 'wz-finish-step') { wzFinishStep(Number(el.dataset.delta)); return; }
     if (action === 'wz-finish-chip') { wzFinishChip(Number(el.dataset.min)); return; }
     if (action === 'wz-finish-save') { wzFinishSave(); return; }
