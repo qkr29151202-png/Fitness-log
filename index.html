@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="득근득근">
 <meta name="theme-color" content="#FFFFFF">
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-1610">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-1610">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-1610">
-<link rel="manifest" href="manifest.json?v=20261231-1610">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-1705">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-1705">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-1705">
+<link rel="manifest" href="manifest.json?v=20261231-1705">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v10">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261231-1610">
+<meta name="app-version" content="20261231-1705">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2989,13 +2989,14 @@
   .gif-credit { margin: 10px 0 2px; font-size: 10.5px; color: var(--quiet); text-align: center; letter-spacing: -0.01em; }
   .mach-ico.ex-gif-btn { -webkit-appearance: none; appearance: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; }
   .mach-ico.ex-gif-btn:active { transform: scale(.95); }
-  /* 메인 카드 헤더(2026-12-31 8차 · 84px GIF/≤380px 76px) — 윗줄: GIF + 메인·주차 배지 + 무게 기준 배지(오른쪽), 아랫줄: 종목명 전체 폭 */
-  .wzs-card.wzs-main-card .wzs-head { display: grid; grid-template-columns: auto auto auto 1fr; grid-template-areas: "ico role week plat" "sub sub sub sub"; align-items: center; column-gap: 6px; row-gap: 5px; }
-  .wzs-card.wzs-main-card .wzs-head > .mach-ico { grid-area: ico; }
-  .wzs-card.wzs-main-card .wzs-head > .wzs-role { grid-area: role; }
-  .wzs-card.wzs-main-card .wzs-head > .wzs-week { grid-area: week; }
-  .wzs-card.wzs-main-card .wzs-head > .wzs-plate, .wzs-card.wzs-main-card .wzs-head > .wzs-unit-badge { grid-area: plat; justify-self: end; margin-left: 0; }
-  .wzs-card.wzs-main-card .wzs-head > .wzs-main-sub { grid-area: sub; }
+  /* 메인 카드 헤더(2026-12-31 9차 · 84px GIF/≤380px 76px) — 윗줄: GIF 옆에 실제 종목명 크게 + 무게 기준 배지(오른쪽), 그 아래 메인·주차 작은 칩, 맨 아래 모드 서브 */
+  .wzs-card.wzs-main-card .wzs-head { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); grid-template-areas: "ico name name plat" "ico role week week" "ico sub sub sub"; align-items: center; column-gap: 6px; row-gap: 4px; }
+  .wzs-card.wzs-main-card .wzs-head > .mach-ico { grid-area: ico; align-self: center; }
+  .wzs-card.wzs-main-card .wzs-head > .wzs-main-name { grid-area: name; align-self: end; min-width: 0; font-size: 23px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.12; color: var(--text); word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .wzs-card.wzs-main-card .wzs-head > .wzs-role { grid-area: role; justify-self: start; align-self: center; padding: 2px 7px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 10.5px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.3; }
+  .wzs-card.wzs-main-card .wzs-head > .wzs-week { grid-area: week; justify-self: start; align-self: center; padding: 2px 8px; border-radius: 999px; background: var(--card); color: var(--text); font-size: 10.5px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.3; }
+  .wzs-card.wzs-main-card .wzs-head > .wzs-plate, .wzs-card.wzs-main-card .wzs-head > .wzs-unit-badge { grid-area: plat; justify-self: end; align-self: center; margin-left: 0; }
+  .wzs-card.wzs-main-card .wzs-head > .wzs-main-sub { grid-area: sub; align-self: start; font-size: 11.5px; font-weight: 700; color: var(--quiet); }
   /* 보조·웜업·어깨 카드 헤더(2026-12-31 8차 · 72px/≤380px 64px) — 종목명은 최대 2줄 줄바꿈(긴 이름도 다 보이게) · 종목 변경 배지·세트 수·✕는 한 줄 유지 */
   /* 보조·웜업 2줄 그리드: 윗줄 [보조 N] … [무게 기준 배지(오른쪽)] · 아랫줄 [종목명+종목 변경] [0/3세트] [✕] — 메인 카드처럼 배지를 헤더 오른쪽에 */
   .wzs-head.wzs-2row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "ico role role badge badge" "ico chg chg cnt x"; align-items: center; column-gap: 6px; row-gap: 4px; }
@@ -3030,6 +3031,8 @@
   @media (max-width: 359px) { .wz-page-scroll.wzs-scroll { --wzs-pad: 12px; } }
   /* 보조 운동 선택 모달 — 8차: 바텀시트를 화면 높이의 62%(최소)로 올리고(종목이 많으면 82% 안에서 내부 스크롤) · 썸네일 68px · 글자 확대 */
   .wzap-card { gap: 10px; min-height: 62vh; min-height: 62dvh; max-height: 82vh; max-height: 82dvh; overflow-y: auto; }
+  /* 9차(2026-12-31) 겹침 수정 — 목록이 max-height 를 넘을 때 flex 자식이 압축(flex-shrink)돼 섹션 제목·`직접 입력` 칸이 행과 겹치던 문제: 피커 안 모든 자식은 압축 금지, 스크롤은 .wzap-card 하나에만 */
+  .wzap-card > *, .wzap-list > *, .wzap-custom > * { flex: 0 0 auto; }
   .wzap-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .wzap-gchip { height: 44px; border: 1.5px solid var(--line-strong); border-radius: 2px; background: var(--ground); color: var(--text); font: inherit; font-size: 13px; font-weight: 900; letter-spacing: -0.02em; cursor: pointer; }
   .wzap-gchip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -3423,6 +3426,41 @@
     .pwa-banner-ico { flex-basis: 30px; width: 30px; height: 30px; }
   }
 
+  /* ---------- 운동 시작 가드 팝업 — 메인 운동·PR(평소 본세트 무게 × 횟수) 입력 (2026-12-31) ---------- */
+  .sp-hint { margin: 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--accent-soft); color: var(--text); font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.45; word-break: keep-all; }
+  .sp-unit { margin: 0; font-size: 10.5px; font-weight: 700; color: var(--quiet); line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; }
+  .sp-prev { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--fill); }
+  .sp-prev-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+  .sp-prev-row b { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 18px; color: var(--text); letter-spacing: 0; }
+  .sp-prev-row b.sp-e1rm { color: var(--accent); }
+  .sp-prev-row.sp-sub b { font-size: 14px; font-style: normal; }
+  .sp-prev-note { font-size: 10px; font-weight: 600; color: var(--faint); line-height: 1.4; letter-spacing: -0.01em; word-break: keep-all; }
+  .btn-primary.sp-save { background: var(--accent); color: var(--on-accent); }
+  .sp-later { width: 100%; height: 42px; margin: 0; border: 0; border-radius: 2px; background: transparent; color: var(--quiet); font: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
+  .sp-later:active { opacity: .65; }
+  /* RIR 안내 1줄 — RIR 선택 팝업 맨 위 (2026-12-31) */
+  .wzs-rir-guide { padding: 7px 9px; border-left: 3px solid var(--accent); background: var(--accent-soft); color: var(--text); font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.45; word-break: keep-all; }
+  /* RIR 가이드 3갈래 플로우 + RIR 0~4 표 — '?' 도움말 시트 (2026-12-31) */
+  .rir-help .rir-lead { color: var(--text); font-weight: 800; font-size: 11.5px; }
+  .rir-ex { margin-top: 5px; padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--ground); font-size: 11px; font-weight: 700; color: var(--text); line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; }
+  .rir-ex b { color: var(--accent); font-weight: 900; }
+  .rir-flow { display: flex; flex-direction: column; align-items: stretch; gap: 2px; margin-top: 8px; }
+  .rir-case { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-left: 3px solid var(--line-strong); border-radius: 2px; background: var(--ground); }
+  .rir-case-t { font-size: 11.5px; font-weight: 900; color: var(--text); line-height: 1.35; letter-spacing: -0.01em; word-break: keep-all; }
+  .rir-case-m { font-size: 10.5px; font-weight: 700; color: var(--quiet); line-height: 1.4; letter-spacing: -0.01em; word-break: keep-all; }
+  .rir-case-m b { font-weight: 900; color: var(--text); }
+  .rir-case.up { border-left-color: var(--accent); }
+  .rir-case.up .rir-case-m b { color: var(--accent); }
+  .rir-case.stay { border-left-color: var(--text); }
+  .rir-case.down { border-left-color: var(--faint); }
+  .rir-arrow { text-align: center; font-size: 13px; font-weight: 900; color: var(--faint); line-height: 1; padding: 1px 0; }
+  .rir-help .rir-tbl-title { margin-top: 12px; }
+  .rir-tbl { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 10.5px; font-weight: 600; color: var(--text); }
+  .rir-tbl th { text-align: left; font-size: 9.5px; font-weight: 800; color: var(--faint); letter-spacing: .02em; padding: 0 4px 3px 0; border-bottom: 1px solid var(--line-strong); }
+  .rir-tbl td { padding: 4px 4px 4px 0; border-bottom: 1px solid var(--line); line-height: 1.35; vertical-align: top; }
+  .rir-tbl td:first-child { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 13px; color: var(--accent); width: 34px; white-space: nowrap; }
+  .rir-tbl td:nth-child(2) { font-weight: 800; white-space: nowrap; }
+
 </style>
 </head>
 <body>
@@ -3755,7 +3793,9 @@
     if (/스미스/.test(s)) return true; // 스미스머신은 런지·스텝업처럼 이름에 맨몸 동작이 들어가도 원판(한쪽 원판) 종목
     if (/덤벨|케이블|렛풀|랫풀|푸쉬다운|푸시다운|풀다운|풀업|푸쉬업|푸시업|딥스|맨몸|싯업|플랭크|크런치|레그익스텐션|레그컬|레그레이즈|페크|버터플라이|풀오버|어시스트|런지|스텝업|브릿지/.test(s)) return false;
     if (/머신/.test(s)) return false; // 스미스 제외한 머신(핀 머신)
-    return /벤치|스쿼트|데드리프트|바벨|밀리터리|오버헤드|숄더프레스|티바|t바|레그프레스|굿모닝/.test(s);
+    // 9차(2026-12-31): 레그프레스(레그 프레스·싱글 레그 프레스·레그프레스 카프 레이즈)는 세종 실물이 추 달린 핀스택 수평 시티드 레그 프레스 → 한쪽 원판 아님(5kg 단위 핀스택, isFiveKgUnitExercise)
+    if (/레그프레스|레그프레스카프레이즈/.test(s)) return false;
+    return /벤치|스쿼트|데드리프트|바벨|밀리터리|오버헤드|숄더프레스|티바|t바|굿모닝/.test(s);
   }
   function platePerSide(total) { return Math.max(0, (num(total) - PLATE_BAR_KG) / 2); }
   function plateTotalFromPerSide(per) { return Math.round((num(per) * 2 + PLATE_BAR_KG) * 100) / 100; }
@@ -4844,7 +4884,7 @@
     if (named) return isPlateExercise(named);
     if (txt) {
       var n = autoPlanNorm(txt);
-      if (/스미스|바벨|벤치|스쿼트|데드리프트|밀리터리|오버헤드|숄더프레스|레그프레스|티바|t바/.test(n)
+      if (/스미스|바벨|벤치|스쿼트|데드리프트|밀리터리|오버헤드|숄더프레스|티바|t바/.test(n)
         && !/덤벨|케이블|렛풀|랫풀|푸쉬다운|푸시다운|풀다운/.test(n)) return true;
     }
     var bl = autoPlanBestLift(workout);
@@ -7643,6 +7683,8 @@
   //     감량(못 채웠어요·목표보다 무거움): -5~-10% 구간의 중앙(-7.5%)을 목표로 최소 단위 반올림, 변화가 없으면 한 단계 내림
   //  ⑥ 주차별 목표 RIR과 비교해 실제가 +1 이상 여유로우면 남은 세트 증량, -1 이하로 무거우면 안전 감량, 그 사이면 유지 (2026-12-29)
   // RIR 버튼 — 숫자만 쓰지 않고 직관적인 여유 개수·체감 설명을 함께 표시 (2026-12-29 확정)
+  // RIR 안내 1줄 — 세트 [완료] → RIR 선택 팝업 맨 위 (2026-12-31 도협 확정)
+  var RIR_GUIDE_LINE = 'RIR = 정해진 횟수를 끝내고 몇 회 더 들 수 있나? (예: 5회 하고 2번 더 가능 → RIR 2)';
   var RIR_OPTIONS = [
     { id: 'rir5', label: '5개+ 여유', sub: '너무 가벼움 · RIR 5+', short: 'RIR 5+', add: 5, val: 5 },
     { id: 'rir34', label: '3~4개 여유', sub: '약간 가벼움 · RIR 3~4', short: 'RIR 3~4', add: 3.5, val: 3.5 },
@@ -8048,9 +8090,10 @@
       '덤벨·기타': ['덤벨 숄더 프레스', '덤벨 사레레', '시티드 벤트오버 덤벨 레이즈']
     },
     '하체': {
+      // 2026-12-31 도협 요청: `케이블 글루트 킥백`·`덤벨 RDL`·`루마니안 데드리프트` 는 보조 선택 목록에서 제외 (과거 기록·별칭·EXERCISE_GIFS/MEDIA 매핑은 유지)
       '머신': ['레그 프레스', '원레그 레그프레스', '스미스머신 런지', '레그 컬', '레그 익스텐션', '레그프레스 카프 레이즈'],
-      '케이블': ['케이블 풀스루', '케이블 글루트 킥백'],
-      '덤벨·기타': ['불가리안 스플릿 스쿼트', '덤벨 RDL', '루마니안 데드리프트', '스미스 스쿼트']
+      '케이블': ['케이블 풀스루'],
+      '덤벨·기타': ['불가리안 스플릿 스쿼트', '스미스 스쿼트']
     },
     '삼두': {
       '머신': [],
@@ -8091,8 +8134,8 @@
       { name: '레그 익스텐션', hint: '2세트 × 15회', rec: true },
       { name: '맨몸 스쿼트', hint: '2세트 × 15회' },
       { name: '가벼운 레그 프레스', hint: '2세트 × 15회' },
-      { name: '카프 레이즈', hint: '2세트 × 15회' },
-      { name: '가벼운 덤벨 RDL', hint: '2세트 × 15회' }
+      { name: '카프 레이즈', hint: '2세트 × 15회' }
+      // 2026-12-31 도협 요청: `가벼운 덤벨 RDL` 은 웜업 선택 목록에서 제외
     ],
     '어깨': [
       { name: '케이블 페이스 풀', hint: '2세트 × 15회', rec: true },
@@ -8204,7 +8247,7 @@
   // 같은 동작은 여러 이름이 공유하고(케이블 플라이 = 중간 · 펙덱 플라이 = 펙덱플라이 머신), 매칭 없는 직접 입력 종목만 null.
   // 동작 미디어 캐시 버스터 — 배포마다 app-version과 같은 값으로 올린다(2026-12-31 7차: 흰 배경 WebMateHQ 주력 전환 + SR 잘림 수정).
   //   iOS 사파리/PWA가 옛 GIF·영상 캐시를 계속 쓰지 않도록 모든 영상/포스터/GIF URL 뒤에 ?v=MEDIA_VER 을 붙인다.
-  var MEDIA_VER = '20261231-1610';
+  var MEDIA_VER = '20261231-1705';
   var GIF_VER = MEDIA_VER;   // 이전 이름 호환
   var EXERCISE_GIFS = {
     'EZ바 리버스 컬': '0451-ez-barbell-reverse-grip-curl',
@@ -8213,7 +8256,7 @@
     '가벼운 덤벨 로우': '0293-dumbbell-bent-over-row',
     '가벼운 덤벨 숄더 프레스': '0405-dumbbell-seated-shoulder-press',
     '가벼운 덤벨 컬': '0294-dumbbell-biceps-curl',
-    '가벼운 레그 프레스': '0739-sled-45-leg-press',
+    '가벼운 레그 프레스': '2611-lever-horizontal-one-leg-press', // 9차: 세종 실물 = 수평 핀스택 레그 프레스 (45° 원판형 0739 제거)
     '가벼운 로프 푸시다운': '0200-cable-pushdown-with-rope-attachment',
     '가벼운 바 푸시다운': '0241-cable-triceps-pushdown-v-bar',
     '가벼운 사레레': '0334-dumbbell-lateral-raise',
@@ -8239,7 +8282,7 @@
     '랫풀다운 머신': '0579-lever-front-pulldown',
     '레그 익스텐션': '0585-lever-leg-extension',
     '레그 컬': '0586-lever-lying-leg-curl',
-    '레그 프레스': '0739-sled-45-leg-press',
+    '레그 프레스': '2611-lever-horizontal-one-leg-press', // 9차: 세종 실물 = 수평 핀스택 레그 프레스 (45° 원판형 0739 제거)
     '레그프레스 카프 레이즈': '1385-lever-seated-squat-calf-raise-on-leg-press-machine',
     '로우 머신': '1350-lever-seated-row',
     '로프 푸쉬다운': '0200-cable-pushdown-with-rope-attachment',
@@ -8277,11 +8320,11 @@
     '시티드 벤트오버 덤벨 레이즈': '0378-dumbbell-rear-fly',
     '시티드 스미스 숄더': '0765-smith-seated-shoulder-press',
     '시티드 케이블 로우': '0861-cable-seated-row',
-    '싱글 레그 프레스': '1425-sled-45-degrees-one-leg-press',
+    '싱글 레그 프레스': '2611-lever-horizontal-one-leg-press', // 9차: 수평 핀스택 원레그 레그 프레스
     '오버헤드 케이블 트라이셉스 익스텐션': '0194-cable-overhead-triceps-extension-rope-attachment',
     '오버헤드 트라이셉스 익스텐션': '0194-cable-overhead-triceps-extension-rope-attachment',
     '와이드 랫풀다운': '0197-cable-pulldown-pro-lat-bar',
-    '원레그 레그프레스': '1425-sled-45-degrees-one-leg-press',
+    '원레그 레그프레스': '2611-lever-horizontal-one-leg-press', // 9차: 수평 핀스택 원레그 레그 프레스
     '원암 덤벨 로우': '0292-dumbbell-one-arm-bent-over-row',
     '원암 랫풀다운': '3563-cable-one-arm-pulldown',
     '원암 케이블 랫풀다운': '3563-cable-one-arm-pulldown',
@@ -8383,7 +8426,6 @@
     '0602-lever-seated-reverse-fly': 'wm:reverse-machine-fly',
     '0652-pull-up': 'wm:pull-up',
     '0662-push-up': 'wm:push-up',
-    '0739-sled-45-leg-press': 'wm:leg-press',
     '0748-smith-bench-press': 'wm:smith-machine-bench-press',
     '0751-smith-close-grip-bench-press': 'wm:close-grip-barbell-bench-press',
     '0757-smith-incline-bench-press': 'wm:smith-machine-incline-bench-press',
@@ -8397,7 +8439,6 @@
     '1350-lever-seated-row': 'wm:lever-seated-row',
     '1359-smith-bent-over-row': 'wm:smith-machine-bent-over-row',
     '1373-bodyweight-standing-calf-raise': 'wm:standing-calf-raise-machine',
-    '1385-lever-seated-squat-calf-raise-on-leg-press-machine': 'wm:leg-press-calf-raise',
     '1457-barbell-standing-wide-military-press': 'wm:standing-military-press',
     '1459-dumbbell-romanian-deadlift': 'wm:dumbbell-stiff-leg-deadlift',
     '2188-dumbbell-seated-triceps-extension': 'wm:standing-dumbbell-triceps-extension',
@@ -8889,6 +8930,7 @@
       + '<div class="wzk-sub"><span class="wzk-goal">' + esc(tgt.full) + '</span>'
       + '<span class="wzk-sevinfo">' + esc(weekLbl + (liftName ? ' · ' + liftName : '') + ' · ' + (plate ? '한쪽 ' : '') + wTxt + 'kg × ' + rTxt + '회' + amrapSuffix) + '</span></div></div>'
       + '<button type="button" class="sheet-close" data-action="wz-rir-skip" aria-label="닫기">✕</button></div>'
+      + '<div class="wzs-rir-guide" data-rir-guide="1">' + esc(RIR_GUIDE_LINE) + '</div>'
       + '<div class="wzs-rir-opts" role="group" aria-label="세트 강도 선택">' + opts + '</div>'
       + '<button type="button" class="wzk-skip" data-action="wz-rir-skip">건너뛰기 · RIR 없이 완료</button>'
       + '</div></div>';
@@ -9283,6 +9325,7 @@
       + '<div class="wzk-sub"><span class="wzk-goal">가볍게 몸 풀기 · 15회+</span>'
       + '<span class="wzk-sevinfo">' + esc(w.name + ' · ' + (isPlateSideName(w.name) ? '한쪽 ' : '') + wTxt + 'kg × ' + fmtNum(Math.round(num(row.reps))) + '회') + '</span></div></div>'
       + '<button type="button" class="sheet-close" data-action="wz-warmup-rir-skip" aria-label="닫기">✕</button></div>'
+      + '<div class="wzs-rir-guide" data-rir-guide="1">' + esc(RIR_GUIDE_LINE) + '</div>'
       + '<div class="wzs-rir-opts" role="group" aria-label="세트 강도 선택">' + opts + '</div>'
       + '<button type="button" class="wzk-skip" data-action="wz-warmup-rir-skip">건너뛰기 · RIR 없이 완료</button>'
       + '</div></div>';
@@ -9449,6 +9492,7 @@
       + '<div class="wzk-sub"><span class="wzk-goal">목표 ' + esc(g.text) + '</span>'
       + '<span class="wzk-sevinfo">' + esc(a.name + ' · ' + (isPlateSideName(a.name) ? '한쪽 ' : '') + fmtNum(num(row.weight)) + 'kg × ' + fmtNum(Math.round(num(row.reps))) + '회') + '</span></div></div>'
       + '<button type="button" class="sheet-close" data-action="wz-assist-rir-skip" aria-label="닫기">✕</button></div>'
+      + '<div class="wzs-rir-guide" data-rir-guide="1">' + esc(RIR_GUIDE_LINE) + '</div>'
       + '<div class="wzs-rir-opts" role="group" aria-label="세트 강도 선택">' + opts + '</div>'
       + '<button type="button" class="wzk-skip" data-action="wz-assist-rir-skip">건너뛰기 · RIR 없이 완료</button>'
       + '</div></div>';
@@ -9994,6 +10038,7 @@
       + '<div class="wzk-sub"><span class="wzk-goal">목표 ' + esc(SH_ITEM_GUIDE.text) + '</span>'
       + '<span class="wzk-sevinfo">' + esc(a.name + ' · ' + (isPlateExercise(a.name) ? '한쪽 ' : '') + fmtNum(num(row.weight)) + 'kg × ' + fmtNum(Math.round(num(row.reps))) + '회') + '</span></div></div>'
       + '<button type="button" class="sheet-close" data-action="sh-rir-skip" aria-label="닫기">✕</button></div>'
+      + '<div class="wzs-rir-guide" data-rir-guide="1">' + esc(RIR_GUIDE_LINE) + '</div>'
       + '<div class="wzs-rir-opts" role="group" aria-label="세트 강도 선택">' + opts + '</div>'
       + '<button type="button" class="wzk-skip" data-action="sh-rir-skip">건너뛰기 · RIR 없이 완료</button>'
       + '</div></div>';
@@ -10076,7 +10121,7 @@
       var amrapTxt = amrap ? (String(wzRepsNum(t && t.reps)) + '+') : '';
       // 근비대 세트 역할 짧은 보조 라벨 — 예열 / 탑 · 6+ / 백오프 / 디로딩 (RIR 옆에 직각 태그)
       var roleTxt = '';
-      if (hSet) roleTxt = (hSet.role === '탑') ? ('탑 · ' + hSet.reps + '+') : String(hSet.role || '');
+      if (hSet) roleTxt = String(hSet.role || ''); // 9차: 탑 세트는 `탑` 칩 + `6+ · AMRAP` 배지로 나눠 중복 표기 제거
       var labHTML = '<span class="wzs-row-lab"><span class="wzs-row-lab-t">' + (i + 1) + '세트</span>'
         + (roleTxt
           ? '<span class="wzs-row-lab-sub"><span class="wzs-row-lab-r">' + esc(tr.short) + '</span><span class="wzs-row-role">' + esc(roleTxt) + '</span></span>'
@@ -10100,11 +10145,14 @@
     var warmupCard = isShoulder ? '' : (canEdit ? wzWarmupCardHTML(st, partKey)
       : '<section class="wzs-card" data-card="warmup"><div class="wzs-head"><span class="wzs-role">웜업</span></div>'
         + '<div class="wzs-guide-lg">' + wzGuideHTML(wzWarmupGuide(partKey, week)) + '</div></section>');
+    // 9차(2026-12-31): 84px 영상 오른쪽 큰 제목 = 실제 종목명(.wzs-main-name) · `메인`·주차는 작은 칩 · 모드 서브(파워리프팅/파워빌딩)는 그 아래
     var mainCardHTML = '<section class="wzs-card main wzs-main-card" data-card="main">'
-      + '<div class="wzs-head">' + machineIconHTML(mainName, 'lg') + '<span class="wzs-role">메인</span>'
+      + '<div class="wzs-head">' + machineIconHTML(mainName, 'lg')
+      + '<span class="wzs-main-name">' + esc(mainName) + '</span>'
+      + '<span class="wzs-role">메인</span>'
       + '<span class="wzs-week">' + esc(weekBadge) + '</span>'
-      + '<span class="wzs-main-sub">' + esc(mainName) + ' · ' + modeLbl + '</span>'
       + (plate ? '<span class="wzs-plate">한쪽 원판</span>' : assistUnitBadgeHTML(mainName))
+      + '<span class="wzs-main-sub">' + esc(mainName) + ' · ' + modeLbl + '</span>'
       + '</div>'
       + '<div class="wzs-rows">' + mainRows + '</div>'
       + rirFbHTML
@@ -14159,6 +14207,214 @@
     onboardingShownThisLoad = true;
     openOnboardingSheet();
   }
+
+  // ---------- 운동 시작 가드 팝업 (2026-12-31) ----------
+  // 루틴 [루틴 시작]을 누른 순간, 그 부위 메인 운동이 없거나 PR이 0×0이면 먼저 메인 운동·PR(평소 본세트 무게 × 횟수)을 받는다.
+  //  · Case A: 해당 부위 메인 운동 없음 → "{부위} 메인 운동 설정" (메인 운동 선택 썸네일 칩 + PR 무게·횟수)
+  //  · Case B: 메인 운동은 있는데 PR 무게/횟수 <= 0 → "{부위} PR 입력" (현재 메인 운동 표시 + 종목 변경 가능 + PR 무게·횟수)
+  //  · 저장하고 시작 → program.lifts[부위].pr = {weight, reps, manual:true, date} (PR 직접 수정과 같은 형식·liftPR/e1RM·history 반영)
+  //                   → persistUser → 그 부위 루틴을 바로 열고, wzEnsureSets가 새 PR 기준으로 메인 세트 무게를 자동 계산해 채운다.
+  //  · 나중에 하기 → 막지 않고 그대로 루틴으로 진입 · 이미 PR이 있는 부위·이어하기·읽기 전용 열람은 팝업 없음(기존 흐름 그대로)
+  function startPrOptsKey(partKey) { return partKey === '어깨' ? '어깨:front' : partKey; }
+  function startPrLiftFor(partKey, liftId) {
+    var lift = routineLiftFor(partKey, liftId || '');
+    if (!lift || !String(lift.name || '').trim()) return null;
+    return lift;
+  }
+  // 가드 필요 여부 — null이면 기존 흐름 그대로 루틴을 연다
+  function startPrNeedsGuard(partKey, liftId) {
+    if (!DATA || !partKey || !PART_ROUTINES[partKey]) return null;
+    if (!canEditNow() || viewingUser || !currentUser) return null;
+    if (wzProgressExists(partKey)) return null; // 루틴 이어하기는 이미 시작한 루틴
+    var lift = startPrLiftFor(partKey, liftId);
+    if (!lift) return { caseType: 'A', name: '' };
+    var eff = liftPR(lift);
+    if (num(eff.weight) > 0 && num(eff.reps) > 0) return null;
+    return { caseType: 'B', name: String(lift.name || '') };
+  }
+  function startPrOptsFor(partKey, currentName) {
+    var list = (OB_LIFT_OPTIONS[startPrOptsKey(partKey)] || []).slice();
+    var cur = String(currentName || '').trim();
+    if (cur && list.indexOf(cur) < 0) list.unshift(cur);
+    if (!list.length) list.push(cur || partKey);
+    return list;
+  }
+  function startPrUnitText(name) {
+    if (isPlateExercise(name)) return '한쪽 원판 종목 · 바벨·스미스 총 무게(바 20kg 포함) 기준으로 적어요';
+    if (assistUnitLabel(name) !== '') return '덤벨 종목 · 한쪽 아령 무게 기준으로 적어요';
+    return '';
+  }
+  function startPrPreviewData() {
+    var st = sheetState;
+    if (!st || st.type !== 'start-pr') return null;
+    var form = document.getElementById('start-pr-form');
+    var wRaw = form ? String(formValue(form, 'weight') || '').replace(/,/g, '').trim() : String(st.wVal || '');
+    var rRaw = form ? String(formValue(form, 'reps') || '').replace(/,/g, '').trim() : String(st.rVal || '');
+    var w = numOrNull(wRaw), r = numOrNull(rRaw);
+    var name = String(st.pick || '');
+    var plate = isPlateExercise(name);
+    var ok = w != null && w > 0 && r != null && r >= 1;
+    var e1 = ok ? e1rmFromWeightReps(w, Math.round(r)) : 0;
+    return { name: name, plate: plate, w: w, r: r, ok: ok, e1rm: e1, tm: e1 * 0.9, side: plate ? platePerSide(w || 0) : 0 };
+  }
+  function startPrPreviewHTML(d) {
+    if (!d) return '';
+    var ok = d.ok;
+    var out = '<div class="sp-prev-row"><span>가상 1RM (e1RM)</span><b class="sp-e1rm" id="start-pr-e1rm">' + esc(ok ? ('약 ' + Math.round(d.e1rm) + 'kg') : '—') + '</b></div>';
+    if (d.plate) {
+      var sideTxt = ok ? (d.w < PLATE_BAR_KG ? '바 20kg보다 무거워야 해요' : ('한쪽 원판 ' + fmtNum(round1(d.side)) + 'kg')) : '—';
+      out += '<div class="sp-prev-row sp-sub"><span>한쪽 원판 무게</span><b id="start-pr-side">' + esc(sideTxt) + '</b></div>';
+    }
+    out += '<div class="sp-prev-note">' + esc(ok ? ('가상 1RM(e1RM) 약 ' + Math.round(d.e1rm) + 'kg으로 자동 계산·저장돼요 · 무게 × (1 + 횟수 ÷ 30)') : '무게·횟수를 넣으면 가상 1RM(e1RM)으로 자동 계산·저장돼요 · 무게 × (1 + 횟수 ÷ 30)') + '</div>';
+    return out;
+  }
+  function updateStartPrPreview() {
+    var st = sheetState;
+    if (!st || st.type !== 'start-pr') return;
+    var d = startPrPreviewData();
+    var prev = document.getElementById('start-pr-prev');
+    if (prev) prev.innerHTML = startPrPreviewHTML(d);
+    var unit = document.getElementById('start-pr-unit');
+    if (unit) {
+      var ut = startPrUnitText(st.pick || '');
+      unit.textContent = ut;
+      unit.style.display = ut ? '' : 'none';
+    }
+  }
+  function startPrSheetHTML() {
+    var st = sheetState || {};
+    var partKey = st.partKey || '';
+    var isA = st.caseType === 'A';
+    var curName = String(st.pick || '');
+    var opts = startPrOptsFor(partKey, curName);
+    var title = partKey + (isA ? ' 메인 운동 설정' : ' PR 입력');
+    var sub = isA
+      ? (partKey + ' 루틴을 시작하기 전에 메인 운동 1개만 고르면 돼요')
+      : ('지금 ' + curName + (opts.length > 1 ? ' · 바꾸려면 다른 종목을 눌러요' : ''));
+    var chips = opts.map(function (n) {
+      var on = n === curName;
+      return '<button type="button" class="ob-opt' + (on ? ' on' : '') + '" data-action="start-pr-pick" data-name="' + esc(n) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc('메인 운동 ' + n) + '">'
+        + machineIconHTML(n, 'sm') + '<span class="ob-opt-t">' + esc(n) + '</span></button>';
+    }).join('');
+    return '<div class="grabber"></div>'
+      + '<div class="sheet-head"><div><h2 class="sheet-title" id="start-pr-title">' + esc(title) + '</h2>'
+      + '<div class="sheet-sub" id="start-pr-sub">' + esc(sub) + '</div></div>'
+      + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
+      + '<div class="sheet-body">'
+      + '<form id="start-pr-form" class="form" autocomplete="off" novalidate>'
+      + '<div class="ob-sec"><div class="ob-sec-h"><span class="ob-sec-t">메인 운동</span><span class="ob-sec-s" id="start-pr-pick-sub">' + esc(partKey + (isA ? ' · 1개 선택' : ' · 지금 ' + curName)) + '</span></div>'
+      + '<div class="ob-opts sp-opts" role="group" aria-label="' + esc(partKey + ' 메인 운동 선택') + '">' + chips + '</div></div>'
+      + '<p class="sp-hint" id="start-pr-hint">1RM이 아니어도 돼요 · 평소 본세트 무게 × 횟수를 적으면 가상 1RM(e1RM)으로 자동 계산·저장돼요</p>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>PR 무게(kg)</span><input name="weight" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="예: 60" value="' + esc(st.wVal || '') + '" aria-label="' + esc(partKey + ' PR 무게 kg · 예: 60') + '"></label>'
+      + '<label class="field"><span>PR 횟수(회)</span><input name="reps" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="예: 8" value="' + esc(st.rVal || '') + '" aria-label="' + esc(partKey + ' PR 횟수 회 · 예: 8') + '"></label>'
+      + '</div>'
+      + '<p class="sp-unit" id="start-pr-unit"></p>'
+      + '<div class="sp-prev" id="start-pr-prev"></div>'
+      + '<div class="field-error" id="start-pr-error" role="alert"></div>'
+      + '<button type="submit" class="btn-primary sp-save" id="start-pr-submit">저장하고 시작</button>'
+      + '<button type="button" class="sp-later" data-action="start-pr-later" id="start-pr-later">나중에 하기</button>'
+      + '</form>'
+      + '<p class="sheet-note">저장하면 ' + esc(partKey) + ' 루틴 메인 세트 무게가 이 PR 기준으로 자동으로 채워져요.</p>'
+      + '</div>';
+  }
+  function openStartPrGuard(partKey, liftId, label) {
+    var g = startPrNeedsGuard(partKey, liftId);
+    if (!g) { openPartRoutine(partKey, liftId, label); return; }
+    var eff = { weight: 0, reps: 0 };
+    if (g.caseType === 'B') { var lf = startPrLiftFor(partKey, liftId); if (lf) eff = liftPR(lf); }
+    var opts = startPrOptsFor(partKey, g.name);
+    var pick = (g.name && opts.indexOf(g.name) >= 0) ? g.name : (opts[0] || '');
+    sheetState = {
+      type: 'start-pr', partKey: partKey, liftId: liftId || '', label: label || partKey,
+      caseType: g.caseType, pick: pick,
+      wVal: num(eff.weight) > 0 ? fmtNum(num(eff.weight)) : '',
+      rVal: num(eff.reps) > 0 ? String(Math.round(num(eff.reps))) : ''
+    };
+    renderSheet();
+  }
+  function startPrPick(name) {
+    var st = sheetState;
+    if (!st || st.type !== 'start-pr') return;
+    var nm = String(name || '').trim();
+    if (!nm) return;
+    var form = document.getElementById('start-pr-form');
+    if (form) { st.wVal = String(formValue(form, 'weight') || ''); st.rVal = String(formValue(form, 'reps') || ''); }
+    st.pick = nm;
+    var sh = document.getElementById('sheet');
+    if (sh) sh.querySelectorAll('#start-pr-form .ob-opt').forEach(function (b) {
+      var on = b.dataset.name === nm;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var sub = document.getElementById('start-pr-sub');
+    if (sub && st.caseType !== 'A') sub.textContent = '지금 ' + nm + (startPrOptsFor(st.partKey, nm).length > 1 ? ' · 바꾸려면 다른 종목을 눌러요' : '');
+    var psub = document.getElementById('start-pr-pick-sub');
+    if (psub) psub.textContent = (st.partKey || '') + (st.caseType === 'A' ? ' · 1개 선택' : ' · 지금 ' + nm);
+    updateStartPrPreview();
+  }
+  function startPrLater() {
+    var st = sheetState;
+    if (!st || st.type !== 'start-pr') return;
+    openPartRoutine(st.partKey || '', st.liftId || '', st.label || st.partKey || '');
+  }
+  function handleStartPrSubmit(form) {
+    var st = sheetState;
+    if (!st || st.type !== 'start-pr') return;
+    if (!guardEdit()) return;
+    var partKey = st.partKey || '';
+    var name = String(st.pick || '').trim();
+    if (!name) { setFormError('start-pr-error', '메인 운동을 하나 선택해 주세요'); return; }
+    var wRaw = String(formValue(form, 'weight') || '').replace(/,/g, '').trim();
+    var rRaw = String(formValue(form, 'reps') || '').replace(/,/g, '').trim();
+    var w = numOrNull(wRaw), r = numOrNull(rRaw);
+    if (w == null || !(w > 0) || w > 500) { setFormError('start-pr-error', '무게는 0~500kg 숫자로 입력해 주세요'); if (form.elements.weight) form.elements.weight.focus(); return; }
+    if (r == null || !(r >= 1 && r <= 30)) { setFormError('start-pr-error', '횟수는 1~30회 숫자로 입력해 주세요'); if (form.elements.reps) form.elements.reps.focus(); return; }
+    var plate = isPlateExercise(name);
+    if (plate && w < PLATE_BAR_KG) { setFormError('start-pr-error', '원판 종목은 바 20kg보다 무거운 총 무게를 입력해 주세요 (한쪽 원판 = (총중량 − 20) ÷ 2)'); return; }
+    w = Math.round(w * 10) / 10; r = Math.round(r);
+    if (!DATA.program) DATA.program = {};
+    if (!Array.isArray(DATA.program.lifts)) DATA.program.lifts = [];
+    var lift = startPrLiftFor(partKey, st.liftId || '');
+    if (!lift) { setMainLiftName(partKey, name); lift = startPrLiftFor(partKey, ''); }
+    if (!lift) { setFormError('start-pr-error', '메인 운동을 저장하지 못했어요'); return; }
+    lift.name = name;
+    lift.pr = { weight: w, reps: r, manual: true, date: todayStr(), updatedAt: nowIso() };
+    lift.tmAdj = null; // 새 PR 기준으로 TM(e1RM × 90%)부터 다시 계산
+    pushLiftHistory(lift, w, r); // 오늘 날짜 히스토리 포인트 반영/갱신
+    lift.updatedAt = nowIso();
+    if (partKey === '어깨') {
+      var sp = (DATA.program.shoulderPicks && typeof DATA.program.shoulderPicks === 'object') ? DATA.program.shoulderPicks : {};
+      sp.front = name;
+      DATA.program.shoulderPicks = sp;
+    }
+    invalidateLiftAutoPr();
+    if (lift.id) prSelectedLiftId = lift.id;
+    persistUser();
+    if (MODE !== 'multi') saveLocal();
+    var pk = partKey, lid = lift.id || st.liftId || '', lbl = st.label || partKey;
+    openPartRoutine(pk, lid, lbl);
+    var e1 = e1rmFromWeightReps(w, r);
+    var sideTxt = plate ? (' · 한쪽 원판 ' + fmtNum(round1(platePerSide(w))) + 'kg') : '';
+    toast(name + ' PR 저장 · ' + fmtNum(w) + 'kg × ' + r + '회 · 가상 1RM ' + Math.round(e1) + 'kg' + sideTxt);
+  }
+  // 루틴 위저드(풀스크린 운동 페이지) 열기 — 히어로에서 고른 부위 그대로 연다(예정 운동 workoutId 연결 없음)
+  function openPartRoutine(partKey, liftId, label) {
+    // 가드 팝업(바텀시트)에서 바로 이어 열 때 시트 오버레이를 먼저 닫는다 — 루틴 페이지는 #sheet-overlay 가 아니라 #workout-page 로 그린다
+    var ovP = document.getElementById('sheet-overlay');
+    if (ovP && !ovP.hidden) {
+      ovP.classList.remove('open');
+      ovP.hidden = true;
+      document.body.classList.remove('sheet-open');
+      var shP = document.getElementById('sheet');
+      if (shP) shP.classList.remove('sheet-ai');
+    }
+    sheetState = { type: 'part', partKey: partKey || '', liftId: liftId || '', label: label || '', sets: null, startedAt: 0, finishOpen: false, finishMin: 0, rirModalSet: -1, rirFeedback: null, assists: [null, null, null], warmups: [null, null], warmupPickOpen: false, warmupPickIdx: 0, warmupCustom: '', warmupRirIdx: -1, warmupRirSet: -1, assistPickOpen: false, assistGroup: '', assistPickTarget: -1, assistRirSet: -1, assistRirItem: -1 };
+    var restoredWz = wzLoadProgress(sheetState); // 하던 메인 3세트 입력값·경과 시간 복구
+    if (!restoredWz) sheetState.startedAt = Date.now();
+    if (!restoredWz && sheetState.partKey === '어깨') wzShSeedSetup(sheetState); // 초기 설정에서 고른 어깨 측면·후면 메인운동을 새 루틴 블록에 미리 채움
+    renderSheet();
+    if (restoredWz) toast('하던 루틴에서 이어서 시작해요');
+  }
   function accountGymSiteHTML() {
     var site = gymSite();
     var seg = GYM_SITE_KEYS.map(function (k) {
@@ -14358,12 +14614,32 @@
         + '<div class="g531-line">4주차 디로딩: 3세트 × 5회 (50% · 55% · 60%) · AMRAP 없음 · 피로 회복</div>'
         + '<div class="g531-line">기준: 5/3/1과 같은 Training Max 90% (e1RM × 0.90) · 원판 종목은 한쪽 원판 5kg 단위, 비원판은 2.5kg 단위</div></div>'
       : '';
+    // RIR 가이드 — '?' 도움말 시트 (2026-12-31 도협 확정): 핵심 1줄 → 예시 → 위에서 아래로 내려가는 3갈래 플로우 → RIR 0~4 표
+    var rirTable = '<div class="guide-531 rir-help" id="rir-help"><div class="g531-title">RIR 가이드 · 내 무게 찾기</div>'
+      + '<div class="g531-line rir-lead">루틴이 횟수는 제시해 주지만, 내 무게는 RIR로 직접 찾아가는 거예요.</div>'
+      + '<div class="rir-ex">5회 반복 세트라면, <b>5회 하고도 2번 더 들 수 있겠다 → RIR 2</b></div>'
+      + '<div class="rir-flow" role="list" aria-label="RIR로 무게 정하기 3가지 경우">'
+      + '<div class="rir-case up" role="listitem"><div class="rir-case-t">5회 하고 5번 이상 더 들 수 있음</div><div class="rir-case-m">너무 가벼움 → <b>무게·RIR 세팅 상향 필요</b></div></div>'
+      + '<div class="rir-arrow" aria-hidden="true">↓</div>'
+      + '<div class="rir-case stay" role="listitem"><div class="rir-case-t">5회 하고 1~2번 더 들 수 있음 (목표 RIR)</div><div class="rir-case-m">딱 적당! → <b>현재 무게 유지</b></div></div>'
+      + '<div class="rir-arrow" aria-hidden="true">↓</div>'
+      + '<div class="rir-case down" role="listitem"><div class="rir-case-t">5회를 못 들거나, 5회만 딱 됨 (RIR 0)</div><div class="rir-case-m">너무 무거움 → <b>무게 낮추기</b></div></div>'
+      + '</div>'
+      + '<div class="g531-title rir-tbl-title">RIR 0~4 간단 표</div>'
+      + '<table class="rir-tbl" aria-label="RIR 0~4 설명">'
+      + '<thead><tr><th>RIR</th><th>느낌</th><th>예시 (5회 기준)</th></tr></thead><tbody>'
+      + '<tr><td>0</td><td>한계</td><td>5회 후 더 못 듬</td></tr>'
+      + '<tr><td>1</td><td>1개 남음</td><td>5회 후 1개 더 가능</td></tr>'
+      + '<tr><td>2</td><td>2개 남음</td><td>5회 후 2개 더 가능</td></tr>'
+      + '<tr><td>3</td><td>3개 남음</td><td>5회 후 3개 더 가능</td></tr>'
+      + '<tr><td>4+</td><td>여유·예열</td><td>5회 후 4개 이상 가능</td></tr>'
+      + '</tbody></table></div>';
     var guideTag = use531 ? ' · 파워리프팅 (5/3/1)' : (useHyper ? ' · 파워빌딩 (근비대)' : '');
     return '<div class="grabber"></div>'
       + '<div class="sheet-head"><div><h2 class="sheet-title">4주 주기화 가이드' + guideTag + '</h2>'
       + '<div class="sheet-sub">' + esc(weekRangeLabel(cycInfo.weekStart, cycInfo.weekEnd)) + ' 기준 · 주차 행을 탭하면 이번 주 주차로 설정</div></div>'
       + '<button type="button" class="sheet-close" data-action="close-sheet" aria-label="닫기">✕</button></div>'
-      + '<div class="sheet-body">' + intro531 + introHyper + '<div class="guide">' + rows + '</div></div>';
+      + '<div class="sheet-body">' + intro531 + introHyper + rirTable + '<div class="guide">' + rows + '</div></div>';
   }
   // ============================================================
   // AI 기록 — Gemini Flash 채팅 · 말+사진(최대 4장 · 긴 변 1536px JPEG 0.85 자동 압축) 입력 (2026-12-28 · 2026-12-30 1536px 상향)
@@ -16457,6 +16733,7 @@
     if (st.type === 'goal-due') return '목표일 결과';
     if (st.type === 'app-guide') return '사용 가이드';
     if (st.type === 'onboarding') return '초기 설정';
+    if (st.type === 'start-pr') return st.partKey ? (st.partKey + (st.caseType === 'A' ? ' 메인 운동 설정' : ' PR 입력')) : '메인 운동 PR';
     if (st.type === 'tdee-prompt') return '실측 TDEE 전환';
     if (st.type === 'create') return '내 기록 시작하기';
     if (st.type === 'load') return '기존 기록 불러오기';
@@ -16511,6 +16788,7 @@
       : sheetState.type === 'week-part' ? weekPartSheetHTML()
       : sheetState.type === 'admin-users' ? adminUsersSheetHTML()
       : sheetState.type === 'onboarding' ? onboardingSheetHTML()
+      : sheetState.type === 'start-pr' ? startPrSheetHTML()
       : accountSheetHTML();
     overlay.hidden = false;
     requestAnimationFrame(function () { overlay.classList.add('open'); });
@@ -16520,6 +16798,7 @@
     if (sheetState.type === 'goal') updateGoalPreview(true);
     if (sheetState.type === 'lift') updateLiftPlateUI();
     if (sheetState.type === 'pr-edit') updatePrEditPreview();
+    if (sheetState.type === 'start-pr') updateStartPrPreview();
     if (sheetState.type === 'workout') updateWorkoutHints();
     if (sheetState.type === 'ai') { var aiMsgsEl = document.getElementById('ai-msgs'); if (aiMsgsEl) aiMsgsEl.scrollTop = aiMsgsEl.scrollHeight; }
   }
@@ -17700,14 +17979,14 @@
     }
     if (action === 'open-part-routine') {
       // 히어로에서 고른 부위(partKey) 그대로만 연다 — 예정 운동 workoutId 연결 없음
-      sheetState = { type: 'part', partKey: el.dataset.partKey || '', liftId: el.dataset.liftId || '', label: el.dataset.label || '', sets: null, startedAt: 0, finishOpen: false, finishMin: 0, rirModalSet: -1, rirFeedback: null, assists: [null, null, null], warmups: [null, null], warmupPickOpen: false, warmupPickIdx: 0, warmupCustom: '', warmupRirIdx: -1, warmupRirSet: -1, assistPickOpen: false, assistGroup: '', assistPickTarget: -1, assistRirSet: -1, assistRirItem: -1 };
-      var restoredWz = wzLoadProgress(sheetState); // 하던 메인 3세트 입력값·경과 시간 복구
-      if (!restoredWz) sheetState.startedAt = Date.now();
-      if (!restoredWz && sheetState.partKey === '어깨') wzShSeedSetup(sheetState); // 초기 설정에서 고른 어깨 측면·후면 메인운동을 새 루틴 블록에 미리 채움
-      renderSheet();
-      if (restoredWz) toast('하던 루틴에서 이어서 시작해요');
+      // 운동 시작 가드: 그 부위 메인 운동이 없거나 PR이 0×0이면 먼저 메인 운동·PR 팝업 → 저장하고 시작이면 이어서 루틴을 연다
+      var pkR = el.dataset.partKey || '', lidR = el.dataset.liftId || '', lblR = el.dataset.label || '';
+      if (pkR && pkR !== HERO_CARDIO && PART_ROUTINES[pkR] && startPrNeedsGuard(pkR, lidR)) { openStartPrGuard(pkR, lidR, lblR); return; }
+      openPartRoutine(pkR, lidR, lblR);
       return;
     }
+    if (action === 'start-pr-pick') { startPrPick(el.dataset.name || ''); return; }
+    if (action === 'start-pr-later') { startPrLater(); return; }
     if (action === 'wz-exit') { wzExit(); return; }
     if (action === 'ex-gif-open') {
       // 카드 헤더 GIF 썸네일 탭 — 큰 미리보기(220px 반복 GIF + 종목명 + © Gym visual)
@@ -18250,6 +18529,7 @@
     if (e.target.id === 'workout-form') { e.preventDefault(); handleWorkoutSubmit(e.target); return; }
     if (e.target.id === 'lift-form') { e.preventDefault(); handleLiftSubmit(e.target); return; }
     if (e.target.id === 'pr-edit-form') { e.preventDefault(); handlePrEditSubmit(e.target); return; }
+    if (e.target.id === 'start-pr-form') { e.preventDefault(); handleStartPrSubmit(e.target); return; }
     if (e.target.id === 'inbody-form') { e.preventDefault(); handleInbodySubmit(e.target); return; }
     if (e.target.id === 'goal-form') { e.preventDefault(); handleGoalSubmit(e.target); return; }
     if (e.target.id === 'yest-weight-form') { e.preventDefault(); handleYestWeightSubmit(e.target); return; }
@@ -18279,6 +18559,11 @@
     // PR 직접 수정 시트 — 무게·횟수를 고치면 e1RM·TM·한쪽 원판 미리보기를 즉시 다시 계산 (2026-12-30)
     if (e.target && e.target.closest && e.target.closest('#pr-edit-form')) {
       updatePrEditPreview();
+      return;
+    }
+    // 운동 시작 가드 팝업 — 무게·횟수를 고치면 가상 1RM(e1RM)·한쪽 원판 미리보기를 즉시 다시 계산 (2026-12-31)
+    if (e.target && e.target.closest && e.target.closest('#start-pr-form')) {
+      updateStartPrPreview();
       return;
     }
     // 운동 시간 모달 — 큰 숫자 직접 입력(0~120분) → 예상 소모 kcal 즉시 재계산
