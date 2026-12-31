@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="득근득근">
 <meta name="theme-color" content="#FFFFFF">
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-1405">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-1405">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-1405">
-<link rel="manifest" href="manifest.json?v=20261231-1405">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-1434">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-1434">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-1434">
+<link rel="manifest" href="manifest.json?v=20261231-1434">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v10">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261231-1405">
+<meta name="app-version" content="20261231-1434">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2972,15 +2972,27 @@
   .sh-item-card .wzs-assist-x { margin-left: 0; }
   /* 무게 기준 배지 — '한 손' = 한쪽 아령 무게 · '한쪽' = 한쪽 무게 (2026-12-30) */
   .wzs-unit-badge { flex: 0 0 auto; padding: 1px 6px; border: 1px solid var(--accent); border-radius: 0; color: var(--accent); font-size: 10px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.4; white-space: nowrap; }
-  /* 운동 동작 GIF 썸네일 (2026-12-31 4차 · assets/gifs 83종 · 모든 사이트 공통) — 종목명 왼쪽 작은 둥근 사각, 순백 배경 + 1px var(--line) · object-fit: contain */
-  .mach-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: #FFFFFF; border: 1px solid var(--line); overflow: hidden; box-sizing: border-box; }
+  /* 운동 동작 GIF 썸네일 (2026-12-31 5차 · assets/gifs 83종 · 모든 사이트 공통) — 종목명 왼쪽 둥근 사각, 순백 배경 + 1px var(--line) · object-fit: contain
+     크기 확대(2026-12-31): 보조·웜업·어깨 카드 헤더 52px · 메인 카드 헤더 64px · 피커·온보딩 44px · 루틴 목록 32px */
+  .mach-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 10px; background: #FFFFFF; border: 1px solid var(--line); overflow: hidden; box-sizing: border-box; }
   .mach-ico img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .mach-ico.lg { width: 44px; height: 44px; border-radius: 10px; }
-  .mach-ico.sm { width: 30px; height: 30px; border-radius: 7px; }
+  .mach-ico.lg { width: 64px; height: 64px; border-radius: 12px; }
+  .mach-ico.sm { width: 44px; height: 44px; border-radius: 9px; }
   .mach-ico.rt { width: 32px; height: 32px; border-radius: 8px; }
   .gif-credit { margin: 10px 0 2px; font-size: 10.5px; color: var(--quiet); text-align: center; letter-spacing: -0.01em; }
   .mach-ico.ex-gif-btn { -webkit-appearance: none; appearance: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; }
   .mach-ico.ex-gif-btn:active { transform: scale(.95); }
+  /* 메인 카드 헤더(2026-12-31 5차 · 64px GIF) — 윗줄: GIF + 메인·주차 배지 + 무게 기준 배지(오른쪽), 아랫줄: 종목명 전체 폭 */
+  .wzs-card.wzs-main-card .wzs-head { display: grid; grid-template-columns: auto auto auto 1fr; grid-template-areas: "ico role week plat" "sub sub sub sub"; align-items: center; column-gap: 6px; row-gap: 5px; }
+  .wzs-card.wzs-main-card .wzs-head > .mach-ico { grid-area: ico; }
+  .wzs-card.wzs-main-card .wzs-head > .wzs-role { grid-area: role; }
+  .wzs-card.wzs-main-card .wzs-head > .wzs-week { grid-area: week; }
+  .wzs-card.wzs-main-card .wzs-head > .wzs-plate, .wzs-card.wzs-main-card .wzs-head > .wzs-unit-badge { grid-area: plat; justify-self: end; margin-left: 0; }
+  .wzs-card.wzs-main-card .wzs-head > .wzs-main-sub { grid-area: sub; }
+  /* 보조·웜업·어깨 카드 헤더(52px GIF) — 종목명은 최대 2줄 줄바꿈(긴 이름도 다 보이게) · 종목 변경 배지·세트 수·✕는 한 줄 유지 */
+  .wzs-assist-head .wzs-assist-changebtn { height: auto; min-height: 34px; }
+  .wzs-assist-head .wzs-assist-changebtn .wzs-assist-name { white-space: normal; overflow: hidden; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .sh-item-card .wzs-head .sh-item-name { white-space: normal; overflow: hidden; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .exgif-ov { z-index: 80; align-items: center; padding: 20px; background: rgba(0, 0, 0, .58); }
   .exgif-sheet { position: relative; display: flex; flex-direction: column; align-items: center; max-width: 90vw; padding: 16px 18px 14px; border-radius: 18px; background: var(--card); color: var(--text); box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
   .exgif-big { width: 220px; height: 220px; border-radius: 14px; background: #FFFFFF; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -3005,7 +3017,7 @@
   .wzap-gchip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .wzap-list { display: flex; flex-direction: column; gap: 6px; min-height: 44px; }
   .wzap-hint { font-size: 12px; font-weight: 600; color: var(--quiet); padding: 10px 2px; line-height: 1.45; }
-  .wzap-ex { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 48px; padding: 8px 11px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--ground); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .wzap-ex { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 48px; padding: 8px 11px 8px 9px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--ground); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
   .wzap-ex:active { opacity: .7; }
   .wzap-ex.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
   .wzap-ex-n { font-size: 13.5px; font-weight: 900; letter-spacing: -0.02em; }
@@ -3041,10 +3053,10 @@
   .ob-site-note { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; font-size: 11px; font-weight: 600; line-height: 1.4; letter-spacing: -0.01em; color: var(--quiet); }
   .ob-badge { display: inline-block; padding: 1px 6px; border-radius: 2px; background: var(--fill); color: var(--text); font-size: 10px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; white-space: nowrap; }
   .ob-opts { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-  .ob-opt { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; max-width: 100%; padding: 4px 10px 4px 5px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--ground); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; text-align: left; cursor: pointer; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
+  .ob-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; max-width: 100%; padding: 4px 10px 4px 5px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--ground); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; text-align: left; cursor: pointer; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
   .ob-opt:active { opacity: .7; }
   .ob-opt.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
-  .ob-opt .mach-ico { width: 30px; height: 30px; }
+  .ob-opt .mach-ico { width: 44px; height: 44px; }
   .ob-opt-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #sheet.ob-no-ico .ob-opt .mach-ico { display: none; }
   #sheet.ob-no-ico .ob-opt { padding-left: 10px; }
@@ -8172,6 +8184,9 @@
   // 흰 배경 · 타깃 근육 빨간 표시 · 180×180 반복 GIF — 모든 헬스장 사이트(세종·포항·광양) 공통 표시.
   // 기구 모델 사진(assets/machines 15종) 대신 보편 운동 동작으로 통일 — 모델 PNG는 git history에만 남기고 미참조.
   // 같은 동작은 여러 이름이 공유하고(케이블 플라이 = 중간 · 펙덱 플라이 = 펙덱플라이 머신), 매칭 없는 직접 입력 종목만 null.
+  // 동작 GIF 캐시 버스터 — 배포마다 app-version과 같은 값으로 올린다(2026-12-31 5차: 프레임 리타이밍 220/140ms).
+  //   iOS 사파리/PWA가 옛 1000ms 멈춤 GIF를 캐시에서 계속 쓰지 않도록 모든 GIF URL 뒤에 ?v=GIF_VER 을 붙인다.
+  var GIF_VER = '20261231-1434';
   var EXERCISE_GIFS = {
     'EZ바 리버스 컬': '0451-ez-barbell-reverse-grip-curl',
     'EZ바 컬': '0447-ez-barbell-curl',
@@ -8312,7 +8327,7 @@
   function machineIconHTML(name, cls) {
     var slug = exerciseGifFor(name);
     if (!slug) return '';
-    var img = '<img src="assets/gifs/' + slug + '.gif" alt="" loading="lazy" decoding="async">';
+    var img = '<img src="assets/gifs/' + slug + '.gif?v=' + GIF_VER + '" alt="" loading="lazy" decoding="async">';
     var base = 'mach-ico ex-gif' + (cls ? ' ' + cls : '');
     if (!cls || cls === 'lg') {
       return '<button type="button" class="' + base + ' ex-gif-btn" data-action="ex-gif-open" data-name="' + esc(name) + '" aria-label="' + esc(name) + ' 동작 크게 보기">' + img + '</button>';
@@ -8325,7 +8340,7 @@
     if (!slug) return '';
     return '<div class="wzfin-overlay exgif-ov" id="wz-ex-gif-preview" data-action="ex-gif-close" role="dialog" aria-modal="true" aria-label="' + esc(name) + ' 동작 미리보기">'
       + '<div class="exgif-sheet">'
-      + '<div class="exgif-big"><img src="assets/gifs/' + slug + '.gif" alt="' + esc(name) + ' 동작" loading="lazy" decoding="async"></div>'
+      + '<div class="exgif-big"><img src="assets/gifs/' + slug + '.gif?v=' + GIF_VER + '" alt="' + esc(name) + ' 동작" loading="lazy" decoding="async"></div>'
       + '<div class="exgif-name">' + esc(name) + '</div>'
       + '<div class="exgif-credit">운동 동작 이미지: © Gym visual (https://gymvisual.com/)</div>'
       + '</div></div>';
