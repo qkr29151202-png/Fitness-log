@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="득근득근">
 <meta name="theme-color" content="#FFFFFF">
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-0725">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-0725">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-0725">
-<link rel="manifest" href="manifest.json?v=20261231-0725">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-1216">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-1216">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-1216">
+<link rel="manifest" href="manifest.json?v=20261231-1216">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v10">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261231-0725">
+<meta name="app-version" content="20261231-1216">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -3644,6 +3644,11 @@
     return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
   }
   function round25(x) { return Math.round(x / 2.5) * 2.5; }
+  // 비원판(케이블·머신 등) 목표 무게 반올림 — 5kg 단위 종목(포스코퓨처엠 세종 기술연구소 실측 · isFiveKgUnitExercise 는 RIR_AUTOREG_PURE 구간에 정의)은 5kg 단위(최소 5kg), 그 외는 기존 2.5kg 단위(최소 2.5kg)
+  function roundNonPlateWeight(x, name) {
+    if (isFiveKgUnitExercise(name)) return Math.max(5, Math.round((num(x) + 1e-9) / 5) * 5);
+    return Math.max(2.5, round25(num(x)));
+  }
   // ---------- 원판(바벨·스미스머신) 종목 한쪽 원판 무게 ----------
   // Firestore에는 총중량(바 20kg 포함)을 저장하고, 목표·세트 계산·운동 탭 표시만 한쪽 원판 무게로 바꾼다.
   //   한쪽 원판 = (총중량 - 바 20kg) / 2  · 한쪽 원판 최소 단위 5kg (5, 10, 15, 20, 25...)
@@ -3685,7 +3690,7 @@
   //   Training Max(TM) = e1RM × 0.90
   //   1주차 5s: 65%×5 · 75%×5 · 85%×5+  /  2주차 3s: 70%×3 · 80%×3 · 90%×3+
   //   3주차 5/3/1: 75%×5 · 85%×3 · 95%×1+  /  4주차 디로딩: 40%×5 · 50%×5 · 60%×5
-  //   원판 종목은 총중량 목표에서 바 20kg를 빼고 ÷2 한 한쪽 원판 무게를 5kg 단위(최소 5kg)로, 비원판은 총중량을 2.5kg 단위로 반올림.
+  //   원판 종목은 총중량 목표에서 바 20kg를 빼고 ÷2 한 한쪽 원판 무게를 5kg 단위(최소 5kg)로, 비원판은 총중량을 2.5kg 단위로 반올림(5kg 단위 종목은 5kg 단위 — isFiveKgUnitExercise).
   // 주차 개요 카드의 직관적 한글 요약 — 퍼센트 숫자 대신 이 주에 뭘 하는 주인지 한 줄로 (2026-12-24 확정)
   var WEEK_531_SUMMARY = {
     1: '볼륨 적응 (5회)',
@@ -3842,7 +3847,7 @@
       if (plate) {
         w = roundPlate5(platePerSide(total));
       } else {
-        w = Math.max(2.5, round25(total));
+        w = roundNonPlateWeight(total, lift && lift.name);
       }
       return { weight: w, reps: s[1], plus: s[2] };
     });
@@ -3857,7 +3862,7 @@
       if (plate) {
         w = roundPlate5(platePerSide(total));
       } else {
-        w = Math.max(2.5, round25(total));
+        w = roundNonPlateWeight(total, lift && lift.name);
       }
       return { weight: w, reps: info.reps };
     });
@@ -3873,7 +3878,7 @@
       if (plate) {
         w = roundPlate5(platePerSide(total));
       } else {
-        w = Math.max(2.5, round25(total));
+        w = roundNonPlateWeight(total, lift && lift.name);
       }
       return { weight: w, reps: s.reps, plus: !!s.plus, role: s.role, pct: s.pct };
     });
@@ -4743,8 +4748,7 @@
     // 원판 종목은 한쪽 원판 무게(5kg 단위, 최소 5kg)로 3세트 목표를 만든다
     var goal = ratios.map(function (r) {
       if (plate) return fmtPlate(platePlanSide(prw, r)) + 'kg×' + reps;
-      var w = round25(prw * r);
-      return fmtNum(Math.max(2.5, w)) + 'kg×' + reps; // 최소 2.5kg
+      return fmtNum(roundNonPlateWeight(prw * r, bestLift && bestLift.name)) + 'kg×' + reps; // 5kg 단위 종목은 5kg · 그 외 2.5kg(최소 2.5kg)
     }).join(' · ');
     // 종목명은 운동 카드 제목에 이미 있으므로 목표 칸에는 세트 3줄만 표시. 각주만 있던 원래 plan 문구는 앞에 붙여 보존
     return rawPlan.trim() ? (rawPlan.trim() + ' · ' + goal) : goal;
@@ -4786,8 +4790,8 @@
       return { lo: plo, hi: phi, plate: true, label: cyc.pctLabel || (pct[0] + '~' + pct[1] + '%'), reps: cyc.repsSets || '' };
     }
     return {
-      lo: round25(bw * pct[0] / 100),
-      hi: round25(bw * pct[1] / 100),
+      lo: roundNonPlateWeight(bw * pct[0] / 100, lift && lift.name),
+      hi: roundNonPlateWeight(bw * pct[1] / 100, lift && lift.name),
       label: cyc.pctLabel || (pct[0] + '~' + pct[1] + '%'),
       reps: cyc.repsSets || ''
     };
@@ -6510,7 +6514,7 @@
       assist: [
         { name: '맥그립 랫풀다운', tier: 'heavy', ratio: 0.80, unit: '' },
         { name: '케이블 로우', tier: 'mid', ratio: 0.75, unit: '' },
-        { name: '로우 머신', tier: 'mid', ratio: 0.70, unit: '' }
+        { name: '로우 머신', tier: 'mid', ratio: 0.70, unit: '한쪽 원판' }
       ],
       extra: [
         { name: '원암 랫풀다운', tier: 'mid', ratio: 0.45, unit: '한쪽' },
@@ -6604,17 +6608,18 @@
     iso: { cue: '자극 위주 무게', reps: '12~15회' }
   };
   var ROUTINE_ROLE_LABEL = { heavy: '고중량', mid: '보조', iso: '고립' };
-  // 참고 무게 = 메인 운동 e1RM × 종목별 비율 (2.5kg 단위 반올림, `~XXkg` 참고값 표기). PR 없으면 안전 fallback.
+  // 참고 무게 = 메인 운동 e1RM × 종목별 비율 (2.5kg 단위 반올림, 5kg 단위 종목은 5kg · `~XXkg` 참고값 표기). PR 없으면 안전 fallback.
   // 상세 시트는 회차와 무관하게 항상 정석 기준 — 본세트 17세트(메인 3 + 보조 5·5·4) / 유지·증량기 20세트(3 + 6·6·5), 웜업 2세트는 별도.
-  function routineRefWeight(e1rm, ratio) {
+  function routineRefWeight(e1rm, ratio, name) {
     if (!(e1rm > 0) || !(ratio > 0)) return null;
+    if (isFiveKgUnitExercise(name)) return Math.max(5, Math.round((num(e1rm * ratio) + 1e-9) / 5) * 5);
     return round25(e1rm * ratio);
   }
   // 종목별 참고 무게 — 기본은 메인 e1RM × 비율, prBase 종목(케이블 플라이 각도별)은 대표운동 PR 무게 × 비율
   function routineItemRefWeight(e1rm, lift, item) {
     if (!item) return null;
     var base = item.prBase ? num(liftPR(lift).weight) : e1rm;
-    return routineRefWeight(base, item.ratio);
+    return routineRefWeight(base, item.ratio, item.name);
   }
   var ROUTINE_ASSIST_SETS = { loss: [5, 5, 4], full: [6, 6, 5] };
   function routineWeightText(w, unit) {
@@ -6659,6 +6664,8 @@
     '케이블 플라이 (로우)': ['케이블 플라이', '케이블 플라이 (로우)'],
     '랫풀다운 머신': ['맥그립 랫풀다운', '랫풀다운', '랫풀다운 머신'],
     '시티드 로우 머신': ['로우 머신', '시티드 로우'],
+    '로우 머신': ['로우머신'],
+    '로우머신': ['로우 머신'],
     '시티드 케이블 로우': ['케이블 로우', '시티드 케이블 로우'],
     '원암 케이블 랫풀다운': ['원암 랫풀다운', '원암 케이블 랫풀다운'],
     '원암 케이블 하이 로우': ['원암 케이블 하이로우', '원암 케이블 하이 로우'],
@@ -6870,7 +6877,7 @@
     var reps = Math.round(num(prp.reps)) || 8;
     var plate = isPlateExercise(lift);
     return ratios.map(function (r) {
-      return { weight: plate ? fmtPlate(platePlanSide(prw, r)) : fmtNum(Math.max(2.5, round25(prw * r))), reps: String(reps) };
+      return { weight: plate ? fmtPlate(platePlanSide(prw, r)) : fmtNum(roundNonPlateWeight(prw * r, lift && lift.name)), reps: String(reps) };
     });
   }
   function routineRowHTML(num, role, name, guide, isMain) {
@@ -7437,7 +7444,7 @@
         var totalSets = mainSetsOut.map(function (s) {
           return { weight: plateNow ? (s.weight * 2 + PLATE_BAR_KG) : s.weight, reps: s.reps, rirId: s.rir };
         });
-        var tmRes = rirNextTmAdjust({ tm: curTm, week: weekNow, sets: totalSets, step: plateNow ? 5 : 2.5, targets: rirTargetsFor(weekNow, tmMode) });
+        var tmRes = rirNextTmAdjust({ tm: curTm, week: weekNow, sets: totalSets, step: (plateNow || isFiveKgUnitExercise(lift.name)) ? 5 : 2.5, targets: rirTargetsFor(weekNow, tmMode) });
         if (tmRes.ok && (tmRes.action === 'increase' || tmRes.action === 'decrease')) {
           var nextMon = addDays(mondayOf(selectedDate), 7);
           lift.tmAdj = {
@@ -7564,6 +7571,15 @@
     if (n === 1.5) return '1~2';
     return String(Math.round(n * 10) / 10);
   }
+  // 2026-12-31 회사 헬스장 무게판·덤벨 실측 사진(포스코퓨처엠 세종 기술연구소 실제 기구 기준): 핀스택·케이블 머신과 플레이트 로디드 체스트 프레스 머신·로우 머신은 무게와 무관하게 항상 5kg 단위(최소 5kg).
+  //   케이블(푸쉬다운·페이스 풀·플라이·리어 델트·컬·익스텐션) · 랫풀다운/렛풀다운/풀다운 · 펙덱/팩덱 · 레그 컬 · 레그 익스텐션/익스텐션 · 레그 프레스(시티드·머신) · 로우 · 사레레 머신 · 체스트 프레스
+  //   덤벨 포함 종목은 제외(보유 덤벨 배열 스냅 규칙 우선 — 1kg 정수 아님) · 스미스 5kg · 바벨·원판과 그 외 머신 규칙은 그대로
+  function isFiveKgUnitExercise(name) {
+    var s = String(name == null ? '' : name).replace(/\s+/g, '').toLowerCase();
+    if (!s) return false;
+    if (s.indexOf('덤벨') >= 0) return false;
+    return /케이블|푸쉬다운|푸시다운|페이스풀|플라이|리어델트|풀다운|펙덱|팩덱|레그컬|레그프레스|익스텐션|로우|사레레머신|레터럴레이즈머신|체스트프레스/.test(s);
+  }
   var RIR_RULES = { PLATE_UNIT: 5, BAR_KG: 20, NONPLATE_UNIT: 2.5, INC_PCT: 0.10, INC_KG: 10, INC_PCT_BIG: 0.30, INC_KG_BIG: 30, DEC_FACTOR: 0.925, TM_RATIO: 0.90, EPLEY_DIV: 30 };
   function rirOption(id) {
     for (var i = 0; i < RIR_OPTIONS.length; i++) if (RIR_OPTIONS[i].id === id) return RIR_OPTIONS[i];
@@ -7579,12 +7595,13 @@
   function rirPerSide(total) { return Math.max(0, (total - RIR_RULES.BAR_KG) / 2); }
   function rirTotalFromSide(side) { return side * 2 + RIR_RULES.BAR_KG; }
   function rirRoundUnit(x, unit) { return Math.round((x + 1e-9) / unit) * unit; }
-  function rirStep(plate) { return plate ? RIR_RULES.PLATE_UNIT : RIR_RULES.NONPLATE_UNIT; }
+  function rirStep(plate, name) { return (plate || isFiveKgUnitExercise(name)) ? RIR_RULES.PLATE_UNIT : RIR_RULES.NONPLATE_UNIT; }
   function rirUnitWord(plate) { return plate ? '한쪽 ' : ''; }
-  // 총중량(total) → 앱 표시 단위(원판: 한쪽 원판 / 비원판: 총중량)로 반올림
-  function rirRoundDisp(total, plate) {
+  // 총중량(total) → 앱 표시 단위(원판: 한쪽 원판 / 비원판: 총중량)로 반올림 — 5kg 단위 종목은 비원판도 5kg 단위(최소 5kg)
+  function rirRoundDisp(total, plate, name) {
     if (plate) return Math.max(RIR_RULES.PLATE_UNIT, rirRoundUnit(rirPerSide(total), RIR_RULES.PLATE_UNIT));
-    return Math.max(RIR_RULES.NONPLATE_UNIT, rirRoundUnit(total, RIR_RULES.NONPLATE_UNIT));
+    var u = isFiveKgUnitExercise(name) ? RIR_RULES.PLATE_UNIT : RIR_RULES.NONPLATE_UNIT;
+    return Math.max(u, rirRoundUnit(total, u));
   }
   function rirDispToTotal(d, plate) { return plate ? rirTotalFromSide(d) : d; }
   // opts: { choice, setIdx(0~4), weight(입력 표시 단위 — 원판이면 한쪽 원판), reps, plate, pcts(주차별 세트 % — 3세트 또는 5세트 배열),
@@ -7638,7 +7655,8 @@
     }
     var e1rmTxt = Math.round(res.e1rm);
     var uw = rirUnitWord(plate);
-    var step = rirStep(plate);
+    var unitName = inp.name || '';
+    var step = rirStep(plate, unitName);
     var minDisp = step;
     // 목표 RIR 대비 판정 — +1 이상 여유(가벼움) / -1 이하 과함(무거움) / 그 사이 목표 범위
     var dev = targetRir == null ? null : (opt.val - targetRir);
@@ -7666,7 +7684,7 @@
         var baseD2 = isFinite(curD2) ? curD2 : w;
         var baseT2 = rirDispToTotal(baseD2, plate);
         var rawT2 = baseT2 * RIR_RULES.DEC_FACTOR;
-        var recD2 = rirRoundDisp(rawT2, plate);
+        var recD2 = rirRoundDisp(rawT2, plate, unitName);
         if (recD2 >= baseD2 - 1e-9) {
           // 반올림으로 변화가 없으면 최소 단위 한 단계 내림 (원판은 한쪽 5kg 단위 유지)
           recD2 = Math.floor((baseD2 - 1e-9) / step) * step;
@@ -7730,7 +7748,7 @@
           maxT = plate ? Math.max(capPct, capKg) : Math.min(capPct, capKg);
         }
         var tgt = Math.min(rawT, maxT);
-        var recD = rirRoundDisp(tgt, plate);
+        var recD = rirRoundDisp(tgt, plate, unitName);
         var guard = 0;
         while (rirDispToTotal(recD, plate) > maxT + 1e-9 && guard++ < 40) recD -= step;
         if (recD < minDisp - 1e-9) continue;
@@ -7978,44 +7996,58 @@
     if (s.indexOf('불가리안스플릿스쿼트') >= 0) return true;
     return false;
   }
-  // 보조 운동 무게 스텝 — 덤벨은 무게와 무관하게 1kg 정수(1·2·3… — .5kg 소수점 없음, 2026-12-30),
-  //   케이블·소중량(40kg 미만 또는 사레레·컬·푸시다운·플라이) 2.5kg /
-  //   대근육 머신(40kg 이상: 랫풀다운·체스트프레스·레그컬·레그익스텐션 등) 5kg / 레그프레스 10kg / 스미스 5kg
+  // 보조 운동 무게 스텝 — 포스코퓨처엠 세종 기술연구소 실제 기구 기준 (2026-12-31 실측 사진),
+  //   덤벨은 보유 덤벨 배열(GYM_DUMBBELL_KGS) 스냅(step 1은 격자 표시용) / 핀스택·케이블 머신·펙덱·레그컬·익스텐션·레그프레스·로우·사레레 머신·체스트 프레스 머신 = 무게와 무관하게 항상 5kg /
+  //   그 외 대근육 머신(40kg 이상: 숄더프레스·바벨·핵) 5kg / 스미스 5kg / 나머지 2.5kg
   function assistStepKg(name, weight) {
     var n = String(name == null ? '' : name);
     if (assistIsDumbbell(n)) return 1;
-    if (/레그\s?프레스|레그프레스/i.test(n) && !/원레그|원 레그|싱글/.test(n)) return 10;
     if (/스미스/.test(n)) return 5; // 스미스머신 = 한쪽 원판 5kg 단위(무게와 무관)
-    if (Number(weight) >= 40 && /랫풀다운|체스트\s?프레스|레그\s?컬|레그\s?익스텐션|시티드\s?로우|숄더\s?프레스|펙덱|바벨|핵/.test(n)) return 5;
+    if (isFiveKgUnitExercise(n)) return 5; // 케이블·핀스택 머신·펙덱·레그컬·익스텐션·레그프레스·로우·사레레 머신·체스트 프레스 머신 = 항상 5kg (2026-12-31 레그프레스 10kg 규칙 대체)
+    if (Number(weight) >= 40 && /숄더\s?프레스|바벨|핵/.test(n)) return 5;
     return 2.5;
   }
   function assistRoundTo(x, step) {
     var s = Number(step) > 0 ? Number(step) : 2.5;
     return Math.max(s, Math.round((Number(x) + 1e-9) / s) * s);
   }
-  // 덤벨 1kg 정수 격자 — 무게와 무관하게 1kg 정수(1·2·3…). 이론 무게가 정수가 아닌 소수(예: 12.5kg·13.2kg)면
-  //   바로 아래 정수(floor)와 바로 위 정수(ceil) 두 후보 {lo, hi}를 돌려준다(12.5→12/13 · 13.2→13/14). 정수(14.0)면 lo===hi, 병기 없음.
+  // 포스코퓨처엠 세종 기술연구소 실제 보유 덤벨(한쪽 아령 기준, 2026-12-31 실측 사진): 3~10kg 1kg 단위 · 10~20kg 2kg 단위 · 20kg 다음 26kg
+  //   1·2·11·13·15·17·19·21~25kg 없음. 추천·반올림 스냅에만 쓰고 사용자가 직접 입력한 숫자는 막지 않는다.
+  var GYM_DUMBBELL_KGS = [3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 26];
+  // 보유 덤벨 배열 스냅 — 이론 무게가 배열 사이 값이면 바로 아래 lo와 바로 위 hi 두 후보 {lo, hi}(12.5→12/14 · 15.1→14/16 · 22→20/26).
+  //   정확히 보유 덤벨이면 lo===hi(병기 없음) · 3kg 미만은 3kg · 26kg 초과는 26kg 상한
   function assistDumbbellBounds(x) {
     var v = Math.round(Number(x) * 100) / 100;
     if (!(v > 0)) return null;
-    var lo = Math.floor(v + 1e-9), hi = Math.ceil(v - 1e-9);
-    if (lo < 1) lo = 1;
-    if (hi < lo) hi = lo;
+    var ks = GYM_DUMBBELL_KGS;
+    var first = ks[0], last = ks[ks.length - 1];
+    if (v <= first + 1e-9) return { lo: first, hi: first };
+    if (v >= last - 1e-9) return { lo: last, hi: last };
+    var lo = first, hi = last;
+    for (var i = 0; i < ks.length; i++) {
+      if (Math.abs(ks[i] - v) < 1e-9) { lo = ks[i]; hi = ks[i]; break; }
+      if (ks[i] < v) lo = ks[i];
+      if (ks[i] > v) { hi = ks[i]; break; }
+    }
     return { lo: lo, hi: hi };
   }
   function assistDumbbellAlt(lo, hi) { return lo + 'kg 또는 ' + hi + 'kg'; }
-  // 덤벨 규격에서 한 단계 위/아래 — 최소 증감 보장(정수면 ±1, 소수면 올림/내림 정수)
+  // 보유 덤벨에서 한 단계 위/아래 — 26kg이 최대, 3kg이 최소
   function assistDumbbellNextUp(w) {
     var v = Number(w);
-    if (!(v > 0)) return 1;
-    return Math.max(1, Math.floor(v + 1e-9) + 1);
+    var ks = GYM_DUMBBELL_KGS;
+    if (!(v > 0)) return ks[0];
+    for (var i = 0; i < ks.length; i++) { if (ks[i] > v + 1e-9) return ks[i]; }
+    return ks[ks.length - 1];
   }
   function assistDumbbellNextDown(w) {
     var v = Number(w);
-    if (!(v > 1)) return 1;
-    return Math.max(1, Math.ceil(v - 1e-9) - 1);
+    var ks = GYM_DUMBBELL_KGS;
+    if (!(v > ks[0] + 1e-9)) return ks[0];
+    for (var i = ks.length - 1; i >= 0; i--) { if (ks[i] < v - 1e-9) return ks[i]; }
+    return ks[0];
   }
-  // 종목 규격 반올림 — 덤벨: 1kg 정수 격자(소수는 floor/ceil) + 방향(up=올림 · down=내림 · near=가까운 쪽), 그 외: 기존 step 반올림(2.5/5/10kg)
+  // 종목 규격 반올림 — 덤벨: 보유 덤벨 배열(GYM_DUMBBELL_KGS) 스냅 + 방향(up=올림 · down=내림 · near=가까운 쪽), 그 외: 기존 step 반올림(2.5/5/10kg)
   function assistWeightRound(name, rawWeight, dir, step) {
     var raw = Number(rawWeight);
     if (!(raw > 0)) return { weight: 0, lo: 0, hi: 0, altText: '', dumbbell: false };
@@ -8045,7 +8077,7 @@
     return targetE1rm / denom;
   }
   // 목표 횟수·목표 RIR로 목표 e1RM을 역산 → nextWeight = targetE1RM ÷ (1 + (targetReps + targetRIR)/30) → 종목 규격 반올림
-  //   name·dir는 덤벨 규격(1kg 정수 + 올림/내림 방향)용 — 없으면 기존 step 반올림
+  //   name·dir는 덤벨 규격(보유 덤벨 배열 스냅 + 올림/내림 방향)용 — 없으면 기존 step 반올림
   function assistWeightForE1rm(targetE1rm, targetReps, targetRir, step, name, dir) {
     var raw = assistWeightRawFor(targetE1rm, targetReps, targetRir);
     if (!(raw > 0)) return 0;
@@ -8189,7 +8221,7 @@
       res.weight = upW; res.repsText = g.reps; res.repsList = [g.low, g.low + 1, g.high]; res.kind = 'up';
       res.altText = rru.altText || ''; res.altLo = res.altText ? rru.lo : 0; res.altHi = res.altText ? rru.hi : 0;
       res.text = assistFmtKg(upW) + 'kg×' + g.reps + ' · ' + g.rir + (res.altText ? ' (' + res.altText + ' 중 선택)' : '');
-      res.reason = 'e1RM +2% 과부하 → 목표 상한 통과, 무게 +' + step + 'kg & 횟수 리셋';
+      res.reason = 'e1RM +2% 과부하 → 목표 상한 통과, 무게 +' + assistFmtKg(upW - baseW) + 'kg & 횟수 리셋';
       return res;
     }
     if (missAny || (avgRir != null && avgRir < 2)) {
@@ -8375,7 +8407,7 @@
     }
     return {
       choice: choice || '', setIdx: si, weight: row.weight, reps: row.reps,
-      plate: plate, pcts: pcts, plusLast: plusLast, currentWeights: cw, plannedWeights: pw,
+      plate: plate, name: (lift && lift.name) || '', pcts: pcts, plusLast: plusLast, currentWeights: cw, plannedWeights: pw,
       targetRir: wzTargetRir(week, si).val, targetReps: targetReps, allowEasy: allowEasy, bumpIfNoInc: bumpIfNoInc,
       targetTxt: '목표 ' + wzTargetRir(week, si).short
     };
