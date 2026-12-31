@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="득근득근">
 <meta name="theme-color" content="#FFFFFF">
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-1705">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-1705">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-1705">
-<link rel="manifest" href="manifest.json?v=20261231-1705">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-2103">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-2103">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-2103">
+<link rel="manifest" href="manifest.json?v=20261231-2103">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v10">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261231-1705">
+<meta name="app-version" content="20261231-2103">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -7072,6 +7072,8 @@
         var o = { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '' };
         if (r && r.done) o.done = true; // 완료 표시·RIR 선택은 기록된 세트만 남긴다
         if (r && r.rir) o.rir = String(r.rir);
+        if (r && r.baseWeight != null && String(r.baseWeight) !== '') o.baseWeight = String(r.baseWeight); // RIR 자동 조정 기준 무게
+        if (r && wzRirAdjBy(r) >= 0) o.rirAdjustedBy = wzRirAdjBy(r);
         return o;
       }) : null;
       var assists = [0, 1, 2].map(function (i) {
@@ -7083,6 +7085,8 @@
             var o = { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '' };
             if (r && r.done) o.done = true;
             if (r && r.rir) o.rir = String(r.rir);
+            if (r && r.baseWeight != null && String(r.baseWeight) !== '') o.baseWeight = String(r.baseWeight);
+            if (r && wzRirAdjBy(r) >= 0) o.rirAdjustedBy = wzRirAdjBy(r);
             return o;
           })
         };
@@ -7120,6 +7124,8 @@
                 var o = { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '' };
                 if (r && r.done) o.done = true;
                 if (r && r.rir) o.rir = String(r.rir);
+                if (r && r.baseWeight != null && String(r.baseWeight) !== '') o.baseWeight = String(r.baseWeight);
+                if (r && wzRirAdjBy(r) >= 0) o.rirAdjustedBy = wzRirAdjBy(r);
                 return o;
               })
             });
@@ -7150,7 +7156,10 @@
           var r = src[i];
           rows.push(r ? {
             weight: r.weight != null ? String(r.weight) : '', reps: r.reps != null ? String(r.reps) : '',
-            done: !!r.done, rir: r.rir ? String(r.rir) : ''
+            done: !!r.done, rir: r.rir ? String(r.rir) : '',
+            // baseWeight 없는 옛 저장분은 현재 weight를 기준 무게로 안전 폴백
+            baseWeight: (r.baseWeight != null && String(r.baseWeight) !== '') ? String(r.baseWeight) : (r.weight != null ? String(r.weight) : ''),
+            rirAdjustedBy: wzRirAdjBy(r)
           } : null);
         }
         st.sets = { main: rows };
@@ -7158,7 +7167,9 @@
       function mapAssistItem(a) {
         if (!a || typeof a !== 'object') return null;
         var rows = (Array.isArray(a.sets) ? a.sets : []).map(function (r) {
-          return { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '', done: !!(r && r.done), rir: r && r.rir ? String(r.rir) : '' };
+          return { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '', done: !!(r && r.done), rir: r && r.rir ? String(r.rir) : '',
+            baseWeight: (r && r.baseWeight != null && String(r.baseWeight) !== '') ? String(r.baseWeight) : (r && r.weight != null ? String(r.weight) : ''),
+            rirAdjustedBy: wzRirAdjBy(r) };
         });
         return { part: a.part || '', name: a.name || '', sets: rows };
       }
@@ -7226,7 +7237,9 @@
             st.shItems[bk] = arr.map(function (it) {
               if (!it || !it.name) return null;
               return { part: '어깨', name: String(it.name), sets: (Array.isArray(it.sets) ? it.sets : []).map(function (r) {
-                return { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '', done: !!(r && r.done), rir: r && r.rir ? String(r.rir) : '' };
+                return { weight: r && r.weight != null ? String(r.weight) : '', reps: r && r.reps != null ? String(r.reps) : '', done: !!(r && r.done), rir: r && r.rir ? String(r.rir) : '',
+                  baseWeight: (r && r.baseWeight != null && String(r.baseWeight) !== '') ? String(r.baseWeight) : (r && r.weight != null ? String(r.weight) : ''),
+                  rirAdjustedBy: wzRirAdjBy(r) };
               }) };
             }).filter(function (x) { return !!x; });
           });
@@ -7306,7 +7319,9 @@
         weight: (c && c.weight != null) ? String(c.weight) : dw,
         reps: (c && c.reps != null) ? String(c.reps) : dr,
         done: !!(c && c.done),
-        rir: (c && c.rir) ? String(c.rir) : ''
+        rir: (c && c.rir) ? String(c.rir) : '',
+        baseWeight: wzRirBaseWeight(c, dw),
+        rirAdjustedBy: wzRirAdjBy(c)
       });
     }
     st.sets = { main: main };
@@ -8247,7 +8262,7 @@
   // 같은 동작은 여러 이름이 공유하고(케이블 플라이 = 중간 · 펙덱 플라이 = 펙덱플라이 머신), 매칭 없는 직접 입력 종목만 null.
   // 동작 미디어 캐시 버스터 — 배포마다 app-version과 같은 값으로 올린다(2026-12-31 7차: 흰 배경 WebMateHQ 주력 전환 + SR 잘림 수정).
   //   iOS 사파리/PWA가 옛 GIF·영상 캐시를 계속 쓰지 않도록 모든 영상/포스터/GIF URL 뒤에 ?v=MEDIA_VER 을 붙인다.
-  var MEDIA_VER = '20261231-1705';
+  var MEDIA_VER = '20261231-2103';
   var GIF_VER = MEDIA_VER;   // 이전 이름 호환
   var EXERCISE_GIFS = {
     'EZ바 리버스 컬': '0451-ez-barbell-reverse-grip-curl',
@@ -8820,6 +8835,21 @@
     var r = String(row.reps == null ? '' : row.reps).trim();
     return w !== '' && r !== '' && isFinite(Number(w.replace(/,/g, ''))) && isFinite(Number(r.replace(/,/g, '')));
   }
+  // RIR 자동 조정 기준 무게 — 세트의 원래 계획 무게(또는 사용자가 손으로 고친 기준 무게).
+  //   RIR 자동 조정은 항상 이 baseWeight에서만 계산하고 baseWeight 자체는 절대 덮어쓰지 않는다 → 같은 세트 RIR을 여러 번 눌러도 누적 증량 없음 (2026-12-31)
+  function wzRirBaseWeight(row, fallback) {
+    var fb = (fallback == null) ? '' : String(fallback);
+    if (!row) return fb;
+    if (row.baseWeight != null && String(row.baseWeight).trim() !== '') return String(row.baseWeight);
+    if (row.weight != null && String(row.weight).trim() !== '') return String(row.weight);
+    return fb;
+  }
+  // 어느 세트의 RIR 선택으로 무게가 자동 조정됐는지(세트 인덱스) — 없으면 -1
+  function wzRirAdjBy(row) {
+    if (!row || row.rirAdjustedBy == null || row.rirAdjustedBy === '') return -1;
+    var n = Number(row.rirAdjustedBy);
+    return (isFinite(n) && n >= 0) ? Math.round(n) : -1;
+  }
   function wzEnsureRirState(st) {
     if (!st) return;
     if (!(st.rirModalSet === 0 || st.rirModalSet === 1 || st.rirModalSet === 2 || st.rirModalSet === 3 || st.rirModalSet === 4)) st.rirModalSet = -1;
@@ -8870,7 +8900,7 @@
     var cw = [], pw = [];
     for (var i = 0; i < setCount; i++) {
       var r = (st.sets && st.sets.main && st.sets.main[i]) || {};
-      cw.push(r.weight == null ? '' : String(r.weight));
+      cw.push(wzRirBaseWeight(r, '')); // RIR 추천은 항상 원래 기준 무게(baseWeight)에서 계산 — 현재 화면의 자동 조정 무게를 다시 기준으로 삼지 않는다
       pw.push((tg && tg[i] && tg[i].weight != null) ? numOrNull(tg[i].weight) : null);
     }
     return {
@@ -8976,6 +9006,17 @@
     row.done = true;
     row.rir = choiceId;
     var picked = rirOption(choiceId);
+    // 멱등성 가드 — 지난번 이 세트(si)의 RIR로 바뀌었던 남은 세트는 이번 판정 결과와 맞춰 정리한다(새 적용 목록에 없으면 baseWeight로 원복)
+    var applyByIdx = {};
+    if (res.showApply && res.apply.length) for (var am = 0; am < res.apply.length; am++) applyByIdx[res.apply[am].idx] = true;
+    for (var rm = si + 1; rm < st.sets.main.length; rm++) {
+      var rrow = st.sets.main[rm];
+      if (!rrow || applyByIdx[rm]) continue;
+      if (wzRirAdjBy(rrow) === si) {
+        rrow.weight = wzRirBaseWeight(rrow, rrow.weight);
+        rrow.done = false; rrow.rir = ''; rrow.rirAdjustedBy = -1;
+      }
+    }
     if (res.showApply && res.apply.length) {
       var uw = res.plate ? '한쪽 ' : '';
       var names = [];
@@ -8984,6 +9025,7 @@
         st.sets.main[a.idx].weight = rirFmt(a.weight);
         st.sets.main[a.idx].done = false; // 무게가 바뀐 남은 세트는 다시 완료해야 한다
         st.sets.main[a.idx].rir = '';
+        st.sets.main[a.idx].rirAdjustedBy = si; // 이 세트가 바꾼 무게 — baseWeight는 그대로 둔다
         names.push((a.idx + 1) + '세트 ' + uw + rirFmt(a.weight) + 'kg');
       }
       var e1rmTxt = Math.round(res.e1rm), tmTxt = rirFmt(Math.round(res.tm * 10) / 10);
@@ -9043,7 +9085,7 @@
     var wPref = est.hasRecord && est.weight ? String(est.weight) : '';
     var rPref = (est.repsList && est.repsList.length) ? String(est.repsList[0]) : String(parseInt(assistWeekGuide(week).reps, 10) || 10);
     var sets = [];
-    for (var k = 0; k < setCount; k++) sets.push({ weight: wPref, reps: rPref, done: false, rir: '' });
+    for (var k = 0; k < setCount; k++) sets.push({ weight: wPref, reps: rPref, done: false, rir: '', baseWeight: wPref, rirAdjustedBy: -1 });
     return { part: part, name: name, sets: sets };
   }
   // 보조 1·2·3은 항상 보이는 고정 3슬롯 — 종목을 미리 채우지 않고, 슬롯을 누르면 팝업에서 고른다 (2026-12-29)
@@ -9573,7 +9615,8 @@
     if (!a) return;
     if (a.sets.length >= 6) { toast('보조 운동 세트는 최대 6세트까지예요'); return; }
     var last = a.sets[a.sets.length - 1] || { weight: '', reps: '' };
-    a.sets.push({ weight: last.weight != null ? String(last.weight) : '', reps: last.reps != null ? String(last.reps) : '', done: false, rir: '' });
+    var lastW = last.weight != null ? String(last.weight) : '';
+    a.sets.push({ weight: lastW, reps: last.reps != null ? String(last.reps) : '', done: false, rir: '', baseWeight: lastW, rirAdjustedBy: -1 });
     st._keepScroll = true;
     wzSaveProgress(st);
     renderSheet();
@@ -9619,12 +9662,19 @@
     var adj = assistNextSetAdjust(choiceId, w, r, g.rirVal, step, a.name);
     row.done = true; row.rir = choiceId;
     var adjNames = [];
-    if (adj.ok && adj.action !== 'keep') {
-      for (var k = si + 1; k < a.sets.length; k++) {
-        if (a.sets[k].done) continue;
-        a.sets[k].weight = rirFmt(adj.weight);
-        a.sets[k].done = false; a.sets[k].rir = '';
+    var doAdj = !!(adj.ok && adj.action !== 'keep');
+    for (var k = si + 1; k < a.sets.length; k++) {
+      var rk = a.sets[k];
+      if (!rk) continue;
+      if (doAdj) {
+        if (rk.done) continue;
+        rk.weight = rirFmt(adj.weight);
+        rk.done = false; rk.rir = ''; rk.rirAdjustedBy = si; // baseWeight는 그대로 — 같은 세트 RIR을 다시 눌러도 누적 없음
         adjNames.push((k + 1) + '세트 ' + rirFmt(adj.weight) + 'kg');
+      } else if (wzRirAdjBy(rk) === si) {
+        // 유지·RIR 2 재선택 등 조정이 필요 없으면 이 세트가 앞서 바꾼 무게를 원래 baseWeight로 원복
+        rk.weight = wzRirBaseWeight(rk, rk.weight);
+        rk.done = false; rk.rir = ''; rk.rirAdjustedBy = -1;
       }
     }
     assistRecordSaveSet(a.part, a.name, wzAssistDoneSets(a));
@@ -9739,7 +9789,7 @@
     var wPref = est.hasRecord && est.weight ? String(est.weight) : '';
     var rPref = (est.repsList && est.repsList.length) ? String(est.repsList[0]) : '12';
     var sets = [];
-    for (var k = 0; k < setCount; k++) sets.push({ weight: wPref, reps: rPref, done: false, rir: '' });
+    for (var k = 0; k < setCount; k++) sets.push({ weight: wPref, reps: rPref, done: false, rir: '', baseWeight: wPref, rirAdjustedBy: -1 });
     return { part: '어깨', name: name, sets: sets };
   }
   // 어깨 루틴 상단 — 고정 웜업 슬롯 대신 접히는 1줄 참고
@@ -9900,7 +9950,8 @@
     if (!a) return;
     if (a.sets.length >= 6) { toast('세트는 최대 6세트까지예요'); return; }
     var last = a.sets[a.sets.length - 1] || { weight: '', reps: '12' };
-    a.sets.push({ weight: last.weight != null ? String(last.weight) : '', reps: last.reps != null ? String(last.reps) : '12', done: false, rir: '' });
+    var lastW2 = last.weight != null ? String(last.weight) : '';
+    a.sets.push({ weight: lastW2, reps: last.reps != null ? String(last.reps) : '12', done: false, rir: '', baseWeight: lastW2, rirAdjustedBy: -1 });
     st._keepScroll = true;
     wzSaveProgress(st);
     renderSheet();
@@ -9936,12 +9987,18 @@
     var adj = assistNextSetAdjust(choiceId, w, r, SH_ITEM_GUIDE.rirVal, step, a.name);
     row.done = true; row.rir = choiceId;
     var adjNames = [];
-    if (adj.ok && adj.action !== 'keep') {
-      for (var k = si + 1; k < a.sets.length; k++) {
-        if (a.sets[k].done) continue;
-        a.sets[k].weight = rirFmt(adj.weight);
-        a.sets[k].done = false; a.sets[k].rir = '';
+    var doAdj = !!(adj.ok && adj.action !== 'keep');
+    for (var k = si + 1; k < a.sets.length; k++) {
+      var rk = a.sets[k];
+      if (!rk) continue;
+      if (doAdj) {
+        if (rk.done) continue;
+        rk.weight = rirFmt(adj.weight);
+        rk.done = false; rk.rir = ''; rk.rirAdjustedBy = si; // baseWeight는 그대로 — 같은 세트 RIR을 다시 눌러도 누적 없음
         adjNames.push((k + 1) + '세트 ' + rirFmt(adj.weight) + 'kg');
+      } else if (wzRirAdjBy(rk) === si) {
+        rk.weight = wzRirBaseWeight(rk, rk.weight);
+        rk.done = false; rk.rir = ''; rk.rirAdjustedBy = -1;
       }
     }
     assistRecordSaveSet('어깨', a.name, wzAssistDoneSets(a));
@@ -18601,6 +18658,7 @@
         var sItem = (sst.shItems[sBlock] || [])[sIdx];
         if (sItem && sItem.sets && sItem.sets[sSet] && (sField === 'weight' || sField === 'reps')) {
           sItem.sets[sSet][sField] = e.target.value;
+          if (sField === 'weight') { sItem.sets[sSet].baseWeight = e.target.value; sItem.sets[sSet].rirAdjustedBy = -1; } // 손으로 고친 무게 = 그 세트의 새 기준
           if (sItem.sets[sSet].done || sItem.sets[sSet].rir) {
             sItem.sets[sSet].done = false; sItem.sets[sSet].rir = '';
             var sBtn = document.querySelector('#workout-page .sh-item-card[data-sh-block="' + sBlock + '"][data-sh-idx="' + sIdx + '"] .wzs-done[data-set="' + sSet + '"]');
@@ -18648,6 +18706,7 @@
         var aObj = ast.assists[aIdx];
         if (aObj && aObj.sets && aObj.sets[aSet] && (aField === 'weight' || aField === 'reps')) {
           aObj.sets[aSet][aField] = e.target.value;
+          if (aField === 'weight') { aObj.sets[aSet].baseWeight = e.target.value; aObj.sets[aSet].rirAdjustedBy = -1; } // 손으로 고친 무게 = 그 세트의 새 기준
           if (aObj.sets[aSet].done || aObj.sets[aSet].rir) {
             aObj.sets[aSet].done = false; aObj.sets[aSet].rir = '';
             var aBtn = document.querySelector('#workout-page .wzs-assist-card[data-assist-idx="' + aIdx + '"] .wzs-done[data-set="' + aSet + '"]');
@@ -18668,6 +18727,7 @@
         var wMainLen = (wst.sets && Array.isArray(wst.sets.main)) ? wst.sets.main.length : 3;
         if (wsi >= 0 && wsi < wMainLen && wst.sets && wst.sets.main[wsi] && (wsf === 'weight' || wsf === 'reps')) {
           wst.sets.main[wsi][wsf] = e.target.value;
+          if (wsf === 'weight') { wst.sets.main[wsi].baseWeight = e.target.value; wst.sets.main[wsi].rirAdjustedBy = -1; } // 손으로 고친 무게 = 그 세트의 새 RIR 기준
           // 값이 바뀐 세트의 완료 표시·RIR 기록은 더 이상 유효하지 않아 푼다 (전체 재렌더 없이 DOM만)
           if (wst.sets.main[wsi].done || wst.sets.main[wsi].rir) {
             wst.sets.main[wsi].done = false; wst.sets.main[wsi].rir = '';
