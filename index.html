@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="득근득근">
 <meta name="theme-color" content="#FFFFFF">
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-1255">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-1255">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-1255">
-<link rel="manifest" href="manifest.json?v=20261231-1255">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20261231-1332">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261231-1332">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261231-1332">
+<link rel="manifest" href="manifest.json?v=20261231-1332">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v10">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20261231-1255">
+<meta name="app-version" content="20261231-1332">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2517,6 +2517,15 @@
   .nike-hero { border-radius: 0; border: 0; border-top: 1px solid var(--line); background: transparent; padding: 14px 0 12px; gap: 10px; }
   .nike-hero-now { background: var(--accent); color: #fff; border-radius: 2px; font-size: 10.5px; padding: 4px 8px; letter-spacing: .06em; font-weight: 800; }
   .nike-hero-kcal { font-family: var(--font-num); font-style: italic; font-weight: 700; font-size: 13px; color: var(--quiet); }
+  /* 운동 탭 히어로 — 헬스장 사이트 한 줄 세그먼트(세종·포항·광양) */
+  .hero-gym-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .hero-gym-label { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; color: var(--quiet); white-space: nowrap; }
+  .hero-gym-seg { display: inline-flex; flex: 0 0 auto; border: 1px solid var(--line-strong); border-radius: 2px; overflow: hidden; }
+  .hero-gym-b { height: 28px; padding: 0 11px; border: 0; border-left: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--quiet); font: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer; white-space: nowrap; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
+  .hero-gym-b:first-child { border-left: 0; }
+  .hero-gym-b.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .hero-gym-b:active { opacity: .85; }
+  .hero-gym-note { min-width: 0; margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: -0.01em; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .nike-hero-title { font-size: 25px; font-weight: 800; letter-spacing: -0.03em; }
   .hero-part-chips { gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 0; }
   .hero-part-chip { border-radius: 0; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: transparent; height: 40px; color: var(--quiet); font-size: 13px; font-weight: 700; }
@@ -6217,9 +6226,21 @@
       var btnLbl = resume ? '루틴 이어하기' : '루틴 시작';
       btn = '<button type="button" class="nike-hero-start" data-action="open-part-routine" data-part-key="' + esc(pick) + '" data-lift-id="' + esc(liftId) + '" data-label="' + esc(pick) + '" aria-label="' + esc(title + ' ' + btnLbl) + '"><span class="nhs-ico" aria-hidden="true">▶</span>' + btnLbl + '</button>';
     }
+    // 2026-12-31 3차: 매 운동 시작 전에 헬스장 사이트를 바로 고른다 — 내 공간 메뉴와 같은 gymSite()/setGymSite() 공유
+    var gsite = gymSite(), gprof = GYM_PROFILES[gsite] || GYM_PROFILES.sejong;
+    var gymSeg = GYM_SITE_KEYS.map(function (k) {
+      var gon = k === gsite;
+      return '<button type="button" class="hero-gym-b' + (gon ? ' on' : '') + '" data-action="hero-set-gym-site" data-gym-site="' + k + '" aria-pressed="' + (gon ? 'true' : 'false') + '">' + esc(GYM_PROFILES[k].label) + '</button>';
+    }).join('');
+    var gymRow = '<div class="hero-gym-row">'
+      + '<span class="hero-gym-label">헬스장</span>'
+      + '<div class="hero-gym-seg" role="group" aria-label="헬스장 사이트">' + gymSeg + '</div>'
+      + (gprof.measured ? '' : '<span class="hero-gym-note">' + esc(gprof.uiBadge) + '</span>')
+      + '</div>';
     return '<section class="nike-hero hero-pick" aria-label="' + esc('오늘의 운동 ' + title) + '">'
       + '<div class="nike-hero-top"><span class="nike-hero-now">' + esc(nowTag) + '</span>'
       + '<span class="nike-hero-kcal">' + esc(kcalTxt) + '</span></div>'
+      + gymRow
       + chips
       + '<div class="nike-hero-title">' + esc(title) + '</div>'
       + '<div class="nike-hero-main">' + bodyHTML + '</div>'
@@ -17376,6 +17397,17 @@
       // 맨 위 히어로 부위 칩 — 고른 부위로 즉시 전환(대표운동·5/3/1 목표·예상 kcal 자동 세팅)
       var hp = el.dataset.partKey || '';
       if (hp === HERO_CARDIO || PART_ROUTINES[hp]) { heroPickPart = hp; render(); }
+      return;
+    }
+    if (action === 'hero-set-gym-site') {
+      // 운동 탭 히어로 — 헬스장 사이트 즉시 전환(내 공간 메뉴와 같은 setGymSite · 추천 무게·단위·기구 썸네일 재계산)
+      if (viewingUser) { toast('읽기 전용 열람 중에는 바꿀 수 없어요'); return; }
+      if (!canEditNow() || !currentUser) return;
+      var hgs = normalizeGymSite(el.dataset.gymSite || '');
+      if (hgs === gymSite()) return;
+      var hgset = setGymSite(hgs);
+      render();
+      toast('헬스장 사이트 → ' + GYM_PROFILES[hgset].label + (GYM_PROFILES[hgset].measured ? '' : ' · ' + GYM_PROFILES[hgset].uiBadge));
       return;
     }
     if (action === 'open-part-routine') {
