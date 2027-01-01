@@ -1,6 +1,15 @@
 # 득근득근 Gemini Flash 프록시 — Cloudflare Workers (무료 플랜)
 
-> **배포 상태 (2026-12-30):** `https://fitness-gemini-proxy.qkr29151202.workers.dev` · 계정 `510d9b25a5c45fedd54b4b751cc47f9d` · 시크릿 `GEMINI_API_KEY`·`DATA_GO_KR_API_KEY` 등록됨 · KV `RATE_KV` 바인딩됨(`wrangler.toml`) · `/food-search` 신설(식약처 식품영양성분DB + Open Food Facts) · 실호출 `POST "hi"` → HTTP 200 · `GET /usage` → HTTP 200. `index.html`의 `WORKER_URL`에 이 주소가 꽂혀 있다.
+> **배포 상태 (2026-12-30):** `https://fitness-gemini-proxy.qkr29151202.workers.dev` · 계정 `510d9b25a5c45fedd54b4b751cc47f9d` · 시크릿 `GEMINI_API_KEY`·`GEMINI_API_KEY_2`·`DATA_GO_KR_API_KEY` 등록됨 · KV `RATE_KV` 바인딩됨(`wrangler.toml`) · `/food-search` 신설(식약처 식품영양성분DB + Open Food Facts) · 실호출 `POST "hi"` → HTTP 200 · `GET /usage` → HTTP 200. `index.html`의 `WORKER_URL`에 이 주소가 꽂혀 있다.
+
+## 2027-01-01 추가 — 예비 키 폴백 · 줄임말/신상 사전
+- **예비 키 폴백 (`GEMINI_API_KEY_2`)**: `POST /`(Gemini 호출)는 1차로 `env.GEMINI_API_KEY`로 모델 레이스를 돌리고, 결과가 429(한도 초과)·503/5xx·네트워크 오류(`geminiShouldFailover`)면 `env.GEMINI_API_KEY_2`로 같은 레이스를 한 번 더 시도한다(`geminiCallWithFallback`). 400·401·403 같은 요청 자체 오류는 재시도하지 않는다. 1번 키가 성공하면 예비 키는 부르지 않는다. 예비 키로 성공한 요청 수는 KV `backup:{KST 날짜}`에 오늘 합계로 쌓이고, 응답 헤더 `X-AI-Key`(1|2 · 진단용 · CORS 비노출 · 키 값 아님)로 실제 응답 키를 알려준다. `GET /usage`에 `backupKeyConfigured: true/false`와 `backupUsedToday`(0이면 1번 키만 사용)가 추가되고, 일일 한도(사용자 50회 · 전체 500회) 계산은 키와 무관하게 요청 1건당 1회 그대로다.
+- **줄임말·오타·신상 메뉴 사전**: `/food-search`는 검색 전에 `normalizeFoodQuery`로 줄임말·오타를 정식 메뉴명으로 바꿔 식약처 DB에 조회한다(브랜드·수량·조각 같은 꾸밈말이 남는 검색어에만 적용 — `더블빅맥`·`기네스와퍼`·`스초생사각케이크`는 건드리지 않는다).
+  - `크초생`/`크림탑스초생`/`크초샹` → **`투썸플레이스 크림탑 스초생`** — 식약처 DB에 없어 브랜드 공식 수치를 내장(`FOOD_DICT.creamtop`, 출처 `브랜드 공식`): 1판 919g `2,385 kcal`·단 34g·당 132g·포화지방 101g·나트륨 650mg(총 탄수화물·총 지방은 공식 미공개), 100g당 259.5 kcal, 1/8조각(약 115g) 298 kcal. 업스트림 조회 없이 즉시 반환.
+  - `스초생`/`스초샹`/`스초센` → **`스트로베리초콜릿생크림`**(투썸 스트로베리초콜릿생크림 케이크 — 식약처 DB 100g당 215 kcal·단 3.58g·당 15.29g·나트륨 65mg·1판 726g·1,560 kcal). 식약처 DB에 바로 없는 상황을 대비해 같은 값의 사전 항목(`FOOD_DICT.strawberry`, 출처 `식약처 DB`)을 내장한다.
+  - 그 외: `아아`→아이스아메리카노 · `뜨아`→아메리카노 · `디카아아`→디카페인아메리카노 · `바라`/`아바라`→바닐라라떼 · `자허블`→자몽허니블랙티 · `아샷추`→아샷추 · `불싸이`→불싸이버거 · `싸이버거`→싸이버거 · `빅맥`→빅맥 · `와퍼`→와퍼 · `더단백`→더단백 · `떠먹는 스초생`→떠먹는스트로베리초콜릿생크림 · `파티팩 스초생`→파티팩스트로베리초콜릿생크림.
+  - 응답에는 `aliasMatched`(맞은 줄임말)와 `normalizedQuery`(정식 검색어)가 함께 오고, 사전 항목에는 `note`(공식 표기·1조각 환산)가 붙는다.
+- **웹 검색(Gemini Google Search Grounding) 크로스체크 보류**: 무료 티어 키(1·2번 모두)에서 `tools:[{google_search:{}}]` 는 `gemini-3.5-flash-lite`·`gemini-3.1-flash-lite`·`gemini-3-flash-preview`·`gemini-3.5-flash` 등 전 모델이 즉시 `429 RESOURCE_EXHAUSTED`(검색 grounding 할당량 0)로 막혔다(Interactions API 포함, 2027-01-01 실측). Google 공식 문서·포럼도 Grounding with Google Search 는 무료 티어 미제공(유료 결제 필요)이라고 명시한다. 그래서 깨진 호출은 넣지 않고, 그 자리를 줄임말·신상 사전으로 대신한다. 유료 티어로 바뀌면 `/food-search`의 사전 미스 경로에 grounding 호출을 붙이는 작은 패치로 켤 수 있다.
 
 ## 배포 3줄
 1. `cd repos/fitness-log/worker && npx wrangler login && npx wrangler deploy`

@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="득근득근">
 <meta name="theme-color" content="#FFFFFF">
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20270101-1355">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20270101-1355">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20270101-1355">
-<link rel="manifest" href="manifest.json?v=20270101-1355">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20270101-1505">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20270101-1505">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20270101-1505">
+<link rel="manifest" href="manifest.json?v=20270101-1505">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v10">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20270101-1355">
+<meta name="app-version" content="20270101-1505">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -14890,7 +14890,8 @@
     }
     if (/그저께|그제|엊그제/.test(t)) return addDays(today, -2);
     if (/어제|어젯밤|전날/.test(t)) return addDays(today, -1);
-    if ((m = t.match(/(^|[^\d\/.])(\d{1,2})\s*[\/.]\s*(\d{1,2})(?![\d\/.])/))) {
+    // "1/8조각"·"1/2공기" 같은 분수 수량은 날짜(M/D)로 보지 않는다 — 뒤에 생활 단위가 붙으면 제외(2027-01-01)
+    if ((m = t.match(/(^|[^\d\/.])(\d{1,2})\s*[\/.]\s*(\d{1,2})(?![\d\/.])(?!\s*(?:조각|개|컵|봉|팩|인분|공기|장|알|잔|병|줄|마리|그릇|접시|스푼|숟가락|입|주먹|쪽|%))/))) {
       md = aiResolveMonthDay(today, Number(m[2]), Number(m[3]));
       if (md) return md;
     }
@@ -15227,7 +15228,13 @@
       '   - **[포장지 글자 최우선 판독]** 제품 포장지·낱개 랩(개별 포장) 사진이면 포장지에 인쇄된 브랜드명·제품명·품목 텍스트를 무엇보다 먼저 읽어 판독하고, 그 글자에 맞는 품목명(name)과 영양성분으로 기록한다(예: 포장에 "ABC 다크초콜릿"이면 name "ABC 다크초콜릿", "OO 버터쿠키"면 "OO 버터쿠키"). 포장 글자가 읽히면 외형만으로 다른 품목을 추측하지 않는다.',
       '   - **[식품영양 DB 조회 dbQuery]** 상표·제조사가 있는 가공식품(포장지·봉지·용기 사진 포함, 포장 글자로 브랜드·제품명이 읽히는 경우)이거나 사용자가 제품명을 말했을 때(예: "신라면", "오레오", "코카콜라 제로", "더단백 다크초콜릿", "비비고 만두")는 meal 응답 최상위에 "dbQuery":"<DB에서 검색할 핵심 제품명(브랜드+제품명, 짧게)>"와 "dbScope":"auto"를 추가한다(국내 제품은 auto, 영문·해외 제품만 확실하면 "global"). 이때도 1차 추정 items·baseKcal·baseCarb·baseProtein·baseFat·baseSugar는 그대로 채워 둔다(앱이 DB 결과로 다시 환산한다).',
       '   - **[dbQuery 금지]** 일반 집밥·반찬·단일 식재료(예: "밥 한 공기", "닭가슴살 100g", "계란 2개", "사과", "김치찌개")나 브랜드가 없는 음식에는 dbQuery를 넣지 않는다(불필요한 DB 조회 지연 방지). 운동·체중·목표·잡담 응답과 clarify에는 넣지 않는다.',
-      '   - **[DB 항목 표시]** 식품영양 DB 조회 결과가 이 요청에 함께 주어지면 그 실제 수치를 1차 추정보다 우선해 사용자가 먹은 양에 맞춰 환산하고, DB를 실제로 사용한 items 항목에는 "dbSource":"식약처 DB" 또는 "Open Food Facts", "dbName":"<DB 제품명>", "dbBasis":"<기준량·총중량·환산 근거 짧게>"를 추가한다. DB를 쓰지 않은 항목에는 dbSource를 넣지 않는다. **이번 요청에 [식품영양 DB 조회 결과 · 실제 DB 수치] 블록이 없으면 DB를 본 적이 없으므로 dbSource·dbName·dbBasis를 절대 넣지 않는다(1차 추정에는 넣지 않고, dbQuery만 달아 뒀다가 앱이 DB 조회 후 다시 환산하게 둔다).**',
+      '   - **[한국 카페·프랜차이즈 줄임말·오타·신상 메뉴]** 사용자가 줄임말·오타·신상 메뉴로 말해도 아래 매핑으로 정식 메뉴명을 이해하고 dbQuery에 정식 검색어를 넣는다(모르는 메뉴를 지어내지 않는다).',
+      '     · 크초생 / 크림탑스초생 / 크초샹(오타) → 투썸플레이스 크림탑 스초생 (2026-11 신상. 공식 1판 919g: 2,385 kcal · 단백질 34g · 당류 132g · 포화지방 101g · 나트륨 650mg, 1/8조각 약 115g 298 kcal · 단 4.3g · 당 16.5g). dbQuery는 "투썸플레이스 크림탑 스초생".',
+      '       · "크초생 1/8조각"처럼 말하면 1/8조각=한 조각(약 115g, 298 kcal)이다 → unit "조각", servings 1, baseKcal 298 (servings 0.125로 쪼개 298×0.125=37 kcal로 만들지 않는다).',
+      '     · 스초생 / 스초샹 / 스초센(오타) → 투썸플레이스 스트로베리 초콜릿 생크림 (100g당 215 kcal · 단 3.58g · 당 15.29g · 나트륨 65mg, 1판 726g 1,560 kcal, 1조각 약 121g 260 kcal). dbQuery는 "스트로베리초콜릿생크림". "스초생 한 조각" → unit "조각", servings 1, baseKcal 260.',
+      '     · 떠먹는 스초생 → 투썸 떠먹는 스트로베리 초콜릿 생크림(DB 검색어 "떠먹는스트로베리초콜릿생크림"), 스초생사각케이크는 투썸이 아닌 다른 제품이다.',
+      '     · 아아=아이스 아메리카노 · 뜨아=뜨거운 아메리카노 · 디카아아=디카페인 아이스 아메리카노 · 바라·아바라=바닐라 라떼 · 자허블=자몽 허니 블랙티 · 아샷추=아이스티 샷 추가 · 더단백=단백질 음료(도협님은 더단백 35g 단백질 음료를 자주 마심) · 빅맥=맥도날드 빅맥 · 와퍼=버거킹 와퍼 · 불싸이=맘스터치 불싸이버거 · 싸이버거=맘스터치 싸이버거.',
+      '   - **[DB 항목 표시]** 식품영양 DB 조회 결과가 이 요청에 함께 주어지면 그 실제 수치를 1차 추정보다 우선해 사용자가 먹은 양에 맞춰 환산하고, DB를 실제로 사용한 items 항목에는 "dbSource":"식약처 DB" 또는 "Open Food Facts" 또는 "브랜드 공식", "dbName":"<DB 제품명>", "dbBasis":"<기준량·총중량·환산 근거 짧게>"를 추가한다. DB를 쓰지 않은 항목에는 dbSource를 넣지 않는다. **이번 요청에 [식품영양 DB 조회 결과 · 실제 DB 수치] 블록이 없으면 DB를 본 적이 없으므로 dbSource·dbName·dbBasis를 절대 넣지 않는다(1차 추정에는 넣지 않고, dbQuery만 달아 뒀다가 앱이 DB 조회 후 다시 환산하게 둔다).**',
       '   - **[외형만 보고 사탕 단정 금지]** 금색·갈색 금박·비닐 등 개별 포장 외형만 보고 무조건 "사탕"으로 단정하지 않는다. 개별 포장 초콜릿·쿠키·크래커·웨하스·캔디 등은 포장지 글자와 내용물 질감(초콜릿 표면·과자 결·크래커 구멍 등)으로 구분한다. 포장지에 글자가 없거나 읽히지 않아도 초콜릿·과자로 보이는 단서가 있으면 "초코 사탕"·"딸기 사탕"처럼 사탕으로 적지 않는다.',
       '   - **[최우선 · 텍스트 수량 우선]** 사진이 제품 포장지·봉지·통·박스라도 사용자가 글로 먹은 양·단위를 적었으면(예: "한알", "1알", "3조각", "반 봉", "한 컵", "두 입", "2개") 그 글의 수량·단위가 사진 속 포장 표기(1봉·1통·1팩)보다 항상 우선한다. 글로 먹은 양을 적었으면 절대 포장 1봉/1통/1팩 전체의 영양값을 그대로 내지 않는다.',
       '     · 계산 순서: ① 사진·제품 지식으로 제품과 1봉 총 내용량·총 칼로리를 파악(예: 마이노멀 다크초코볼 아몬드 30g = 141 kcal, 영양표가 보이면 그 수치) → ② 포장지 총량(g)을 상식 중량과 대조해 1봉 안의 알·조각 개수와 1알 평균 크기를 추정 → ③ 1단위 영양값 = 1봉 총 영양값 ÷ 추정 개수 → ④ 사용자가 적은 수량만큼 비례 환산해 baseKcal·baseCarb·baseProtein·baseFat·baseSugar(1단위 기준)에 적는다.',
@@ -15336,12 +15343,13 @@
     if (n == null || n < 0) return fallback;
     return Math.round(n * 10) / 10;
   }
-  // 식품영양 DB 출처 이름 정리 — 카드 배지에는 두 가지 표준 이름만 쓴다(2026-12-30)
+  // 식품영양 DB 출처 이름 정리 — 카드 배지에는 표준 이름만 쓴다(식약처 DB·Open Food Facts·브랜드 공식 · 2027-01-01 추가)
   function aiNormDbSource(v) {
     var s = String(v == null ? '' : v).trim();
     if (!s) return '';
     if (/식약처|mfds|food.?safety/i.test(s)) return '식약처 DB';
     if (/open\s*food/i.test(s)) return 'Open Food Facts';
+    if (/브랜드\s*공식|공식\s*영양|프랜차이즈|공식\s*메뉴/i.test(s)) return '브랜드 공식';
     return '';
   }
   // ---------- 목표 칼로리 변경 계산 도우미 (허용: mode·calories + 요청 시에만 탄단지 / 목표 체중·목표일·목표 유형·활동량·당 상한은 잠금) ----------
@@ -16606,6 +16614,7 @@
       s += ' — ' + (it.servingBasis || '100g') + '당 ' + nums.join(' · ');
       if (it.totalWeight) s += ' · 총중량 ' + it.totalWeight;
       if (it.servingSize && String(it.servingSize).length <= 30) s += ' · 1회 제공량 ' + it.servingSize;
+      if (it.note) s += ' · 참고 ' + String(it.note).slice(0, 240);
       return s;
     });
     var first = { type: 'meal', mealType: parsed.mealType, date: parsed.date || '', comment: parsed.comment || '',
@@ -16614,7 +16623,7 @@
       + '검색어 "' + dbJson.query + '" · 출처 ' + dbJson.source + ' · ' + dbJson.count + '건 중 상위 ' + items.length + '건:\n'
       + lines.join('\n') + '\n'
       + '- 위 DB 수치를 1차 해석(추정)보다 우선해, 사용자가 먹은 양(사용자 글이나 사진에서 읽은 수량·개수·중량)에 맞춰 환산한 최종 meal JSON을 처음부터 다시 반환한다(끼니·날짜·comment 규칙 유지).\n'
-      + '- DB 결과를 실제로 사용한 items 항목에는 "dbSource":"' + dbJson.source + '"(출처 2종 중 해당 값 그대로), "dbName":"<DB 제품명>", "dbBasis":"<기준량과 환산 근거 짧게 예: 100g당 417 kcal · 1봉 120g>"를 넣는다. DB를 쓰지 않은 항목에는 넣지 않는다.\n'
+      + '- DB 결과를 실제로 사용한 items 항목에는 "dbSource":"' + dbJson.source + '"(응답의 출처 표기 그대로 — 식약처 DB · Open Food Facts · 브랜드 공식), "dbName":"<DB 제품명>", "dbBasis":"<기준량과 환산 근거 짧게 예: 100g당 417 kcal · 1봉 120g>"를 넣는다. DB를 쓰지 않은 항목에는 넣지 않는다.\n'
       + '- 목록에 사용자가 먹은 제품과 다른 제품만 있으면 억지로 쓰지 말고 1차 추정대로(dbSource 없이) 반환한다.\n'
       + '- DB를 쓴 항목이 있으면 comment에 DB에서 확인한 제품명과 기준량을 1문장으로 짧게 언급한다. clarify는 절대 내지 않는다.\n'
       + '\n[1차 해석 JSON(참고)]\n' + JSON.stringify(first);
@@ -16626,11 +16635,12 @@
     var sys = [
       "너는 식품영양 DB 수치로 식단 기록 JSON을 다시 계산하는 도우미다. JSON 객체 하나만 반환한다.",
       '- 아래 [식품영양 DB 조회 결과 · 실제 DB 수치]의 기준량당(보통 100g) 수치·총중량·1회 제공량을 근거로, [1차 해석 JSON(참고)]의 items·unit·servings(사용자가 먹은 수량)에 맞춰 실제 섭취 영양값을 환산한다.',
+      '- servings는 1차 해석을 그대로 믿지 말고 사용자 원문의 먹은 양을 기준으로 다시 확인한다. "1/8조각"·"한 조각"처럼 조각 단위로 말했으면 servings 1·unit 조각으로 적고(298 kcal), "1/8"을 0.125로 바꿔 1조각 값에 곱하지 않는다. 1차 해석의 servings가 원문과 어긋나면 고친다.',
       '- 반환 형식은 1차 해석과 같은 meal JSON이다: {"type":"meal","mealType":"...","date":"...","items":[{"name","unit","servings","baseKcal","baseCarb","baseProtein","baseFat","baseSugar","dbSource","dbName","dbBasis"}],"comment":"..."}',
       '- baseKcal·baseCarb·baseProtein·baseFat·baseSugar는 unit 1단위 기준 값, servings는 사용자가 먹은 수량이다. unit은 한국 생활 단위(공기·인분·컵·개·조각·팩·봉·장·줄·잔·그릇·접시·병·알·마리·숟가락·스푼·주먹·입)만 쓰고 숫자만(단위 없이) 적는다.',
       '- DB 결과를 실제로 사용한 items 항목에는 "dbSource":"<출처>", "dbName":"<DB 제품명>", "dbBasis":"<기준량과 환산 근거 짧게>"를 넣는다. DB를 쓰지 않은 항목에는 넣지 않는다.',
       '- 목록에 사용자가 먹은 제품과 다른 제품만 있으면 억지로 쓰지 말고 1차 추정대로(dbSource 없이) 반환한다.',
-      '- mealType·date는 1차 해석 값을 유지한다. DB를 쓴 항목이 있으면 comment에 DB에서 확인한 제품명과 기준량을 1문장으로 짧게 언급한다. clarify는 절대 내지 않는다.',
+      '- mealType·date는 1차 해석 값을 유지한다. 1차 해석에 date가 없으면 date를 넣지 않는다(원문의 "1/8" 같은 숫자를 날짜로 바꾸지 않는다). DB를 쓴 항목이 있으면 comment에 DB에서 확인한 제품명과 기준량을 1문장으로 짧게 언급한다. clarify는 절대 내지 않는다.',
       '- JSON 외의 텍스트(코드펜스 포함)는 절대 출력하지 않는다.'
     ].join('\n');
     if (fm) sys += '\n\n이번 요청의 지정 끼니: "' + fm + '" — mealType을 반드시 "' + fm + '"으로 반환한다.';
@@ -16653,7 +16663,7 @@
       if (!p2 || p2.type !== 'meal' || !p2.items || !p2.items.length) return parsed;
       if (!p2.items.some(function (it) { return it.dbSource; })) return parsed; // DB 근거가 하나도 없으면 1차 추정 유지
       p2.mealType = parsed.mealType;
-      p2.date = parsed.date || p2.date || '';
+      p2.date = parsed.date || ''; // 2차 환산 응답의 날짜는 쓰지 않는다 — 날짜는 1차 해석(날짜 규칙·앵커 적용)만 신뢰
       if (forceMeal) p2.mealType = forceMeal;
       return p2;
     }).catch(function () { return parsed; });

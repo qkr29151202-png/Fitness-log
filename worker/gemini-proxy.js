@@ -15,6 +15,11 @@
  *          · 사용자별 키  ai:{날짜}:{user}  (하루 50회)
  *          · 전체 합산 키  total:{날짜}       (하루 500회 · 공용 API 키 일일 예산)
  *
+ * 예비 키 폴백 (2027-01-01 추가):
+ *   · 1차 env.GEMINI_API_KEY 호출이 429(한도 초과)·503/5xx·네트워크 오류이면 env.GEMINI_API_KEY_2 로 같은 모델 레이스를 한 번 더 시도한다.
+ *   · GET /usage 에 backupKeyConfigured(불리언) · backupUsedToday(오늘 예비 키로 성공한 요청 수)만 노출한다(키 값 없음).
+ *   · 응답 헤더 X-AI-Key(1|2, 진단용 · 브라우저 비노출)로 실제 응답 키를 표시한다.
+ *
  * 식품영양 DB 조회 (2026-12-30 추가):
  *   요청  : GET /food-search?q=<검색어>&scope=<auto|kr|global>  (POST /food-search { "q", "scope" } 도 지원)
  *   응답  : { ok, query, scope, source, sourceKey, count, items: [정규화 항목...], tried, warnings }
@@ -78,6 +83,7 @@ function kstDate(nowMs) {
 
 function userKey(date, user) { return 'ai:' + date + ':' + user; }
 function totalKey(date) { return 'total:' + date; }
+function backupUsedKey(date) { return 'backup:' + date; } // 예비 키(GEMINI_API_KEY_2)로 성공한 요청 수(2027-01-01)
 
 async function readCount(env, key) {
   if (env && env.RATE_KV) {
@@ -169,7 +175,12 @@ async function usagePayload(env) {
   Object.keys(byUser).forEach(function (u) { sum += byUser[u]; });
   let total = await readCount(env, totalKey(date));
   if (total < sum) total = sum; // total 키가 생기기 전·KV 지연 시에도 사용자별 합과 어긋나지 않게
-  return { date: date, total: total, dailyBudget: DAILY_BUDGET, byUser: byUser };
+  const backupUsedToday = await readCount(env, backupUsedKey(date));
+  return {
+    date: date, total: total, dailyBudget: DAILY_BUDGET, byUser: byUser,
+    backupKeyConfigured: !!(env && env.GEMINI_API_KEY_2), // 키 값은 절대 넣지 않는다(설정 여부만)
+    backupUsedToday: backupUsedToday // 오늘 예비 키로 성공한 요청 수(0이면 1번 키만 사용)
+  };
 }
 
 // ============================================================
@@ -389,6 +400,83 @@ function rankKrFoods(items, q) {
   return out;
 }
 
+// ============================================================
+// 한국 카페·프랜차이즈 줄임말·오타·신상 메뉴 사전 (2027-01-01)
+// ============================================================
+// "스초샹"·"크초생"·"아아" 같은 줄임말·오타를 식약처 DB가 가진 정식 메뉴명으로 바꿔 조회 적중률을 올린다.
+// FOOD_DICT 는 식약처 DB에 아직 없는 신상 메뉴라 브랜드 공식 수치를 내장해 두고 DB 조회 없이 즉시 돌려준다.
+// 별칭은 "줄임말만 남는 검색어"(브랜드·수량·조각 같은 꾸밈말 제외)일 때만 적용한다 — '더블빅맥'·'기네스와퍼'처럼
+// 다른 정식 메뉴 이름 안에 우연히 들어 있는 경우는 건드리지 않는다.
+const FOOD_ALIAS_FILLER_RE = /(투썸플레이스|투썸|스타벅스|메가커피|메가엠지씨|메가|컴포즈커피|컴포즈|이디야|빽다방|맥도날드|버거킹|맘스터치|던킨도너츠|던킨|파리바게뜨|뚜레쥬르|크리스피크림|배스킨라빈스|베라|설빙|할리스|탐앤탐스|파스쿠찌|엔제리너스|케이크|조각|한조각|두조각|한개|두개|한판|반판|한입|세트|사이즈|레귤러|라지|라떼|아이스|핫|따뜻한|차가운|먹었어|먹음|먹었다|마셨어|마심|샀어|샀음|분의|개입|\d+|\/|개|판|입|잔|병|봉|팩)/g;
+const FOOD_ALIAS_RULES = [
+  // 투썸 크림탑 스초생(2026-11 신상, '크초생') — '스초생' 일반 규칙보다 먼저 본다
+  { keys: ['크림탑스초생', '크림탑스초샹', '크림탑스초센', '크초생', '크초샹', '크초센'], canonical: '투썸플레이스 크림탑 스초생', dictKey: 'creamtop' },
+  // 투썸 스초생 변형(떠먹는·파티팩)은 각자 정식명으로
+  { keys: ['떠먹는스초생', '떠먹는스초샹'], canonical: '떠먹는스트로베리초콜릿생크림', dictKey: '' },
+  { keys: ['파티팩스초생', '파티팩스초샹'], canonical: '파티팩스트로베리초콜릿생크림', dictKey: '' },
+  // 모델이 처음부터 정식명 '스트로베리초콜릿생크림'으로 넘긴 경우도 식약처 DB가 느리거나 흔들릴 때 바로 사전값을 쓴다
+  { keys: ['스트로베리초콜릿생크림'], canonical: '스트로베리초콜릿생크림', dictKey: 'strawberry' },
+  // 스초생 / 스초샹 / 스초센(오타) → 투썸 스트로베리 초콜릿 생크림('스초생사각케이크'는 '사각'이 남아 제외된다)
+  { keys: ['스초생', '스초샹', '스초센', '스초샌', '스초상'], canonical: '스트로베리초콜릿생크림', dictKey: 'strawberry' },
+  // 카페·버거 줄임말
+  { keys: ['디카아아', '디카아메리카노', '디카페인아아'], canonical: '디카페인아메리카노', dictKey: '' },
+  { keys: ['아아', '아아아'], canonical: '아이스아메리카노', dictKey: '' },
+  { keys: ['뜨아'], canonical: '아메리카노', dictKey: '' },
+  { keys: ['아바라'], canonical: '바닐라라떼', dictKey: '' },
+  { keys: ['바라'], canonical: '바닐라라떼', dictKey: '' },
+  { keys: ['자허블'], canonical: '자몽허니블랙티', dictKey: '' },
+  { keys: ['아샷추'], canonical: '아샷추', dictKey: '' },
+  { keys: ['불싸이버거', '불싸이'], canonical: '불싸이버거', dictKey: '' },
+  { keys: ['싸이버거'], canonical: '싸이버거', dictKey: '' },
+  { keys: ['빅맥'], canonical: '빅맥', dictKey: '' },
+  { keys: ['와퍼'], canonical: '와퍼', dictKey: '' },
+  { keys: ['더단백'], canonical: '더단백', dictKey: '' }
+];
+// 브랜드 공식 발표 수치를 내장한 신상 메뉴 — 값은 2027-01-01 확인분(1판 총량에서 100g당으로 환산)
+const FOOD_DICT = {
+  creamtop: {
+    source: '브랜드 공식', sourceKey: 'dict',
+    id: 'dict-creamtop-strawberry',
+    name: '투썸플레이스 크림탑 스초생(크초생)',
+    brand: '투썸플레이스', category: '케이크 / 디저트',
+    servingBasis: '100g', basisValue: 100, basisUnit: 'g',
+    per100: { kcal: 259.5, carb: null, protein: 3.7, fat: null, sugar: 14.4, sodium: 70.7 },
+    totalWeight: '919g', totalValue: 919, totalUnit: 'g',
+    servingSize: '1/8조각(약 115g) 298 kcal', servingValue: 115, servingUnit: 'g',
+    note: '투썸플레이스 공식(1판 919g): 2,385 kcal · 단백질 34g · 당류 132g · 포화지방 101g · 나트륨 650mg (총 탄수화물·총 지방은 공식 미공개). 1/8조각(약 115g) ≈ 298 kcal · 단 4.3g · 당 16.5g · 포화지방 12.6g · 나트륨 81mg.'
+  },
+  strawberry: {
+    source: '식약처 DB', sourceKey: 'dict',
+    id: 'dict-strawberry-choco-cream',
+    name: '투썸플레이스 스트로베리초콜릿생크림 케이크',
+    brand: '투썸플레이스', category: '케이크 / 디저트',
+    servingBasis: '100g', basisValue: 100, basisUnit: 'g',
+    per100: { kcal: 215, carb: null, protein: 3.58, fat: null, sugar: 15.29, sodium: 65 },
+    totalWeight: '726g', totalValue: 726, totalUnit: 'g',
+    servingSize: '1조각(1/6, 약 121g) 260 kcal', servingValue: 121, servingUnit: 'g',
+    note: '식약처 식품영양성분DB(투썸플레이스): 100g당 215 kcal · 단백질 3.58g · 당류 15.29g · 나트륨 65mg · 1판 726g(1,560 kcal). 1조각(1/6, 약 121g) ≈ 260 kcal.'
+  }
+};
+function compactFoodQuery(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
+// 검색어 정규화 — { query(검색에 쓸 정식명), original, alias(맞은 줄임말), dictKey(내장 사전 키) }
+function normalizeFoodQuery(q) {
+  const raw = String(q == null ? '' : q).trim();
+  const compact = compactFoodQuery(raw);
+  if (compact) {
+    for (let i = 0; i < FOOD_ALIAS_RULES.length; i++) {
+      const rule = FOOD_ALIAS_RULES[i];
+      for (let k = 0; k < rule.keys.length; k++) {
+        const key = rule.keys[k];
+        if (compact.indexOf(key) < 0) continue;
+        const rest = compact.replace(key, '').replace(FOOD_ALIAS_FILLER_RE, '');
+        if (rest) continue; // 줄임말 말고 다른 말이 남으면 다른 메뉴 이름 안의 우연 일치로 보고 건드리지 않는다
+        return { query: rule.canonical, original: raw, alias: key, dictKey: rule.dictKey || '' };
+      }
+    }
+  }
+  return { query: raw, original: raw, alias: '', dictKey: '' };
+}
+
 async function fetchFoodJson(url, headers, timeoutMs) {
   const ctrl = new AbortController();
   const timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || FOOD_FETCH_TIMEOUT_MS);
@@ -509,7 +597,32 @@ async function foodSearch(query, scope, env) {
   const cached = foodCache.get(cacheKey);
   if (cached && (Date.now() - cached.at) < FOOD_CACHE_TTL_MS) return cached.payload;
 
-  const korean = /[\uAC00-\uD7A3]/.test(q);
+  // 줄임말·오타 정규화 (2027-01-01) — 예: 스초샹 → 스트로베리초콜릿생크림, 아아 → 아이스아메리카노
+  const alias = normalizeFoodQuery(q);
+  const searchQ = alias.query;
+  const dictItem = (alias.dictKey && FOOD_DICT[alias.dictKey]) ? FOOD_DICT[alias.dictKey] : null;
+  function foodCachePut(p) {
+    foodCache.set(cacheKey, { at: Date.now(), payload: p });
+    if (foodCache.size > FOOD_CACHE_MAX) {
+      const oldest = foodCache.keys().next().value;
+      if (oldest != null) foodCache.delete(oldest);
+    }
+    return p;
+  }
+  function metaFields() {
+    const m = {};
+    if (alias.alias) { m.aliasMatched = alias.alias; m.normalizedQuery = searchQ; }
+    return m;
+  }
+  // 내장 사전 항목(신상 메뉴) — 업스트림 식약처 DB에 아직 없으므로 조회 없이 즉시 반환
+  if (dictItem && sc !== 'global') {
+    return foodCachePut(Object.assign({
+      ok: true, query: q, scope: sc, source: dictItem.source, sourceKey: 'dict',
+      count: 1, items: [dictItem], tried: ['dict'], warnings: []
+    }, metaFields()));
+  }
+
+  const korean = /[\uAC00-\uD7A3]/.test(searchQ);
   const order = sc === 'kr' ? ['kr'] : (sc === 'global' ? ['global'] : (korean ? ['kr', 'global'] : ['global', 'kr']));
   const tried = [];
   const warnings = [];
@@ -519,30 +632,33 @@ async function foodSearch(query, scope, env) {
     tried.push(kind);
     let items = [];
     try {
-      items = kind === 'kr' ? await searchMfdsFood(q, env) : await searchOffFood(q);
+      items = kind === 'kr' ? await searchMfdsFood(searchQ, env) : await searchOffFood(searchQ);
     } catch (e) {
       const code = String((e && e.message) || '').slice(0, 40);
       warnings.push((kind === 'kr' ? '식약처 DB 조회 실패' : 'Open Food Facts 조회 실패') + (code ? ' (' + code + ')' : ''));
       items = [];
     }
     if (items.length) {
-      payload = {
+      payload = Object.assign({
         ok: true, query: q, scope: sc, source: items[0].source, sourceKey: kind,
         count: items.length, items: items, tried: tried, warnings: warnings
-      };
+      }, metaFields());
       break;
     }
     if (sc !== 'auto') break; // kr/global 지정이면 폴백하지 않는다
   }
+  // 업스트림이 비었거나 실패해도 정규화된 사전 항목이 있으면 그 값으로 돌려준다(예: 식약처 DB 장애 시 스초생)
+  if (!payload && dictItem) {
+    payload = Object.assign({
+      ok: true, query: q, scope: sc, source: dictItem.source, sourceKey: 'dict',
+      count: 1, items: [dictItem], tried: tried, warnings: warnings
+    }, metaFields());
+  }
   if (!payload) {
-    payload = { ok: true, query: q, scope: sc, source: '', sourceKey: '', count: 0, items: [], tried: tried, warnings: warnings };
+    payload = Object.assign({ ok: true, query: q, scope: sc, source: '', sourceKey: '', count: 0, items: [], tried: tried, warnings: warnings }, metaFields());
   }
   if (!(payload.count === 0 && warnings.length)) { // 업스트림 오류로 빈 결과가 나온 경우는 캐시하지 않는다
-    foodCache.set(cacheKey, { at: Date.now(), payload: payload });
-    if (foodCache.size > FOOD_CACHE_MAX) {
-      const oldest = foodCache.keys().next().value;
-      if (oldest != null) foodCache.delete(oldest);
-    }
+    foodCachePut(payload);
   }
   return payload;
 }
@@ -596,6 +712,23 @@ function geminiRaceCall(primary, alt, raw, apiKey) {
     geminiUpstream(primary, raw, apiKey).then(function (r) { primaryRes = r; settle(); });
     geminiUpstream(alt, raw, apiKey).then(function (r) { altRes = r; settle(); });
   });
+}
+
+// 예비 키 폴백 (2027-01-01): 1번 키(GEMINI_API_KEY)가 429·503·5xx·네트워크 오류이면
+// env.GEMINI_API_KEY_2 로 같은 모델 레이스를 한 번 더 시도한다. 400·401·403 같은 요청 자체 오류는 재시도하지 않는다.
+// 반환값의 keySlot 은 실제로 응답을 낸 키(1|2) — 키 값·문자열은 어디에도 넣지 않는다.
+async function geminiCallWithFallback(primary, alt, raw, env) {
+  const first = await geminiRaceCall(primary, alt, raw, env.GEMINI_API_KEY);
+  first.keySlot = 1;
+  if (first.ok) return first;
+  const backupKey = env && env.GEMINI_API_KEY_2;
+  if (!backupKey || !geminiShouldFailover(first.status, first.text)) return first;
+  const second = await geminiRaceCall(primary, alt, raw, backupKey);
+  if (second.ok) {
+    second.keySlot = 2;
+    return second;
+  }
+  return first; // 예비 키도 실패하면 1번 키의 오류 응답을 그대로 돌려준다
 }
 
 export default {
@@ -687,10 +820,17 @@ export default {
     // 응답을 돌려주기 전에 예약 쓰기가 끝났는지 반드시 await 한다(한도 우회 방지).
     // Gemini가 실패하면 예약을 되돌린다(사용자별·전체 합산 모두).
     const reserve = Promise.all([writeCount(env, key, used + 1), writeCount(env, tkey, totalUsed + 1)]);
-    const upstream = await geminiRaceCall(model, altModel, raw, env.GEMINI_API_KEY);
+    const upstream = await geminiCallWithFallback(model, altModel, raw, env);
     await reserve;
     if (!upstream.ok) {
       await Promise.all([writeCount(env, key, used), writeCount(env, tkey, totalUsed)]);
+    } else if (upstream.keySlot === 2) {
+      // 예비 키로 성공한 요청만 오늘 카운터에 올린다(한도 계산은 1번 키와 같은 요청 1회 기준)
+      try {
+        const bkey = backupUsedKey(date);
+        const bUsed = await readCount(env, bkey);
+        await writeCount(env, bkey, bUsed + 1);
+      } catch (e) { /* 카운터 기록 실패는 응답에 영향 없음 */ }
     }
     if (upstream.status === 0) {
       const h = Object.assign({}, cors, {
@@ -712,7 +852,8 @@ export default {
       'X-AI-Remaining': String(remaining),
       'X-AI-Total': String(totalNow),
       'X-AI-Budget': String(DAILY_BUDGET),
-      'X-AI-Model': String(upstream.model || model) // 실제로 응답한 모델(폴백·헤지 진단용 · 브라우저에는 노출 안 함)
+      'X-AI-Model': String(upstream.model || model), // 실제로 응답한 모델(폴백·헤지 진단용 · 브라우저에는 노출 안 함)
+      'X-AI-Key': String(upstream.keySlot || 1) // 실제로 응답한 키 슬롯 1|2 (진단용 · 브라우저 비노출. 키 값 아님)
     });
     return new Response(text, { status: upstream.status, headers });
   }

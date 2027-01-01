@@ -12,6 +12,6 @@ workers_dev = true
 binding = "RATE_KV"
 id = "3c4c2a9811d34205a7abae4498a4067f"
 
-# 시크릿(저장소에 쓰지 않는다): npx wrangler secret put GEMINI_API_KEY · npx wrangler secret put DATA_GO_KR_API_KEY
-# 사용량 조회: GET /usage (또는 GET /?usage=1) → { date, total, dailyBudget: 500, byUser }
-# 식품영양 DB 조회: GET/POST /food-search?q=<검색어>&scope=<auto|kr|global> → 식약처 식품영양성분DB + Open Food Facts
+# 시크릿(저장소에 쓰지 않는다): npx wrangler secret put GEMINI_API_KEY · GEMINI_API_KEY_2(예비, 429·5xx 시 자동 폴백) · DATA_GO_KR_API_KEY
+# 사용량 조회: GET /usage (또는 GET /?usage=1) → { date, total, dailyBudget: 500, byUser, backupKeyConfigured, backupUsedToday }
+# 식품영양 DB 조회: GET/POST /food-search?q=<검색어>&scope=<auto|kr|global> → 식약처 식품영양성분DB + Open Food Facts + 줄임말·신상 사전(2027-01-01)
