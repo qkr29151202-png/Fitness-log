@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="득근득근">
 <meta name="theme-color" content="#FFFFFF">
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20270102-2339">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20270102-2339">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20270102-2339">
-<link rel="manifest" href="manifest.json?v=20270102-2339">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20270103-0003">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20270103-0003">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20270103-0003">
+<link rel="manifest" href="manifest.json?v=20270103-0003">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v10">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20270102-2339">
+<meta name="app-version" content="20270103-0003">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2562,6 +2562,36 @@
   .wc-count small { font-size: 10px; font-weight: 600; }
   .wc-hint { font-size: 10px; color: var(--faint); }
 
+  /* ---------- 운동 탭 한 화면 컴팩트 (2027-01-02): RECOVERY 맨 위 → 주차·헬스장·부위(주간 횟수 배지)·루틴 시작 한 블록 ---------- */
+  .hero-compact { display: flex; flex-direction: column; gap: 7px; padding: 8px 0 4px; border-top: 1px solid var(--line); }
+  .hc-week { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .hc-range { font-size: 11px; font-weight: 700; letter-spacing: .02em; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .hc-week-r { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+  .hero-compact .hc-steps { margin-top: 0; }
+  .hero-compact .hc-steps .cycle-step { padding: 5px 2px 4px; font-size: 10.5px; text-align: center; }
+  .hc-today { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .hero-compact .nike-hero-now { font-size: 10.5px; padding: 4px 7px; }
+  .hero-compact .nike-hero-kcal { font-size: 12.5px; letter-spacing: 0; }
+  .hero-compact .hc-gym { margin-left: auto; gap: 5px; flex: 0 0 auto; }
+  .hero-compact .hero-gym-label { font-size: 10px; letter-spacing: .02em; }
+  .hero-compact .hero-gym-b { height: 26px; padding: 0 8px; font-size: 11px; }
+  .hero-compact .hero-gym-note { display: none; }
+  .hero-compact .hero-part-chips { margin-top: 1px; }
+  .hero-compact .hero-part-chip { height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; line-height: 1; }
+  .hero-compact .hpc-name { font-size: 12.5px; font-weight: 700; line-height: 1.05; }
+  .hero-compact .hero-part-chip.on .hpc-name { font-weight: 800; }
+  .hero-compact .hpc-cnt { font-family: var(--font-num); font-style: italic; font-weight: 800; font-size: 10.5px; line-height: 1; letter-spacing: 0; color: var(--faint); }
+  .hero-compact .hpc-cnt.on { color: var(--accent); }
+  .hero-compact .hero-part-chip.on .hpc-cnt { color: var(--ground); opacity: .5; }
+  .hero-compact .hero-part-chip.on .hpc-cnt.on { color: var(--accent); opacity: 1; }
+  .hc-status { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 15px; font-size: 11px; font-weight: 800; letter-spacing: -.01em; color: var(--text); line-height: 1.25; }
+  .hc-status-chk { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; flex: 0 0 14px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 8.5px; font-weight: 900; letter-spacing: 0; line-height: 1; }
+  .hc-status-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hc-status-t em { font-style: normal; font-weight: 600; color: var(--quiet); }
+  .hc-status-hint { font-weight: 700; color: var(--quiet); }
+  .hc-status-hint .hc-status-t { white-space: normal; }
+  .hero-compact .nike-hero-start { height: 46px; margin-top: 1px; }
+
   /* ---------- PR 탭 ---------- */
   .pr-mode-row { margin: 2px 0 8px; }
   .pr-mode-lab { font-size: 11px; font-weight: 700; color: var(--quiet); }
@@ -2803,9 +2833,9 @@
 
 
   /* ---------- 운동: 부위별 피로도 3D 히트맵 (2027-01-02) ---------- */
-  .fatigue-card { padding: 14px 16px 12px; gap: 9px; }
+  .fatigue-card { padding: 6px 0 8px; gap: 5px; }
   .fm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: none; border: 0; padding: 0; margin: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .fm-hl { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .fm-hl { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .fm-kick { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 10.5px; letter-spacing: .14em; color: #FF5A1F; line-height: 1; }
   .fm-title { font-size: 17px; font-weight: 900; letter-spacing: -.03em; line-height: 1.2; color: var(--text); }
   .fm-hr { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
@@ -2813,13 +2843,13 @@
   .fm-tog { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
   .fm-tog svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 1.5; transition: transform .18s ease; }
   .fm-tog svg.down { transform: rotate(180deg); }
-  .fm-body { display: flex; flex-direction: column; gap: 8px; }
-  .fm-stage { position: relative; width: min(100%, 292px); margin: 0 auto; aspect-ratio: 638 / 725; isolation: isolate; }
+  .fm-body { display: flex; flex-direction: column; gap: 5px; }
+  .fm-stage { position: relative; width: min(100%, 220px); margin: 0 auto; aspect-ratio: 638 / 725; isolation: isolate; }
   .fm-ec-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
   .fm-ov { position: absolute; inset: 0; width: 100%; height: 100%; display: block; mix-blend-mode: multiply; }
   .fm-mus { cursor: pointer; pointer-events: all; -webkit-tap-highlight-color: transparent; transition: opacity .18s ease; }
   .fm-ov.has-sel .fm-mus:not(.on) { opacity: .36; }
-  .fm-detail { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 9px; min-height: 36px; }
+  .fm-detail { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 6px; min-height: 28px; }
   .fm-dl { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
   .fm-dl-top { display: flex; align-items: baseline; gap: 5px; min-width: 0; white-space: nowrap; }
   .fm-dn { font-size: 13.5px; font-weight: 900; letter-spacing: -.02em; color: var(--text); flex: 0 0 auto; }
@@ -2830,10 +2860,10 @@
   .fm-dhint { font-size: 10.5px; font-weight: 700; color: var(--faint); }
   .fm-btn { flex: 0 0 auto; font-family: inherit; font-size: 10.5px; font-weight: 800; padding: 6px 9px; border: 1px solid var(--line-strong); border-radius: 2px; background: transparent; color: var(--text); cursor: pointer; white-space: nowrap; }
   .fm-btn:active { background: var(--fill); }
-  .fm-time { display: flex; flex-direction: column; gap: 5px; align-items: center; padding: 1px 0 0; }
-  .fm-tl { font-size: 12px; font-weight: 800; letter-spacing: -.02em; color: var(--text); text-align: center; line-height: 1.3; }
+  .fm-time { display: flex; flex-direction: column; gap: 2px; align-items: center; padding: 0; }
+  .fm-tl { font-size: 11px; font-weight: 800; letter-spacing: -.02em; color: var(--text); text-align: center; line-height: 1.3; }
   .fm-tl b { color: #FF5A1F; font-weight: 800; }
-  .fm-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; --fm-off: #E5E7EB; --fm-th: #FFFFFF; --fm-thb: #111111; }
+  .fm-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; --fm-off: #E5E7EB; --fm-th: #FFFFFF; --fm-thb: #111111; }
   html[data-theme="dark"] .fm-slider { --fm-off: #3A3A3C; --fm-th: #1C1C1E; --fm-thb: #FFFFFF; }
   .fm-slider::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, #C8231A 0%, #FF5A1F var(--pct, 50%), var(--fm-off) var(--pct, 50%)); }
   .fm-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--fm-th); border: 2px solid var(--fm-thb); margin-top: -7.5px; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); }
@@ -6328,15 +6358,32 @@
     }
     return txt;
   }
+  // 선택한 부위(또는 유산소)가 오늘 이미 완료됐는지 — 완료 1줄 요약용(세트 수·시간·소모 kcal). 운동 전이면 null.
+  function heroTodayDoneInfo(pk) {
+    var wos = (getDay(selectedDate) || {}).workouts || [];
+    var cnt = 0, sets = 0, kcal = 0, mins = 0;
+    wos.forEach(function (w) {
+      if (!w || w.status === 'planned') return;
+      var match = (pk === HERO_CARDIO) ? isCardioWorkout(w) : (partKeyForWorkout(w) === pk);
+      if (!match) return;
+      cnt++;
+      if (Array.isArray(w.sets)) sets += w.sets.length;
+      var b = numOrNull(w.burnedKcal); if (b != null && b > 0) kcal += b;
+      var d = numOrNull(w.durationMin); if (d != null && d > 0) mins += d;
+    });
+    if (!cnt) return null;
+    return { count: cnt, sets: sets, kcal: Math.round(kcal), mins: Math.round(mins) };
+  }
   // 편집 모드 맨 위 히어로 — 오늘/선택일(미래 제외)에서 항상 7개 칩(가슴·하체·어깨·등·삼두·이두·유산소)을 띄운다.
   // 칩을 고르면 그 부위 대표운동·현재 주차 5/3/1 목표·예상 kcal 가 바로 세팅되고,
   // [▶ 루틴 시작]은 사용자가 고른 부위(heroPickPart, 기본 첫 칩 가슴) 그대로 새 완료 기록으로 저장한다 (예정 운동 연결 없음).
+  // 2027-01-02 한 화면 컴팩트: 긴 제목·목표/실제 박스는 제거(루틴 화면 안에 이미 있음) — 주차·헬스장·부위(주간 횟수 배지)·오늘 완료 1줄·[▶ 루틴 시작]만.
   function heroPickerHTML() {
     var todayKey = todayStr();
     var cardioTgt = heroCardioTarget();
     var pick = (heroPickPart === HERO_CARDIO || PART_ROUTINES[heroPickPart]) ? heroPickPart : HERO_PARTS[0];
     var isCardio = pick === HERO_CARDIO;
-    var lift = null, liftId = '', title = '', plan = '', kcal = 0, plateGoal = false, goalTxt = '';
+    var lift = null, liftId = '', title = '', plan = '', kcal = 0, goalTxt = '';
     if (isCardio) {
       title = cardioTgt.title;
       plan = cardioTgt.plan;
@@ -6348,21 +6395,79 @@
       title = workoutDisplayTitle({ title: pick + ' 운동' + (liftNameU ? ' (' + liftNameU + ')' : ''), focus: pick });
       plan = heroPlanText(pick, lift);
       kcal = heroPartKcal(pick);
-      plateGoal = !!(lift && isPlateExercise(lift));
       if (!plan) goalTxt = 'PR 탭에서 ‘' + ((lift && lift.name) || pick) + '’ PR을 등록하면 ' + programModeInfo(programMode()).full + ' 목표 무게가 자동으로 계산돼요';
     }
+    // 주차 선택(1~4주차)·모드 드롭다운 한 줄 — 주차 개요 카드의 컴팩트 버전
+    var cycInfo = cycleFor(selectedDate);
+    var cyc = cycInfo.cycle;
+    var wsC = cycInfo.weekStart, weC = cycInfo.weekEnd;
+    var rangeTxt = weekRangeLabel(wsC, weC);
+    var isCurWk = wsC === mondayOf(todayKey);
+    var wkMode = programMode();
+    var use531c = wkMode === '531';
+    var useHyperc = wkMode === 'hypertrophy';
+    var b531c = use531c ? (MODE_531_WEEKS[cyc.week] || MODE_531_WEEKS[1]) : null;
+    var bHyperc = useHyperc ? (MODE_HYPERTROPHY_WEEKS[cyc.week] || MODE_HYPERTROPHY_WEEKS[1]) : null;
+    var wkModeInfo = programModeInfo(wkMode);
+    var cyclesC = (DATA && DATA.program && DATA.program.cycles) || [];
+    var weekSteps = cyclesC.map(function (c) {
+      var sl = (use531c && MODE_531_WEEKS[c.week]) ? MODE_531_WEEKS[c.week].label
+        : ((useHyperc && MODE_HYPERTROPHY_WEEKS[c.week]) ? MODE_HYPERTROPHY_WEEKS[c.week].label : c.label);
+      return '<span class="cycle-step' + (c.week === cyc.week ? ' on' : '') + '">' + c.week + ' ' + esc(sl) + '</span>';
+    }).join('');
+    var modeBtn = (b531c || bHyperc)
+      ? '<button type="button" class="cycle-mode-btn" data-action="open-program-mode" aria-haspopup="dialog" aria-label="운동 프로그램 모드 전환 · 지금 ' + esc(wkModeInfo.full) + ' · 눌러서 바꾸기">'
+        + '<span class="cmb-txt">' + esc(wkModeInfo.badge) + '</span><span class="cmb-caret" aria-hidden="true">▾</span></button>'
+      : (cyc.rir ? '<span class="cycle-chip">' + esc(cyc.rir) + '</span>' : '');
+    var weekRow = '<div class="hc-week"><span class="hc-range">' + esc(rangeTxt + (isCurWk ? ' · 이번 주' : '')) + '</span>'
+      + '<span class="hc-week-r">' + modeBtn
+      + '<button type="button" class="help-dot" data-action="open-cycle-guide" aria-label="4주 주기화 가이드 보기">?</button></span></div>'
+      + '<div class="cycle-steps hc-steps">' + weekSteps + '</div>';
+    // 부위 탭 안에 이번 주(월~일) 운동 횟수를 작은 숫자 배지로 — 예전 별도 '이번 주 운동' 타일 그리드를 대신한다
+    var wkItems = weekExerciseItems(mondayOf(selectedDate)).items || [];
+    var cntByPart = {};
+    wkItems.forEach(function (it) {
+      var key = it.cardio ? HERO_CARDIO : (PART_ROUTINES[it.label] ? it.label : (PART_ROUTINES[it.partKey] ? it.partKey : ''));
+      if (!key) return;
+      cntByPart[key] = Math.max(cntByPart[key] || 0, it.count || 0);
+    });
     var chips = '<div class="hero-part-chips" role="group" aria-label="오늘 할 부위 선택">';
     HERO_PARTS.concat([HERO_CARDIO]).forEach(function (pk) {
       var on = pk === pick;
-      chips += '<button type="button" class="hero-part-chip' + (on ? ' on' : '') + '" data-action="hero-pick-part" data-part-key="' + esc(pk) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(pk + ' 루틴 선택') + '">' + esc(pk) + '</button>';
+      var cnt = cntByPart[pk] || 0;
+      var doneP = heroTodayDoneInfo(pk);
+      chips += '<button type="button" class="hero-part-chip' + (on ? ' on' : '') + '" data-action="hero-pick-part" data-part-key="' + esc(pk) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(pk + ' 루틴 선택 · 이번 주 ' + cnt + '회' + (doneP ? ' · 오늘 완료' : '')) + '">'
+        + '<span class="hpc-name">' + esc(pk) + '</span>'
+        + '<span class="hpc-cnt' + (cnt ? ' on' : '') + '">' + cnt + '</span></button>';
     });
     chips += '</div>';
+    var gsite = gymSite();
+    var gymSeg = GYM_SITE_KEYS.map(function (k) {
+      var gon = k === gsite;
+      return '<button type="button" class="hero-gym-b' + (gon ? ' on' : '') + '" data-action="hero-set-gym-site" data-gym-site="' + k + '" aria-pressed="' + (gon ? 'true' : 'false') + '">' + esc(GYM_PROFILES[k].label) + '</button>';
+    }).join('');
+    var gymRow = '<div class="hero-gym-row hc-gym" role="group" aria-label="헬스장 사이트">'
+      + '<span class="hero-gym-label">헬스장</span>'
+      + '<div class="hero-gym-seg">' + gymSeg + '</div>'
+      + '</div>';
     var nowTag = selectedDate === todayKey ? '오늘 루틴' : (fmtDateShort(selectedDate) + ' 루틴');
     var kcalTxt = '예상 ~' + kcalFmt(kcal) + ' kcal';
-    var bodyHTML;
-    if (isCardio) bodyHTML = woBodyHTML(plan, '', true, false, false);
-    else if (plan) bodyHTML = woBodyHTML(plan, '', true, true, plateGoal);
-    else bodyHTML = '<div class="nike-hero-sub">' + esc(goalTxt) + '</div>';
+    var todayRow = '<div class="hc-today"><span class="nike-hero-now">' + esc(nowTag) + '</span>'
+      + '<span class="nike-hero-kcal">' + esc(kcalTxt) + '</span>' + gymRow + '</div>';
+    // 오늘 완료 1줄 요약 — 완료 기록이 있을 때만(운동 전이면 아무것도 안 띄운다). 유산소·PR 미등록 안내도 같은 자리.
+    var doneInfo = heroTodayDoneInfo(pick);
+    var statusHTML = '';
+    if (doneInfo) {
+      var metaBits = [];
+      if (doneInfo.sets) metaBits.push(doneInfo.sets + '세트');
+      if (isCardio && doneInfo.mins) metaBits.push(doneInfo.mins + '분');
+      if (doneInfo.kcal) metaBits.push('~' + kcalFmt(doneInfo.kcal) + ' kcal');
+      statusHTML = '<div class="hc-status" aria-label="' + esc('오늘 완료' + (metaBits.length ? ' · ' + metaBits.join(' · ') : '')) + '"><span class="hc-status-chk" aria-hidden="true">✓</span><span class="hc-status-t">오늘 완료' + (metaBits.length ? ' <em>· ' + esc(metaBits.join(' · ')) + '</em>' : '') + '</span></div>';
+    } else if (isCardio) {
+      statusHTML = '<div class="hc-status hc-status-hint"><span class="hc-status-t">' + esc(title) + '</span></div>';
+    } else if (!plan && goalTxt) {
+      statusHTML = '<div class="hc-status hc-status-hint"><span class="hc-status-t">' + esc(goalTxt) + '</span></div>';
+    }
     var btn;
     if (isCardio) {
       // 유산소도 풀스크린 타이머 페이지 → 운동 끝내기(시간 선택 모달 · MET kcal) 흐름으로 통일
@@ -6374,25 +6479,8 @@
       var btnLbl = resume ? '루틴 이어하기' : '루틴 시작';
       btn = '<button type="button" class="nike-hero-start" data-action="open-part-routine" data-part-key="' + esc(pick) + '" data-lift-id="' + esc(liftId) + '" data-label="' + esc(pick) + '" aria-label="' + esc(title + ' ' + btnLbl) + '"><span class="nhs-ico" aria-hidden="true">▶</span>' + btnLbl + '</button>';
     }
-    // 2026-12-31 3차: 매 운동 시작 전에 헬스장 사이트를 바로 고른다 — 내 공간 메뉴와 같은 gymSite()/setGymSite() 공유
-    var gsite = gymSite(), gprof = GYM_PROFILES[gsite] || GYM_PROFILES.sejong;
-    var gymSeg = GYM_SITE_KEYS.map(function (k) {
-      var gon = k === gsite;
-      return '<button type="button" class="hero-gym-b' + (gon ? ' on' : '') + '" data-action="hero-set-gym-site" data-gym-site="' + k + '" aria-pressed="' + (gon ? 'true' : 'false') + '">' + esc(GYM_PROFILES[k].label) + '</button>';
-    }).join('');
-    var gymRow = '<div class="hero-gym-row">'
-      + '<span class="hero-gym-label">헬스장</span>'
-      + '<div class="hero-gym-seg" role="group" aria-label="헬스장 사이트">' + gymSeg + '</div>'
-      + (gprof.measured ? '' : '<span class="hero-gym-note">' + esc(gprof.uiBadge) + '</span>')
-      + '</div>';
-    return '<section class="nike-hero hero-pick" aria-label="' + esc('오늘의 운동 ' + title) + '">'
-      + '<div class="nike-hero-top"><span class="nike-hero-now">' + esc(nowTag) + '</span>'
-      + '<span class="nike-hero-kcal">' + esc(kcalTxt) + '</span></div>'
-      + gymRow
-      + chips
-      + '<div class="nike-hero-title">' + esc(title) + '</div>'
-      + '<div class="nike-hero-main">' + bodyHTML + '</div>'
-      + btn
+    return '<section class="hero-compact hero-pick" aria-label="' + esc('오늘의 운동 ' + title) + '">'
+      + weekRow + todayRow + chips + statusHTML + btn
       + '</section>';
   }
   // 오늘의 예정 운동 히어로 (읽기 전용 열람용 — 기존 Firestore에 남은 planned 기록 표시 호환용) — 오늘 날짜(selectedDate === 오늘)에 planned 운동 중
@@ -8734,7 +8822,7 @@
   // 같은 동작은 여러 이름이 공유하고(케이블 플라이 = 중간 · 펙덱 플라이 = 펙덱플라이 머신), 매칭 없는 직접 입력 종목만 null.
   // 동작 미디어 캐시 버스터 — 배포마다 app-version과 같은 값으로 올린다(2026-12-31 7차: 흰 배경 WebMateHQ 주력 전환 + SR 잘림 수정).
   //   iOS 사파리/PWA가 옛 GIF·영상 캐시를 계속 쓰지 않도록 모든 영상/포스터/GIF URL 뒤에 ?v=MEDIA_VER 을 붙인다.
-  var MEDIA_VER = '20270102-2339';
+  var MEDIA_VER = '20270103-0003';
   var GIF_VER = MEDIA_VER;   // 이전 이름 호환
   var EXERCISE_GIFS = {
     'EZ바 리버스 컬': '0451-ez-barbell-reverse-grip-curl',
@@ -10831,8 +10919,10 @@
 
     var planCard = todayPlanHTML();
 
-    // 운동 탭: 상단 1줄 고정 안내 → 주차 개요 → 오늘 예정 운동(히어로) → 이번 주 운동별 수행 횟수(부위 타일 탭 → 부위 기록 모달)
-    // (보조 운동 가이드·긴 이번 주 운동 기록 카드 제거 · 대표운동 PR 타일은 PR 탭으로 일원화 · 2026-12-24)
+    // 2027-01-02 한 화면 컴팩트(편집 모드): RECOVERY 히트맵 맨 위 → 주차·헬스장·부위(주간 횟수 배지)·루틴 시작 한 블록.
+    //   예전의 주차 개요 카드·목표/실제 히어로·별도 주간 횟수 타일은 이 블록 안으로 합쳤다.
+    //   읽기 전용 열람(다른 사람 공간)은 기존 순서 그대로: 주차 개요 → 예정 히어로 → 히트맵 → 주간 횟수 타일.
+    if (canEditNow()) return usageStripHTML('workout') + fatigueHeatmapHTML() + planCard;
     return usageStripHTML('workout') + banner + planCard + fatigueHeatmapHTML() + weekExerciseCountsHTML();
   }
 
