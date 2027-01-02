@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="득근득근">
 <meta name="theme-color" content="#FFFFFF">
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20270103-0003">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20270103-0003">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20270103-0003">
-<link rel="manifest" href="manifest.json?v=20270103-0003">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20270103-0016">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20270103-0016">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20270103-0016">
+<link rel="manifest" href="manifest.json?v=20270103-0016">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v10">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20270103-0003">
+<meta name="app-version" content="20270103-0016">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -6476,7 +6476,7 @@
       btn = '<button type="button" class="nike-hero-start" data-action="open-part-routine" data-part-key="' + HERO_CARDIO + '" data-lift-id="" data-label="' + HERO_CARDIO + '" aria-label="' + esc(title + ' ' + btnLblC) + '"><span class="nhs-ico" aria-hidden="true">▶</span>' + btnLblC + '</button>';
     } else {
       var resume = wzProgressExists(pick);
-      var btnLbl = resume ? '루틴 이어하기' : '루틴 시작';
+      var btnLbl = pick + (resume ? ' 루틴 이어하기' : ' 루틴 시작');
       btn = '<button type="button" class="nike-hero-start" data-action="open-part-routine" data-part-key="' + esc(pick) + '" data-lift-id="' + esc(liftId) + '" data-label="' + esc(pick) + '" aria-label="' + esc(title + ' ' + btnLbl) + '"><span class="nhs-ico" aria-hidden="true">▶</span>' + btnLbl + '</button>';
     }
     return '<section class="hero-compact hero-pick" aria-label="' + esc('오늘의 운동 ' + title) + '">'
@@ -8822,7 +8822,7 @@
   // 같은 동작은 여러 이름이 공유하고(케이블 플라이 = 중간 · 펙덱 플라이 = 펙덱플라이 머신), 매칭 없는 직접 입력 종목만 null.
   // 동작 미디어 캐시 버스터 — 배포마다 app-version과 같은 값으로 올린다(2026-12-31 7차: 흰 배경 WebMateHQ 주력 전환 + SR 잘림 수정).
   //   iOS 사파리/PWA가 옛 GIF·영상 캐시를 계속 쓰지 않도록 모든 영상/포스터/GIF URL 뒤에 ?v=MEDIA_VER 을 붙인다.
-  var MEDIA_VER = '20270103-0003';
+  var MEDIA_VER = '20270103-0016';
   var GIF_VER = MEDIA_VER;   // 이전 이름 호환
   var EXERCISE_GIFS = {
     'EZ바 리버스 컬': '0451-ez-barbell-reverse-grip-curl',
