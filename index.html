@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="득근득근">
 <meta name="theme-color" content="#FFFFFF">
 <script>try { var _dark = localStorage.getItem('fitness_theme') === 'dark'; if (_dark) { document.documentElement.setAttribute('data-theme', 'dark'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#0A0A0A'); } var _sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (_sb) _sb.setAttribute('content', _dark ? 'black-translucent' : 'default'); } catch (e) {}</script>
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20270102-2221">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20270102-2221">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20270102-2221">
-<link rel="manifest" href="manifest.json?v=20270102-2221">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?v=20270102-2339">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20270102-2339">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20270102-2339">
+<link rel="manifest" href="manifest.json?v=20270102-2339">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/Fitness-log/AI_GUIDE.md">
 <meta name="ai-guide-version" content="v10">
 <!-- 배포마다 바뀌는 앱 버전 — 자동 최신화(캐시 무시하고 서버 HTML의 app-version 비교) 때 쓴다. 배포할 때마다 이 값만 새로 고쳐 올린다 -->
-<meta name="app-version" content="20270102-2221">
+<meta name="app-version" content="20270102-2339">
 <title>득근득근</title>
 <style>
   /* ============================================================
@@ -2800,6 +2800,50 @@
   .goal-risk.r-mid { --gr-fg: var(--accent); --gr-bg: var(--accent-soft); border-color: rgba(255, 90, 31, .35); }
   .goal-risk.r-warn { --gr-fg: var(--accent); --gr-bg: var(--accent-soft); border-color: rgba(255, 90, 31, .35); }
   .goal-risk.r-high { --gr-fg: #fff; --gr-bg: var(--accent); border-color: var(--accent); }
+
+
+  /* ---------- 운동: 부위별 피로도 3D 히트맵 (2027-01-02) ---------- */
+  .fatigue-card { padding: 14px 16px 12px; gap: 9px; }
+  .fm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: none; border: 0; padding: 0; margin: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .fm-hl { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .fm-kick { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 10.5px; letter-spacing: .14em; color: #FF5A1F; line-height: 1; }
+  .fm-title { font-size: 17px; font-weight: 900; letter-spacing: -.03em; line-height: 1.2; color: var(--text); }
+  .fm-hr { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .fm-sum { font-size: 10.5px; font-weight: 800; color: var(--faint); letter-spacing: -.01em; white-space: nowrap; }
+  .fm-tog { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+  .fm-tog svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 1.5; transition: transform .18s ease; }
+  .fm-tog svg.down { transform: rotate(180deg); }
+  .fm-body { display: flex; flex-direction: column; gap: 8px; }
+  .fm-stage { position: relative; width: min(100%, 292px); margin: 0 auto; aspect-ratio: 638 / 725; isolation: isolate; }
+  .fm-ec-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  .fm-ov { position: absolute; inset: 0; width: 100%; height: 100%; display: block; mix-blend-mode: multiply; }
+  .fm-mus { cursor: pointer; pointer-events: all; -webkit-tap-highlight-color: transparent; transition: opacity .18s ease; }
+  .fm-ov.has-sel .fm-mus:not(.on) { opacity: .36; }
+  .fm-detail { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 9px; min-height: 36px; }
+  .fm-dl { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+  .fm-dl-top { display: flex; align-items: baseline; gap: 5px; min-width: 0; white-space: nowrap; }
+  .fm-dn { font-size: 13.5px; font-weight: 900; letter-spacing: -.02em; color: var(--text); flex: 0 0 auto; }
+  .fm-ds { font-size: 9.5px; font-weight: 800; color: var(--faint); flex: 0 0 auto; }
+  .fm-dm { font-size: 10.5px; font-weight: 700; color: var(--quiet); flex: 0 0 auto; }
+  .fm-pct { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 17px; color: #FF5A1F; line-height: 1; letter-spacing: 0; flex: 0 0 auto; }
+  .fm-dl-sub { font-size: 10px; font-weight: 600; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -.01em; line-height: 1.35; }
+  .fm-dhint { font-size: 10.5px; font-weight: 700; color: var(--faint); }
+  .fm-btn { flex: 0 0 auto; font-family: inherit; font-size: 10.5px; font-weight: 800; padding: 6px 9px; border: 1px solid var(--line-strong); border-radius: 2px; background: transparent; color: var(--text); cursor: pointer; white-space: nowrap; }
+  .fm-btn:active { background: var(--fill); }
+  .fm-time { display: flex; flex-direction: column; gap: 5px; align-items: center; padding: 1px 0 0; }
+  .fm-tl { font-size: 12px; font-weight: 800; letter-spacing: -.02em; color: var(--text); text-align: center; line-height: 1.3; }
+  .fm-tl b { color: #FF5A1F; font-weight: 800; }
+  .fm-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; --fm-off: #E5E7EB; --fm-th: #FFFFFF; --fm-thb: #111111; }
+  html[data-theme="dark"] .fm-slider { --fm-off: #3A3A3C; --fm-th: #1C1C1E; --fm-thb: #FFFFFF; }
+  .fm-slider::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, #C8231A 0%, #FF5A1F var(--pct, 50%), var(--fm-off) var(--pct, 50%)); }
+  .fm-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--fm-th); border: 2px solid var(--fm-thb); margin-top: -7.5px; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); }
+  .fm-slider::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, #C8231A 0%, #FF5A1F var(--pct, 50%), var(--fm-off) var(--pct, 50%)); }
+  .fm-slider::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--fm-th); border: 2px solid var(--fm-thb); }
+  .fm-legend { display: flex; align-items: center; gap: 8px; }
+  .fm-lg { font-size: 9.5px; font-weight: 800; color: var(--faint); white-space: nowrap; }
+  .fm-bar { flex: 1; height: 4px; background: linear-gradient(90deg, #C8231A 0%, #E03A1F 22%, #FF5A1F 31%, #FF8A5C 69%, #FFD5C2 70%, #FFD5C2 95%, #E5E7EB 96%, #E5E7EB 100%); }
+  html[data-theme="dark"] .fm-bar { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .10); }
+
   /* 올인원 루틴 페이지 (운동 탭 위저드) */
   .wzs-card { border-radius: 0; background: transparent; border: 0; border-top: 1px solid var(--line); padding: 12px var(--wzs-pad, 14px); gap: 2px; }
   .wzs-card.main { background: var(--accent-soft); border-top: 0; padding: 14px var(--wzs-pad, 14px) 16px; }
@@ -3685,6 +3729,10 @@
   var weekPartReturn = ''; // 주간 부위 기록 모달에서 [✎ 수정]으로 운동 수정 시트를 연 경우, 저장 후 돌아갈 부위 라벨
   var openWorkoutItems = {}; // 운동 항목 상세 펼침 상태 (기본 접힘)
   var heroPickPart = ''; // 오늘의 운동 히어로에서 직전에 고른 부위 칩 (가슴·하체·어깨·등·삼두·이두·유산소)
+  var fatigueMapCollapsed = (function () { try { return localStorage.getItem('fitness_fatigue_collapsed') === '1'; } catch (e) { return false; } })(); // 운동 탭 부위별 피로도 히트맵 접힘 상태 (localStorage 유지)
+  var fatiguePick = ''; // 히트맵에서 탭한 부위(region id) — 히트맵 아래 1줄 상세 표시
+  var fatigueTimeOffset = 0; // 피로도 히트맵 시간 슬라이더 위치(시간, -72~+72 · 0 = 현재)
+  var FM_CACHE = null; // 이번 렌더의 운동 세션 캐시 { now, sessions } — 슬라이더 드래그 때 재계산용
   var prSelectedLiftId = ''; // PR 탭 중량 성장 그래프에서 보고 있는 대표운동
   var calYM = '';
   var ringAnimKey = '';   // 탭·날짜가 바뀔 때만 활동 링 차오름 애니메이션 재생
@@ -6542,6 +6590,366 @@
       + '</section>';
   }
 
+
+  // ---------- 운동: 부위별 피로도 3D 히트맵 (2027-01-02 v3) ----------
+  // 기존 운동 기록(DATA.days · localEntries)만 읽는다 — Firestore 스키마·저장 변경 없음.
+  // 운동별 근육 가중치(주동근 1.0 · 협응근 0.25~0.7) × 세트별 RIR 강도 배수 → 유효 세트(S_eff).
+  //   load = min(100, S_eff × (큰 근육 9.0 / 작은 근육 12.0)),  T_rec = base(큰 72h · 작은 48h) × clamp(0.65 + 0.035 × S_eff, 0.70, 1.35)
+  //   남은 피로 rem(t) = Σ load × max(0, 1 − 경과h / T_rec) (최근 7일, 합산 상한 100) → 회복률 = 100 − rem.
+  // 시간 슬라이더(−72h~+72h): 기준 시각을 옮겨 같은 식으로 다시 계산(과거는 그 시점 이전에 끝난 세션만, 미래는 회복 예측).
+  var FM_MUSCLES = ['앞다리', '뒷다리', '등', '가슴', '어깨:front', '어깨:side', '어깨:rear', '이두', '삼두', '코어'];
+  var FM_LARGE = { '앞다리': 1, '뒷다리': 1, '등': 1, '가슴': 1 }; // 큰 근육 72h · 나머지 작은 근육 48h
+  var FM_REGIONS = {
+    chest:      { muscle: '가슴', side: 'front', sub: '',             buckets: ['가슴'],                   part: '가슴' },
+    shoulder_f: { muscle: '어깨', side: 'front', sub: '전면·측면',    buckets: ['어깨:front', '어깨:side'], part: '어깨' },
+    biceps:     { muscle: '이두', side: 'front', sub: '',             buckets: ['이두'],                   part: '이두' },
+    quads:      { muscle: '앞다리', side: 'front', sub: '대퇴사두',   buckets: ['앞다리'],                 part: '하체' },
+    core:       { muscle: '코어', side: 'front', sub: '복근',         buckets: ['코어'],                   part: '' },
+    back:       { muscle: '등',   side: 'back',  sub: '광배·승모',    buckets: ['등'],                     part: '등' },
+    shoulder_b: { muscle: '어깨', side: 'back',  sub: '후면·측면',    buckets: ['어깨:rear', '어깨:side'], part: '어깨' },
+    triceps:    { muscle: '삼두', side: 'back',  sub: '',             buckets: ['삼두'],                   part: '삼두' },
+    posterior:  { muscle: '뒷다리·둔근', side: 'back', sub: '햄스트링', buckets: ['뒷다리'],                part: '하체' }
+  };
+  // 헤더 요약 카운트용 그룹(7종 + 코어는 최근 기록이 있을 때만 합산)
+  var FM_SUMMARY_GROUPS = [
+    { key: '가슴', buckets: ['가슴'] }, { key: '등', buckets: ['등'] }, { key: '앞다리', buckets: ['앞다리'] }, { key: '뒷다리·둔근', buckets: ['뒷다리'] },
+    { key: '어깨', buckets: ['어깨:front', '어깨:side', '어깨:rear'] }, { key: '이두', buckets: ['이두'] }, { key: '삼두', buckets: ['삼두'] }
+  ];
+  // 3D 실사 에코체 베이스 이미지(2027-01-02 사용자 승인 1회 생성 → 배경 투명 컷아웃) 638×725 좌표계.
+  // 근육 오버레이는 같은 좌표계의 SVG 폴리곤 마스크를 multiply 블렌드 + 얇은 안티앨리어스(0.6) + 실루엣 클립으로 얹어 근육 경계선에 맞춘다.
+  var FM_IMG = { w: 638, h: 725, src: 'assets/images/body-ecorche-base.webp' };
+  var FM_CLIP = 'M153 20 L138 20 L129 23 L118 32 L114 39 L111 72 L119 84 L120 103 L117 110 L110 117 L60 142 L49 156 L43 177 L45 193 L36 213 L33 246 L27 263 L22 296 L25 332 L24 391 L27 402 L31 408 L43 419 L53 423 L56 419 L56 415 L47 397 L47 385 L51 381 L54 381 L62 396 L66 396 L67 392 L60 371 L47 355 L47 342 L50 326 L60 298 L63 270 L62 262 L76 232 L91 263 L92 275 L90 282 L91 301 L84 316 L83 343 L78 364 L77 432 L83 469 L82 514 L72 543 L70 565 L83 634 L83 652 L81 657 L83 673 L80 681 L82 695 L92 703 L109 703 L112 705 L117 703 L126 704 L129 702 L125 688 L118 682 L112 668 L112 653 L107 638 L107 620 L113 585 L118 570 L116 532 L125 509 L127 496 L135 478 L137 438 L143 414 L150 453 L154 499 L158 512 L149 552 L149 568 L157 589 L161 626 L160 652 L156 665 L156 673 L158 678 L162 680 L180 681 L193 691 L200 691 L207 694 L222 692 L227 687 L223 679 L214 676 L196 661 L189 653 L186 641 L187 621 L198 559 L198 535 L196 525 L196 508 L199 497 L198 486 L210 453 L214 419 L210 358 L200 312 L201 290 L197 275 L200 248 L207 261 L207 272 L214 298 L232 328 L243 352 L241 365 L246 389 L241 403 L243 405 L251 395 L252 399 L247 410 L250 412 L254 408 L257 414 L263 408 L266 410 L269 408 L275 395 L275 377 L264 352 L255 319 L247 272 L232 242 L228 215 L224 206 L228 189 L226 168 L222 156 L214 146 L200 138 L191 136 L170 124 L165 119 L165 110 L173 98 L178 77 L178 50 L172 32 L165 25ZM476 20 L463 25 L455 33 L450 44 L448 71 L453 82 L457 85 L457 103 L455 108 L445 118 L399 146 L392 155 L385 176 L386 195 L378 213 L375 250 L371 259 L368 287 L368 308 L372 332 L371 350 L373 353 L371 381 L374 393 L388 407 L398 411 L398 407 L400 407 L402 403 L395 390 L395 375 L399 372 L405 385 L409 387 L411 384 L405 363 L393 346 L392 334 L402 293 L403 261 L417 235 L429 261 L431 273 L429 279 L430 300 L421 322 L421 342 L417 364 L415 393 L415 425 L421 465 L420 509 L411 533 L407 552 L410 583 L419 632 L419 652 L417 658 L419 673 L416 685 L421 691 L432 692 L438 690 L445 682 L459 681 L466 676 L465 669 L454 665 L447 657 L443 623 L449 584 L455 561 L453 529 L470 477 L472 434 L479 406 L490 471 L492 507 L496 520 L486 565 L487 579 L494 597 L499 643 L497 659 L498 670 L493 686 L493 694 L495 698 L499 700 L510 701 L553 694 L564 690 L562 682 L556 677 L542 675 L526 662 L525 656 L526 635 L537 571 L537 545 L534 520 L539 499 L538 484 L547 459 L551 430 L551 397 L548 366 L540 321 L536 310 L538 305 L538 290 L534 273 L534 259 L537 246 L540 248 L545 259 L546 274 L554 301 L584 353 L584 371 L591 394 L589 402 L583 411 L585 412 L593 405 L595 406 L588 414 L588 419 L592 417 L596 420 L603 414 L606 414 L614 399 L615 382 L605 358 L590 280 L584 261 L574 242 L569 212 L565 203 L569 186 L569 175 L565 158 L560 148 L551 140 L530 133 L503 118 L502 112 L508 108 L516 80 L514 42 L508 31 L501 25 L488 20Z';
+  var FM_POLYS = {
+    chest: 'M103 146 L120 144 L140 143 L154 143 L157 146 L157 160 L157 180 L157 200 L156 208 L150 214 L138 218 L122 215 L106 210 L92 203 L82 197 L76 192 L82 180 L90 167 L97 156 Z M160 146 L175 145 L188 146 L191 147 L198 157 L203 168 L207 180 L208 190 L203 201 L195 210 L184 215 L173 217 L164 215 L160 208 L160 190 L160 170 L160 152 Z',
+    shoulder_f: 'M101 147 L97 155 L90 167 L82 181 L76 193 L66 201 L56 204 L46 201 L44 193 L47 180 L52 167 L60 155 L72 145 L86 140 L102 138 Z M186 141 L202 138 L214 141 L224 149 L231 160 L235 173 L236 187 L230 198 L220 204 L208 203 L207 190 L207 180 L203 168 L198 157 L191 147 Z',
+    biceps: 'M44 204 L60 202 L72 208 L75 224 L74 244 L70 262 L63 275 L51 280 L39 272 L31 257 L27 239 L30 219 L37 206 Z M204 202 L219 200 L227 210 L231 224 L235 239 L240 253 L238 262 L230 268 L221 265 L213 254 L207 238 L204 220 Z',
+    quads: 'M82 352 L96 349 L110 346 L120 345 L128 351 L138 361 L146 372 L144 384 L141 398 L140 412 L140 425 L138 438 L136 452 L136 468 L134 482 L128 494 L118 497 L106 497 L95 493 L86 489 L84 480 L83 468 L80 452 L78 438 L77 420 L77 400 L77 382 L78 365 Z M171 373 L182 360 L192 349 L201 341 L205 344 L208 352 L210 366 L211 380 L213 395 L214 410 L213 425 L211 440 L209 455 L204 470 L199 485 L198 496 L186 500 L172 500 L158 498 L156 484 L154 468 L152 452 L149 438 L145 425 L146 414 L148 402 L153 391 L161 382 Z',
+    core: 'M133 222 L140 218 L150 216 L156 217 L160 216 L170 214 L184 214 L189 218 L190 240 L190 268 L188 290 L186 305 L180 322 L172 338 L164 347 L160 350 L156 347 L148 338 L140 322 L135 305 L133 290 L133 268 L133 245 Z M96 210 L132 214 L134 240 L134 270 L133 292 L130 305 L114 315 L98 310 L90 302 L88 285 L90 262 L84 246 L88 228 Z M190 218 L198 230 L199 262 L199 288 L196 300 L190 300 L190 270 L190 240 Z',
+    back: 'M456 106 L467 98 L478 96 L489 97 L499 103 L508 115 L519 127 L527 139 L516 148 L521 159 L530 171 L536 183 L533 196 L538 202 L536 215 L535 232 L535 248 L534 262 L535 280 L537 298 L538 308 L520 303 L502 301 L490 303 L479 308 L471 309 L464 302 L448 301 L434 304 L426 309 L428 300 L428 290 L430 272 L424 248 L415 222 L404 205 L402 202 L401 190 L407 174 L415 160 L422 152 L420 148 L422 141 L430 128 L440 116 L448 109 Z',
+    shoulder_b: 'M422 152 L415 160 L407 174 L401 190 L402 202 L396 207 L386 205 L382 196 L382 182 L384 166 L389 152 L396 142 L407 139 L420 148 Z M516 148 L530 141 L545 140 L556 150 L564 163 L568 178 L569 192 L566 203 L556 209 L545 208 L538 202 L533 196 L536 183 L530 171 L521 159 Z',
+    triceps: 'M376 206 L388 203 L401 203 L405 216 L409 232 L410 248 L407 260 L398 270 L386 273 L376 268 L371 255 L373 236 L375 218 Z M542 207 L556 204 L566 212 L572 226 L576 242 L581 256 L579 266 L570 274 L556 275 L546 268 L541 254 L540 236 L540 220 Z',
+    posterior: 'M424 305 L433 302 L444 307 L454 317 L462 328 L466 340 L466 386 L462 388 L452 391 L438 391 L426 388 L419 383 L416 374 L417 356 L418 338 L420 320 Z M472 340 L474 327 L482 314 L494 305 L508 302 L522 304 L534 310 L541 322 L545 338 L547 356 L548 372 L545 383 L536 392 L522 395 L506 396 L490 394 L476 392 L471 380 L470 360 Z M417 393 L432 394 L448 396 L460 394 L468 390 L472 405 L474 420 L473 438 L472 455 L472 470 L467 485 L463 498 L448 503 L436 502 L426 497 L420 488 L418 470 L416 450 L415 430 L414 410 Z M476 392 L490 394 L506 396 L522 395 L536 392 L545 386 L549 400 L551 418 L550 438 L548 455 L544 472 L539 488 L536 500 L520 503 L505 502 L494 498 L491 485 L489 470 L486 455 L483 440 L481 424 L480 408 L478 398 Z'
+  };
+  var FM_POLY_D = {};
+  function fmPolysD(rid) { if (!FM_POLY_D[rid]) FM_POLY_D[rid] = FM_POLYS[rid] || ''; return FM_POLY_D[rid]; }
+  function fmHexToRgb(h) { h = String(h || '').replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function fmRgbToHex(r, g, b) { return '#' + [r, g, b].map(function (v) { var x = Math.max(0, Math.min(255, Math.round(v))); return (x < 16 ? '0' : '') + x.toString(16).toUpperCase(); }).join(''); }
+  function fmMixHex(c1, c2, t) { var a = fmHexToRgb(c1), b = fmHexToRgb(c2); t = Math.max(0, Math.min(1, t)); return fmRgbToHex(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t); }
+  // 회복률(0~100) → 오버레이 색: 0~30 깊은 크림슨→적주황(#C8231A→#E03A1F) · 31~69 #FF5A1F→#FF8A5C · 70~95 #FFD5C2 · 96~100 투명(오버레이 없음 → 3D 회색 근육 그대로)
+  function fmColorFor(rec) {
+    rec = Math.max(0, Math.min(100, rec));
+    if (rec < 31) return fmMixHex('#C8231A', '#E03A1F', rec / 30);
+    if (rec <= 69) return fmMixHex('#FF5A1F', '#FF8A5C', (rec - 31) / 38);
+    if (rec <= 95) return '#FFD5C2';
+    return '';
+  }
+  // 세트 RIR → 강도 배수: RIR 0~1 1.25 · RIR 2 1.00 · RIR 3~4 0.85 · RIR 5+ 0.60 · 미지정/미달 1.00
+  function fmRirMult(raw) {
+    var s = String(raw == null ? '' : raw).toLowerCase().trim();
+    if (!s) return 1.0;
+    if (s === 'rir5' || /5\s*\+|rir\s*5|5개/.test(s)) return 0.60;
+    if (s === 'rir34' || /3\s*[~\-]\s*4|rir\s*3|rir\s*4/.test(s)) return 0.85;
+    if (s === 'rir2' || /rir\s*2(\b|[^0-9])/.test(s)) return 1.00;
+    if (s === 'rir01' || /0\s*[~\-]\s*1|rir\s*0(\b|[^0-9])|rir\s*1(\b|[^0-9])/.test(s)) return 1.25;
+    if (s === 'missed' || /미달/.test(s)) return 1.00;
+    var n = parseFloat(s);
+    if (isFinite(n)) { if (n <= 1) return 1.25; if (n <= 2) return 1.00; if (n <= 4) return 0.85; return 0.60; }
+    return 1.0;
+  }
+  // 운동 이름 → 근육별 가중치 맵 (명시 규칙 → 없으면 부위(partKey) 주근육 폴백)
+  function fmExerciseImpact(name, partKey) {
+    var n = String(name || '').toLowerCase();
+    function has(re) { return re.test(n); }
+    // 하체 — 뒷다리 단독 / 데드리프트 / 앞다리 단독 / 스쿼트·런지·프레스 / 카프
+    if (has(/레그\s*컬|햄스트링\s*컬|레그컬/)) return { '뒷다리': 1.0 };
+    if (has(/루마니안|rdl|힙\s*쓰러스트|힙쓰러스트|글루트\s*킥백|힙\s*어브덕션/)) return { '뒷다리': 1.0 };
+    if (has(/데드리프트/)) return { '뒷다리': 1.0, '등': 0.7, '코어': 0.4 };
+    if (has(/레그\s*익스텐션|레그익스텐션/)) return { '앞다리': 1.0 };
+    if (has(/불가리안|런지|스텝업/)) return { '앞다리': 1.0, '뒷다리': 0.65 };
+    if (has(/스쿼트/)) return { '앞다리': 1.0, '뒷다리': 0.6 };
+    if (has(/레그\s*프레스|레그프레스/)) return { '앞다리': 1.0, '뒷다리': 0.6 };
+    if (has(/카프|종아리/)) return {}; // 카프 레이즈 — 추적 부위 없음(앞다리·뒷다리 오염 금지)
+    // 등·어깨 후면 (가슴 플라이 규칙보다 먼저 — '리버스 펙덱 플라이'가 펙덱으로 오인되지 않게)
+    if (has(/리어\s*델트|리버스\s*펙덱|페이스\s*풀|페이스풀|벤트\s*오버\s*레이즈/)) return { '어깨:rear': 1.0 };
+    if (has(/풀업|턱걸이|랫\s*풀다운|랫풀다운|로우|풀\s*다운/)) return { '등': 1.0, '이두': 0.5, '어깨:rear': 0.35 };
+    // 가슴
+    if (has(/클로즈\s*그립/)) return { '삼두': 1.0, '가슴': 0.5, '어깨:front': 0.35 };
+    if (has(/플라이|펙덱/)) return { '가슴': 1.0, '어깨:front': 0.25 };
+    if (has(/벤치|체스트\s*프레스|인클라인|딥스/)) return { '가슴': 1.0, '어깨:front': 0.5, '삼두': 0.5 };
+    // 어깨
+    if (has(/숄더\s*프레스|밀리터리|오버헤드\s*프레스|시티드\s*스미스\s*숄더|아놀드/)) return { '어깨:front': 1.0, '삼두': 0.5 };
+    if (has(/사레레|레터럴|사이드\s*레터럴|측면\s*어깨/)) return { '어깨:side': 1.0 };
+    if (has(/프론트\s*레이즈|프론\s*레이즈/)) return { '어깨:front': 1.0 };
+    // 팔
+    if (has(/푸시\s*다운|푸쉬\s*다운|트라이셉스|오버헤드\s*익스텐션|킥백/)) return { '삼두': 1.0 };
+    if (has(/컬/)) return { '이두': 1.0 };
+    if (has(/익스텐션/)) return { '삼두': 1.0 };
+    // 코어
+    if (has(/크런치|플랭크|레그\s*레이즈|복근|싯업|윗몸|행잉|ab\s*wheel|코어/)) return { '코어': 1.0 };
+    // 폴백 — 부위(partKey) 주근육 1.0
+    var pk = partKey || '';
+    if (pk === '가슴') return { '가슴': 1.0 };
+    if (pk === '등') return { '등': 1.0 };
+    if (pk === '어깨') return { '어깨:front': 1.0 };
+    if (pk === '이두') return { '이두': 1.0 };
+    if (pk === '삼두') return { '삼두': 1.0 };
+    if (pk === '하체') return { '앞다리': 1.0, '뒷다리': 0.6 };
+    if (pk === '코어') return { '코어': 1.0 };
+    return {};
+  }
+  function fmIsCoreWorkout(w) {
+    if (!w) return false;
+    var nm = [w.focus, w.title].concat((w.assists || []).map(function (a) { return a && a.name; })).join(' ');
+    return /복근|코어|크런치|플랭크|레그\s*레이즈|싯업|윗몸|행잉|ab\s*wheel/i.test(nm);
+  }
+  function fmWorkoutTs(dateStr, w) {
+    var dm = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!dm) return 0;
+    var hm = String((w && w.time) || '').match(/(\d{1,2}):(\d{2})/);
+    var hh = hm ? Math.min(23, +hm[1]) : 12, mm = hm ? Math.min(59, +hm[2]) : 0;
+    var t = new Date(+dm[1], +dm[2] - 1, +dm[3], hh, mm, 0, 0).getTime();
+    return isNaN(t) ? 0 : t;
+  }
+  function fmMainExerciseName(w) {
+    var t = String((w && w.title) || '');
+    var m = t.match(/\(([^)]+)\)\s*$/);
+    if (m && m[1]) return m[1].trim();
+    var bl = null;
+    try { bl = autoPlanBestLift(w); } catch (e) {}
+    if (bl && bl.name) return String(bl.name);
+    if (t && !/^(가슴|등|어깨|하체|이두|삼두|유산소|코어)\s*운동$/.test(t)) return t.replace(/\s*\d+(?:\.\d+)?\s*kg.*$/, '').trim() || t;
+    return String((w && (w.focus || w.muscle)) || '');
+  }
+  // 운동 1건 → [{name, rirs:[세트별 RIR 원문]}] (메인 종목 + 보조 종목. 세트 배열이 없으면 detail의 kg×횟수 토큰 수)
+  function fmExtractItems(w) {
+    var items = [];
+    var rirOf = function (s) { return (s && (s.rir || s.rirLabel)) || ''; };
+    if (Array.isArray(w.sets) && w.sets.length) items.push({ name: fmMainExerciseName(w), rirs: w.sets.map(rirOf) });
+    if (Array.isArray(w.assists)) {
+      w.assists.forEach(function (a) {
+        if (a && Array.isArray(a.sets) && a.sets.length) items.push({ name: String(a.name || '보조 운동'), rirs: a.sets.map(rirOf) });
+      });
+    }
+    if (!items.length) {
+      var m = String(w.detail || '').match(/\d+(?:\.\d+)?\s*kg\s*[×xX*]\s*\d+/g);
+      var n = m ? m.length : 3;
+      var rirs = []; for (var i = 0; i < n; i++) rirs.push('');
+      items.push({ name: fmMainExerciseName(w), rirs: rirs });
+    }
+    return items;
+  }
+  // 완료된 근력 운동을 최근 7일 세션으로 모은다 (유산소·예정·미래 날짜·오래된 기록 제외)
+  function fmCollectSessions(nowMs) {
+    var today = todayStr();
+    var dates = {};
+    Object.keys((DATA && DATA.days) || {}).forEach(function (d) { dates[d] = 1; });
+    localEntries.forEach(function (e) { if (e && e.kind === 'workout' && e.date) dates[e.date] = 1; });
+    var sessions = [];
+    Object.keys(dates).forEach(function (ds) {
+      if (ds > today) return;
+      (getDay(ds).workouts || []).forEach(function (w) {
+        if (!w || w.status === 'planned' || isCardioWorkout(w)) return;
+        var ts = fmWorkoutTs(ds, w);
+        if (!ts) return;
+        if (ts > nowMs) ts = nowMs;
+        if (nowMs - ts > 168 * 3600000) return; // 7일 초과 세션은 잔여 피로 0
+        var pk = partKeyForWorkout(w);
+        var items = fmExtractItems(w);
+        var contrib = {}, ex = {};
+        items.forEach(function (it) {
+          var imp = fmExerciseImpact(it.name, pk);
+          if (!Object.keys(imp).length && fmIsCoreWorkout(w)) imp = { '코어': 1.0 };
+          it.rirs.forEach(function (rirRaw) {
+            var mult = fmRirMult(rirRaw);
+            Object.keys(imp).forEach(function (m) {
+              var eff = imp[m] * mult;
+              contrib[m] = (contrib[m] || 0) + eff;
+              ex[m] = ex[m] || {};
+              var nm = it.name || '운동';
+              ex[m][nm] = (ex[m][nm] || 0) + eff;
+            });
+          });
+        });
+        if (Object.keys(contrib).length) sessions.push({ ts: ts, dateStr: ds, contrib: contrib, ex: ex });
+      });
+    });
+    return sessions;
+  }
+  // 세션 목록 → 기준 시각(atMs)의 근육별 잔여 피로·회복률
+  function fmMuscleStats(sessions, atMs) {
+    var out = {};
+    FM_MUSCLES.forEach(function (m) { out[m] = { rem: 0, recovery: 100, list: [], last: null }; });
+    sessions.forEach(function (s) {
+      if (s.ts > atMs) return;
+      var dt = (atMs - s.ts) / 3600000;
+      if (dt > 168) return;
+      Object.keys(s.contrib).forEach(function (m) {
+        var eff = s.contrib[m];
+        if (!(eff > 0)) return;
+        var large = !!FM_LARGE[m];
+        var load = Math.min(100, eff * (large ? 9.0 : 12.0));
+        var tRec = (large ? 72 : 48) * Math.max(0.70, Math.min(1.35, 0.65 + 0.035 * eff));
+        var rem = load * Math.max(0, 1 - dt / tRec);
+        var o = out[m] || (out[m] = { rem: 0, recovery: 100, list: [], last: null });
+        o.rem += rem;
+        o.list.push({ ts: s.ts, dateStr: s.dateStr, eff: eff, tRec: tRec, load: load, ex: s.ex[m] || {} });
+      });
+    });
+    Object.keys(out).forEach(function (m) {
+      var o = out[m];
+      o.rem = Math.min(100, o.rem);
+      o.recovery = Math.round(100 - o.rem);
+      o.list.sort(function (a, b) { return b.ts - a.ts; });
+      o.last = o.list[0] || null;
+    });
+    return out;
+  }
+  // 영역(region id) 회복률 — 버킷 잔여 피로 합산(최대 100), 최근 세션의 유효 세트·종목은 그 세션에서 영역에 들어온 몫 합
+  function fmRegionInfo(regId, stats) {
+    var R = FM_REGIONS[regId];
+    if (!R) return { recovery: 100, last: null, hasLog: false };
+    var rem = 0, byTs = {};
+    R.buckets.forEach(function (m) {
+      var st = stats[m];
+      if (!st) return;
+      rem += st.rem;
+      (st.list || []).forEach(function (s) {
+        var o = byTs[s.ts] || (byTs[s.ts] = { ts: s.ts, dateStr: s.dateStr, eff: 0, ex: {} });
+        o.eff += s.eff;
+        Object.keys(s.ex || {}).forEach(function (nm) { o.ex[nm] = (o.ex[nm] || 0) + s.ex[nm]; });
+      });
+    });
+    rem = Math.min(100, rem);
+    var tss = Object.keys(byTs).map(Number);
+    var lastTs = tss.length ? Math.max.apply(null, tss) : 0;
+    return { recovery: Math.round(100 - rem), last: lastTs ? byTs[lastTs] : null, hasLog: !!lastTs };
+  }
+  function fmElapsedLabel(ts, atMs) {
+    var h = Math.max(0, (atMs - ts) / 3600000);
+    if (h < 1) return '방금 전';
+    if (h < 24) return Math.floor(h) + '시간 전';
+    return Math.floor(h / 24) + '일 전';
+  }
+  function fmWhenShort(ts) { var d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function fmSummaryText(stats) {
+    var groups = FM_SUMMARY_GROUPS.slice();
+    if (stats['코어'] && stats['코어'].list && stats['코어'].list.length) groups.push({ key: '코어', buckets: ['코어'] });
+    var cntTired = 0, cntRecover = 0, cntDone = 0;
+    groups.forEach(function (g) {
+      var rem = 0;
+      g.buckets.forEach(function (b) { if (stats[b]) rem += stats[b].rem; });
+      var rec = Math.round(100 - Math.min(100, rem));
+      if (rec <= 30) cntTired++; else if (rec < 96) cntRecover++; else cntDone++;
+    });
+    if (!cntTired && !cntRecover) return '전체 회복';
+    var bits = [];
+    if (cntTired) bits.push('피로 ' + cntTired);
+    if (cntRecover) bits.push('회복 중 ' + cntRecover);
+    if (cntDone) bits.push('회복 ' + cntDone);
+    return bits.join(' · ');
+  }
+  var FM_WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  function fmTimeLabel(evalMs, offsetH) {
+    var d = new Date(evalMs);
+    var h = d.getHours();
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    var base = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + FM_WD_KO[d.getDay()] + '요일 ' + (h < 12 ? '오전' : '오후') + ' ' + h12 + '시';
+    if (!offsetH) return base + ' <b>(현재)</b>';
+    return base + ' <b>(' + (offsetH > 0 ? '+' : '−') + Math.abs(offsetH) + '시간 ' + (offsetH > 0 ? '회복 예상' : '전') + ')</b>';
+  }
+  function fmDetailInnerHTML(rid, stats, atMs) {
+    var R = FM_REGIONS[rid], ri = fmRegionInfo(rid, stats);
+    var top = '<div class="fm-dl-top"><span class="fm-dn">' + esc(R.muscle) + '</span>'
+      + (R.sub ? '<span class="fm-ds">' + esc(R.sub) + '</span>' : '')
+      + '<span class="fm-dm">회복</span><span class="fm-pct">' + ri.recovery + '%</span></div>';
+    var sub;
+    if (!ri.hasLog) sub = '최근 7일 운동 기록 없음';
+    else {
+      var last = ri.last, exNames = Object.keys(last.ex || {}).sort(function (a, b) { return last.ex[b] - last.ex[a]; });
+      var exTxt = exNames.slice(0, 2).join(' · ');
+      sub = '마지막 ' + fmWhenShort(last.ts) + ' (' + fmElapsedLabel(last.ts, atMs) + ') · 유효 ' + (Math.round(last.eff * 10) / 10) + '세트' + (exTxt ? ' · ' + exTxt : '');
+    }
+    var btn = '';
+    if (R.part && typeof PART_ROUTINES !== 'undefined' && PART_ROUTINES[R.part]) {
+      var lift = routineLiftFor(R.part, '');
+      btn = '<button type="button" class="fm-btn" data-action="open-part-routine" data-part-key="' + esc(R.part) + '" data-lift-id="' + esc(lift ? String(lift.id || lift.name || '') : '') + '" data-label="' + esc(R.part) + '" aria-label="' + esc(R.part + ' 루틴 보기') + '">루틴 보기</button>';
+    }
+    return '<div class="fm-dl">' + top + '<div class="fm-dl-sub">' + esc(sub) + '</div></div>' + btn;
+  }
+  function fmSlidersPct(offsetH) { return (((offsetH + 72) / 144) * 100).toFixed(1) + '%'; }
+  function fmStageHTML(stats, sel) {
+    var out = '<div class="fm-stage">'
+      + '<img class="fm-ec-img" src="' + FM_IMG.src + '?v=' + MEDIA_VER + '" alt="앞면·뒷면 3D 인체 근육 해부도" draggable="false">'
+      + '<svg class="fm-ov' + (sel ? ' has-sel' : '') + '" viewBox="0 0 ' + FM_IMG.w + ' ' + FM_IMG.h + '" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="부위별 피로도 근육 지도">'
+      + '<defs><clipPath id="fmClip"><path d="' + FM_CLIP + '"/></clipPath>'
+      + '<filter id="fmFe" x="-2%" y="-2%" width="104%" height="104%"><feGaussianBlur stdDeviation="0.6"/></filter></defs>'
+      + '<g clip-path="url(#fmClip)"><g filter="url(#fmFe)">';
+    Object.keys(FM_REGIONS).forEach(function (rid) {
+      var R = FM_REGIONS[rid], info = fmRegionInfo(rid, stats), col = fmColorFor(info.recovery);
+      var lbl = R.muscle + (R.sub ? ' ' + R.sub : '') + ' 회복 ' + info.recovery + '%';
+      // 회복 96~100%는 fill="none"으로 두어 3D 회색 근육을 그대로 보여주되, 탭 대상(pointer-events:all)은 유지한다
+      out += '<path class="fm-mus' + (sel === rid ? ' on' : '') + '" d="' + fmPolysD(rid) + '" fill="' + (col || 'none') + '" data-action="fatigue-pick" data-region="' + rid + '" role="button" aria-label="' + esc(lbl) + '"/>';
+    });
+    return out + '</g></g></svg></div>';
+  }
+  // 슬라이더를 움직일 때 카드 전체를 다시 그리지 않고 색·라벨·요약·상세만 즉시 갱신
+  function fmApplyFatigueTime(offsetH) {
+    fatigueTimeOffset = Math.max(-72, Math.min(72, Math.round(offsetH || 0)));
+    if (!FM_CACHE || !FM_CACHE.sessions) return;
+    var evalMs = FM_CACHE.now + fatigueTimeOffset * 3600000;
+    var stats = fmMuscleStats(FM_CACHE.sessions, evalMs);
+    var card = document.querySelector('.fatigue-card');
+    if (!card) return;
+    var ov = card.querySelector('.fm-ov');
+    if (ov) {
+      Object.keys(FM_REGIONS).forEach(function (rid) {
+        var R = FM_REGIONS[rid], info = fmRegionInfo(rid, stats), col = fmColorFor(info.recovery);
+        var el = ov.querySelector('.fm-mus[data-region="' + rid + '"]');
+        if (!el) return;
+        el.setAttribute('fill', col || 'none');
+        el.setAttribute('aria-label', R.muscle + (R.sub ? ' ' + R.sub : '') + ' 회복 ' + info.recovery + '%');
+      });
+    }
+    var sumTxt = fmSummaryText(stats);
+    var sumEl = card.querySelector('.fm-sum'); if (sumEl) sumEl.textContent = sumTxt;
+    var headEl = card.querySelector('.fm-head'); if (headEl) headEl.setAttribute('aria-label', '부위별 피로도 접기 · ' + sumTxt);
+    var detEl = card.querySelector('.fm-detail');
+    if (detEl && FM_REGIONS[fatiguePick]) detEl.innerHTML = fmDetailInnerHTML(fatiguePick, stats, evalMs);
+    var tlEl = card.querySelector('.fm-tl'); if (tlEl) tlEl.innerHTML = fmTimeLabel(evalMs, fatigueTimeOffset);
+    var slEl = card.querySelector('.fm-slider');
+    if (slEl) { slEl.value = String(fatigueTimeOffset); slEl.style.setProperty('--pct', fmSlidersPct(fatigueTimeOffset)); }
+  }
+  function fatigueHeatmapHTML() {
+    var nowMs = Date.now();
+    var sessions = fmCollectSessions(nowMs);
+    FM_CACHE = { now: nowMs, sessions: sessions };
+    var evalMs = nowMs + fatigueTimeOffset * 3600000;
+    var stats = fmMuscleStats(sessions, evalMs);
+    var sumTxt = fmSummaryText(stats);
+    var collapsed = !!fatigueMapCollapsed;
+    var head = '<button type="button" class="fm-head" data-action="toggle-fatigue-map" aria-expanded="' + (collapsed ? 'false' : 'true') + '" aria-label="부위별 피로도 ' + (collapsed ? '펼치기' : '접기') + ' · ' + esc(sumTxt) + '">'
+      + '<span class="fm-hl"><span class="fm-kick">RECOVERY</span><span class="fm-title">부위별 피로도</span></span>'
+      + '<span class="fm-hr"><span class="fm-sum">' + esc(sumTxt) + '</span><span class="fm-tog">' + (collapsed ? '펼치기' : '접기')
+      + '<svg viewBox="0 0 12 12" aria-hidden="true"' + (collapsed ? ' class="down"' : '') + '><path d="M2 8l4-4 4 4"/></svg></span></span></button>';
+    if (collapsed) return '<section class="card fatigue-card fm-collapsed" aria-label="부위별 피로도">' + head + '</section>';
+    var sel = FM_REGIONS[fatiguePick] ? fatiguePick : '';
+    var detailHTML = sel
+      ? ('<div class="fm-detail">' + fmDetailInnerHTML(sel, stats, evalMs) + '</div>')
+      : '<div class="fm-detail"><span class="fm-dhint">부위를 누르면 회복 상태가 보여요</span></div>';
+    var timeHTML = '<div class="fm-time">'
+      + '<div class="fm-tl">' + fmTimeLabel(evalMs, fatigueTimeOffset) + '</div>'
+      + '<input type="range" class="fm-slider" min="-72" max="72" step="1" value="' + fatigueTimeOffset + '" style="--pct:' + fmSlidersPct(fatigueTimeOffset) + '" aria-label="시간 이동 — 72시간 전부터 72시간 후까지 회복 예측">'
+      + '</div>';
+    return '<section class="card fatigue-card" aria-label="부위별 피로도 히트맵">'
+      + head
+      + '<div class="fm-body">'
+      + fmStageHTML(stats, sel)
+      + detailHTML
+      + timeHTML
+      + '<div class="fm-legend"><span class="fm-lg">피로 누적</span><span class="fm-bar" aria-hidden="true"></span><span class="fm-lg">회복 완료</span></div>'
+      + '</div></section>';
+  }
+
   // ---------- 이번 주 부위 기록 모달 (바텀시트) — 주간 부위 타일 탭 → 그 부위의 날짜별 운동 기록 ----------
   function weekPartIdxByLabel(label) {
     var wk = weekExerciseItems(mondayOf(selectedDate));
@@ -8326,7 +8734,7 @@
   // 같은 동작은 여러 이름이 공유하고(케이블 플라이 = 중간 · 펙덱 플라이 = 펙덱플라이 머신), 매칭 없는 직접 입력 종목만 null.
   // 동작 미디어 캐시 버스터 — 배포마다 app-version과 같은 값으로 올린다(2026-12-31 7차: 흰 배경 WebMateHQ 주력 전환 + SR 잘림 수정).
   //   iOS 사파리/PWA가 옛 GIF·영상 캐시를 계속 쓰지 않도록 모든 영상/포스터/GIF URL 뒤에 ?v=MEDIA_VER 을 붙인다.
-  var MEDIA_VER = '20261231-2130';
+  var MEDIA_VER = '20270102-2339';
   var GIF_VER = MEDIA_VER;   // 이전 이름 호환
   var EXERCISE_GIFS = {
     'EZ바 리버스 컬': '0451-ez-barbell-reverse-grip-curl',
@@ -10425,7 +10833,7 @@
 
     // 운동 탭: 상단 1줄 고정 안내 → 주차 개요 → 오늘 예정 운동(히어로) → 이번 주 운동별 수행 횟수(부위 타일 탭 → 부위 기록 모달)
     // (보조 운동 가이드·긴 이번 주 운동 기록 카드 제거 · 대표운동 PR 타일은 PR 탭으로 일원화 · 2026-12-24)
-    return usageStripHTML('workout') + banner + planCard + weekExerciseCountsHTML();
+    return usageStripHTML('workout') + banner + planCard + fatigueHeatmapHTML() + weekExerciseCountsHTML();
   }
 
   // 보조 운동 가이드 — 저장된 목표 유형(DATA.goals.goalType)에 따라 감량기 / 유지·증량기 기준을 자동 분기
@@ -18093,6 +18501,17 @@
     if (action === 'open-cycle-guide') { sheetState = { type: 'guide' }; renderSheet(); return; }
     if (action === 'open-program-mode') { sheetState = { type: 'program-mode' }; renderSheet(); return; }
     if (action === 'open-week-part') { openWeekPartModal(el.dataset.label || ''); return; }
+    if (action === 'toggle-fatigue-map') {
+      fatigueMapCollapsed = !fatigueMapCollapsed;
+      try { localStorage.setItem('fitness_fatigue_collapsed', fatigueMapCollapsed ? '1' : '0'); } catch (e) {}
+      render();
+      return;
+    }
+    if (action === 'fatigue-pick') {
+      var fmr = el.dataset.region || '';
+      if (fmr && FM_REGIONS[fmr]) { fatiguePick = fmr; render(); }
+      return;
+    }
     if (action === 'hero-pick-part') {
       // 맨 위 히어로 부위 칩 — 고른 부위로 즉시 전환(대표운동·5/3/1 목표·예상 kcal 자동 세팅)
       var hp = el.dataset.partKey || '';
@@ -18692,6 +19111,11 @@
 
   document.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'ai-text') { aiChat.input = e.target.value; return; }
+    // 부위별 피로도 히트맵 — 시간 슬라이더(-72h~+72h) 드래그 시 색·라벨·요약·상세 즉시 갱신 (2027-01-02)
+    if (e.target && e.target.classList && e.target.classList.contains('fm-slider')) {
+      fmApplyFatigueTime(parseInt(e.target.value, 10) || 0);
+      return;
+    }
     // PR 직접 수정 시트 — 무게·횟수를 고치면 e1RM·TM·한쪽 원판 미리보기를 즉시 다시 계산 (2026-12-30)
     if (e.target && e.target.closest && e.target.closest('#pr-edit-form')) {
       updatePrEditPreview();

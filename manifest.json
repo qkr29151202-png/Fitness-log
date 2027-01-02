@@ -12,19 +12,19 @@
   "lang": "ko",
   "icons": [
     {
-      "src": "icon.svg?v=20270102-2221",
+      "src": "icon.svg?v=20270102-2339",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "icon-192.png?v=20270102-2221",
+      "src": "icon-192.png?v=20270102-2339",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png?v=20270102-2221",
+      "src": "icon-512.png?v=20270102-2339",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
